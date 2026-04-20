@@ -1,0 +1,72 @@
+:root {
+  /* LCARS palette */
+  --color-primary: #c8900a;          /* muted LCARS amber — primary accent */
+  --color-accent: #2e6da4;           /* federation blue — secondary accent */
+  --color-heading: #e8e4da;          /* warm off-white */
+  --color-body: #c4bfb4;             /* light warm gray */
+  --color-body-muted: #7a7670;       /* mid muted gray */
+  --color-stroke: #2e2c28;           /* dark divider line */
+  --color-header-bg: #1a1915;        /* slightly lighter than page */
+  --color-page-bg: #111110;          /* near-black charcoal */
+  --color-card-bg: #1c1b18;          /* card surface */
+  --color-info: #2e6da4;             /* federation blue */
+  --color-success: #4a8c4e;          /* muted soft green */
+  --color-error: #9e2a22;            /* muted red */
+  --color-warning: #b35a1a;          /* burnt orange */
+  --font-title: 28px;
+  --font-subheading: 17px;
+  --font-body: 14px;
+  --font-mono: Consolas, "Courier New", monospace;
+  --font-sans: Lato, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--font-body);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--color-body);
+  background: var(--color-page-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page-bg);
+}
+
+#root {
+  width: min(1280px, 100%);
+  margin: 0 auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --font-title: 22px;
+    --font-subheading: 15px;
+    --font-body: 13px;
+  }
+}
