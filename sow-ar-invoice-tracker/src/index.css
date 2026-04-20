@@ -1,26 +1,42 @@
 :root {
-  /* LCARS palette */
-  --color-primary: #c8900a;          /* muted LCARS amber — primary accent */
-  --color-accent: #2e6da4;           /* federation blue — secondary accent */
-  --color-heading: #e8e4da;          /* warm off-white */
-  --color-body: #c4bfb4;             /* light warm gray */
-  --color-body-muted: #7a7670;       /* mid muted gray */
-  --color-stroke: #2e2c28;           /* dark divider line */
-  --color-header-bg: #1a1915;        /* slightly lighter than page */
-  --color-page-bg: #111110;          /* near-black charcoal */
-  --color-card-bg: #1c1b18;          /* card surface */
-  --color-info: #2e6da4;             /* federation blue */
-  --color-success: #4a8c4e;          /* muted soft green */
-  --color-error: #9e2a22;            /* muted red */
-  --color-warning: #b35a1a;          /* burnt orange */
-  --font-title: 28px;
-  --font-subheading: 17px;
+  /* LCARS Palette — Star Trek: The Next Generation */
+  --lcars-bg: #000000;               /* Pure black viewport */
+  --lcars-blue: #0066FF;             /* Federation blue — primary interactive */
+  --lcars-orange: #FF6600;           /* Alert/caution — warnings & emphasis */
+  --lcars-yellow: #FFFF00;           /* Navigation yellow — labels & headers */
+  --lcars-purple: #CC00FF;           /* Command purple — secondary actions */
+  --lcars-cyan: #00FFFF;             /* Scan cyan — borders & dividers */
+  --lcars-green: #00FF00;            /* Success green — confirmations */
+  --lcars-red: #FF0000;              /* Alert red — critical states */
+  --lcars-text-light: #E0E0E0;       /* Light gray — body text */
+  --lcars-text-muted: #808080;       /* Muted gray — secondary text */
+
+  /* Legacy Seaboard tokens (remapped for LCARS) */
+  --color-primary: #FFFF00;          /* LCARS yellow for emphasis */
+  --color-accent: #0066FF;           /* LCARS blue for secondary */
+  --color-heading: #FFFFFF;          /* Pure white for clarity */
+  --color-body: #E0E0E0;             /* Light gray body text */
+  --color-body-muted: #808080;       /* Muted gray */
+  --color-stroke: #00FFFF;           /* Cyan borders */
+  --color-header-bg: #0A0A0A;        /* Near-black header */
+  --color-page-bg: #000000;          /* Pure black */
+  --color-card-bg: #0F0F0F;          /* Slightly lifted black */
+  --color-info: #0066FF;             /* Federation blue */
+  --color-success: #00FF00;          /* Success green */
+  --color-error: #FF0000;            /* Alert red */
+  --color-warning: #FF6600;          /* Caution orange */
+
+  /* Typography */
+  --font-title: 32px;
+  --font-subheading: 20px;
   --font-body: 14px;
-  --font-mono: Consolas, "Courier New", monospace;
-  --font-sans: Lato, "Segoe UI", Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+  --font-sans: Lato, 'Segoe UI', Arial, sans-serif;
+
+  /* Base styles */
   font-family: var(--font-sans);
   font-size: var(--font-body);
-  line-height: 1.45;
+  line-height: 1.5;
   font-weight: 400;
   color: var(--color-body);
   background: var(--color-page-bg);
@@ -30,6 +46,23 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* LCARS Animation keyframes */
+@keyframes lcars-pulse {
+  0%, 100% { text-shadow: 0 0 10px rgba(255, 102, 0, 0.8); }
+  50% { text-shadow: 0 0 20px rgba(255, 102, 0, 1); }
+}
+
+@keyframes lcars-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(0, 102, 255, 0.6), inset 0 0 10px rgba(0, 102, 255, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(0, 102, 255, 0.9), inset 0 0 15px rgba(0, 102, 255, 0.4); }
+}
+
+@keyframes lcars-scan {
+  0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
+  100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -37,17 +70,21 @@
 html,
 body,
 #root {
-  min-height: 100%;
+  min-height: 100vh;
+  background: var(--color-page-bg);
 }
 
 body {
   margin: 0;
   background: var(--color-page-bg);
+  color: var(--color-body);
 }
 
 #root {
-  width: min(1280px, 100%);
-  margin: 0 auto;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 button,
@@ -55,18 +92,49 @@ input,
 select,
 textarea {
   font: inherit;
+  color: inherit;
 }
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
+/* LCARS scrollbar styling */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--lcars-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--lcars-blue);
+  border: 2px solid var(--lcars-bg);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--lcars-cyan);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+}
+
 @media (max-width: 1024px) {
   :root {
-    --font-title: 22px;
-    --font-subheading: 15px;
+    --font-title: 24px;
+    --font-subheading: 16px;
     --font-body: 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --font-title: 20px;
+    --font-subheading: 14px;
+    --font-body: 12px;
   }
 }
