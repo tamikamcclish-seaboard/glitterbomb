@@ -1,0 +1,181 @@
+/* LCARS Table Styling - Star Trek: TNG */
+
+/* Table Shell with cyan glow border */
+.tracker-table-shell {
+  overflow: auto;
+  border: 3px solid var(--lcars-cyan);
+  border-radius: 0;
+  background: var(--color-card-bg);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.05);
+}
+
+/* LCARS Data Grid */
+.tracker-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.tracker-table thead {
+  background: var(--color-header-bg);
+  border-bottom: 3px solid var(--lcars-yellow);
+}
+
+.tracker-table th,
+.tracker-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  border-right: 2px solid var(--lcars-cyan);
+}
+
+.tracker-table th:last-child,
+.tracker-table td:last-child {
+  border-right: none;
+}
+
+/* Table Headers - LCARS Yellow */
+.tracker-table th {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lcars-yellow);
+  text-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+/* Table Rows with alternating subtle backgrounds */
+.tracker-table tbody tr {
+  background: var(--color-card-bg);
+  border-bottom: 2px solid var(--lcars-cyan);
+  transition: all 0.15s ease;
+}
+
+.tracker-table tbody tr:nth-child(odd) {
+  background: rgba(0, 102, 255, 0.03);
+}
+
+.tracker-table tbody tr:last-child {
+  border-bottom: 3px solid var(--lcars-cyan);
+}
+
+/* Row Selection */
+.tracker-table__row {
+  cursor: pointer;
+}
+
+.tracker-table__row:hover {
+  background: rgba(0, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.15);
+}
+
+.tracker-table__row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.4);
+  background: rgba(0, 255, 255, 0.15) !important;
+}
+
+.tracker-table__row--selected {
+  background: rgba(255, 255, 0, 0.12) !important;
+  box-shadow: inset 5px 0 0 var(--lcars-yellow), inset 0 0 25px rgba(255, 255, 0, 0.3);
+}
+
+/* Project/Vendor Name - Yellow with glow */
+.tracker-project-name {
+  font-weight: 700;
+  color: var(--lcars-yellow);
+  text-shadow: 0 0 8px rgba(255, 255, 0, 0.4);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.tracker-project-id {
+  font-size: 11px;
+  color: var(--lcars-cyan);
+  margin-top: 2px;
+}
+
+/* Flag/Alert System */
+.tracker-flags-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tracker-flag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 0;
+  display: inline-block;
+  width: fit-content;
+}
+
+.tracker-flag--default {
+  color: var(--lcars-blue);
+  border: 1px solid var(--lcars-blue);
+  background: rgba(0, 102, 255, 0.1);
+}
+
+.tracker-flag--danger {
+  color: var(--lcars-orange);
+  border: 1px solid var(--lcars-orange);
+  background: rgba(255, 102, 0, 0.1);
+  animation: lcars-pulse 1s ease-in-out infinite;
+}
+
+/* Action Buttons in Table */
+.tracker-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.tracker-action-button {
+  width: 100%;
+  font-size: 10px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+
+/* Empty State */
+.tracker-empty-row {
+  padding: 24px;
+  color: var(--lcars-text-muted);
+  background: var(--color-page-bg);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.tracker-empty {
+  color: var(--lcars-text-muted);
+  font-style: italic;
+}
+
+.tracker-footnote {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--lcars-text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* LCARS Detail Panel */
+.tracker-detail-panel {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 3px solid var(--lcars-blue);
+  border-radius: 0;
+  background: var(--color-card-bg);\n  box-shadow: 0 0 15px rgba(0, 102, 255, 0.2), inset 0 0 15px rgba(0, 102, 255, 0.05);\n}\n\n.tracker-detail-panel__eyebrow {\n  font-size: 10px;\n  font-weight: 900;\n  text-transform: uppercase;\n  letter-spacing: 0.1em;\n  color: var(--lcars-blue);\n  font-family: var(--font-mono);\n}\n\n.tracker-detail-panel__title {\n  margin: 6px 0 0;\n  font-size: var(--font-subheading);\n  font-weight: 700;\n  color: var(--lcars-yellow);\n  text-shadow: 0 0 8px rgba(255, 255, 0, 0.4);\n  font-family: var(--font-mono);\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.tracker-detail-panel__meta {\n  color: var(--lcars-cyan);\n  font-size: 11px;\n  font-family: var(--font-mono);\n  margin-top: 4px;\n}\n\n/* Detail Cards */\n.tracker-detail-card {\n  padding: 12px;\n  border: 2px solid var(--lcars-blue);\n  border-radius: 0;\n  background: rgba(0, 102, 255, 0.08);\n  box-shadow: 0 0 10px rgba(0, 102, 255, 0.2);\n}\n\n.tracker-detail-card__label {\n  font-size: 10px;\n  color: var(--lcars-cyan);\n  margin-bottom: 6px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n  font-family: var(--font-mono);\n}\n\n.tracker-detail-card__value {\n  font-size: 14px;\n  font-weight: 700;\n  color: var(--lcars-yellow);\n  font-family: var(--font-mono);\n  text-shadow: 0 0 5px rgba(255, 255, 0, 0.3);\n}\n\n/* Decision Bar */\n.tracker-decision-bar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n  padding: 14px 16px;\n  margin-bottom: 16px;\n  border: 3px solid var(--lcars-orange);\n  border-radius: 0;\n  background: rgba(255, 102, 0, 0.08);\n  box-shadow: 0 0 15px rgba(255, 102, 0, 0.2), inset 0 0 15px rgba(255, 102, 0, 0.05);\n}\n\n.tracker-decision-bar__title {\n  margin-bottom: 4px;\n  color: var(--lcars-orange);\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n  font-family: var(--font-mono);\n  font-size: 12px;\n}\n\n.tracker-decision-bar__text {\n  margin: 0;\n  color: var(--lcars-text-light);\n  font-size: 12px;\n  font-family: var(--font-mono);\n}\n\n.tracker-decision-bar__actions {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n/* Responsive - Table becomes card-based on smaller screens */\n@media (max-width: 1024px) {\n  .tracker-table-shell {\n    border-width: 2px;\n  }\n}\n"
