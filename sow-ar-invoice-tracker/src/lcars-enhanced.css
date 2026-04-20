@@ -1,0 +1,366 @@
+/* LCARS Enhanced - Star Trek: TNG Bridge Aesthetics */
+/* Adds curved elements, panel demarcation, and authentic workstation styling */
+
+/* ============================================================================
+   CURVED ACCENT ELEMENTS - Distinctive LCARS Design
+   ============================================================================ */
+
+/* Curved top-left accent bar for sections */
+.tracker-header::before,
+.tracker-toolbar::before,
+.tracker-table-shell::before,
+.tracker-detail-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 3px solid currentColor;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 40px 0 0 0;
+}
+
+.tracker-header::before {
+  color: var(--lcars-cyan);
+}
+
+.tracker-toolbar::before {
+  color: var(--lcars-blue);
+}
+
+.tracker-table-shell::before {
+  color: var(--lcars-cyan);
+}
+
+.tracker-detail-panel::before {
+  color: var(--lcars-blue);
+}
+
+/* Make sections position relative for curved accents */
+.tracker-header,
+.tracker-toolbar,
+.tracker-table-shell,
+.tracker-detail-panel {
+  position: relative;
+  padding-top: 16px;
+  padding-left: 20px;
+}
+
+/* ============================================================================
+   ENHANCED SECTION HEADERS with Accent Bar
+   ============================================================================ */
+
+.tracker-header {
+  margin-bottom: 24px;
+  padding: 20px 20px 20px 40px;
+  border: 3px solid var(--lcars-cyan);
+  border-radius: 0;
+  background: var(--color-header-bg);
+  box-shadow: 
+    0 0 20px rgba(0, 255, 255, 0.3), 
+    inset 0 0 20px rgba(0, 255, 255, 0.05),
+    -10px 0 0 -8px var(--lcars-cyan);
+}
+
+.tracker-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lcars-yellow);
+  text-shadow: 0 0 15px rgba(255, 255, 0, 0.6);
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tracker-title::after {
+  content: '●';
+  color: var(--lcars-cyan);
+  font-size: 20px;
+  animation: lcars-pulse 2s ease-in-out infinite;
+}
+
+/* ============================================================================
+   TOOLBAR ENHANCEMENT - Command Panel Styling
+   ============================================================================ */
+
+.tracker-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 24px 0;
+  padding: 16px 20px 16px 50px;
+  border: 3px solid var(--lcars-blue);
+  border-radius: 0;
+  background: rgba(0, 102, 255, 0.05);
+  box-shadow: 
+    0 0 15px rgba(0, 102, 255, 0.2), 
+    inset 0 0 15px rgba(0, 102, 255, 0.05);
+}
+
+.tracker-toolbar::before {
+  left: 0;
+}
+
+/* ============================================================================
+   GRID LAYOUT - Panel Organization
+   ============================================================================ */
+
+.tracker-app {
+  flex: 1;
+  padding: 20px;
+  color: var(--color-body);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 20px;
+  background: var(--color-page-bg);
+  min-height: 100vh;
+}
+
+@media (min-width: 1400px) {
+  .tracker-app {
+    grid-template-columns: 300px 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  
+  .tracker-header {
+    grid-column: 1 / -1;
+  }
+  
+  .tracker-toolbar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ============================================================================
+   DETAIL PANEL ENHANCEMENT - Command Center
+   ============================================================================ */
+
+.tracker-detail-panel {
+  margin-bottom: 16px;
+  padding: 20px 20px 20px 50px;
+  border: 3px solid var(--lcars-blue);
+  border-radius: 0;
+  background: var(--color-card-bg);
+  box-shadow: 
+    0 0 20px rgba(0, 102, 255, 0.2), 
+    inset 0 0 15px rgba(0, 102, 255, 0.05),
+    -15px 0 0 -8px var(--lcars-blue);
+  position: relative;
+}
+
+.tracker-detail-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--lcars-blue);
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 50px 0;
+}
+
+.tracker-detail-panel__eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--lcars-cyan);
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-detail-panel__eyebrow::before {
+  content: '▶';
+  color: var(--lcars-blue);
+}
+
+.tracker-detail-panel__title {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--lcars-yellow);
+  text-shadow: 0 0 12px rgba(255, 255, 0, 0.5);
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   TABLE SHELL ENHANCEMENT - Data Display Zone
+   ============================================================================ */
+
+.tracker-table-shell {
+  overflow: auto;
+  border: 3px solid var(--lcars-cyan);
+  border-radius: 0;
+  background: var(--color-card-bg);
+  box-shadow: 
+    0 0 25px rgba(0, 255, 255, 0.4), 
+    inset 0 0 15px rgba(0, 255, 255, 0.08),
+    -15px 0 0 -8px var(--lcars-cyan);
+  position: relative;
+  margin-bottom: 0;
+}
+
+.tracker-table-shell::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--lcars-cyan);
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 60px 0;
+}
+
+/* ============================================================================
+   ENHANCED ANIMATIONS
+   ============================================================================ */
+
+@keyframes lcars-scan-left {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+@keyframes lcars-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.95; }
+}
+
+/* Apply scan animation to header on load */
+.tracker-header {
+  animation: lcars-flicker 3s ease-in-out infinite;
+}
+
+/* ============================================================================
+   COMMAND BUTTONS - Enhanced LCARS Styling
+   ============================================================================ */
+
+.tracker-button {
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 2px solid;
+  border-radius: 4px;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-shadow: 0 0 6px currentColor;
+  position: relative;
+}
+
+.tracker-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tracker-button--primary {
+  background: rgba(255, 255, 0, 0.18);
+  color: var(--lcars-yellow);
+  border-color: var(--lcars-yellow);
+  box-shadow: 
+    0 0 12px rgba(255, 255, 0, 0.5), 
+    inset 0 0 12px rgba(255, 255, 0, 0.12);
+}
+
+.tracker-button--primary:hover:not(:disabled) {
+  background: rgba(255, 255, 0, 0.3);
+  box-shadow: 
+    0 0 25px rgba(255, 255, 0, 0.8), 
+    inset 0 0 20px rgba(255, 255, 0, 0.25);
+}
+
+.tracker-button--secondary {
+  background: rgba(0, 102, 255, 0.12);
+  color: var(--lcars-blue);
+  border-color: var(--lcars-blue);
+  box-shadow: 
+    0 0 12px rgba(0, 102, 255, 0.4), 
+    inset 0 0 12px rgba(0, 102, 255, 0.1);
+}
+
+.tracker-button--secondary:hover:not(:disabled) {
+  background: rgba(0, 102, 255, 0.2);
+  border-color: var(--lcars-cyan);
+  box-shadow: 
+    0 0 20px rgba(0, 255, 255, 0.6), 
+    inset 0 0 15px rgba(0, 255, 255, 0.18);
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+  .tracker-app {
+    grid-template-columns: 1fr;
+  }
+  
+  .tracker-header::before,
+  .tracker-toolbar::before,
+  .tracker-table-shell::before,
+  .tracker-detail-panel::before {
+    width: 30px;
+    height: 30px;
+    border-radius: 30px 0 0 0;
+  }
+  
+  .tracker-header,
+  .tracker-toolbar,
+  .tracker-table-shell,
+  .tracker-detail-panel {
+    padding-left: 16px;
+    margin-left: 0;
+  }
+  
+  .tracker-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tracker-app {
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .tracker-header {
+    padding: 16px 16px 16px 32px;
+  }
+  
+  .tracker-title {
+    font-size: 18px;
+  }
+  
+  .tracker-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .tracker-toolbar__search,
+  .tracker-toolbar__select {
+    width: 100%;
+  }
+}
