@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReviewStatus, SOWRecord, SOWStatus } from "../../types";
 import { formatFlag, formatPaymentRequestStatus, formatReviewStatus, formatSowStatus } from "../../lib/lcarsCopy";
-import type { TrackerRow } from "./types";
+import type { EvidenceType, TrackerRow } from "./types";
+import { EvidenceDrawer } from "./EvidenceDrawer";
 
 type TrackerDetailPanelProps = {
   row: TrackerRow;
@@ -60,13 +61,36 @@ export function TrackerDetailPanel({ row, onSaveRecord, onShowToast, onPendingSo
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<EditableRecord>(() => toEditableRecord(sow));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [activeEvidence, setActiveEvidence] = useState<EvidenceType | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const isEvidenceDrawerOpen = activeEvidence !== null;
 
+  const toggleEvidence = (type: EvidenceType) => {
+    setActiveEvidence((prev) => (prev === type ? null : type));
+  };
+
+  // Close drawer when the selected record changes
   useEffect(() => {
+    setActiveEvidence(null);
     setDraft(toEditableRecord(sow));
     setIsEditing(false);
     setFieldErrors({});
-  }, [sow]);
+  }, [sow.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Sync draft when sow data changes (same record)
+  useEffect(() => {
+    setDraft(toEditableRecord(sow));
+  }, [sow]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Escape key closes the evidence drawer
+  useEffect(() => {
+    if (!isEvidenceDrawerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveEvidence(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isEvidenceDrawerOpen]);
 
   useEffect(() => {
     if (!pendingValidation || Object.keys(pendingValidation.errors).length === 0) return;
@@ -139,7 +163,10 @@ export function TrackerDetailPanel({ row, onSaveRecord, onShowToast, onPendingSo
   };
 
   return (
-    <section ref={sectionRef} className="tracker-detail-panel" aria-label="Selected command record details">
+    <section ref={sectionRef} className={`tracker-detail-panel${isEvidenceDrawerOpen ? " tracker-detail-panel--drawer-open" : ""}`} aria-label="Selected command record details">
+      {isEvidenceDrawerOpen && (
+        <EvidenceDrawer evidenceType={activeEvidence!} record={sow} onClose={() => setActiveEvidence(null)} />
+      )}
       <div className="tracker-detail-panel__header">
         <div>
           <p className="tracker-detail-panel__eyebrow">Command Record</p>
@@ -208,6 +235,29 @@ export function TrackerDetailPanel({ row, onSaveRecord, onShowToast, onPendingSo
             Transmit Declination
           </button>
         </div>
+      </div>
+
+      {/* Evidence / Artifacts chip bar */}
+      <div className="evidence-chips" role="group" aria-label="Evidence artifacts">
+        <span className="evidence-chips__label">EVIDENCE / ARTIFACTS</span>
+        {(
+          [
+            { type: "sow" as EvidenceType, label: "SOW PDF" },
+            { type: "changeOrders" as EvidenceType, label: "CHANGE ORDERS" },
+            { type: "invoice" as EvidenceType, label: "INVOICE" },
+            { type: "approvals" as EvidenceType, label: "APPROVALS" },
+          ] as const
+        ).map(({ type, label }) => (
+          <button
+            key={type}
+            className={`evidence-chip${activeEvidence === type ? " evidence-chip--active" : ""}`}
+            onClick={() => toggleEvidence(type)}
+            aria-pressed={activeEvidence === type}
+          >
+            {activeEvidence === type && <span className="evidence-chip__dot" aria-hidden="true">●</span>}
+            {label}
+          </button>
+        ))}
       </div>
 
       {!isEditing && (
