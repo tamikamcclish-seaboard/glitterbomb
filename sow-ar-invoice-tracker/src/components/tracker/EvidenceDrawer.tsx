@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { SOWRecord } from "../../types";
 import type { EvidenceType } from "./types";
+import { ReadinessBanner } from "./ReadinessBanner";
 
 type EvidenceDrawerProps = {
   evidenceType: EvidenceType;
@@ -315,6 +316,10 @@ export function EvidenceDrawer({ evidenceType, record, onClose }: EvidenceDrawer
         {evidenceType === "changeOrders" && <ChangeOrdersContent record={record} />}
         {evidenceType === "invoice" && <InvoiceContent record={record} />}
         {evidenceType === "approvals" && <ApprovalsContent record={record} />}
+      </div>
+
+      <div className="evidence-drawer__footer">
+        <ReadinessBanner record={record} compact />
       </div>
     </aside>
   );

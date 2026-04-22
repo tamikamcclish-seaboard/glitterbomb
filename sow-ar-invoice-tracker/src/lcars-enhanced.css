@@ -827,17 +827,17 @@
     font-style: italic;
   }
 
-  /* ============================================================================
-     RESPONSIVE — Drawer on narrow screens
-     ============================================================================ */
+/* Drawer footer — readiness banner area */
+.evidence-drawer__footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(0, 102, 255, 0.25);
+  background: rgba(0, 102, 255, 0.04);
+  flex-shrink: 0;
+}
 
-  @media (max-width: 768px) {
-    .evidence-drawer {
-      width: 85%;
-      min-width: 0;
-      max-width: none;
-      border-left-width: 2px;
-    }
+/* ============================================================================
+   RESPONSIVE — Drawer on narrow screens
+   ============================================================================ */
 
     .evidence-drawer__field-grid {
       grid-template-columns: 1fr;

@@ -3,6 +3,7 @@ import type { ReviewStatus, SOWRecord, SOWStatus } from "../../types";
 import { formatFlag, formatPaymentRequestStatus, formatReviewStatus, formatSowStatus } from "../../lib/lcarsCopy";
 import type { EvidenceType, TrackerRow } from "./types";
 import { EvidenceDrawer } from "./EvidenceDrawer";
+import { ReadinessBanner } from "./ReadinessBanner";
 
 type TrackerDetailPanelProps = {
   row: TrackerRow;
@@ -274,6 +275,13 @@ export function TrackerDetailPanel({ row, onSaveRecord, onShowToast, onPendingSo
               Decline and Draft Transmission
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Command Readiness Assessment */}
+      {!isEditing && (
+        <div style={{ marginBottom: "16px" }}>
+          <ReadinessBanner record={sow} />
         </div>
       )}
 
