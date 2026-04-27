@@ -1,0 +1,405 @@
+{
+  "name": "8373c29eb4b974ed8b2d",
+  "layouts": [
+    {
+      "id": 0,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "width": 1279.7014925373135,
+        "height": 720,
+        "tabOrder": 0
+      }
+    }
+  ],
+  "singleVisual": {
+    "visualType": "p6GanttChartVisual23D4F5A6B7C8D9E0F1A2B3C4D5E6F7A8",
+    "projections": {
+      "data": [
+        {
+          "queryRef": "Project Master.Phase"
+        }
+      ],
+      "finishDate": [
+        {
+          "queryRef": "Min(Project Master.Finish_Date)"
+        }
+      ],
+      "startDate": [
+        {
+          "queryRef": "Min(Project Master.Start_Date)"
+        }
+      ],
+      "baselineFinishDate": [
+        {
+          "queryRef": "Min(Project Master.Baseline_Finish)"
+        }
+      ],
+      "variance": [
+        {
+          "queryRef": "Sum(Project Master.NWD Variance)"
+        }
+      ],
+      "progress": [
+        {
+          "queryRef": "Sum(Project Master.Percent_Complete)"
+        }
+      ]
+    },
+    "prototypeQuery": {
+      "Version": 2,
+      "From": [
+        {
+          "Name": "p",
+          "Entity": "Project Master",
+          "Type": 0
+        }
+      ],
+      "Select": [
+        {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "p"
+              }
+            },
+            "Property": "Phase"
+          },
+          "Name": "Project Master.Phase",
+          "NativeReferenceName": "Phase"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "p"
+                  }
+                },
+                "Property": "Finish_Date"
+              }
+            },
+            "Function": 4
+          },
+          "Name": "Min(Project Master.Finish_Date)",
+          "NativeReferenceName": "Latest Finish_Date1"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "p"
+                  }
+                },
+                "Property": "Start_Date"
+              }
+            },
+            "Function": 3
+          },
+          "Name": "Min(Project Master.Start_Date)",
+          "NativeReferenceName": "Earliest Start_Date"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "p"
+                  }
+                },
+                "Property": "Baseline_Finish"
+              }
+            },
+            "Function": 4
+          },
+          "Name": "Min(Project Master.Baseline_Finish)",
+          "NativeReferenceName": "Latest Baseline_Finish"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "p"
+                  }
+                },
+                "Property": "NWD Variance"
+              }
+            },
+            "Function": 3
+          },
+          "Name": "Sum(Project Master.NWD Variance)",
+          "NativeReferenceName": "Min of NWD Variance"
+        },
+        {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Source": "p"
+                  }
+                },
+                "Property": "Percent_Complete"
+              }
+            },
+            "Function": 3
+          },
+          "Name": "Sum(Project Master.Percent_Complete)",
+          "NativeReferenceName": "Min of Percent_Complete"
+        }
+      ],
+      "OrderBy": [
+        {
+          "Direction": 1,
+          "Expression": {
+            "Aggregation": {
+              "Expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Source": "p"
+                    }
+                  },
+                  "Property": "Start_Date"
+                }
+              },
+              "Function": 3
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "hasDefaultSort": true,
+    "objects": {
+      "formatting": [
+        {
+          "properties": {
+            "showBaselineFinishDate": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "barTextSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "signatureSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "showTaskCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showHeaderTaskCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "columnFontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Calibri'"
+                }
+              }
+            },
+            "taskNameSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "startDateSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "finishDateSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "baselineStartSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "baselineFinishSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "varianceSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "showPlannedProgressColumn": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showProgressColumn": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "professional": [
+        {
+          "properties": {
+            "showSummaryBars": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "colors": [
+        {
+          "properties": {
+            "level0Color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0.4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "baseline": [
+        {
+          "properties": {
+            "baselineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 4,
+                      "Percent": 0.6
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "headerSettings": [
+        {
+          "properties": {
+            "headerText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Projects'"
+                }
+              }
+            },
+            "taskDetailsText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'High Level Summary'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "timeline": [
+        {
+          "properties": {
+            "timelineAutoSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "dataDateLineWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "expandedNodes": {
+              "expr": {
+                "Literal": {
+                  "Value": "'[]'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "vcObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'High Level Project Timeline'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

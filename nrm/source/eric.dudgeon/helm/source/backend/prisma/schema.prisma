@@ -1,0 +1,769 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+// ─────────────────────────────────────────────
+// NOTE: SQL Server does not support Prisma enums.
+// Enum values are enforced at the application layer.
+//
+// RoleEnum:             ADMIN | FINANCE | APPROVER | REQUESTOR | VIEWER
+// InvestmentStatus:     UNSUBMITTED | PENDING | APPROVED | DENIED | REMANDED | CLOSED | INVALIDATED
+// InvestmentCategory:   COMPLIANCE | EQUITY_CONTRIBUTION | EXPANSION | IT | PROFIT_IMPROVEMENT | REPLACEMENT | UNBUDGETED_IDEA
+// ApprovalActionType:   APPROVED | REJECTED | RETURNED | COMMENTED | ESCALATED
+// NotificationEvent:    AR_SUBMITTED | AR_APPROVED | AR_REJECTED | AR_RETURNED | AR_COMMENT | AR_TOLERANCE_BREACH | AR_APPROVAL_REMINDER
+// ScenarioAction:       INCLUDE | EXCLUDE | MODIFY
+// ─────────────────────────────────────────────
+
+// ═══════════════════════════════════════════════
+// ORGANIZATION (3 tables + 2 association)
+// ═══════════════════════════════════════════════
+
+model Segment {
+  id                    Int       @id @default(autoincrement())
+  name                  String    @unique @db.NVarChar(200)
+  code                  String    @unique @db.NVarChar(20)
+  parentId              Int?      @map("parent_id")
+  color                 String?   @db.NVarChar(7)
+  isActive              Boolean   @default(true) @map("is_active")
+  currency              String    @default("USD") @db.NVarChar(5)
+  salesTaxRate          Decimal?  @map("sales_tax_rate") @db.Decimal(6, 4)
+  incomeTaxRate         Decimal?  @map("income_tax_rate") @db.Decimal(6, 4)
+  discountRate          Decimal?  @map("discount_rate") @db.Decimal(6, 4)
+  workingCapitalAp      Int?      @map("working_capital_ap")
+  workingCapitalInventory Int?    @map("working_capital_inventory")
+  workingCapitalAr      Int?      @map("working_capital_ar")
+  replacedAssets        Boolean   @default(false) @map("replaced_assets")
+  benefits              Boolean   @default(true)
+  createdAt             DateTime  @default(now()) @map("created_at")
+
+  // Self-relation
+  parent                Segment?  @relation("SegmentHierarchy", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children              Segment[] @relation("SegmentHierarchy")
+
+  // Relations
+  users                 User[]
+  investments           Investment[]
+  budgets               Budget[]
+  departments           Department[]
+  approvalRoutes        ApprovalRoute[]
+  forecasts             Forecast[]
+  visibleToUsers        UserVisibleSegment[]
+
+  @@map("segments")
+}
+
+model Department {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.NVarChar(150)
+  segmentId Int?      @map("segment_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  segment   Segment?  @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users     User[]
+  investments Investment[]
+
+  @@map("departments")
+}
+
+model Group {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.NVarChar(150)
+  description String?   @db.NVarChar(Max)
+  groupType   String?   @map("group_type") @db.NVarChar(50)
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  members     UserGroup[]
+  approvalSteps ApprovalRouteStep[]
+
+  @@map("groups")
+}
+
+model UserGroup {
+  userId  Int @map("user_id")
+  groupId Int @map("group_id")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  group Group @relation(fields: [groupId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, groupId])
+  @@map("user_groups")
+}
+
+model UserVisibleSegment {
+  userId    Int @map("user_id")
+  segmentId Int @map("segment_id")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  segment Segment @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, segmentId])
+  @@map("user_visible_segments")
+}
+
+// ═══════════════════════════════════════════════
+// USER & AUTH (3 tables)
+// ═══════════════════════════════════════════════
+
+model User {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique @db.NVarChar(255)
+  firstName        String    @map("first_name") @db.NVarChar(100)
+  lastName         String    @map("last_name") @db.NVarChar(100)
+  title            String?   @db.NVarChar(150)
+  role             String    @default("VIEWER") @db.NVarChar(20) // RoleEnum
+  segmentId        Int?      @map("segment_id")
+  departmentId     Int?      @map("department_id")
+  isActive         Boolean   @default(true) @map("is_active")
+  lastLoginAt      DateTime? @map("last_login_at")
+  externalId       Int?      @map("external_id")
+  systemAdmin      Boolean   @default(false) @map("system_admin")
+  investmentAdmin  Boolean   @default(false) @map("investment_admin")
+  portfoliosAccess String    @default("None") @map("portfolios_access") @db.NVarChar(50)
+  budgetsAccess    String    @default("None") @map("budgets_access") @db.NVarChar(50)
+  actualsAccess    String    @default("None") @map("actuals_access") @db.NVarChar(50)
+  reportsAccess    String    @default("None") @map("reports_access") @db.NVarChar(50)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime? @updatedAt @map("updated_at")
+
+  // Relations
+  segment          Segment?    @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department       Department? @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  groups           UserGroup[]
+  visibleSegments  UserVisibleSegment[]
+  authorityLinks   UserAuthority[]
+  permissionEntries UserPermission[]
+  savedViews       UserView[]
+
+  // Investment back-relations (disambiguated)
+  investmentsAsRequestor  Investment[] @relation("InvestmentRequestor")
+  investmentsAsSponsor    Investment[] @relation("InvestmentSponsor")
+  investmentsAsCreator    Investment[] @relation("InvestmentCreatedBy")
+  investmentsAsModifier   Investment[] @relation("InvestmentLastModifiedBy")
+
+  approvalActions         ApprovalAction[]
+  comments                InvestmentComment[]
+  uploadedAttachments     InvestmentAttachment[]
+  checkedChecklistItems   InvestmentChecklistItem[]
+  stepApprovals           StepApproval[]
+  approvalSteps           ApprovalRouteStep[]
+  auditLogs               AuditLog[]
+  notificationPreferences NotificationPreference[]
+  notificationsReceived   NotificationLog[]
+  createdForecasts        Forecast[]
+  savedReports            SavedReport[]
+  createdScenarios        Scenario[]
+
+  @@map("users")
+}
+
+model UserAuthority {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  authorityName String   @map("authority_name") @db.NVarChar(200)
+  authorityOrg  String?  @map("authority_org") @db.NVarChar(200)
+  slotNumber    Int      @map("slot_number")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("user_authorities")
+}
+
+model UserPermission {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  permission String   @db.NVarChar(100)
+  slotNumber Int      @map("slot_number")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("user_permissions")
+}
+
+// ═══════════════════════════════════════════════
+// INVESTMENT (5 tables)
+// ═══════════════════════════════════════════════
+
+model Investment {
+  id                    Int       @id @default(autoincrement())
+  arNumber              String    @unique @map("ar_number") @db.NVarChar(20)
+  investmentCode        String?   @unique @map("investment_code") @db.NVarChar(20)
+  title                 String    @db.NVarChar(300)
+  description           String?   @db.NVarChar(Max)
+  segmentId             Int       @map("segment_id")
+  departmentId          Int?      @map("department_id")
+  requestorId           Int       @map("requestor_id")
+  sponsorId             Int?      @map("sponsor_id")
+  createdById           Int?      @map("created_by_id")
+  lastModifiedById      Int?      @map("last_modified_by_id")
+  category              String    @db.NVarChar(30) // InvestmentCategory
+  status                String    @default("UNSUBMITTED") @db.NVarChar(20) // InvestmentStatus
+  priority              String    @default("medium") @db.NVarChar(20)
+  requestedAmount       Decimal   @map("requested_amount") @db.Decimal(15, 2)
+  budgetedAmount        Decimal?  @map("budgeted_amount") @db.Decimal(15, 2)
+  approvedAmount        Decimal?  @map("approved_amount") @db.Decimal(15, 2)
+  spentAmount           Decimal   @default(0) @map("spent_amount") @db.Decimal(15, 2)
+  forecastAmount        Decimal?  @map("forecast_amount") @db.Decimal(15, 2)
+  estimatedRoi          Decimal?  @map("estimated_roi") @db.Decimal(8, 2)
+  paybackPeriodMonths   Int?      @map("payback_period_months")
+  npv                   Decimal?  @db.Decimal(15, 2)
+  irr                   Decimal?  @db.Decimal(8, 2)
+  requestedStartDate    DateTime? @map("requested_start_date") @db.Date
+  requestedEndDate      DateTime? @map("requested_end_date") @db.Date
+  actualStartDate       DateTime? @map("actual_start_date") @db.Date
+  actualEndDate         DateTime? @map("actual_end_date") @db.Date
+  inServiceDate         DateTime? @map("in_service_date") @db.Date
+  closedAt              DateTime? @map("closed_at")
+  plannedDurationMonths Int?      @map("planned_duration_months")
+  actualDurationMonths  Int?      @map("actual_duration_months")
+  avgDaysToApprove      Int?      @map("avg_days_to_approve")
+  daysToFirstApproval   Int?      @map("days_to_first_approval")
+  budgetId              Int?      @map("budget_id")
+  fiscalYear            Int       @map("fiscal_year")
+  accountId             Int?      @map("account_id")
+  investmentSizeId      Int?      @map("investment_size_id")
+  rationaleId           Int?      @map("rationale_id")
+  approvalRouteId       Int?      @map("approval_route_id")
+  currentStep           Int       @default(0) @map("current_step")
+  maxRequiredStep       Int       @default(1) @map("max_required_step")
+  submittedAt           DateTime? @map("submitted_at")
+  approvedAt            DateTime? @map("approved_at")
+  lastForecastedAt      DateTime? @map("last_forecasted_at")
+  isFlagged             Boolean   @default(false) @map("is_flagged")
+  budgetStatus          String?   @map("budget_status") @db.NVarChar(30)
+  forceApproved         Boolean   @default(false) @map("force_approved")
+  paymentStatus         String?   @map("payment_status") @db.NVarChar(30)
+  vendor                String?   @db.NVarChar(200)
+  departmentalReview    String?   @map("departmental_review") @db.NVarChar(50)
+  corporateReview       String?   @map("corporate_review") @db.NVarChar(50)
+  dailysDepartment      String?   @map("dailys_department") @db.NVarChar(100)
+  tccbDepartment        String?   @map("tccb_department") @db.NVarChar(100)
+  foodsEnergyLocation   String?   @map("foods_energy_location") @db.NVarChar(100)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime? @updatedAt @map("updated_at")
+
+  // Relations (disambiguated User FKs)
+  segment               Segment           @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department            Department?       @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requestor             User              @relation("InvestmentRequestor", fields: [requestorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sponsor               User?             @relation("InvestmentSponsor", fields: [sponsorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdBy             User?             @relation("InvestmentCreatedBy", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lastModifiedBy        User?             @relation("InvestmentLastModifiedBy", fields: [lastModifiedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  budget                Budget?           @relation(fields: [budgetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  account               GeneralAccount?   @relation(fields: [accountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  investmentSize        InvestmentSize?   @relation(fields: [investmentSizeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rationale             InvestmentRationale? @relation(fields: [rationaleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approvalRoute         ApprovalRoute?    @relation(fields: [approvalRouteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // Child collections
+  approvalActions       ApprovalAction[]
+  comments              InvestmentComment[]
+  forecastEntries       ForecastEntry[]
+  costLines             InvestmentCostLine[]
+  attachments           InvestmentAttachment[]
+  checklistItems        InvestmentChecklistItem[]
+  customFieldValues     CustomFieldValue[]
+  stepApprovals         StepApproval[]
+  notificationLogs      NotificationLog[]
+  scenarioItems         ScenarioItem[]
+
+  @@map("investments")
+}
+
+model InvestmentComment {
+  id           Int      @id @default(autoincrement())
+  investmentId Int      @map("investment_id")
+  userId       Int      @map("user_id")
+  body         String   @db.NVarChar(Max)
+  isSystem     Boolean  @default(false) @map("is_system")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user       User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("investment_comments")
+}
+
+model InvestmentCostLine {
+  id             Int       @id @default(autoincrement())
+  investmentId   Int       @map("investment_id")
+  costCategoryId Int?      @map("cost_category_id")
+  description    String?   @db.NVarChar(300)
+  budgetedAmount Decimal   @default(0) @map("budgeted_amount") @db.Decimal(15, 2)
+  approvedAmount Decimal?  @map("approved_amount") @db.Decimal(15, 2)
+  actualAmount   Decimal   @default(0) @map("actual_amount") @db.Decimal(15, 2)
+  forecastAmount Decimal?  @map("forecast_amount") @db.Decimal(15, 2)
+  vendor         String?   @db.NVarChar(200)
+  accountCode    String?   @map("account_code") @db.NVarChar(50)
+  notes          String?   @db.NVarChar(Max)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime? @updatedAt @map("updated_at")
+
+  investment   Investment    @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  costCategory CostCategory? @relation(fields: [costCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("investment_cost_lines")
+}
+
+model InvestmentAttachment {
+  id               Int      @id @default(autoincrement())
+  investmentId     Int      @map("investment_id")
+  attachmentTypeId Int?     @map("attachment_type_id")
+  filename         String   @db.NVarChar(255)
+  originalFilename String   @map("original_filename") @db.NVarChar(255)
+  fileSize         Int      @map("file_size")
+  contentType      String?  @map("content_type") @db.NVarChar(100)
+  uploadedById     Int      @map("uploaded_by_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  investment     Investment      @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attachmentType AttachmentType? @relation(fields: [attachmentTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploadedBy     User            @relation(fields: [uploadedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("investment_attachments")
+}
+
+model InvestmentChecklistItem {
+  id           Int       @id @default(autoincrement())
+  investmentId Int       @map("investment_id")
+  label        String    @db.NVarChar(200)
+  isChecked    Boolean   @default(false) @map("is_checked")
+  checkedById  Int?      @map("checked_by_id")
+  checkedAt    DateTime? @map("checked_at")
+  sortOrder    Int       @default(0) @map("sort_order")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  checkedBy  User?      @relation(fields: [checkedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("investment_checklist_items")
+}
+
+// ═══════════════════════════════════════════════
+// BUDGET (2 tables)
+// ═══════════════════════════════════════════════
+
+model Budget {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.NVarChar(200)
+  segmentId       Int       @map("segment_id")
+  fiscalYear      Int       @map("fiscal_year")
+  totalAmount     Decimal   @map("total_amount") @db.Decimal(15, 2)
+  allocatedAmount Decimal   @default(0) @map("allocated_amount") @db.Decimal(15, 2)
+  spentAmount     Decimal   @default(0) @map("spent_amount") @db.Decimal(15, 2)
+  status          String    @default("draft") @db.NVarChar(20)
+  notes           String?   @db.NVarChar(Max)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime? @updatedAt @map("updated_at")
+
+  segment     Segment          @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lineItems   BudgetLineItem[]
+  investments Investment[]
+
+  @@unique([segmentId, fiscalYear], name: "uq_budget_segment_year")
+  @@map("budgets")
+}
+
+model BudgetLineItem {
+  id          Int      @id @default(autoincrement())
+  budgetId    Int      @map("budget_id")
+  category    String   @db.NVarChar(100)
+  description String?  @db.NVarChar(300)
+  amount      Decimal  @db.Decimal(15, 2)
+  spent       Decimal  @default(0) @db.Decimal(15, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  budget Budget @relation(fields: [budgetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("budget_line_items")
+}
+
+// ═══════════════════════════════════════════════
+// FORECAST (2 tables)
+// ═══════════════════════════════════════════════
+
+model Forecast {
+  id                 Int       @id @default(autoincrement())
+  name               String    @db.NVarChar(200)
+  segmentId          Int       @map("segment_id")
+  fiscalYear         Int       @map("fiscal_year")
+  version            Int       @default(1)
+  isActive           Boolean   @default(true) @map("is_active")
+  lockedThroughMonth Int       @default(0) @map("locked_through_month")
+  createdById        Int?      @map("created_by_id")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime? @updatedAt @map("updated_at")
+
+  segment   Segment        @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdBy User?          @relation(fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  entries   ForecastEntry[]
+
+  @@map("forecasts")
+}
+
+model ForecastEntry {
+  id             Int       @id @default(autoincrement())
+  forecastId     Int       @map("forecast_id")
+  investmentId   Int?      @map("investment_id")
+  month          Int
+  year           Int
+  forecastAmount Decimal   @default(0) @map("forecast_amount") @db.Decimal(15, 2)
+  actualAmount   Decimal?  @map("actual_amount") @db.Decimal(15, 2)
+  notes          String?   @db.NVarChar(500)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime? @updatedAt @map("updated_at")
+
+  forecast   Forecast    @relation(fields: [forecastId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  investment Investment? @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([forecastId, investmentId, month, year], name: "uq_forecast_entry")
+  @@map("forecast_entries")
+}
+
+// ═══════════════════════════════════════════════
+// APPROVAL (4 tables)
+// ═══════════════════════════════════════════════
+
+model ApprovalRoute {
+  id                  Int       @id @default(autoincrement())
+  name                String    @db.NVarChar(200)
+  description         String?   @db.NVarChar(Max)
+  segmentId           Int?      @map("segment_id")
+  investmentSizeId    Int?      @map("investment_size_id")
+  changeTolerancePct  Decimal   @default(10) @map("change_tolerance_pct") @db.Decimal(5, 2)
+  isActive            Boolean   @default(true) @map("is_active")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  segment        Segment?            @relation(fields: [segmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  investmentSize InvestmentSize?     @relation(fields: [investmentSizeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  steps          ApprovalRouteStep[]
+  thresholds     ApprovalThreshold[]
+  investments    Investment[]
+
+  @@map("approval_routes")
+}
+
+model ApprovalRouteStep {
+  id                  Int      @id @default(autoincrement())
+  routeId             Int      @map("route_id")
+  stepOrder           Int      @map("step_order")
+  stepName            String   @map("step_name") @db.NVarChar(150)
+  approverId          Int?     @map("approver_id")
+  approverRole        String?  @map("approver_role") @db.NVarChar(20) // RoleEnum
+  groupId             Int?     @map("group_id")
+  approvalMode        String   @default("any") @map("approval_mode") @db.NVarChar(20)
+  isRequired          Boolean  @default(true) @map("is_required")
+  approverDescription String?  @map("approver_description") @db.NVarChar(200)
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  route    ApprovalRoute @relation(fields: [routeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approver User?         @relation(fields: [approverId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  group    Group?        @relation(fields: [groupId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("approval_route_steps")
+}
+
+model ApprovalThreshold {
+  id           Int      @id @default(autoincrement())
+  routeId      Int      @map("route_id")
+  minAmount    Decimal  @map("min_amount") @db.Decimal(15, 2)
+  maxAmount    Decimal? @map("max_amount") @db.Decimal(15, 2)
+  requiredStep Int      @map("required_step")
+  description  String?  @db.NVarChar(300)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  route ApprovalRoute @relation(fields: [routeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("approval_thresholds")
+}
+
+model ApprovalAction {
+  id           Int      @id @default(autoincrement())
+  investmentId Int      @map("investment_id")
+  stepOrder    Int      @map("step_order")
+  actorId      Int      @map("actor_id")
+  action       String   @db.NVarChar(20) // ApprovalActionType
+  comment      String?  @db.NVarChar(Max)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actor      User       @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("approval_actions")
+}
+
+// ═══════════════════════════════════════════════
+// STEP APPROVAL
+// ═══════════════════════════════════════════════
+
+model StepApproval {
+  id           Int       @id @default(autoincrement())
+  investmentId Int       @map("investment_id")
+  stepOrder    Int       @map("step_order")
+  userId       Int       @map("user_id")
+  approved     Boolean   @default(false)
+  comment      String?   @db.NVarChar(Max)
+  actedAt      DateTime? @map("acted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user       User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([investmentId, stepOrder, userId], name: "uq_step_approval")
+  @@map("step_approvals")
+}
+
+// ═══════════════════════════════════════════════
+// AUDIT & NOTIFICATION (3 tables)
+// ═══════════════════════════════════════════════
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?     @map("user_id")
+  action     String   @db.NVarChar(50)
+  entityType String   @map("entity_type") @db.NVarChar(50)
+  entityId   Int?     @map("entity_id")
+  oldValues  String?  @map("old_values") @db.NVarChar(Max)
+  newValues  String?  @map("new_values") @db.NVarChar(Max)
+  ipAddress  String?  @map("ip_address") @db.NVarChar(45)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+model NotificationPreference {
+  id        Int     @id @default(autoincrement())
+  userId    Int     @map("user_id")
+  eventType String  @map("event_type") @db.NVarChar(30) // NotificationEvent
+  enabled   Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([userId, eventType], name: "uq_notif_pref")
+  @@map("notification_preferences")
+}
+
+model NotificationLog {
+  id             Int      @id @default(autoincrement())
+  recipientId    Int      @map("recipient_id")
+  recipientEmail String   @map("recipient_email") @db.NVarChar(255)
+  eventType      String   @map("event_type") @db.NVarChar(30) // NotificationEvent
+  subject        String   @db.NVarChar(500)
+  investmentId   Int?     @map("investment_id")
+  status         String   @default("sent") @db.NVarChar(20)
+  errorMessage   String?  @map("error_message") @db.NVarChar(Max)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  recipient  User        @relation(fields: [recipientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  investment Investment? @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("notification_log")
+}
+
+// ═══════════════════════════════════════════════
+// LOOKUP / REFERENCE (7 tables)
+// ═══════════════════════════════════════════════
+
+model GeneralAccount {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.NVarChar(200)
+  code        String?  @unique @db.NVarChar(20)
+  accountType String   @default("Asset") @map("account_type") @db.NVarChar(20)
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  investments Investment[]
+
+  @@map("general_accounts")
+}
+
+model InvestmentSize {
+  id        Int      @id @default(autoincrement())
+  label     String   @unique @db.NVarChar(100)
+  minAmount Decimal  @map("min_amount") @db.Decimal(15, 2)
+  maxAmount Decimal? @map("max_amount") @db.Decimal(15, 2)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  investments    Investment[]
+  approvalRoutes ApprovalRoute[]
+
+  @@map("investment_sizes")
+}
+
+model InvestmentRationale {
+  id        Int      @id @default(autoincrement())
+  text      String   @db.NVarChar(Max)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  investments Investment[]
+
+  @@map("investment_rationales")
+}
+
+model AttachmentType {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.NVarChar(150)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  attachments InvestmentAttachment[]
+
+  @@map("attachment_types")
+}
+
+model CostCategory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.NVarChar(150)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  costLines InvestmentCostLine[]
+
+  @@map("cost_categories")
+}
+
+model CustomFieldSection {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.NVarChar(200)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  fields CustomInvestmentField[]
+
+  @@map("custom_field_sections")
+}
+
+model CustomInvestmentField {
+  id                  Int      @id @default(autoincrement())
+  sectionId           Int      @map("section_id")
+  fieldName           String   @map("field_name") @db.NVarChar(200)
+  sequence            Int      @default(0)
+  description         String?  @db.NVarChar(Max)
+  isRequired          Boolean  @default(false) @map("is_required")
+  requiredForApproval Boolean  @default(false) @map("required_for_approval")
+  allowMultiple       Boolean  @default(false) @map("allow_multiple")
+  useAsFilter         Boolean  @default(false) @map("use_as_filter")
+  showInEmails        Boolean  @default(false) @map("show_in_emails")
+  fieldType           String   @default("text") @map("field_type") @db.NVarChar(50)
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  section CustomFieldSection @relation(fields: [sectionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  values  CustomFieldValue[]
+
+  @@map("custom_investment_fields")
+}
+
+model CustomFieldValue {
+  id           Int       @id @default(autoincrement())
+  investmentId Int       @map("investment_id")
+  fieldId      Int       @map("field_id")
+  value        String?   @db.NVarChar(Max)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime? @updatedAt @map("updated_at")
+
+  investment Investment          @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  field      CustomInvestmentField @relation(fields: [fieldId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("custom_field_values")
+}
+
+// ═══════════════════════════════════════════════
+// REPORT & SCENARIO (3 tables)
+// ═══════════════════════════════════════════════
+
+model SavedReport {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.NVarChar(200)
+  description String?   @db.NVarChar(Max)
+  createdById Int       @map("created_by_id")
+  entityType  String    @default("investments") @map("entity_type") @db.NVarChar(50)
+  columnsJson String?   @map("columns_json") @db.NVarChar(Max)
+  filtersJson String?   @map("filters_json") @db.NVarChar(Max)
+  sortBy      String?   @map("sort_by") @db.NVarChar(50)
+  sortDir     String    @default("desc") @map("sort_dir") @db.NVarChar(4)
+  isShared    Boolean   @default(false) @map("is_shared")
+  isSystem    Boolean   @default(false) @map("is_system")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("saved_reports")
+}
+
+model Scenario {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.NVarChar(200)
+  description String?   @db.NVarChar(Max)
+  fiscalYear  Int       @map("fiscal_year")
+  createdById Int       @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+
+  createdBy User           @relation(fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items     ScenarioItem[]
+
+  @@map("scenarios")
+}
+
+model ScenarioItem {
+  id             Int      @id @default(autoincrement())
+  scenarioId     Int      @map("scenario_id")
+  investmentId   Int      @map("investment_id")
+  action         String   @default("INCLUDE") @db.NVarChar(10) // ScenarioAction
+  modifiedAmount Decimal? @map("modified_amount") @db.Decimal(15, 2)
+  notes          String?  @db.NVarChar(300)
+
+  scenario   Scenario   @relation(fields: [scenarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("scenario_items")
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+
+model ReminderSettings {
+  id                     Int       @id @default(autoincrement())
+  remindersEnabled       Boolean   @default(false) @map("reminders_enabled")
+  notifyOnNewApproval    Boolean   @default(true) @map("notify_on_new_approval")
+  overdueReminderEnabled Boolean   @default(true) @map("overdue_reminder_enabled")
+  overdueDays            Int       @default(14) @map("overdue_days")
+  reminderFrequencyDays  Int       @default(3) @map("reminder_frequency_days")
+  updatedAt              DateTime? @updatedAt @map("updated_at")
+
+  @@map("reminder_settings")
+}
+
+// ═══════════════════════════════════════════════
+// USER PREFERENCES
+// ═══════════════════════════════════════════════
+
+model UserView {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  name        String   @db.NVarChar(100)
+  filtersJson String?  @map("filters_json") @db.NVarChar(Max)
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("user_views")
+}

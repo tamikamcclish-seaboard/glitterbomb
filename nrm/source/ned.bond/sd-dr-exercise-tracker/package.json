@@ -1,0 +1,50 @@
+{
+  "name": "sd-dr-exercise-tracker",
+  "version": "1.0.0",
+  "description": "Solutions Delivery DR exercise planning and tracking app",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run import-data && concurrently \"tsx --watch server/index.ts\" \"vite\" --names api,vite --prefix-colors blue,green",
+    "dev:client": "vite",
+    "dev:server": "tsx --watch server/index.ts",
+    "build": "npm run import-data && vite build",
+    "start": "NODE_ENV=production node --import tsx server/index.ts",
+    "preview": "vite preview",
+    "import-data": "node scripts/generate-vpg-data.mjs",
+    "test": "npm run import-data && vitest run",
+    "test:watch": "npm run import-data && vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.0.0",
+    "@mui/material": "^9.0.0",
+    "better-sqlite3": "^12.9.0",
+    "date-fns": "^4.1.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "nodemailer": "^8.0.5",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.6",
+    "@types/nodemailer": "^8.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
+    "jsdom": "^29.0.2",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  }
+}

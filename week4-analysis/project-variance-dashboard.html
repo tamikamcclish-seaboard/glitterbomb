@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Variance Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --panel: #fffdf8;
+      --ink: #1b2328;
+      --muted: #5f6b73;
+      --actual: #156f56;
+      --htc: #d48b29;
+      --positive: #2d7a2d;
+      --negative: #c0463c;
+      --line: #1d5c99;
+      --grid: #ddd4c8;
+      --border: #d8cfc2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(180deg, #f9f4e8 0%, var(--bg) 100%); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+    main { max-width: 1320px; margin: 0 auto; padding: 32px 24px 48px; }
+    .hero, .panel { background: rgba(255, 253, 248, 0.95); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 14px 34px rgba(79, 60, 28, 0.08); }
+    .hero { padding: 28px; margin-bottom: 20px; }
+    .panel { padding: 22px; margin-top: 20px; }
+    h1, h2 { margin: 0 0 12px; line-height: 1.1; }
+    p { color: var(--muted); max-width: 940px; }
+    .controls { display: grid; grid-template-columns: minmax(260px, 1.2fr) minmax(280px, 2fr); gap: 14px; margin-top: 20px; align-items: end; }
+    label { display: block; font-family: Arial, sans-serif; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    select, input { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font: inherit; background: #fff; color: var(--ink); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .card-label { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .card-value { font-size: 1.8rem; font-weight: 700; }
+    .card-note { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.84rem; margin-top: 6px; }
+    .legend { display: flex; gap: 18px; margin-top: 10px; font-family: Arial, sans-serif; color: var(--muted); font-size: 0.92rem; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; }
+    .chart-wrap { overflow-x: auto; }
+    svg { width: 100%; height: auto; display: block; }
+    .axis { stroke: #847766; stroke-width: 1.5; }
+    .grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 4 5; }
+    .actual { fill: var(--actual); stroke: var(--actual); }
+    .htc { fill: var(--htc); stroke: var(--htc); }
+    .variance-positive { fill: var(--positive); }
+    .variance-negative { fill: var(--negative); }
+    .point { fill: var(--line); }
+    .line { stroke: var(--line); stroke-width: 3; fill: none; }
+    .tick, .value, .label, .note { font-family: Arial, sans-serif; fill: var(--ink); }
+    .tick, .value { font-size: 12px; }
+    .label { font-size: 11px; text-anchor: middle; }
+    table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; margin-top: 10px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .status { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+    @media (max-width: 800px) { .controls { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>Project Variance by Week</h1>
+      <p>Select a project to see its actual hours, HTC estimate, and weekly variance across the four-week reporting window. The variance bars show whether actual work landed above or below the estimate each week.</p>
+      <div class="controls">
+        <div>
+          <label for="project-search">Filter project list</label>
+          <input id="project-search" type="text" placeholder="Type part of a project name">
+        </div>
+        <div>
+          <label for="project-select">Choose a project</label>
+          <select id="project-select"></select>
+        </div>
+      </div>
+      <div class="cards" id="summary-cards"></div>
+      <div class="status" id="status-note"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Actual vs HTC</h2>
+      <p>The grouped bars show actual hours against HTC hours for the selected project in each week.</p>
+      <div class="chart-wrap" id="bars-chart"></div>
+      <div class="legend">
+        <span><span class="swatch" style="background: var(--actual);"></span>Actual</span>
+        <span><span class="swatch" style="background: var(--htc);"></span>HTC</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Variance</h2>
+      <p>Positive variance means actual hours exceeded estimate. Negative variance means the estimate was higher than the logged time.</p>
+      <div class="chart-wrap" id="variance-chart"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Detail</h2>
+      <p>The table below gives the exact weekly values behind the charts.</p>
+      <div id="detail-table"></div>
+    </section>
+  </main>
+
+  <script>
+    const projects = [{"project": "Foods IT Non-Project Time", "weeks": [{"label": "March 16-22, 2026", "actual": 1556.5, "htc": 0.0, "variance": 1556.5, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 1440.25, "htc": 0.0, "variance": 1440.25, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 1397.75, "htc": 0.0, "variance": 1397.75, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 1320.75, "htc": 0.0, "variance": 1320.75, "accuracy": 0.0}], "actualTotal": 5715.25, "htcTotal": 0.0, "varianceTotal": 5715.25, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 5715.25}, {"project": "TSN 910 - Network Improvements for Guymon Plant", "weeks": [{"label": "March 16-22, 2026", "actual": 2.0, "htc": 186.35, "variance": -184.35, "accuracy": 1.07}, {"label": "March 23-29, 2026", "actual": 2.0, "htc": 529.48, "variance": -527.48, "accuracy": 0.38}, {"label": "March 30-April 5, 2026", "actual": 2.0, "htc": 0.0, "variance": 2.0, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 6.0, "htcTotal": 715.82, "varianceTotal": -709.82, "accuracy": 0.84, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 709.82}, {"project": "1445 - IREC Cash Receivable Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 15.5, "htc": 110.28, "variance": -94.78, "accuracy": 14.05}, {"label": "March 23-29, 2026", "actual": 26.25, "htc": 219.41, "variance": -193.16, "accuracy": 11.96}, {"label": "March 30-April 5, 2026", "actual": 35.75, "htc": 219.41, "variance": -183.66, "accuracy": 16.29}, {"label": "April 6-12, 2026", "actual": 26.5, "htc": 219.41, "variance": -192.91, "accuracy": 12.08}], "actualTotal": 104.0, "htcTotal": 768.52, "varianceTotal": -664.52, "accuracy": 13.53, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 664.52}, {"project": "Architecture & Security Initiatives", "weeks": [{"label": "March 16-22, 2026", "actual": 100.5, "htc": 0.0, "variance": 100.5, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 135.5, "htc": 0.0, "variance": 135.5, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 154.0, "htc": 0.0, "variance": 154.0, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 159.25, "htc": 0.0, "variance": 159.25, "accuracy": 0.0}], "actualTotal": 549.25, "htcTotal": 0.0, "varianceTotal": 549.25, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 549.25}, {"project": "SDN 1429 - JDE Upgrade", "weeks": [{"label": "March 16-22, 2026", "actual": 29.0, "htc": 49.24, "variance": -20.24, "accuracy": 58.9}, {"label": "March 23-29, 2026", "actual": 46.0, "htc": 107.47, "variance": -61.47, "accuracy": 42.8}, {"label": "March 30-April 5, 2026", "actual": 14.0, "htc": 189.13, "variance": -175.13, "accuracy": 7.4}, {"label": "April 6-12, 2026", "actual": 31.5, "htc": 189.13, "variance": -157.63, "accuracy": 16.65}], "actualTotal": 120.5, "htcTotal": 534.97, "varianceTotal": -414.47, "accuracy": 22.52, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 414.47}, {"project": "1379 - Price List Upload", "weeks": [{"label": "March 16-22, 2026", "actual": 63.5, "htc": 49.13, "variance": 14.37, "accuracy": 77.38}, {"label": "March 23-29, 2026", "actual": 52.0, "htc": 278.11, "variance": -226.11, "accuracy": 18.7}, {"label": "March 30-April 5, 2026", "actual": 100.75, "htc": 229.17, "variance": -128.42, "accuracy": 43.96}, {"label": "April 6-12, 2026", "actual": 68.5, "htc": 131.85, "variance": -63.35, "accuracy": 51.95}], "actualTotal": 284.75, "htcTotal": 688.27, "varianceTotal": -403.52, "accuracy": 41.37, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 403.52}, {"project": "1460- Damco Modernization Project 2026", "weeks": [{"label": "March 16-22, 2026", "actual": 118.75, "htc": 0.62, "variance": 118.12, "accuracy": 0.53}, {"label": "March 23-29, 2026", "actual": 96.25, "htc": 33.12, "variance": 63.12, "accuracy": 34.42}, {"label": "March 30-April 5, 2026", "actual": 106.5, "htc": 13.25, "variance": 93.25, "accuracy": 12.44}, {"label": "April 6-12, 2026", "actual": 55.0, "htc": 0.0, "variance": 55.0, "accuracy": 0.0}], "actualTotal": 376.5, "htcTotal": 47.0, "varianceTotal": 329.5, "accuracy": 12.48, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 329.5}, {"project": "SDD 1272 - Enterprise Data Platform Enablement and Governance", "weeks": [{"label": "March 16-22, 2026", "actual": 8.0, "htc": 68.87, "variance": -60.87, "accuracy": 11.62}, {"label": "March 23-29, 2026", "actual": 74.0, "htc": 124.75, "variance": -50.75, "accuracy": 59.32}, {"label": "March 30-April 5, 2026", "actual": 34.0, "htc": 124.75, "variance": -90.75, "accuracy": 27.25}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 124.75, "variance": -124.75, "accuracy": 0.0}], "actualTotal": 116.0, "htcTotal": 443.13, "varianceTotal": -327.13, "accuracy": 26.18, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 327.13}, {"project": "1432 - Citibank Migration Phase 3", "weeks": [{"label": "March 16-22, 2026", "actual": 6.0, "htc": 47.35, "variance": -41.35, "accuracy": 12.67}, {"label": "March 23-29, 2026", "actual": 17.0, "htc": 98.17, "variance": -81.17, "accuracy": 17.32}, {"label": "March 30-April 5, 2026", "actual": 3.0, "htc": 98.17, "variance": -95.17, "accuracy": 3.06}, {"label": "April 6-12, 2026", "actual": 21.0, "htc": 98.17, "variance": -77.17, "accuracy": 21.39}], "actualTotal": 47.0, "htcTotal": 341.86, "varianceTotal": -294.86, "accuracy": 13.75, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 294.86}, {"project": "SDN 1405 - EDI - B2B EDI Incremental Additional Trade Partners - Fresh & Daily's", "weeks": [{"label": "March 16-22, 2026", "actual": 0.75, "htc": 43.45, "variance": -42.7, "accuracy": 1.73}, {"label": "March 23-29, 2026", "actual": 5.5, "htc": 82.83, "variance": -77.33, "accuracy": 6.64}, {"label": "March 30-April 5, 2026", "actual": 7.25, "htc": 82.35, "variance": -75.1, "accuracy": 8.8}, {"label": "April 6-12, 2026", "actual": 9.0, "htc": 82.26, "variance": -73.26, "accuracy": 10.94}], "actualTotal": 22.5, "htcTotal": 290.89, "varianceTotal": -268.39, "accuracy": 7.73, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 268.39}, {"project": "SDD 1402 - Documenting Fresh Test Order Entry Process for EDI", "weeks": [{"label": "March 16-22, 2026", "actual": 7.0, "htc": 26.81, "variance": -19.81, "accuracy": 26.11}, {"label": "March 23-29, 2026", "actual": 11.0, "htc": 82.91, "variance": -71.91, "accuracy": 13.27}, {"label": "March 30-April 5, 2026", "actual": 13.0, "htc": 66.11, "variance": -53.11, "accuracy": 19.66}, {"label": "April 6-12, 2026", "actual": 7.0, "htc": 66.11, "variance": -59.11, "accuracy": 10.59}], "actualTotal": 38.0, "htcTotal": 241.95, "varianceTotal": -203.95, "accuracy": 15.71, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 203.95}, {"project": "SDD 1407 - Corp - Dedicated Lane BI", "weeks": [{"label": "March 16-22, 2026", "actual": 27.0, "htc": 0.0, "variance": 27.0, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 51.5, "htc": 0.0, "variance": 51.5, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 60.0, "htc": 0.0, "variance": 60.0, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 51.5, "htc": 0.0, "variance": 51.5, "accuracy": 0.0}], "actualTotal": 190.0, "htcTotal": 0.0, "varianceTotal": 190.0, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 190.0}, {"project": "633 - Sales Center Replacement & Enhancements", "weeks": [{"label": "March 16-22, 2026", "actual": 95.25, "htc": 66.92, "variance": 28.33, "accuracy": 70.25}, {"label": "March 23-29, 2026", "actual": 82.5, "htc": 165.47, "variance": -82.97, "accuracy": 49.86}, {"label": "March 30-April 5, 2026", "actual": 72.75, "htc": 125.65, "variance": -52.9, "accuracy": 57.9}, {"label": "April 6-12, 2026", "actual": 73.25, "htc": 145.05, "variance": -71.8, "accuracy": 50.5}], "actualTotal": 323.75, "htcTotal": 503.08, "varianceTotal": -179.33, "accuracy": 64.35, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 179.33}, {"project": "1426 - Daily Balance Automation of VA100D", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 33.75, "variance": -33.75, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 100.62, "variance": -100.62, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 40.25, "variance": -40.25, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 1.0, "htc": 0.0, "variance": 1.0, "accuracy": 0.0}], "actualTotal": 1.0, "htcTotal": 174.62, "varianceTotal": -173.62, "accuracy": 0.57, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 173.62}, {"project": "652 - ASN Hierarchy Breakout", "weeks": [{"label": "March 16-22, 2026", "actual": 17.5, "htc": 4.26, "variance": 13.24, "accuracy": 24.35}, {"label": "March 23-29, 2026", "actual": 10.25, "htc": 68.86, "variance": -58.61, "accuracy": 14.89}, {"label": "March 30-April 5, 2026", "actual": 23.0, "htc": 67.53, "variance": -44.53, "accuracy": 34.06}, {"label": "April 6-12, 2026", "actual": 8.75, "htc": 67.53, "variance": -58.78, "accuracy": 12.96}], "actualTotal": 59.5, "htcTotal": 208.17, "varianceTotal": -148.67, "accuracy": 28.58, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 148.67}, {"project": "1390 - Cognos Cubes to Data Warehouse", "weeks": [{"label": "March 16-22, 2026", "actual": 34.0, "htc": 18.4, "variance": 15.6, "accuracy": 54.13}, {"label": "March 23-29, 2026", "actual": 11.5, "htc": 76.19, "variance": -64.69, "accuracy": 15.09}, {"label": "March 30-April 5, 2026", "actual": 7.0, "htc": 102.95, "variance": -95.95, "accuracy": 6.8}, {"label": "April 6-12, 2026", "actual": 0.5, "htc": 3.62, "variance": -3.12, "accuracy": 13.82}], "actualTotal": 53.0, "htcTotal": 201.15, "varianceTotal": -148.15, "accuracy": 26.35, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 148.15}, {"project": "TSN 1244 - Server & SQL 2016 Upgrades", "weeks": [{"label": "March 16-22, 2026", "actual": 17.0, "htc": 25.91, "variance": -8.91, "accuracy": 65.61}, {"label": "March 23-29, 2026", "actual": 5.5, "htc": 64.88, "variance": -59.38, "accuracy": 8.48}, {"label": "March 30-April 5, 2026", "actual": 9.5, "htc": 71.33, "variance": -61.83, "accuracy": 13.32}, {"label": "April 6-12, 2026", "actual": 19.5, "htc": 32.3, "variance": -12.8, "accuracy": 60.37}], "actualTotal": 51.5, "htcTotal": 194.41, "varianceTotal": -142.91, "accuracy": 26.49, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 142.91}, {"project": "TSD 1397 - Network Stability Phase 3", "weeks": [{"label": "March 16-22, 2026", "actual": 6.0, "htc": 16.34, "variance": -10.34, "accuracy": 36.73}, {"label": "March 23-29, 2026", "actual": 7.0, "htc": 48.83, "variance": -41.83, "accuracy": 14.34}, {"label": "March 30-April 5, 2026", "actual": 15.0, "htc": 40.98, "variance": -25.98, "accuracy": 36.6}, {"label": "April 6-12, 2026", "actual": 8.5, "htc": 55.75, "variance": -47.25, "accuracy": 15.25}], "actualTotal": 36.5, "htcTotal": 161.9, "varianceTotal": -125.4, "accuracy": 22.54, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 125.4}, {"project": "1453 - SBF Absorb LMS APIs", "weeks": [{"label": "March 16-22, 2026", "actual": 38.0, "htc": 30.35, "variance": 7.65, "accuracy": 79.86}, {"label": "March 23-29, 2026", "actual": 31.0, "htc": 110.36, "variance": -79.36, "accuracy": 28.09}, {"label": "March 30-April 5, 2026", "actual": 23.0, "htc": 40.84, "variance": -17.84, "accuracy": 56.32}, {"label": "April 6-12, 2026", "actual": 16.0, "htc": 40.84, "variance": -24.84, "accuracy": 39.18}], "actualTotal": 108.0, "htcTotal": 222.37, "varianceTotal": -114.37, "accuracy": 48.57, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 114.37}, {"project": "1315 - PHIS PH 2", "weeks": [{"label": "March 16-22, 2026", "actual": 71.25, "htc": 93.19, "variance": -21.94, "accuracy": 76.46}, {"label": "March 23-29, 2026", "actual": 63.5, "htc": 96.16, "variance": -32.66, "accuracy": 66.04}, {"label": "March 30-April 5, 2026", "actual": 97.25, "htc": 84.45, "variance": 12.8, "accuracy": 86.83}, {"label": "April 6-12, 2026", "actual": 37.5, "htc": 105.5, "variance": -68.0, "accuracy": 35.54}], "actualTotal": 269.5, "htcTotal": 379.29, "varianceTotal": -109.79, "accuracy": 71.05, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 109.79}, {"project": "1356 - UKG Planning and Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 15.5, "htc": 23.12, "variance": -7.62, "accuracy": 67.04}, {"label": "March 23-29, 2026", "actual": 21.0, "htc": 46.55, "variance": -25.55, "accuracy": 45.11}, {"label": "March 30-April 5, 2026", "actual": 11.0, "htc": 46.55, "variance": -35.55, "accuracy": 23.63}, {"label": "April 6-12, 2026", "actual": 19.5, "htc": 46.55, "variance": -27.05, "accuracy": 41.89}], "actualTotal": 67.0, "htcTotal": 162.76, "varianceTotal": -95.76, "accuracy": 41.16, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 95.76}, {"project": "1454 - Downtime App Data Warehouse", "weeks": [{"label": "March 16-22, 2026", "actual": 9.0, "htc": 23.12, "variance": -14.12, "accuracy": 38.92}, {"label": "March 23-29, 2026", "actual": 29.0, "htc": 53.44, "variance": -24.44, "accuracy": 54.27}, {"label": "March 30-April 5, 2026", "actual": 30.5, "htc": 53.44, "variance": -22.94, "accuracy": 57.08}, {"label": "April 6-12, 2026", "actual": 19.5, "htc": 53.44, "variance": -33.94, "accuracy": 36.49}], "actualTotal": 88.0, "htcTotal": 183.44, "varianceTotal": -95.44, "accuracy": 47.97, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 95.44}, {"project": "TSD 1395 - Move File Servers to SharePoint", "weeks": [{"label": "March 16-22, 2026", "actual": 10.5, "htc": 10.28, "variance": 0.22, "accuracy": 97.91}, {"label": "March 23-29, 2026", "actual": 3.0, "htc": 61.2, "variance": -58.2, "accuracy": 4.9}, {"label": "March 30-April 5, 2026", "actual": 7.0, "htc": 31.27, "variance": -24.27, "accuracy": 22.39}, {"label": "April 6-12, 2026", "actual": 4.0, "htc": 14.87, "variance": -10.87, "accuracy": 26.9}], "actualTotal": 24.5, "htcTotal": 117.62, "varianceTotal": -93.12, "accuracy": 20.83, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 93.12}, {"project": "TSN 1396 - Server and SQL Upgrades", "weeks": [{"label": "March 16-22, 2026", "actual": 7.0, "htc": 25.13, "variance": -18.13, "accuracy": 27.85}, {"label": "March 23-29, 2026", "actual": 12.5, "htc": 33.43, "variance": -20.93, "accuracy": 37.39}, {"label": "March 30-April 5, 2026", "actual": 10.75, "htc": 33.43, "variance": -22.68, "accuracy": 32.15}, {"label": "April 6-12, 2026", "actual": 8.0, "htc": 33.43, "variance": -25.43, "accuracy": 23.93}], "actualTotal": 38.25, "htcTotal": 125.43, "varianceTotal": -87.18, "accuracy": 30.49, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 87.18}, {"project": "619 - Cognos Cubes to Data Warehouse", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 3.86, "variance": -2.86, "accuracy": 25.92}, {"label": "March 23-29, 2026", "actual": 12.0, "htc": 15.06, "variance": -3.06, "accuracy": 79.66}, {"label": "March 30-April 5, 2026", "actual": 3.5, "htc": 36.26, "variance": -32.76, "accuracy": 9.65}, {"label": "April 6-12, 2026", "actual": 0.5, "htc": 47.46, "variance": -46.96, "accuracy": 1.05}], "actualTotal": 17.0, "htcTotal": 102.65, "varianceTotal": -85.65, "accuracy": 16.56, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 85.65}, {"project": "1357 - TMS Replacement - Integration", "weeks": [{"label": "March 16-22, 2026", "actual": 9.75, "htc": 21.3, "variance": -11.55, "accuracy": 45.76}, {"label": "March 23-29, 2026", "actual": 18.0, "htc": 39.89, "variance": -21.89, "accuracy": 45.13}, {"label": "March 30-April 5, 2026", "actual": 23.0, "htc": 39.89, "variance": -16.89, "accuracy": 57.66}, {"label": "April 6-12, 2026", "actual": 10.25, "htc": 39.89, "variance": -29.64, "accuracy": 25.7}], "actualTotal": 61.0, "htcTotal": 140.97, "varianceTotal": -79.97, "accuracy": 43.27, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 79.97}, {"project": "SEC 1311 - 2025 Penetration Test & Remediation", "weeks": [{"label": "March 16-22, 2026", "actual": 10.0, "htc": 16.55, "variance": -6.55, "accuracy": 60.44}, {"label": "March 23-29, 2026", "actual": 9.0, "htc": 29.85, "variance": -20.85, "accuracy": 30.15}, {"label": "March 30-April 5, 2026", "actual": 6.0, "htc": 29.85, "variance": -23.85, "accuracy": 20.1}, {"label": "April 6-12, 2026", "actual": 6.0, "htc": 29.85, "variance": -23.85, "accuracy": 20.1}], "actualTotal": 31.0, "htcTotal": 106.1, "varianceTotal": -75.1, "accuracy": 29.22, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 75.1}, {"project": "1427 - SFTP NTB & Seaboard Network", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 10.18, "variance": -9.18, "accuracy": 9.82}, {"label": "March 23-29, 2026", "actual": 10.0, "htc": 23.05, "variance": -13.05, "accuracy": 43.39}, {"label": "March 30-April 5, 2026", "actual": 1.0, "htc": 23.05, "variance": -22.05, "accuracy": 4.34}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 23.05, "variance": -23.05, "accuracy": 0.0}], "actualTotal": 12.0, "htcTotal": 79.32, "varianceTotal": -67.32, "accuracy": 15.13, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 67.32}, {"project": "568 - Pigs To Pork (P2P)", "weeks": [{"label": "March 16-22, 2026", "actual": 44.0, "htc": 77.16, "variance": -33.16, "accuracy": 57.03}, {"label": "March 23-29, 2026", "actual": 54.0, "htc": 114.05, "variance": -60.05, "accuracy": 47.35}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 37.25, "variance": 2.75, "accuracy": 93.12}, {"label": "April 6-12, 2026", "actual": 34.0, "htc": 0.0, "variance": 34.0, "accuracy": 0.0}], "actualTotal": 172.0, "htcTotal": 228.46, "varianceTotal": -56.46, "accuracy": 75.29, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 56.46}, {"project": "SEC 1417 - AIDR Onboarding & Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 13.0, "htc": 14.76, "variance": -1.76, "accuracy": 88.06}, {"label": "March 23-29, 2026", "actual": 13.0, "htc": 39.32, "variance": -26.32, "accuracy": 33.07}, {"label": "March 30-April 5, 2026", "actual": 17.0, "htc": 24.98, "variance": -7.98, "accuracy": 68.05}, {"label": "April 6-12, 2026", "actual": 5.5, "htc": 24.32, "variance": -18.82, "accuracy": 22.62}], "actualTotal": 48.5, "htcTotal": 103.38, "varianceTotal": -54.88, "accuracy": 46.92, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 54.88}, {"project": "SDN 1456 - Orderful B2B EDI Managed Service Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 41.0, "htc": 42.42, "variance": -1.42, "accuracy": 96.66}, {"label": "March 23-29, 2026", "actual": 76.75, "htc": 103.32, "variance": -26.57, "accuracy": 74.28}, {"label": "March 30-April 5, 2026", "actual": 64.5, "htc": 67.93, "variance": -3.43, "accuracy": 94.96}, {"label": "April 6-12, 2026", "actual": 32.5, "htc": 53.87, "variance": -21.37, "accuracy": 60.33}], "actualTotal": 214.75, "htcTotal": 267.54, "varianceTotal": -52.79, "accuracy": 80.27, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 52.79}, {"project": "1359 - JDE Maintenance Set Up Enhancements", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 6.88, "variance": -5.88, "accuracy": 14.55}, {"label": "March 23-29, 2026", "actual": 1.0, "htc": 16.56, "variance": -15.56, "accuracy": 6.04}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 16.56, "variance": -16.56, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 2.5, "htc": 16.56, "variance": -14.06, "accuracy": 15.09}], "actualTotal": 4.5, "htcTotal": 56.56, "varianceTotal": -52.06, "accuracy": 7.96, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 52.06}, {"project": "SDD 1296 - IBMi DB2 Data Retention", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 22.4, "variance": -22.4, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 14.4, "variance": -14.4, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 11.0, "variance": -11.0, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 2.2, "variance": -2.2, "accuracy": 0.0}], "actualTotal": 0.0, "htcTotal": 50.0, "varianceTotal": -50.0, "accuracy": 0.0, "hasActualOnly": false, "hasHtcOnly": true, "absVariance": 50.0}, {"project": "1463 - SBE AP OCR Automation-Medius (Assessment and Implementation)", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 6.3, "variance": -5.3, "accuracy": 15.88}, {"label": "March 23-29, 2026", "actual": 1.0, "htc": 14.72, "variance": -13.72, "accuracy": 6.79}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 14.72, "variance": -14.72, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 14.72, "variance": -14.72, "accuracy": 0.0}], "actualTotal": 2.0, "htcTotal": 50.45, "varianceTotal": -48.45, "accuracy": 3.96, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 48.45}, {"project": "1462 - Daily's AP OCR Automation-Medius (Assessment and Implementation)", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 6.3, "variance": -5.3, "accuracy": 15.88}, {"label": "March 23-29, 2026", "actual": 0.5, "htc": 14.72, "variance": -14.22, "accuracy": 3.4}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 14.72, "variance": -14.72, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 2.0, "htc": 14.72, "variance": -12.72, "accuracy": 13.59}], "actualTotal": 3.5, "htcTotal": 50.45, "varianceTotal": -46.95, "accuracy": 6.94, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 46.95}, {"project": "1431 - OneStream Implementation - Phase 1", "weeks": [{"label": "March 16-22, 2026", "actual": 24.0, "htc": 13.33, "variance": 10.67, "accuracy": 55.52}, {"label": "March 23-29, 2026", "actual": 8.5, "htc": 26.93, "variance": -18.43, "accuracy": 31.56}, {"label": "March 30-April 5, 2026", "actual": 12.0, "htc": 26.93, "variance": -14.93, "accuracy": 44.56}, {"label": "April 6-12, 2026", "actual": 11.0, "htc": 26.93, "variance": -15.93, "accuracy": 40.85}], "actualTotal": 55.5, "htcTotal": 94.12, "varianceTotal": -38.62, "accuracy": 58.97, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 38.62}, {"project": "SEC 1422 - FEM Onboarding & Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 6.77, "variance": -5.77, "accuracy": 14.77}, {"label": "March 23-29, 2026", "actual": 2.0, "htc": 14.79, "variance": -12.79, "accuracy": 13.53}, {"label": "March 30-April 5, 2026", "actual": 2.0, "htc": 14.79, "variance": -12.79, "accuracy": 13.53}, {"label": "April 6-12, 2026", "actual": 8.0, "htc": 14.79, "variance": -6.79, "accuracy": 54.1}], "actualTotal": 13.0, "htcTotal": 51.13, "varianceTotal": -38.13, "accuracy": 25.42, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 38.13}, {"project": "1384 - MercuryGate Proof of Delivery Archive", "weeks": [{"label": "March 16-22, 2026", "actual": 34.25, "htc": 29.76, "variance": 4.49, "accuracy": 86.9}, {"label": "March 23-29, 2026", "actual": 38.0, "htc": 24.15, "variance": 13.85, "accuracy": 63.56}, {"label": "March 30-April 5, 2026", "actual": 18.0, "htc": 19.32, "variance": -1.32, "accuracy": 93.16}, {"label": "April 6-12, 2026", "actual": 19.75, "htc": 0.0, "variance": 19.75, "accuracy": 0.0}], "actualTotal": 110.0, "htcTotal": 73.24, "varianceTotal": 36.76, "accuracy": 66.58, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 36.76}, {"project": "316 - AP OCR Automation-Medius", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 6.79, "variance": -6.79, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 28.24, "variance": -28.24, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 0.0, "htcTotal": 35.03, "varianceTotal": -35.03, "accuracy": 0.0, "hasActualOnly": false, "hasHtcOnly": true, "absVariance": 35.03}, {"project": "SDD 1403 - DDS to DDL Remediation in Data Warehouse", "weeks": [{"label": "March 16-22, 2026", "actual": 8.5, "htc": 16.67, "variance": -8.17, "accuracy": 51.0}, {"label": "March 23-29, 2026", "actual": 24.0, "htc": 36.08, "variance": -12.08, "accuracy": 66.52}, {"label": "March 30-April 5, 2026", "actual": 24.5, "htc": 36.08, "variance": -11.58, "accuracy": 67.91}, {"label": "April 6-12, 2026", "actual": 33.0, "htc": 36.08, "variance": -3.08, "accuracy": 91.47}], "actualTotal": 90.0, "htcTotal": 124.9, "varianceTotal": -34.9, "accuracy": 72.06, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 34.9}, {"project": "SEC 1310 - IAM Phase 1: Integration HR system and AD", "weeks": [{"label": "March 16-22, 2026", "actual": 44.5, "htc": 34.23, "variance": 10.27, "accuracy": 76.91}, {"label": "March 23-29, 2026", "actual": 51.0, "htc": 37.78, "variance": 13.22, "accuracy": 74.09}, {"label": "March 30-April 5, 2026", "actual": 44.0, "htc": 48.69, "variance": -4.69, "accuracy": 90.36}, {"label": "April 6-12, 2026", "actual": 41.0, "htc": 27.5, "variance": 13.5, "accuracy": 67.07}], "actualTotal": 180.5, "htcTotal": 148.2, "varianceTotal": 32.3, "accuracy": 82.11, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 32.3}, {"project": "1383 - Cold Point to Lineage 3PL EDI Onboarding", "weeks": [{"label": "March 16-22, 2026", "actual": 10.25, "htc": 14.7, "variance": -4.45, "accuracy": 69.72}, {"label": "March 23-29, 2026", "actual": 2.5, "htc": 9.8, "variance": -7.3, "accuracy": 25.5}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 9.8, "variance": -9.8, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 9.8, "variance": -9.8, "accuracy": 0.0}], "actualTotal": 12.75, "htcTotal": 44.12, "varianceTotal": -31.37, "accuracy": 28.9, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 31.37}, {"project": "TSD 1433 Ivanti Requests", "weeks": [{"label": "March 16-22, 2026", "actual": 3.0, "htc": 0.0, "variance": 3.0, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 14.5, "htc": 6.67, "variance": 7.83, "accuracy": 45.98}, {"label": "March 30-April 5, 2026", "actual": 11.0, "htc": 3.12, "variance": 7.88, "accuracy": 28.41}, {"label": "April 6-12, 2026", "actual": 15.0, "htc": 3.12, "variance": 11.88, "accuracy": 20.83}], "actualTotal": 43.5, "htcTotal": 12.92, "varianceTotal": 30.58, "accuracy": 29.69, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 30.58}, {"project": "TSN 1398 - Roll out OT segmentation", "weeks": [{"label": "March 16-22, 2026", "actual": 15.0, "htc": 14.47, "variance": 0.53, "accuracy": 96.46}, {"label": "March 23-29, 2026", "actual": 18.0, "htc": 29.32, "variance": -11.32, "accuracy": 61.39}, {"label": "March 30-April 5, 2026", "actual": 21.0, "htc": 29.32, "variance": -8.32, "accuracy": 71.62}, {"label": "April 6-12, 2026", "actual": 22.0, "htc": 29.32, "variance": -7.32, "accuracy": 75.03}], "actualTotal": 76.0, "htcTotal": 102.43, "varianceTotal": -26.43, "accuracy": 74.2, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 26.43}, {"project": "SDD 1408 - Fresh - Dedicated Lane BI (ALPs)", "weeks": [{"label": "March 16-22, 2026", "actual": 5.0, "htc": 0.0, "variance": 5.0, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 16.0, "htc": 0.0, "variance": 16.0, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 4.0, "htc": 0.0, "variance": 4.0, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 25.0, "htcTotal": 0.0, "varianceTotal": 25.0, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 25.0}, {"project": "SEC 1313 - PAM Phase-2 PSM", "weeks": [{"label": "March 16-22, 2026", "actual": 4.0, "htc": 3.97, "variance": 0.03, "accuracy": 99.14}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 9.44, "variance": -9.44, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 4.0, "htc": 9.44, "variance": -5.44, "accuracy": 42.37}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 9.44, "variance": -9.44, "accuracy": 0.0}], "actualTotal": 8.0, "htcTotal": 32.29, "varianceTotal": -24.29, "accuracy": 24.77, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 24.29}, {"project": "SEC 1415 - RFP-Implement DLP solution", "weeks": [{"label": "March 16-22, 2026", "actual": 24.0, "htc": 14.52, "variance": 9.48, "accuracy": 60.51}, {"label": "March 23-29, 2026", "actual": 32.0, "htc": 38.98, "variance": -6.98, "accuracy": 82.09}, {"label": "March 30-April 5, 2026", "actual": 24.0, "htc": 30.92, "variance": -6.92, "accuracy": 77.62}, {"label": "April 6-12, 2026", "actual": 6.0, "htc": 25.54, "variance": -19.54, "accuracy": 23.49}], "actualTotal": 86.0, "htcTotal": 109.97, "varianceTotal": -23.97, "accuracy": 78.21, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 23.97}, {"project": "SDN 1404 - Bi-Annual Solutions Delivery Application DR", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 7.48, "variance": -7.48, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 7.48, "variance": -7.48, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 7.48, "variance": -7.48, "accuracy": 0.0}], "actualTotal": 0.0, "htcTotal": 22.45, "varianceTotal": -22.45, "accuracy": 0.0, "hasActualOnly": false, "hasHtcOnly": true, "absVariance": 22.45}, {"project": "SEC 1412 - Data discovery classification for private data", "weeks": [{"label": "March 16-22, 2026", "actual": 28.0, "htc": 4.15, "variance": 23.85, "accuracy": 14.83}, {"label": "March 23-29, 2026", "actual": 17.0, "htc": 10.63, "variance": 6.37, "accuracy": 62.52}, {"label": "March 30-April 5, 2026", "actual": 6.0, "htc": 10.63, "variance": -4.63, "accuracy": 56.46}, {"label": "April 6-12, 2026", "actual": 7.0, "htc": 10.63, "variance": -3.63, "accuracy": 65.87}], "actualTotal": 58.0, "htcTotal": 36.04, "varianceTotal": 21.96, "accuracy": 62.13, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 21.96}, {"project": "1452 - Dailys Integration of FSQA SharePoint", "weeks": [{"label": "March 16-22, 2026", "actual": 4.0, "htc": 0.0, "variance": 4.0, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 4.0, "htc": 9.17, "variance": -5.17, "accuracy": 43.64}, {"label": "March 30-April 5, 2026", "actual": 2.0, "htc": 13.33, "variance": -11.33, "accuracy": 15.0}, {"label": "April 6-12, 2026", "actual": 8.0, "htc": 13.33, "variance": -5.33, "accuracy": 60.0}], "actualTotal": 18.0, "htcTotal": 35.83, "varianceTotal": -17.83, "accuracy": 50.23, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 17.83}, {"project": "1358 - JDE Procurement Enhancements", "weeks": [{"label": "March 16-22, 2026", "actual": 4.0, "htc": 6.35, "variance": -2.35, "accuracy": 63.03}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 15.08, "variance": -15.08, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.5, "htc": 0.0, "variance": 0.5, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 4.5, "htcTotal": 21.42, "varianceTotal": -16.92, "accuracy": 21.01, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 16.92}, {"project": "1451 - Adding New Banks for Forex Trades", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 1.53, "variance": -1.53, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 3.49, "variance": -3.49, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 3.49, "variance": -3.49, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 3.49, "variance": -3.49, "accuracy": 0.0}], "actualTotal": 0.0, "htcTotal": 12.0, "varianceTotal": -12.0, "accuracy": 0.0, "hasActualOnly": false, "hasHtcOnly": true, "absVariance": 12.0}, {"project": "1329 - Plant DownTime in P2P", "weeks": [{"label": "March 16-22, 2026", "actual": 3.0, "htc": 5.56, "variance": -2.56, "accuracy": 54.0}, {"label": "March 23-29, 2026", "actual": 3.5, "htc": 0.0, "variance": 3.5, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 4.5, "htc": 0.0, "variance": 4.5, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 5.5, "htc": 0.0, "variance": 5.5, "accuracy": 0.0}], "actualTotal": 16.5, "htcTotal": 5.56, "varianceTotal": 10.94, "accuracy": 33.67, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 10.94}, {"project": "TSN 1263 - Migrate on premise DLs and Dynamic groups to O365", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.85, "variance": -0.85, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 1.74, "variance": -1.74, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 1.74, "variance": -1.74, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 1.74, "variance": -1.74, "accuracy": 0.0}], "actualTotal": 0.0, "htcTotal": 6.07, "varianceTotal": -6.07, "accuracy": 0.0, "hasActualOnly": false, "hasHtcOnly": true, "absVariance": 6.07}, {"project": "1360 - JDE Receipt Notification Enhancement", "weeks": [{"label": "March 16-22, 2026", "actual": 1.0, "htc": 1.25, "variance": -0.25, "accuracy": 80.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 3.0, "variance": -3.0, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 1.0, "htcTotal": 4.25, "varianceTotal": -3.25, "accuracy": 23.53, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 3.25}, {"project": "1471 - HR Award System Implementation", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 1.0, "htc": 0.0, "variance": 1.0, "accuracy": 0.0}], "actualTotal": 1.0, "htcTotal": 0.0, "varianceTotal": 1.0, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 1.0}, {"project": "1467 - Englobe AID POC", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 1.0, "htc": 0.0, "variance": 1.0, "accuracy": 0.0}], "actualTotal": 1.0, "htcTotal": 0.0, "varianceTotal": 1.0, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 1.0}, {"project": "SDD 1400 - Enhance usage of ER Studio", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 0.0, "htcTotal": 0.0, "varianceTotal": 0.0, "accuracy": 100.0, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 0.0}, {"project": "1347 - Sustainability RFP and Automation Analysis", "weeks": [{"label": "March 16-22, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 23-29, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 0.0, "htcTotal": 0.0, "varianceTotal": 0.0, "accuracy": 100.0, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 0.0}];
+    const state = { search: '', selected: "Foods IT Non-Project Time" };
+
+    const projectSelect = document.getElementById('project-select');
+    const projectSearch = document.getElementById('project-search');
+    const summaryCards = document.getElementById('summary-cards');
+    const statusNote = document.getElementById('status-note');
+    const barsChart = document.getElementById('bars-chart');
+    const varianceChart = document.getElementById('variance-chart');
+    const detailTable = document.getElementById('detail-table');
+
+    function formatHours(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function formatPercent(value) {
+      return `${Number(value).toFixed(1)}%`;
+    }
+
+    function filteredProjects() {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return projects;
+      return projects.filter(item => item.project.toLowerCase().includes(q));
+    }
+
+    function renderOptions() {
+      const items = filteredProjects();
+      if (!items.some(item => item.project === state.selected)) {
+        state.selected = items.length ? items[0].project : '';
+      }
+      projectSelect.innerHTML = items.map(item => `<option value="${escapeHtml(item.project)}">${escapeHtml(item.project)}</option>`).join('');
+      projectSelect.value = state.selected;
+      statusNote.textContent = items.length
+        ? `${items.length} project${items.length === 1 ? '' : 's'} in the current filter. Sorted by largest total variance.`
+        : 'No projects match the current filter.';
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function selectedProject() {
+      return projects.find(item => item.project === state.selected) || null;
+    }
+
+    function renderCards(project) {
+      if (!project) {
+        summaryCards.innerHTML = '';
+        return;
+      }
+      const flags = [];
+      if (project.hasActualOnly) flags.push('Actuals only: no matching HTC estimate');
+      if (project.hasHtcOnly) flags.push('HTC only: no matching actual hours');
+      summaryCards.innerHTML = `
+        <div class="card">
+          <div class="card-label">Selected Project</div>
+          <div class="card-value">${escapeHtml(project.project)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Actual Total</div>
+          <div class="card-value">${formatHours(project.actualTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">HTC Total</div>
+          <div class="card-value">${formatHours(project.htcTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Variance</div>
+          <div class="card-value">${formatHours(project.varianceTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Accuracy Score</div>
+          <div class="card-value">${formatPercent(project.accuracy)}</div>
+          <div class="card-note">Closeness of total actual vs total HTC</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Data Match Status</div>
+          <div class="card-value">${flags.length ? escapeHtml(flags.join(' | ')) : 'Matched'} </div>
+        </div>`;
+    }
+
+    function renderBars(project) {
+      if (!project) { barsChart.innerHTML = ''; return; }
+      const width = 920;
+      const height = 340;
+      const left = 80;
+      const bottom = 50;
+      const top = 30;
+      const plotHeight = height - top - bottom;
+      const maxValue = Math.max(...project.weeks.map(week => Math.max(week.actual, week.htc)), 1);
+      const groupWidth = 180;
+      const barWidth = 48;
+      const gap = 18;
+      let svg = `<svg viewBox="0 0 ${width} ${height}">`;
+      svg += `<line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${height - bottom}" x2="${width - 20}" y2="${height - bottom}" class="axis"/>`;
+      project.weeks.forEach((week, index) => {
+        const x = left + 35 + index * groupWidth;
+        const actualH = week.actual / maxValue * plotHeight;
+        const htcH = week.htc / maxValue * plotHeight;
+        svg += `<rect x="${x}" y="${height - bottom - actualH}" width="${barWidth}" height="${actualH}" class="actual"/>`;
+        svg += `<rect x="${x + barWidth + gap}" y="${height - bottom - htcH}" width="${barWidth}" height="${htcH}" class="htc"/>`;
+        svg += `<text x="${x + 18}" y="${height - bottom - actualH - 8}" class="value">${week.actual.toFixed(1)}</text>`;
+        svg += `<text x="${x + barWidth + gap + 10}" y="${height - bottom - htcH - 8}" class="value">${week.htc.toFixed(1)}</text>`;
+        svg += `<text x="${x + barWidth / 2}" y="${height - bottom + 18}" class="tick">A</text>`;
+        svg += `<text x="${x + barWidth + gap + barWidth / 2}" y="${height - bottom + 18}" class="tick">H</text>`;
+        svg += `<text x="${x + 54}" y="${height - 8}" class="label">${escapeHtml(week.label)}</text>`;
+      });
+      svg += `</svg>`;
+      barsChart.innerHTML = svg;
+    }
+
+    function renderVariance(project) {
+      if (!project) { varianceChart.innerHTML = ''; return; }
+      const width = 920;
+      const height = 320;
+      const left = 90;
+      const right = 40;
+      const top = 28;
+      const bottom = 40;
+      const centerY = (height - bottom + top) / 2;
+      const maxAbs = Math.max(...project.weeks.map(week => Math.abs(week.variance)), 1);
+      const plotHeight = (height - top - bottom) / 2 - 20;
+      const step = (width - left - right) / project.weeks.length;
+      let svg = `<svg viewBox="0 0 ${width} ${height}">`;
+      svg += `<line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${centerY}" x2="${width - right}" y2="${centerY}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${top}" x2="${width - right}" y2="${top}" class="grid"/>`;
+      svg += `<line x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}" class="grid"/>`;
+      svg += `<text x="${left - 10}" y="${top + 4}" class="tick">+${maxAbs.toFixed(0)}</text>`;
+      svg += `<text x="${left - 10}" y="${centerY + 4}" class="tick">0</text>`;
+      svg += `<text x="${left - 10}" y="${height - bottom + 4}" class="tick">-${maxAbs.toFixed(0)}</text>`;
+      project.weeks.forEach((week, index) => {
+        const x = left + index * step + 28;
+        const barHeight = Math.abs(week.variance) / maxAbs * plotHeight;
+        const y = week.variance >= 0 ? centerY - barHeight : centerY;
+        const klass = week.variance >= 0 ? 'variance-positive' : 'variance-negative';
+        svg += `<rect x="${x}" y="${y}" width="${step - 56}" height="${barHeight}" class="${klass}"/>`;
+        svg += `<text x="${x + (step - 56)/2}" y="${week.variance >= 0 ? y - 8 : y + barHeight + 16}" class="value">${week.variance.toFixed(1)}</text>`;
+        svg += `<text x="${x + (step - 56)/2}" y="${height - 8}" class="label">${escapeHtml(week.label)}</text>`;
+      });
+      svg += `</svg>`;
+      varianceChart.innerHTML = svg;
+    }
+
+    function renderTable(project) {
+      if (!project) { detailTable.innerHTML = ''; return; }
+      const rows = project.weeks.map(week => `
+        <tr>
+          <td>${escapeHtml(week.label)}</td>
+          <td>${formatHours(week.actual)}</td>
+          <td>${formatHours(week.htc)}</td>
+          <td>${formatHours(week.variance)}</td>
+          <td>${formatPercent(week.accuracy)}</td>
+        </tr>`).join('');
+      detailTable.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th>Actual</th>
+              <th>HTC</th>
+              <th>Variance</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function render() {
+      renderOptions();
+      const project = selectedProject();
+      renderCards(project);
+      renderBars(project);
+      renderVariance(project);
+      renderTable(project);
+    }
+
+    projectSearch.addEventListener('input', (event) => {
+      state.search = event.target.value;
+      render();
+    });
+
+    projectSelect.addEventListener('change', (event) => {
+      state.selected = event.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

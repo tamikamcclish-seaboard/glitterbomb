@@ -1,0 +1,68 @@
+# ─── Quarter Settings ───────────────────────
+quarter:
+  label: "Q1 2026"
+  report_period: "January – March 2026"
+  start_date: "2026-01-01"
+  end_date: "2026-03-31"
+  first_week_boundary: "2025-12-22"
+
+# ─── Paths ──────────────────────────────────
+paths:
+  source_dir: "L:\\EDW\\ETL_Metrics\\Spreadsheet_Sources\\AID Metrics Testing"
+  template: "template.pptx"
+  output: "Quarterly_Metrics.pptx"
+  output_fallback: "Quarterly_Metrics_copy.pptx"
+
+# ─── Teams ──────────────────────────────────
+teams:
+  - key: "ETL"
+    label: "ETL (Data Warehouse & Integrations)"
+    ppm_members:
+      - "Dow, Nate"
+      - "Classen, Chris"
+      - "Stout, Micha"
+      - "Pulagam, Lavanya"
+      - "Bista, bahadur"
+      - "Dhole, Supriya"
+    incident_teams:
+      - "Data Warehouse"
+      - "Integrations"
+    sr_teams:
+      - "Data Warehouse"
+      - "Integrations"
+    owner_filter: null
+    extra_kpi: "after_hours"
+
+  - key: "EDI"
+    label: "EDI Team"
+    ppm_members:
+      - "Aluru, Rokesh"
+      - "Roh, Patrick"
+    incident_teams:
+      - "EDI"
+    sr_teams:
+      - "EDI"
+    owner_filter: null
+    extra_kpi: "tpi"
+
+  - key: "PP"
+    label: "Power Platform"
+    ppm_members:
+      - "Hood, Alex"
+    incident_teams:
+      - "Power Platform"
+    sr_teams:
+      - "Power Platform"
+    owner_filter: "Alex Hood"
+    extra_kpi: null
+
+  - key: "SP"
+    label: "SharePoint"
+    ppm_members:
+      - "Hood, Alex"
+    incident_teams:
+      - "SharePoint"
+    sr_teams:
+      - "SharePoint"
+    owner_filter: "Alex Hood"
+    extra_kpi: null

@@ -1,0 +1,30 @@
+﻿# .NET
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+
+# Node/React
+node_modules/
+dist/
+.vite/
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+*.dll
+*.pdb
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+
+# Playwright / E2E
+e2e/

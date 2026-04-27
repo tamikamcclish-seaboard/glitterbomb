@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe — A Calming Moment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ===== CSS RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #5B8DB8;
+  --deep: #3A6B8C;
+  --bg: #EEF4F8;
+  --card-bg: #F5F8FB;
+  --accent: #7BA7C9;
+  --lavender: #9B8EC4;
+  --teal: #6BAEA5;
+  --text-dark: #2C3E50;
+  --text-muted: #6B7C8D;
+  --white: #FFFFFF;
+  --shadow-sm: 0 2px 8px rgba(59,107,140,0.08);
+  --shadow-md: 0 4px 16px rgba(59,107,140,0.12);
+  --shadow-lg: 0 8px 32px rgba(59,107,140,0.16);
+  --shadow-xl: 0 12px 48px rgba(59,107,140,0.20);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { font-size: 16px; }
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ===== SCREEN MANAGEMENT ===== */
+.screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; }
+.screen.active { display: flex; animation: fadeUp 0.4s var(--ease) both; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ===== HEADER ===== */
+.header {
+  width: 100%;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--deep), var(--primary));
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.header-title {
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+/* ===== MAIN MENU ===== */
+.menu-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  max-width: 560px;
+  width: 100%;
+}
+.game-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.game-icon .marker-x {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--lavender);
+}
+.game-icon .marker-o {
+  font-size: 36px;
+  font-weight: 300;
+  color: var(--teal);
+}
+.game-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text-dark);
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.game-subtitle {
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--text-muted);
+  margin-bottom: 48px;
+}
+.mode-buttons {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+.mode-btn {
+  flex: 1;
+  max-width: 220px;
+  padding: 32px 24px;
+  background: var(--card-bg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s var(--ease);
+  outline: none;
+}
+.mode-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--accent);
+}
+.mode-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.mode-btn:active {
+  transform: translateY(-1px) scale(0.98);
+}
+.mode-btn .material-icons {
+  font-size: 40px;
+  color: var(--primary);
+  margin-bottom: 12px;
+  display: block;
+}
+.mode-btn .mode-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: block;
+  margin-bottom: 4px;
+}
+.mode-btn .mode-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.tagline {
+  margin-top: 48px;
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ===== DIFFICULTY SELECTION ===== */
+.diff-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  max-width: 700px;
+  width: 100%;
+}
+.diff-heading {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+.diff-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  font-weight: 300;
+}
+.diff-cards {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+.diff-card {
+  flex: 1;
+  max-width: 200px;
+  padding: 28px 20px;
+  background: var(--card-bg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s var(--ease);
+  outline: none;
+}
+.diff-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--accent);
+}
+.diff-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.diff-card:active {
+  transform: scale(0.97);
+}
+.diff-card .diff-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+  display: block;
+}
+.diff-card .diff-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+.diff-card .diff-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ===== BACK BUTTON ===== */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 32px;
+  padding: 12px 24px;
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--deep);
+  font-family: 'Lato', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  outline: none;
+  min-height: 44px;
+}
+.back-btn:hover {
+  background: var(--accent);
+  color: var(--white);
+}
+.back-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.back-btn .material-icons { font-size: 18px; }
+
+/* ===== GAME BOARD ===== */
+.board-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  width: 100%;
+}
+.turn-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  background: var(--card-bg);
+  border-radius: 50px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 32px;
+  transition: all 0.3s var(--ease);
+}
+.turn-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transition: background 0.3s var(--ease);
+}
+.turn-dot.x { background: var(--lavender); }
+.turn-dot.o { background: var(--teal); }
+.turn-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px;
+  background: var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  width: min(340px, 85vw);
+  aspect-ratio: 1;
+}
+.cell {
+  background: var(--card-bg);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 900;
+  transition: all 0.2s var(--ease);
+  outline: none;
+  min-width: 44px;
+  min-height: 44px;
+  position: relative;
+}
+.cell:hover:not([disabled]) {
+  background: #E8F0F6;
+}
+.cell:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  z-index: 1;
+}
+.cell[disabled] {
+  cursor: default;
+}
+.cell .marker {
+  animation: scaleIn 0.25s var(--spring) both;
+}
+.cell .marker.x {
+  color: var(--lavender);
+  font-family: 'Lato', sans-serif;
+}
+.cell .marker.o {
+  color: var(--teal);
+  font-family: 'Lato', sans-serif;
+}
+.cell.win-cell {
+  animation: pulseGlow 0.6s ease 1;
+}
+.cell.win-cell .marker.x { background: rgba(155,142,196,0.15); border-radius: var(--radius-sm); }
+.cell.win-cell .marker.o { background: rgba(107,174,165,0.15); border-radius: var(--radius-sm); }
+.cell.win-cell {
+  background: rgba(123,167,201,0.18);
+}
+
+.board-back {
+  margin-top: 28px;
+}
+
+/* ===== GAME OVER OVERLAY ===== */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.active {
+  display: flex;
+}
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(44,62,80,0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fadeIn 0.3s var(--ease) both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.overlay-modal {
+  position: relative;
+  z-index: 101;
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: 40px 48px;
+  text-align: center;
+  max-width: 400px;
+  width: calc(100% - 48px);
+  animation: springIn 0.4s var(--spring) both;
+}
+@keyframes springIn {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.result-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  display: block;
+}
+.result-text {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+.result-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-weight: 300;
+  margin-bottom: 32px;
+}
+.overlay-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.overlay-btn {
+  padding: 14px 28px;
+  border-radius: var(--radius-sm);
+  font-family: 'Lato', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  outline: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid transparent;
+}
+.overlay-btn.primary {
+  background: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+.overlay-btn.primary:hover {
+  background: var(--deep);
+  border-color: var(--deep);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.overlay-btn.secondary {
+  background: transparent;
+  color: var(--deep);
+  border-color: var(--accent);
+}
+.overlay-btn.secondary:hover {
+  background: var(--accent);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+.overlay-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.overlay-btn .material-icons { font-size: 18px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .game-title { font-size: 26px; }
+  .game-subtitle { margin-bottom: 32px; }
+  .mode-buttons { flex-direction: column; align-items: center; }
+  .mode-btn { max-width: 100%; width: 100%; padding: 24px 20px; }
+  .diff-cards { flex-direction: column; align-items: center; }
+  .diff-card { max-width: 100%; width: 100%; padding: 20px 16px; }
+  .diff-heading { font-size: 20px; }
+  .grid { width: min(300px, 88vw); }
+  .cell { font-size: 40px; }
+  .overlay-modal { padding: 32px 24px; }
+  .overlay-buttons { flex-direction: column; }
+  .overlay-btn { width: 100%; justify-content: center; }
+  .result-text { font-size: 24px; }
+  .tagline { margin-top: 32px; }
+}
+
+@media (max-width: 380px) {
+  .grid { width: 92vw; gap: 4px; padding: 8px; }
+  .cell { font-size: 32px; }
+  .menu-content, .diff-content, .board-content { padding: 24px 16px; }
+}
+
+@media (min-width: 1200px) {
+  .grid { width: 380px; }
+  .cell { font-size: 56px; }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: MAIN MENU ===== -->
+<div id="screen-menu" class="screen active" role="main">
+  <div class="header">
+    <div class="header-title">Tic Tac Toe</div>
+  </div>
+  <div class="menu-content">
+    <div class="game-icon">
+      <span class="marker-x" aria-hidden="true">✕</span>
+      <span class="marker-o" aria-hidden="true">○</span>
+    </div>
+    <h1 class="game-title">Tic Tac Toe</h1>
+    <p class="game-subtitle">A Calming Moment</p>
+    <div class="mode-buttons" role="group" aria-label="Game mode selection">
+      <button class="mode-btn" onclick="startTwoPlayer()" aria-label="Two Player mode — play on the same device with a friend">
+        <span class="material-icons" aria-hidden="true">group</span>
+        <span class="mode-label">Two Player</span>
+        <span class="mode-desc">Same device, take turns</span>
+      </button>
+      <button class="mode-btn" onclick="showDifficulty()" aria-label="Play versus Computer — choose a difficulty level">
+        <span class="material-icons" aria-hidden="true">smart_toy</span>
+        <span class="mode-label">vs. Computer</span>
+        <span class="mode-desc">Challenge the AI</span>
+      </button>
+    </div>
+    <p class="tagline">Take a calming break...</p>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: DIFFICULTY SELECTION ===== -->
+<div id="screen-difficulty" class="screen" role="main">
+  <div class="header">
+    <div class="header-title">Tic Tac Toe</div>
+  </div>
+  <div class="diff-content">
+    <h2 class="diff-heading">Choose Your Challenge</h2>
+    <p class="diff-sub">How would you like the computer to play?</p>
+    <div class="diff-cards" role="group" aria-label="Difficulty selection">
+      <button class="diff-card" onclick="startVsComputer('easy')" aria-label="Easy difficulty — computer makes random moves">
+        <span class="diff-icon" aria-hidden="true">🌿</span>
+        <div class="diff-name">Easy</div>
+        <div class="diff-desc">Random moves — relaxing pace</div>
+      </button>
+      <button class="diff-card" onclick="startVsComputer('medium')" aria-label="Medium difficulty — computer plays a balanced strategy">
+        <span class="diff-icon" aria-hidden="true">🌊</span>
+        <div class="diff-name">Medium</div>
+        <div class="diff-desc">Balanced strategy — a fair challenge</div>
+      </button>
+      <button class="diff-card" onclick="startVsComputer('hard')" aria-label="Hard difficulty — computer plays optimally and is unbeatable">
+        <span class="diff-icon" aria-hidden="true">🏔️</span>
+        <div class="diff-name">Hard</div>
+        <div class="diff-desc">Unbeatable — test your best</div>
+      </button>
+    </div>
+    <button class="back-btn" onclick="goToMenu()" aria-label="Back to main menu">
+      <span class="material-icons" aria-hidden="true">arrow_back</span>
+      Back
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: GAME BOARD ===== -->
+<div id="screen-game" class="screen" role="main">
+  <div class="header">
+    <div class="header-title">Tic Tac Toe</div>
+  </div>
+  <div class="board-content">
+    <div class="turn-indicator" aria-live="polite" id="turn-indicator">
+      <span class="turn-dot x" id="turn-dot"></span>
+      <span class="turn-text" id="turn-text">X's turn</span>
+    </div>
+    <div class="grid" role="grid" aria-label="Tic Tac Toe game board">
+      <div role="row" style="display:contents">
+        <button class="cell" role="gridcell" data-index="0" aria-label="Row 1, Column 1, empty" onclick="cellClick(0)"></button>
+        <button class="cell" role="gridcell" data-index="1" aria-label="Row 1, Column 2, empty" onclick="cellClick(1)"></button>
+        <button class="cell" role="gridcell" data-index="2" aria-label="Row 1, Column 3, empty" onclick="cellClick(2)"></button>
+      </div>
+      <div role="row" style="display:contents">
+        <button class="cell" role="gridcell" data-index="3" aria-label="Row 2, Column 1, empty" onclick="cellClick(3)"></button>
+        <button class="cell" role="gridcell" data-index="4" aria-label="Row 2, Column 2, empty" onclick="cellClick(4)"></button>
+        <button class="cell" role="gridcell" data-index="5" aria-label="Row 2, Column 3, empty" onclick="cellClick(5)"></button>
+      </div>
+      <div role="row" style="display:contents">
+        <button class="cell" role="gridcell" data-index="6" aria-label="Row 3, Column 1, empty" onclick="cellClick(6)"></button>
+        <button class="cell" role="gridcell" data-index="7" aria-label="Row 3, Column 2, empty" onclick="cellClick(7)"></button>
+        <button class="cell" role="gridcell" data-index="8" aria-label="Row 3, Column 3, empty" onclick="cellClick(8)"></button>
+      </div>
+    </div>
+    <button class="back-btn board-back" onclick="goToMenu()" aria-label="Back to main menu">
+      <span class="material-icons" aria-hidden="true">arrow_back</span>
+      Back to Menu
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: GAME OVER OVERLAY ===== -->
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="result-heading">
+  <div class="overlay-backdrop" onclick="goToMenu()"></div>
+  <div class="overlay-modal">
+    <span class="result-icon" id="result-icon" aria-hidden="true"></span>
+    <h2 class="result-text" id="result-heading">X Wins!</h2>
+    <p class="result-sub" id="result-sub">Well played!</p>
+    <div class="overlay-buttons">
+      <button class="overlay-btn primary" onclick="playAgain()" aria-label="Play again with same settings" id="play-again-btn">
+        <span class="material-icons" aria-hidden="true">replay</span>
+        Play Again
+      </button>
+      <button class="overlay-btn secondary" onclick="goToMenu()" aria-label="Return to main menu">
+        <span class="material-icons" aria-hidden="true">home</span>
+        Back to Menu
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Live region for screen reader announcements -->
+<div aria-live="assertive" id="sr-announce" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+
+<script>
+/* ===== GAME STATE ===== */
+let board = Array(9).fill(null);
+let currentPlayer = 'X';
+let gameMode = 'two-player'; // 'two-player' or 'vs-computer'
+let difficulty = 'easy';
+let gameOver = false;
+
+const WIN_COMBOS = [
+  [0,1,2],[3,4,5],[6,7,8], // rows
+  [0,3,6],[1,4,7],[2,5,8], // cols
+  [0,4,8],[2,4,6]          // diagonals
+];
+
+/* ===== SCREEN NAVIGATION ===== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToMenu() {
+  hideOverlay();
+  resetGame();
+  showScreen('screen-menu');
+  document.querySelector('#screen-menu .mode-btn').focus();
+}
+
+function showDifficulty() {
+  showScreen('screen-difficulty');
+  document.querySelector('#screen-difficulty .diff-card').focus();
+}
+
+function startTwoPlayer() {
+  gameMode = 'two-player';
+  resetGame();
+  showScreen('screen-game');
+  focusCenterCell();
+}
+
+function startVsComputer(level) {
+  gameMode = 'vs-computer';
+  difficulty = level;
+  resetGame();
+  showScreen('screen-game');
+  focusCenterCell();
+}
+
+function focusCenterCell() {
+  setTimeout(() => {
+    document.querySelector('.cell[data-index="4"]').focus();
+  }, 100);
+}
+
+/* ===== GAME LOGIC ===== */
+function cellClick(index) {
+  if (board[index] || gameOver) return;
+  if (gameMode === 'vs-computer' && currentPlayer === 'O') return;
+
+  placeMarker(index, currentPlayer);
+
+  const win = checkWin(currentPlayer);
+  if (win) {
+    highlightWin(win);
+    setTimeout(() => showResult(currentPlayer + ' Wins!', getWinSub(currentPlayer)), 500);
+    return;
+  }
+  if (board.every(c => c !== null)) {
+    setTimeout(() => showResult("It's a Draw!", 'A peaceful tie.'), 500);
+    return;
+  }
+
+  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+  updateTurnIndicator();
+
+  if (gameMode === 'vs-computer' && currentPlayer === 'O') {
+    setTimeout(computerMove, 300);
+  }
+}
+
+function placeMarker(index, player) {
+  board[index] = player;
+  const cell = document.querySelector(`.cell[data-index="${index}"]`);
+  const marker = document.createElement('span');
+  marker.className = `marker ${player.toLowerCase()}`;
+  marker.textContent = player === 'X' ? '✕' : '○';
+  cell.innerHTML = '';
+  cell.appendChild(marker);
+  cell.setAttribute('disabled', '');
+  const row = Math.floor(index / 3) + 1;
+  const col = (index % 3) + 1;
+  cell.setAttribute('aria-label', `Row ${row}, Column ${col}, ${player}`);
+}
+
+function checkWin(player) {
+  for (const combo of WIN_COMBOS) {
+    if (combo.every(i => board[i] === player)) return combo;
+  }
+  return null;
+}
+
+function highlightWin(combo) {
+  gameOver = true;
+  combo.forEach(i => {
+    document.querySelector(`.cell[data-index="${i}"]`).classList.add('win-cell');
+  });
+}
+
+function getWinSub(player) {
+  if (gameMode === 'vs-computer') {
+    return player === 'X' ? 'You did it! Great play.' : 'The computer wins this round.';
+  }
+  return 'Well played!';
+}
+
+function updateTurnIndicator() {
+  const dot = document.getElementById('turn-dot');
+  const text = document.getElementById('turn-text');
+  dot.className = `turn-dot ${currentPlayer.toLowerCase()}`;
+
+  if (gameMode === 'vs-computer') {
+    text.textContent = currentPlayer === 'X' ? 'Your turn' : "Computer's turn...";
+  } else {
+    text.textContent = `${currentPlayer}'s turn`;
+  }
+  announce(text.textContent);
+}
+
+function announce(msg) {
+  const el = document.getElementById('sr-announce');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = msg; }, 50);
+}
+
+/* ===== AI ===== */
+function computerMove() {
+  if (gameOver) return;
+
+  let move;
+  switch (difficulty) {
+    case 'easy':
+      move = aiEasy();
+      break;
+    case 'medium':
+      move = Math.random() < 0.7 ? aiBestMove() : aiEasy();
+      break;
+    case 'hard':
+      move = aiBestMove();
+      break;
+    default:
+      move = aiEasy();
+  }
+
+  if (move !== null && move !== undefined) {
+    placeMarker(move, 'O');
+
+    const win = checkWin('O');
+    if (win) {
+      highlightWin(win);
+      setTimeout(() => showResult('O Wins!', 'The computer wins this round.'), 500);
+      return;
+    }
+    if (board.every(c => c !== null)) {
+      setTimeout(() => showResult("It's a Draw!", 'A peaceful tie.'), 500);
+      return;
+    }
+
+    currentPlayer = 'X';
+    updateTurnIndicator();
+  }
+}
+
+function aiEasy() {
+  const empty = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+  return empty.length > 0 ? empty[Math.floor(Math.random() * empty.length)] : null;
+}
+
+function aiBestMove() {
+  // Minimax
+  let bestScore = -Infinity;
+  let bestMove = null;
+
+  for (let i = 0; i < 9; i++) {
+    if (board[i] === null) {
+      board[i] = 'O';
+      const score = minimax(board, 0, false);
+      board[i] = null;
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = i;
+      }
+    }
+  }
+  return bestMove;
+}
+
+function minimax(b, depth, isMaximizing) {
+  const oWin = checkWin('O');
+  const xWin = checkWin('X');
+  if (oWin) return 10 - depth;
+  if (xWin) return depth - 10;
+  if (b.every(c => c !== null)) return 0;
+
+  if (isMaximizing) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = 'O';
+        best = Math.max(best, minimax(b, depth + 1, false));
+        b[i] = null;
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = 'X';
+        best = Math.min(best, minimax(b, depth + 1, true));
+        b[i] = null;
+      }
+    }
+    return best;
+  }
+}
+
+/* ===== OVERLAY ===== */
+function showResult(title, sub) {
+  gameOver = true;
+  const heading = document.getElementById('result-heading');
+  const subEl = document.getElementById('result-sub');
+  const icon = document.getElementById('result-icon');
+
+  heading.textContent = title;
+  subEl.textContent = sub;
+
+  if (title.includes('Draw')) {
+    icon.textContent = '🤝';
+  } else if (title.startsWith('X')) {
+    icon.textContent = '🎉';
+  } else {
+    icon.textContent = '✨';
+  }
+
+  document.getElementById('overlay').classList.add('active');
+  announce(title);
+  setTimeout(() => document.getElementById('play-again-btn').focus(), 100);
+}
+
+function hideOverlay() {
+  document.getElementById('overlay').classList.remove('active');
+}
+
+function playAgain() {
+  hideOverlay();
+  resetBoard();
+  focusCenterCell();
+}
+
+function resetGame() {
+  board = Array(9).fill(null);
+  currentPlayer = 'X';
+  gameOver = false;
+  resetBoard();
+}
+
+function resetBoard() {
+  board = Array(9).fill(null);
+  currentPlayer = 'X';
+  gameOver = false;
+  document.querySelectorAll('.cell').forEach((cell, i) => {
+    cell.innerHTML = '';
+    cell.removeAttribute('disabled');
+    cell.classList.remove('win-cell');
+    const row = Math.floor(i / 3) + 1;
+    const col = (i % 3) + 1;
+    cell.setAttribute('aria-label', `Row ${row}, Column ${col}, empty`);
+  });
+  updateTurnIndicator();
+}
+
+/* ===== KEYBOARD NAVIGATION FOR GRID ===== */
+document.addEventListener('keydown', function(e) {
+  const active = document.activeElement;
+  if (!active || !active.classList.contains('cell')) return;
+
+  const index = parseInt(active.dataset.index);
+  let next = -1;
+
+  switch (e.key) {
+    case 'ArrowRight': next = index % 3 < 2 ? index + 1 : index - 2; break;
+    case 'ArrowLeft':  next = index % 3 > 0 ? index - 1 : index + 2; break;
+    case 'ArrowDown':  next = index + 3 < 9 ? index + 3 : index - 6; break;
+    case 'ArrowUp':    next = index - 3 >= 0 ? index - 3 : index + 6; break;
+    case 'Escape':
+      if (document.getElementById('overlay').classList.contains('active')) {
+        goToMenu();
+      }
+      return;
+    default: return;
+  }
+
+  if (next >= 0 && next < 9) {
+    e.preventDefault();
+    document.querySelector(`.cell[data-index="${next}"]`).focus();
+  }
+});
+
+// Escape key for overlay
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('overlay').classList.contains('active')) {
+    goToMenu();
+  }
+});
+
+/* ===== INIT ===== */
+updateTurnIndicator();
+</script>
+</body>
+</html>

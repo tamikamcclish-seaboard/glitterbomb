@@ -1,0 +1,56 @@
+{
+  "projectId": "1451",
+  "projectName": "Adding New Banks for Forex Trades",
+  "subtitle": "Project ID 1451 • Mar 2026 – Apr 2026 • 53 business days",
+  "projectStart": "2026-03-02",
+  "projectEnd": "2026-04-24",
+  "status": {
+    "statusComments": "4/2 - The first 2 tasks (Deutsche Bank - Questionnaire for the bank (systems, ccys scope & Deutsche Bank - Review currencies the bank trades and match them with what we execute. Analyze if the trades can be made on or offshore) have been completed and the 3rd task is currently on track.",
+    "projectHealth": "Green",
+    "currentPhase": "Build",
+    "pm": "Kilkenny, Leah",
+    "sponsor": "Hoskins, Adriana",
+    "modified": "2026-04-02 15:00:09",
+    "modifiedBy": "Kilkenny, Leah"
+  },
+  "tasks": [
+    {
+      "id": "project",
+      "name": "Adding New Banks for Forex Trades",
+      "type": "project",
+      "start": "2026-03-02",
+      "end": "2026-04-24",
+      "pct": 0,
+      "responsible": "",
+      "phase": "project"
+    },
+    {
+      "id": "ms-0",
+      "name": "Deutsche Bank - Negotiate the ISDA Schedule, Sign and archive the agreement",
+      "type": "milestone",
+      "start": "2026-03-02",
+      "end": "2026-04-08",
+      "pct": 17,
+      "responsible": "Seaboard",
+      "resource": "Cecilia Cosentino",
+      "phase": "project",
+      "bStart": "2026-01-19",
+      "bEnd": "2026-02-27",
+      "activityCategory": "Milestone"
+    },
+    {
+      "id": "ms-1",
+      "name": "Deutsche Bank - Approve 360T, Finastra, and IT2 Setup",
+      "type": "milestone",
+      "start": "2026-04-23",
+      "end": "2026-04-24",
+      "pct": 0,
+      "responsible": "Seaboard",
+      "resource": "Cecilia Cosentino,Carolina Rocco",
+      "phase": "project",
+      "bStart": "2026-02-09",
+      "bEnd": "2026-02-10",
+      "activityCategory": "Milestone"
+    }
+  ]
+}

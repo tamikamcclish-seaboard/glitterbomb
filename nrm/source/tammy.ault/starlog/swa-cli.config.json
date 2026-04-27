@@ -1,0 +1,15 @@
+{
+  "$schema": "https://aka.ms/azure/static-web-apps-cli/schema",
+  "configurations": {
+    "starlog": {
+      "appLocation": "frontend",
+      "outputLocation": "frontend/dist",
+      "appDevserverUrl": "http://localhost:5173",
+      "apiDevserverUrl": "http://localhost:5296",
+      "run": "",
+      "appBuildCommand": "",
+      "host": "0.0.0.0",
+      "port": 4280
+    }
+  }
+}

@@ -1,0 +1,97 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.4 [39m[90mc:/Users/reece.althoff/source/repos/freight-rate-analysis/source/freight-rate-analysis/frontend[39m
+
+ [32m✓[39m src/App.test.tsx[2m > [22mApp[2m > [22mplaceholder test passes[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 14 [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/auth/swaAuth.test.ts[2m [ src/auth/swaAuth.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/auth/swaAuth.test.ts:[2m4:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/auth/UserProvider.test.tsx[2m [ src/auth/UserProvider.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/auth/UserProvider.test.tsx:[2m24:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/AppShell/AdminGuard.test.tsx[2m [ src/components/AppShell/AdminGuard.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/AppShell/AdminGuard.test.tsx:[2m13:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/DieselPriceTrendChart/DieselPriceTrendChart.test.tsx[2m [ src/components/DieselPriceTrendChart/DieselPriceTrendChart.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/DieselPriceTrendChart/DieselPriceTrendChart.test.tsx:[2m20:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/TlRateHistoryChart/TlRateHistoryChart.test.tsx[2m [ src/components/TlRateHistoryChart/TlRateHistoryChart.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/TlRateHistoryChart/TlRateHistoryChart.test.tsx:[2m21:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/mock/dieselPriceService.test.ts[2m [ src/services/mock/dieselPriceService.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/services/mock/dieselPriceService.test.ts:[2m4:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/mock/homeService.test.ts[2m [ src/services/mock/homeService.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/services/mock/homeService.test.ts:[2m4:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/Home/Home.test.tsx[2m [ src/pages/Home/Home.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/pages/Home/Home.test.tsx:[2m26:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/CustomerSummaryCard/__tests__/CustomerSummaryCard.test.tsx[2m [ src/components/CustomerSummaryCard/__tests__/CustomerSummaryCard.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/CustomerSummaryCard/__tests__/CustomerSummaryCard.test.tsx:[2m14:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/RateCardTable/__tests__/RateCardTable.test.tsx[2m [ src/components/RateCardTable/__tests__/RateCardTable.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/RateCardTable/__tests__/RateCardTable.test.tsx:[2m51:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/components/WeightHistoryChart/__tests__/WeightHistoryChart.test.tsx[2m [ src/components/WeightHistoryChart/__tests__/WeightHistoryChart.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/components/WeightHistoryChart/__tests__/WeightHistoryChart.test.tsx:[2m26:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/mock/__tests__/customerService.mock.test.ts[2m [ src/services/mock/__tests__/customerService.mock.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/services/mock/__tests__/customerService.mock.test.ts:[2m4:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/mock/__tests__/rateCardService.mock.test.ts[2m [ src/services/mock/__tests__/rateCardService.mock.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/services/mock/__tests__/rateCardService.mock.test.ts:[2m6:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/RateLookup/__tests__/RateLookup.test.tsx[2m [ src/pages/RateLookup/__tests__/RateLookup.test.tsx ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'config')[39m
+[90m [2m❯[22m src/pages/RateLookup/__tests__/RateLookup.test.tsx:[2m125:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m14 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (15)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 17:50:27
+[2m   Duration [22m 17.18s[2m (transform 1.44s, setup 15.51s, import 38ms, tests 2ms, environment 131.05s)[22m
+

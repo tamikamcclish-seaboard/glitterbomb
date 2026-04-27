@@ -1,0 +1,29 @@
+# Downloaded workbooks (pulled from SharePoint at runtime)
+*.xlsx
+*.xlsm
+
+# Generated outputs (regenerated on each run)
+output/
+hours-dashboard.html
+project-variance-dashboard.html
+hours-vs-htc-report.md
+hours-vs-htc-breakdown.md
+hours-resource-breakdown.csv
+hours-project-breakdown.csv
+hours-data.json
+hours-summary.txt
+hours-vs-htc-report-template.md
+
+# Config with real tenant/client IDs — use config.example.json as template
+config.json
+
+# MSAL token cache — contains user auth tokens, never commit
+.token_cache.bin
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# History data — append-only CSV, stored outside the repo or in a controlled location
+history/*.csv

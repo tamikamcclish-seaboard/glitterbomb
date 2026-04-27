@@ -1,0 +1,22 @@
+{
+  "value": [
+    {
+      "RecId": "5001",
+      "Subject": "Recurring network latency in Building B",
+      "Symptom": "Periodic network slowdowns affecting second floor switches",
+      "Status": "Open",
+      "Owner": "Jane Doe",
+      "CreatedDateTime": "2026-03-20T10:00:00Z",
+      "LastModDateTime": "2026-04-12T09:15:00Z"
+    },
+    {
+      "RecId": "PRB-5002",
+      "Subject": "Print spooler crashes on terminal servers",
+      "Symptom": "Print spooler service stops responding weekly on TS01-TS04",
+      "Status": "Under Investigation",
+      "Owner": "Tom Wilson",
+      "CreatedDateTime": "2026-03-25T14:30:00Z",
+      "LastModDateTime": "2026-04-10T16:00:00Z"
+    }
+  ]
+}

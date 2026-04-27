@@ -1,0 +1,1 @@
+﻿@LicenseTracker.Api_HostAddress = http://localhost:5173GET {{LicenseTracker.Api_HostAddress}}/weatherforecast/Accept: application/json###

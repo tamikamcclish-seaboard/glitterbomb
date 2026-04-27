@@ -1,0 +1,30 @@
+/* Project Issue Tracker — Design Tokens */
+:root {
+  /* Brand colours */
+  --color-primary: #1565C0;
+  --color-primary-light: #1976D2;
+  --color-primary-dark: #0D47A1;
+
+  /* Status chip colours */
+  --color-status-open: #1976D2;
+  --color-status-in-progress: #F57C00;
+  --color-status-resolved: #388E3C;
+  --color-status-closed: #757575;
+
+  /* Severity colours */
+  --color-severity-critical: #B71C1C;
+  --color-severity-high: #E53935;
+  --color-severity-medium: #FB8C00;
+  --color-severity-low: #43A047;
+
+  /* Milestone status */
+  --color-milestone-on-track: #388E3C;
+  --color-milestone-at-risk: #F57C00;
+  --color-milestone-blocked: #E53935;
+  --color-milestone-completed: #757575;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --topbar-height: 64px;
+  --content-max-width: 1280px;
+}

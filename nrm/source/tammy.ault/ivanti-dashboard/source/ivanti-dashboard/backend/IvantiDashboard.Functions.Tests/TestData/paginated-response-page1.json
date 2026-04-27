@@ -1,0 +1,15 @@
+{
+  "value": [
+    {
+      "RecId": "20001",
+      "Subject": "Database performance issue",
+      "Symptom": "SQL queries timing out on production server",
+      "Status": "Active",
+      "Owner": "Alice Brown",
+      "Priority": "1",
+      "CreatedDateTime": "2026-04-01T09:00:00Z",
+      "LastModDateTime": "2026-04-15T12:00:00Z"
+    }
+  ],
+  "@odata.nextLink": "api/odata/businessobject/incidents?$skiptoken=page2"
+}

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PM Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>PM Tracker</h1>
+          <p class="subtitle">Personal PM tracker for project hours, budget health, checklist compliance, and current status reporting.</p>
+        </div>
+        <nav class="top-nav">
+          <button id="nav-dashboard" class="nav-button active">Dashboard</button>
+          <button id="nav-projects" class="nav-button">Projects</button>
+        </nav>
+      </header>
+
+      <main>
+        <section id="dashboard-view">
+          <div class="section-header">
+            <div>
+              <h2>Dashboard</h2>
+              <p>Quick view of project health, budget warnings, and upcoming milestones.</p>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <article class="card">
+              <h3>Active Projects</h3>
+              <p id="card-active-count" class="metric">0</p>
+            </article>
+            <article class="card">
+              <h3>Closed Projects</h3>
+              <p id="card-closed-count" class="metric">0</p>
+            </article>
+            <article class="card">
+              <h3>Budget Review Needed</h3>
+              <p id="card-warning-count" class="metric">0</p>
+            </article>
+            <article class="card">
+              <h3>Budget Exceeded</h3>
+              <p id="card-exceeded-count" class="metric">0</p>
+            </article>
+          </div>
+
+          <p id="thursday-ready-indicator" class="chart-note"></p>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>Weekly Compliance</h3>
+              <p>Completion status for active projects only.</p>
+            </div>
+            <div class="compliance-metrics">
+              <div class="compliance-metric">
+                <h4>Weekly Portfolio Updates</h4>
+                <p id="compliance-portfolio-count" class="metric">0 / 0</p>
+              </div>
+              <div class="compliance-metric">
+                <h4>Weekly Status Emails Sent</h4>
+                <p id="compliance-email-count" class="metric">0 / 0</p>
+              </div>
+            </div>
+          </article>
+
+          <div class="dashboard-panels">
+            <article class="panel">
+              <div class="panel-title">
+                <h3>Budget-Health Summary</h3>
+                <p>Project-level actual hours versus approved hours.</p>
+              </div>
+              <div id="budget-health-list" class="summary-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <h3>Upcoming Milestones</h3>
+                <p>Near-term milestones from active projects.</p>
+              </div>
+              <div id="milestones-list" class="summary-list"></div>
+            </article>
+          </div>
+
+          <article class="panel status-chart-panel">
+            <div class="panel-title">
+              <h3>Project Status Distribution</h3>
+              <p>Visual distribution of projects by health and hold status.</p>
+            </div>
+            <div class="chart-wrapper">
+              <svg id="status-chart-svg" viewBox="0 0 200 200" role="img" aria-label="Project status distribution"></svg>
+              <div id="status-chart-legend" class="donut-legend"></div>
+            </div>
+            <p class="chart-note">The chart updates automatically as project statuses change.</p>
+          </article>
+
+          <article class="panel budget-consumption-panel">
+            <div class="panel-title">
+              <h3>Budget Consumption by Project</h3>
+              <p>Percent of approved hours consumed, with clear thresholds for normal, near-budget, and exceeded.</p>
+            </div>
+            <div id="budget-consumption-chart" class="budget-chart"></div>
+          </article>
+        </section>
+
+        <section id="projects-view" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2>Projects</h2>
+              <p>Project list, status, budget consumption, and details.</p>
+            </div>
+            <button id="add-project-button" class="primary-button">Add Project</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-controls">
+              <label>Search project:</label>
+              <input id="search-projects" type="search" placeholder="Enter project name or phase" />
+            </div>
+            <table class="project-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Phase</th>
+                  <th>Lifecycle</th>
+                  <th>Status</th>
+                  <th>Budget</th>
+                  <th>Actual Hours</th>
+                  <th>Health</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="project-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="detail-view" class="hidden">
+          <div class="detail-header">
+            <div>
+              <h2 id="detail-project-name">Project Detail</h2>
+              <p id="detail-project-summary">Review project budget, time entries, and PM checklist progress.</p>
+            </div>
+            <button id="detail-back" class="secondary-button">Back to Projects</button>
+          </div>
+
+          <div class="project-summary-panel">
+            <div class="summary-card">
+              <h4>Status</h4>
+              <p id="detail-status"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Lifecycle</h4>
+              <p id="detail-lifecycle"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Phase</h4>
+              <p id="detail-phase"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Approved Hours</h4>
+              <p id="detail-approved-hours"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Actual Hours</h4>
+              <p id="detail-actual-hours"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Budget Consumption</h4>
+              <p id="detail-budget-consumption"></p>
+            </div>
+          </div>
+
+          <article class="panel" id="weekly-compliance-section">
+            <div class="panel-title">
+              <h3>Weekly Compliance</h3>
+              <p>Track weekly PMO activities for this active project.</p>
+            </div>
+            <div class="compliance-list">
+              <label class="compliance-item">
+                <input type="checkbox" id="project-portfolio-check" />
+                Weekly Portfolio Updated
+              </label>
+              <label class="compliance-item">
+                <input type="checkbox" id="project-status-email-check" />
+                Weekly Status Email Sent
+              </label>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>Thursday Readiness</h3>
+              <p>Project readiness summary for weekly status reporting.</p>
+            </div>
+            <p id="project-ready-indicator"></p>
+            <div id="project-ready-missing" class="project-ready-missing"></div>
+          </article>
+
+          <article class="panel hidden" id="project-closure-section">
+            <div class="panel-title">
+              <h3>Project Closure</h3>
+              <p>Formal project closure documentation and confirmation.</p>
+            </div>
+            <div class="closure-display">
+              <div class="summary-card">
+                <h4>Closure Status</h4>
+                <p id="closure-status"></p>
+              </div>
+              <div class="summary-card">
+                <h4>Close Date</h4>
+                <p id="closure-close-date"></p>
+              </div>
+              <div class="summary-card">
+                <h4>Closed By</h4>
+                <p id="closure-closed-by"></p>
+              </div>
+              <div class="summary-card full-width">
+                <h4>Closure Statement</h4>
+                <p id="closure-statement"></p>
+              </div>
+            </div>
+          </article>
+
+          <div class="project-action-row">
+            <button id="edit-project-button" class="secondary-button">Edit Project</button>
+            <button id="save-project-button" class="primary-button hidden">Save Changes</button>
+            <button id="cancel-project-button" class="secondary-button hidden">Cancel</button>
+            <button id="generate-status-button" class="primary-button">Generate Current Status</button>
+          </div>
+
+          <article class="panel status-history-panel">
+            <div class="panel-title">
+              <h3>Status History</h3>
+              <p>Each generated snapshot is stored with date, summary, activities, milestones, and budget callouts.</p>
+            </div>
+            <div id="status-history-list" class="status-history-list"></div>
+            <div id="status-history-detail" class="status-history-detail hidden"></div>
+          </article>
+
+          <form id="project-edit-form" class="panel hidden project-edit-form">
+            <div class="panel-title">
+              <h3>Edit Project Details</h3>
+              <p>Update project name, status, phase, hours, target date, and notes.</p>
+            </div>
+            <div class="form-grid">
+              <label>
+                Project Name
+                <input type="text" id="edit-project-name" required />
+              </label>
+              <label>
+                Status
+                <select id="edit-project-status">
+                  <option>Not Started</option>
+                  <option>On Track</option>
+                  <option>Warning/Hold</option>
+                  <option>Major Issue</option>
+                </select>
+              </label>
+              <label>
+                Lifecycle
+                <select id="edit-project-lifecycle">
+                  <option>Active</option>
+                  <option>Completed</option>
+                  <option>Closed</option>
+                </select>
+              </label>
+              <label>
+                Phase
+                <input type="text" id="edit-project-phase" />
+              </label>
+              <label>
+                Approved Hours
+                <input type="number" id="edit-project-approved-hours" min="0" step="0.5" />
+              </label>
+              <label>
+                Actual Hours
+                <input type="number" id="edit-project-actual-hours" min="0" step="0.25" />
+              </label>
+              <label>
+                Target Date
+                <input type="text" id="edit-project-target-date" placeholder="Enter target go-live date" />
+              </label>
+              <label class="full-width">
+                Notes
+                <textarea id="edit-project-notes" rows="3" placeholder="Project notes and context"></textarea>
+              </label>
+              <div id="closure-fields" class="hidden">
+                <label>
+                  <input type="checkbox" id="edit-closure-confirmed" />
+                  Project Closure Confirmed
+                </label>
+                <label>
+                  Project Close Date
+                  <input type="date" id="edit-close-date" disabled />
+                </label>
+                <label>
+                  Project Closed By
+                  <input type="text" id="edit-closed-by" placeholder="Enter name or ID" disabled />
+                </label>
+                <label class="full-width">
+                  Project Closure Statement
+                  <textarea id="edit-closure-statement" rows="4" placeholder="Formal closure statement..." disabled></textarea>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <div id="budget-warning" class="alert hidden"></div>
+
+          <div class="detail-grid">
+            <article class="panel detail-panel">
+              <div class="panel-title">
+                <h3>Time Entries</h3>
+                <p>Record project-level hours with date and notes.</p>
+              </div>
+              <div id="time-entry-warning" class="inline-alert hidden"></div>
+              <table class="simple-table">
+                <thead>
+                  <tr><th>Date</th><th>Hours</th><th>Note</th></tr>
+                </thead>
+                <tbody id="time-entries-body"></tbody>
+              </table>
+              <form id="time-entry-form" class="form-grid">
+                <label>
+                  Date
+                  <input type="date" id="entry-date" required />
+                </label>
+                <label>
+                  Hours
+                  <input type="number" id="entry-hours" min="0.25" step="0.25" required />
+                </label>
+                <label class="full-width">
+                  Note
+                  <input type="text" id="entry-note" placeholder="What work was completed?" />
+                </label>
+                <button type="submit" class="primary-button">Add Time Entry</button>
+              </form>
+            </article>
+
+            <article class="panel detail-panel">
+              <div class="panel-title">
+                <h3>PM Checklist</h3>
+                <p>Track required PMO checklist items with completion date and notes.</p>
+              </div>
+              <table class="simple-table">
+                <thead>
+                  <tr><th></th><th>Checklist Item</th><th>Completion Date</th><th>Notes</th></tr>
+                </thead>
+                <tbody id="checklist-body"></tbody>
+              </table>
+            </article>
+          </div>
+        </section>
+
+        <section id="focus-view" class="hidden">
+          <div class="detail-header">
+            <div>
+              <h2 id="focus-project-name">Current Status Summary</h2>
+              <p id="focus-project-date" class="text-muted"></p>
+            </div>
+            <button id="focus-back" class="secondary-button">Back to Project</button>
+          </div>
+
+          <div class="project-summary-panel focus-header-panel">
+            <div class="summary-card">
+              <h4>Project</h4>
+              <p id="focus-project-title"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Status</h4>
+              <p id="focus-project-status"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Phase</h4>
+              <p id="focus-project-phase"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Approved Hours</h4>
+              <p id="focus-approved-hours"></p>
+            </div>
+            <div class="summary-card">
+              <h4>Actual Hours</h4>
+              <p id="focus-actual-hours"></p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>Status Summary</h3>
+              <p>Generate copy-ready weekly status content for your PMO slide.</p>
+            </div>
+            <textarea id="focus-summary" rows="12" class="focus-summary-textarea"></textarea>
+            <div class="focus-action-row">
+              <button id="focus-generate-status-button" class="secondary-button">Regenerate Current Status</button>
+              <button id="focus-save-summary-button" class="secondary-button">Save Summary</button>
+            </div>
+            <p class="copy-note">Copy this generated status into your weekly PowerPoint slide. The text is editable before saving.</p>
+          </article>
+          <div class="detail-grid">
+            <article class="panel detail-panel">
+              <div class="panel-title">
+                <h3>Tasks Completed</h3>
+                <p>Recent activities reflected in latest time entries.</p>
+              </div>
+              <textarea id="focus-completed-textarea" rows="8" class="focus-textarea" placeholder="List completed tasks, one per line..."></textarea>
+            </article>
+            <article class="panel detail-panel">
+              <div class="panel-title">
+                <h3>Tasks Planned Next</h3>
+                <p>Next work items from upcoming milestones.</p>
+              </div>
+              <textarea id="focus-planned-textarea" rows="8" class="focus-textarea" placeholder="List planned tasks, one per line..."></textarea>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>Milestone Status</h3>
+              <p>Key milestones with due dates and completion status.</p>
+            </div>
+            <table class="simple-table">
+              <thead>
+                <tr><th>Milestone</th><th>Start</th><th>Finish</th><th>Status</th></tr>
+              </thead>
+              <tbody id="focus-milestones-body"></tbody>
+            </table>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>Project Hours Budget Snapshot</h3>
+              <p>The latest actual hours versus approved budget with threshold indicators.</p>
+            </div>
+            <div id="focus-budget-snapshot" class="focus-budget-snapshot"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <template id="project-row-template">
+      <tr>
+        <td class="project-name"></td>
+        <td class="project-phase"></td>
+        <td class="project-lifecycle"></td>
+        <td class="project-status"></td>
+        <td class="project-budget"></td>
+        <td class="project-actual"></td>
+        <td class="project-health"></td>
+        <td><button type="button" class="secondary-button view-detail" data-action="view-project">View</button></td>
+      </tr>
+    </template>
+    <script src="app.js"></script>
+  </body>
+</html>

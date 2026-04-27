@@ -1,0 +1,26 @@
+{
+  "trade_partner": "Example Grocery",
+  "document_source": "SharePoint/FoodsITDataManagement/EDI/Customers/Example Grocery 875 Correlation.docx",
+  "mappings": [
+    {
+      "transaction_set": "875",
+      "functional_name": "Grocery Products Purchase Order",
+      "version": "004010",
+      "direction": "inbound",
+      "map_name": "ExampleGrocery_875_Inbound",
+      "status": "active",
+      "notes": "Replace sample values with the actual partner-specific rules from the correlation document.",
+      "fields": {
+        "BEG01 Purpose Code": "00",
+        "BEG02 Order Type Code": "SA",
+        "BEG03 Purchase Order Number": "Required",
+        "DTM02 Requested Delivery Date": "YYYYMMDD",
+        "N1 ST Ship To Name": "Required",
+        "PO101 Assigned Identification": "Optional",
+        "PO102 Quantity Ordered": "Required",
+        "PO103 Unit Of Measure": "CA",
+        "PID05 Description": "Optional"
+      }
+    }
+  ]
+}

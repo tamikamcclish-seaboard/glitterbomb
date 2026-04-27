@@ -1,0 +1,134 @@
+/* Design System Tokens */
+:root {
+  --color-primary: #02519B;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #FDF5F0;
+  --color-card-bg: #F3F9FF;
+  --color-success: #2E7D32;
+  --color-warning: #E65100;
+  --color-error: #C62828;
+  --color-info: #01579B;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-body);
+  background-color: var(--color-page-bg);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-page-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-heading);
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+/* Layout */
+#app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Responsive breakpoint */
+@media (max-width: 768px) {
+  .two-col {
+    flex-direction: column;
+  }
+}
+
+/* Cards */
+.card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-stroke);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  min-height: 44px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-accent  { background: var(--color-accent); color: #fff; }
+.btn-ghost   { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
+.btn-danger  { background: var(--color-error); color: #fff; }
+
+/* Form inputs */
+.input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  min-height: 44px;
+  border: 1px solid var(--color-stroke);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+.input:focus { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+/* Error/success text */
+.text-error   { color: var(--color-error); font-size: 0.85rem; margin-top: 0.25rem; }
+.text-success { color: var(--color-success); font-size: 0.85rem; }
+.text-muted   { color: #6b7280; font-size: 0.85rem; }
+
+/* Tab bar */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--color-stroke);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-bar-btn {
+  padding: 0.75rem 1.25rem;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  color: var(--color-body);
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+}
+.tab-bar-btn.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}

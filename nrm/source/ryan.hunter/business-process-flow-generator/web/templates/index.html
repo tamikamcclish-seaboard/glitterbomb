@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Process Flow Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">📊 Business Process Flow Generator</h1>
+                <p class="subtitle">Build Visio process diagrams step by step</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="wizard-panel">
+
+                <!-- Progress Bar -->
+                <nav class="wizard-progress" aria-label="Wizard progress">
+                    <ol class="wizard-steps-bar">
+                        <li class="wizard-step-indicator active" data-step="1"><span class="step-num">1</span><span class="step-label">Process</span></li>
+                        <li class="wizard-step-indicator" data-step="2"><span class="step-num">2</span><span class="step-label">Actors</span></li>
+                        <li class="wizard-step-indicator" data-step="3"><span class="step-num">3</span><span class="step-label">Steps &amp; Decisions</span></li>
+                        <li class="wizard-step-indicator" data-step="4"><span class="step-num">4</span><span class="step-label">Review</span></li>
+                    </ol>
+                </nav>
+
+                <!-- Step 1: Process Info -->
+                <section class="wizard-step active" id="step-1">
+                    <h2>Process Information</h2>
+                    <p class="step-desc">Name your process and describe what triggers it.</p>
+                    <div class="form-group">
+                        <label for="process-name">Process Name <span class="req">*</span></label>
+                        <input type="text" id="process-name" placeholder="e.g. Employee Onboarding" maxlength="120" autocomplete="off" />
+                    </div>
+                    <div class="form-group">
+                        <label for="process-trigger">Trigger / Start Event <span class="req">*</span></label>
+                        <input type="text" id="process-trigger" placeholder="e.g. New employee accepts job offer" maxlength="200" autocomplete="off" />
+                    </div>
+                </section>
+
+                <!-- Step 2: Actors -->
+                <section class="wizard-step" id="step-2">
+                    <h2>Actors &amp; Roles</h2>
+                    <p class="step-desc">Add the people or roles involved in this process. Each actor becomes a swim lane.</p>
+                    <div class="form-group inline-add">
+                        <input type="text" id="actor-input" placeholder="e.g. HR Manager" maxlength="80" autocomplete="off" />
+                        <button type="button" id="btn-add-actor" class="btn btn-small">Add</button>
+                    </div>
+                    <ul id="actor-list" class="item-list" aria-label="Actors list"></ul>
+                    <p class="hint" id="actor-hint">Add at least one actor to continue.</p>
+                </section>
+
+                <!-- Step 3: Steps & Decisions -->
+                <section class="wizard-step" id="step-3">
+                    <div id="main-flow-view">
+                        <h2>Process Steps</h2>
+                        <p class="step-desc">Define each step and assign it to an actor. Steps run in order from top to bottom.</p>
+                        <div class="form-group">
+                            <label for="step-actor-select">Actor <span class="req">*</span></label>
+                            <select id="step-actor-select"><option value="">-- Select actor --</option></select>
+                            <div id="new-actor-inline" class="inline-add" style="display:none;margin-top:0.5rem">
+                                <input type="text" id="new-actor-input" placeholder="Enter new actor name" maxlength="80" autocomplete="off" />
+                                <button type="button" id="btn-confirm-new-actor" class="btn btn-small">Add</button>
+                                <button type="button" id="btn-cancel-new-actor" class="btn btn-small btn-cancel">Cancel</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="step-description-input">Step Description <span class="req">*</span></label>
+                            <input type="text" id="step-description-input" placeholder="e.g. Sends welcome email to new employee" maxlength="200" autocomplete="off" />
+                        </div>
+                        <button type="button" id="btn-add-step" class="btn btn-small">Add Step</button>
+                        <ol id="flow-list" class="item-list numbered" aria-label="Steps and decisions list"></ol>
+                        <p class="hint" id="step-hint">Add at least one step to continue.</p>
+
+                        <hr style="margin:1.5rem 0;border:none;border-top:1px solid #e2e8f0">
+                        <div id="decisions-section">
+                            <h2>Decision Points</h2>
+                            <p class="step-desc">Add decision gates. Each decision creates Yes and No paths — click each path to define its steps.</p>
+                            <div class="decision-form">
+                                <div class="form-group">
+                                    <label for="decision-after-select">Insert After Step <span class="req">*</span></label>
+                                    <select id="decision-after-select"><option value="">-- Select step --</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="decision-question">Decision Question <span class="req">*</span></label>
+                                    <input type="text" id="decision-question" placeholder="e.g. Is background check cleared?" maxlength="200" autocomplete="off" />
+                                </div>
+                                <button type="button" id="btn-add-decision" class="btn btn-small">Add Decision</button>
+                            </div>
+                            <p class="hint">Decisions are optional.</p>
+                        </div>
+                    </div>
+
+                    <div id="path-editor-view" style="display:none">
+                        <div id="path-breadcrumb" style="margin-bottom:1rem"></div>
+                        <h2 id="path-editor-title">Path</h2>
+                        <p class="step-desc" id="path-editor-desc">Define the steps for this path.</p>
+                        <div id="path-step-form">
+                            <div class="form-group">
+                                <label for="path-actor-select">Actor <span class="req">*</span></label>
+                                <select id="path-actor-select"><option value="">-- Select actor --</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="path-step-input">Step Description <span class="req">*</span></label>
+                                <input type="text" id="path-step-input" placeholder="e.g. Sends welcome email to new employee" maxlength="200" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label for="path-route-select">Then route to</label>
+                                <select id="path-route-select"></select>
+                            </div>
+                            <button type="button" id="btn-path-add-step" class="btn btn-small">Add Step</button>
+                        </div>
+                        <ol id="path-flow-list" class="item-list numbered" aria-label="Path steps list"></ol>
+                        <p class="hint" id="path-step-hint">Add at least one step or a decision to continue.</p>
+
+                        <hr style="margin:1.5rem 0;border:none;border-top:1px solid #e2e8f0">
+                        <div id="path-decisions-section">
+                            <h2>Decision Point</h2>
+                            <p class="step-desc">Add a decision at the end of this path. Once added, you must configure its Yes/No paths to continue.</p>
+                            <div class="form-group">
+                                <label for="path-decision-question">Decision Question <span class="req">*</span></label>
+                                <input type="text" id="path-decision-question" placeholder="e.g. Is background check cleared?" maxlength="200" autocomplete="off" />
+                            </div>
+                            <button type="button" id="btn-path-add-decision" class="btn btn-small">Add Decision</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 4: Review & Generate -->
+                <section class="wizard-step" id="step-4">
+                    <h2>Review &amp; Generate</h2>
+                    <p class="step-desc">Review your process definition below, then generate the Visio diagram.</p>
+                    <div id="review-content" class="review-panel"></div>
+                </section>
+
+                <!-- Navigation -->
+                <div class="wizard-nav">
+                    <button type="button" id="btn-prev" class="btn btn-secondary" disabled>← Back</button>
+                    <button type="button" id="btn-next" class="btn btn-primary">Next →</button>
+                    <button type="button" id="btn-generate" class="btn btn-generate" style="display:none">► Generate Diagram</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Processing State -->
+        <div id="processingModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="spinner"></div>
+                <h3>⏳ Generating Your Diagram...</h3>
+                <p>Building process flow from your structured input...</p>
+                <div class="progress-bar-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagram Preview Modal -->
+        <div id="diagramModal" class="modal" style="display: none;">
+            <div class="modal-content large">
+                <button class="modal-close" onclick="closeDiagramModal()">✕</button>
+                
+                <h2>✓ Diagram Generated Successfully!</h2>
+                
+                <div id="diagramPreview" class="diagram-preview">
+                    <p style="text-align: center; color: #666;">Diagram ready for download.</p>
+                </div>
+                
+                <div class="export-section">
+                    <h3>Export Options</h3>
+                    <button class="btn btn-primary" id="exportButton" onclick="handleExport()">
+                        ⬇️ Download as .vsdx File
+                    </button>
+                    <p class="export-hint">File is ready for editing in Microsoft Visio</p>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeDiagramModal()">Close</button>
+                    <button class="btn btn-secondary" onclick="startOver()">Start New Diagram</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeErrorModal()">✕</button>
+                
+                <h2>⚠️ Error</h2>
+                <div id="errorMessage" class="error-box"></div>
+                
+                <div class="error-suggestions">
+                    <h4>What to do:</h4>
+                    <ul>
+                        <li>Check that you have at least one actor and one step</li>
+                        <li>Make sure step descriptions are clear</li>
+                        <li>Try removing any special characters</li>
+                    </ul>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeErrorModal()">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ range(1000000) | random }}"></script>
+</body>
+</html>

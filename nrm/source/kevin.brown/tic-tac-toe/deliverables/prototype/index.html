@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe — Pigs &amp; Bacon Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   TOKENS
+   ============================================ */
+:root {
+  --bg-cream: #FFF8F0;
+  --bg-parchment: #F5E6D3;
+  --board-wood: #8B6914;
+  --board-wood-dark: #6B4E12;
+  --bacon-red: #C0392B;
+  --bacon-light: #E74C3C;
+  --bacon-fat: #F5CBA7;
+  --pig-pink: #F8BBD0;
+  --pig-dark: #E91E63;
+  --pig-snout: #FF80AB;
+  --text-dark: #3E2723;
+  --text-warm: #5D4037;
+  --gold-accent: #F9A825;
+  --green-farm: #4CAF50;
+  --green-dark: #388E3C;
+  --win-glow: #FFD700;
+  --cell-bg: #FFFDF8;
+  --cell-hover: #FFF3E0;
+  --overlay-bg: rgba(62, 39, 35, 0.75);
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Fredoka One', cursive;
+  background: transparent;
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes bounceIn {
+  0% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+  50% { transform: translateY(10px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 8px var(--win-glow); }
+  50% { box-shadow: 0 0 24px var(--win-glow), 0 0 48px var(--win-glow); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   SCREENS
+   ============================================ */
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ============================================
+   WELCOME SCREEN
+   ============================================ */
+.welcome-icons {
+  font-size: 56px;
+  margin-bottom: 8px;
+  animation: wiggle 2s ease-in-out infinite;
+}
+
+.game-title {
+  font-size: 44px;
+  color: var(--bacon-red);
+  text-align: center;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 var(--bacon-fat);
+}
+
+.game-subtitle {
+  font-size: 22px;
+  color: var(--pig-dark);
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.mode-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 24px;
+  margin: 8px 0;
+  font-family: 'Fredoka One', cursive;
+  font-size: 20px;
+  border: 3px solid var(--board-wood);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  background: var(--bg-parchment);
+  color: var(--text-dark);
+}
+
+.mode-btn:hover, .mode-btn:focus-visible {
+  transform: scale(1.04);
+  box-shadow: 0 4px 16px rgba(139, 105, 20, 0.3);
+}
+
+.mode-btn.selected {
+  background: var(--gold-accent);
+  border-color: var(--board-wood-dark);
+  box-shadow: 0 2px 12px rgba(249, 168, 37, 0.4);
+}
+
+.mode-btn:focus-visible {
+  outline: 3px solid var(--bacon-red);
+  outline-offset: 2px;
+}
+
+.difficulty-section {
+  margin: 16px 0;
+  padding: 16px 24px;
+  background: var(--bg-parchment);
+  border-radius: 12px;
+  border: 2px solid var(--board-wood);
+  width: 100%;
+  max-width: 320px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.difficulty-section.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.difficulty-section label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text-warm);
+}
+
+.difficulty-section input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--pig-dark);
+}
+
+.start-btn {
+  margin-top: 20px;
+  padding: 16px 48px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  background: var(--green-farm);
+  color: #fff;
+  border: 3px solid var(--green-dark);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.start-btn:hover, .start-btn:focus-visible {
+  transform: scale(1.06);
+  background: var(--green-dark);
+  box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+}
+
+.start-btn:focus-visible {
+  outline: 3px solid var(--gold-accent);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   GAME SCREEN
+   ============================================ */
+.turn-indicator {
+  font-size: 24px;
+  margin-bottom: 16px;
+  padding: 8px 24px;
+  background: var(--bg-parchment);
+  border-radius: 12px;
+  border: 2px solid var(--board-wood);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.turn-icon {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/* Board */
+.board-container {
+  background: var(--board-wood);
+  border-radius: 16px;
+  padding: 8px;
+  border: 4px solid var(--board-wood-dark);
+  box-shadow: 0 6px 24px rgba(107, 78, 18, 0.35);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 312px;
+  height: 312px;
+}
+
+.cell {
+  width: 100%;
+  height: 100%;
+  background: var(--cell-bg);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+  position: relative;
+}
+
+.cell:hover:not(.taken) {
+  background: var(--cell-hover);
+  transform: scale(1.04);
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--bacon-red);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+.cell .marker {
+  width: 85%;
+  height: 85%;
+  animation: popIn 0.35s ease-out;
+}
+
+.cell.win-cell {
+  animation: pulseGlow 1s ease-in-out infinite;
+  background: #FFF9C4;
+}
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  gap: 24px;
+  margin: 20px 0 12px;
+  padding: 12px 24px;
+  background: var(--bg-parchment);
+  border-radius: 12px;
+  border: 2px solid var(--board-wood);
+  font-size: 18px;
+}
+
+.score-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-value {
+  font-size: 22px;
+  color: var(--bacon-red);
+}
+
+/* Action buttons row */
+.actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 12px 28px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 3px solid;
+}
+
+.action-btn:focus-visible {
+  outline: 3px solid var(--gold-accent);
+  outline-offset: 2px;
+}
+
+.btn-play-again {
+  background: var(--gold-accent);
+  border-color: #F57F17;
+  color: var(--text-dark);
+}
+
+.btn-play-again:hover {
+  transform: scale(1.05);
+  box-shadow: 0 3px 12px rgba(249, 168, 37, 0.4);
+}
+
+.btn-new-game {
+  background: var(--bg-parchment);
+  border-color: var(--board-wood);
+  color: var(--text-warm);
+}
+
+.btn-new-game:hover {
+  transform: scale(1.05);
+  box-shadow: 0 3px 12px rgba(139, 105, 20, 0.25);
+}
+
+/* ============================================
+   RESULT OVERLAY
+   ============================================ */
+.result-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--overlay-bg);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.result-overlay.active {
+  display: flex;
+}
+
+.result-card {
+  background: var(--bg-cream);
+  border: 4px solid var(--board-wood);
+  border-radius: 24px;
+  padding: 40px 48px;
+  text-align: center;
+  max-width: 420px;
+  width: 90%;
+  animation: bounceIn 0.5s ease-out;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+}
+
+.result-emoji {
+  font-size: 64px;
+  margin-bottom: 8px;
+}
+
+.result-title {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.result-title.bacon-wins { color: var(--bacon-red); }
+.result-title.pig-wins   { color: var(--pig-dark); }
+.result-title.draw-result { color: var(--text-warm); }
+
+.result-sub {
+  font-size: 18px;
+  color: var(--text-warm);
+  margin-bottom: 28px;
+}
+
+.result-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 480px) {
+  .game-title { font-size: 32px; }
+  .game-subtitle { font-size: 18px; }
+  .welcome-icons { font-size: 44px; }
+
+  .board {
+    width: 264px;
+    height: 264px;
+  }
+
+  .turn-indicator { font-size: 18px; }
+  .scoreboard { font-size: 14px; gap: 12px; padding: 10px 16px; }
+  .score-value { font-size: 18px; }
+  .mode-btn { font-size: 17px; padding: 14px 20px; }
+  .start-btn { font-size: 19px; padding: 14px 36px; }
+  .action-btn { font-size: 15px; padding: 10px 20px; }
+  .result-card { padding: 28px 24px; }
+  .result-title { font-size: 26px; }
+  .result-emoji { font-size: 48px; }
+  .result-sub { font-size: 15px; }
+}
+
+@media (max-width: 340px) {
+  .board {
+    width: 228px;
+    height: 228px;
+  }
+}
+
+/* ============================================
+   F14: CELL HOVER PREVIEW
+   ============================================ */
+.hover-preview {
+  position: absolute;
+  width: 85%;
+  height: 85%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.cell:not(.taken):hover .hover-preview {
+  opacity: 0.3;
+}
+
+/* ============================================
+   F15: VICTORY CONFETTI
+   ============================================ */
+#confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -30px;
+  font-size: 18px;
+  animation: confettiFall 2.5s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) translateX(var(--drift)) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================
+   F16: SCREEN TRANSITIONS
+   ============================================ */
+@keyframes slideOutLeft {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-80px); opacity: 0; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(80px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.screen.exiting {
+  animation: slideOutLeft 350ms ease-in forwards;
+}
+
+.screen.entering {
+  animation: slideInRight 350ms ease-out forwards;
+}
+
+/* ============================================
+   F17: STATS DASHBOARD
+   ============================================ */
+.btn-stats {
+  background: var(--bg-parchment);
+  border-color: var(--board-wood);
+  color: var(--text-warm);
+}
+
+.btn-stats:hover {
+  transform: scale(1.05);
+  box-shadow: 0 3px 12px rgba(139, 105, 20, 0.25);
+}
+
+#stats-backdrop {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 105;
+}
+
+#stats-backdrop.active {
+  display: block;
+}
+
+#stats-panel {
+  display: none;
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 320px;
+  max-width: 90vw;
+  background: var(--bg-parchment);
+  border-left: 4px solid var(--board-wood);
+  z-index: 110;
+  padding: 24px;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.2);
+  flex-direction: column;
+  gap: 16px;
+  animation: slideInRight 350ms ease-out;
+}
+
+#stats-panel.active {
+  display: flex;
+}
+
+.stats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 24px;
+  color: var(--text-dark);
+}
+
+.stats-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: var(--text-warm);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-family: 'Fredoka One', cursive;
+  transition: background 0.15s;
+}
+
+.stats-close:hover {
+  background: rgba(0,0,0,0.08);
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 2px solid var(--board-wood);
+  font-size: 16px;
+  color: var(--text-warm);
+}
+
+.stats-row:last-child {
+  border-bottom: none;
+}
+
+.stats-value {
+  font-size: 20px;
+  color: var(--bacon-red);
+}
+
+/* ============================================
+   F18: DANCING PIG EASTER EGG
+   ============================================ */
+#dancing-pig {
+  display: none;
+  position: fixed;
+  bottom: 22%;
+  left: 12%;
+  font-size: 60px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+#dancing-pig.active {
+  display: block;
+  animation: pigDance 3s ease-in-out forwards;
+}
+
+@keyframes pigDance {
+  0%   { transform: translateY(60px) scale(0); opacity: 0; }
+  10%  { transform: translateY(0) scale(1.1); opacity: 1; }
+  20%  { transform: translateY(-15px) scale(1) rotate(-15deg); }
+  30%  { transform: translateY(0) scale(1.2) rotate(15deg); }
+  40%  { transform: translateY(-10px) scale(0.95) rotate(-10deg); }
+  50%  { transform: translateY(0) scale(1.15) rotate(10deg); }
+  60%  { transform: translateY(-15px) scale(1) rotate(-15deg); }
+  70%  { transform: translateY(0) scale(1.1) rotate(15deg); }
+  80%  { transform: translateY(-8px) scale(1.05) rotate(-5deg); }
+  90%  { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(60px) scale(0); opacity: 0; }
+}
+
+/* ============================================
+   COIN FLIP OVERLAY
+   ============================================ */
+#coin-flip-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(62, 39, 35, 0.8);
+  z-index: 150;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', cursive;
+}
+
+#coin-flip-overlay.active {
+  display: flex;
+}
+
+.coin-container {
+  perspective: 600px;
+  margin-bottom: 24px;
+}
+
+.coin {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.coin.land-bacon {
+  animation: coinSpinBacon 1.5s ease-out forwards;
+}
+
+.coin.land-pig {
+  animation: coinSpinPig 1.5s ease-out forwards;
+}
+
+.coin-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  backface-visibility: hidden;
+  border: 4px solid #C8A96E;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+.coin-face.bacon-side {
+  background: linear-gradient(135deg, #C0392B, #E74C3C);
+}
+
+.coin-face.pig-side {
+  background: linear-gradient(135deg, #F48FB1, #F8BBD0);
+  transform: rotateY(180deg);
+}
+
+.coin-result-text {
+  color: #FFF8F0;
+  font-size: 28px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  opacity: 0;
+  animation: fadeInDelay 0.5s ease-out 1.5s forwards;
+}
+
+@keyframes coinSpinBacon {
+  0% { transform: rotateY(0deg) translateY(0); }
+  30% { transform: rotateY(1080deg) translateY(-40px); }
+  60% { transform: rotateY(1800deg) translateY(-20px); }
+  100% { transform: rotateY(2160deg) translateY(0); }
+}
+
+@keyframes coinSpinPig {
+  0% { transform: rotateY(0deg) translateY(0); }
+  30% { transform: rotateY(1080deg) translateY(-40px); }
+  60% { transform: rotateY(1800deg) translateY(-20px); }
+  100% { transform: rotateY(2340deg) translateY(0); }
+}
+
+@keyframes fadeInDelay {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Farm background scene (inline SVG) -->
+<div id="farm-bg" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.4;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 800">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#87CEEB"/>
+        <stop offset="50%" stop-color="#B3E5FC"/>
+        <stop offset="75%" stop-color="#E1F5FE"/>
+        <stop offset="100%" stop-color="#FFF8F0"/>
+      </linearGradient>
+      <linearGradient id="barnGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#A0422A"/>
+        <stop offset="100%" stop-color="#8B3626"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Sky -->
+    <rect width="1200" height="800" fill="url(#skyGrad)"/>
+
+    <!-- Sun -->
+    <circle cx="1020" cy="100" r="60" fill="#F9D71C" opacity="0.9"/>
+    <circle cx="1020" cy="100" r="80" fill="#F9D71C" opacity="0.15"/>
+
+    <!-- Far rolling hills -->
+    <ellipse cx="300" cy="620" rx="500" ry="120" fill="#7CB342"/>
+    <ellipse cx="850" cy="600" rx="550" ry="130" fill="#689F38"/>
+    <ellipse cx="550" cy="650" rx="650" ry="100" fill="#8BC34A"/>
+
+    <!-- Barn -->
+    <rect x="120" y="460" width="140" height="120" fill="url(#barnGrad)" rx="2"/>
+    <!-- Barn roof -->
+    <polygon points="100,460 190,380 280,460" fill="#8B3A3A"/>
+    <!-- Barn X detail -->
+    <line x1="130" y1="465" x2="250" y2="540" stroke="#F5CBA7" stroke-width="3" opacity="0.6"/>
+    <line x1="250" y1="465" x2="130" y2="540" stroke="#F5CBA7" stroke-width="3" opacity="0.6"/>
+    <!-- Barn door -->
+    <rect x="168" y="530" width="44" height="50" fill="#5D2906" rx="2"/>
+    <!-- Barn door arch -->
+    <path d="M168,530 Q190,510 212,530" fill="#4A2105"/>
+    <!-- F18: Clickable barn area for easter egg -->
+    <rect x="100" y="380" width="180" height="200" fill="transparent" style="pointer-events:auto;cursor:pointer;" onclick="onBarnClick()"/>
+
+    <!-- Silo -->
+    <rect x="280" y="420" width="36" height="110" fill="#999" rx="4"/>
+    <ellipse cx="298" cy="420" rx="18" ry="10" fill="#aaa"/>
+    <ellipse cx="298" cy="530" rx="18" ry="6" fill="#888"/>
+    <!-- Silo cap -->
+    <ellipse cx="298" cy="415" rx="14" ry="7" fill="#bbb"/>
+
+    <!-- Fence -->
+    <!-- Posts -->
+    <rect x="380" y="545" width="8" height="50" fill="#C8A96E" rx="1"/>
+    <rect x="450" y="540" width="8" height="55" fill="#C8A96E" rx="1"/>
+    <rect x="520" y="538" width="8" height="57" fill="#C8A96E" rx="1"/>
+    <rect x="590" y="536" width="8" height="59" fill="#C8A96E" rx="1"/>
+    <rect x="660" y="534" width="8" height="61" fill="#C8A96E" rx="1"/>
+    <rect x="730" y="532" width="8" height="63" fill="#C8A96E" rx="1"/>
+    <rect x="800" y="530" width="8" height="65" fill="#C8A96E" rx="1"/>
+    <!-- Top rail -->
+    <line x1="380" y1="555" x2="808" y2="540" stroke="#C8A96E" stroke-width="6" stroke-linecap="round"/>
+    <!-- Bottom rail -->
+    <line x1="380" y1="575" x2="808" y2="570" stroke="#C8A96E" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Green ground -->
+    <rect x="0" y="660" width="1200" height="140" fill="#4CAF50"/>
+    <rect x="0" y="700" width="1200" height="100" fill="#388E3C"/>
+
+    <!-- Tufts of grass -->
+    <path d="M100,660 Q105,640 110,660" stroke="#66BB6A" stroke-width="3" fill="none"/>
+    <path d="M300,665 Q305,645 310,665" stroke="#66BB6A" stroke-width="3" fill="none"/>
+    <path d="M500,660 Q505,638 510,660" stroke="#66BB6A" stroke-width="3" fill="none"/>
+    <path d="M700,658 Q705,636 710,658" stroke="#66BB6A" stroke-width="3" fill="none"/>
+    <path d="M900,662 Q905,642 910,662" stroke="#66BB6A" stroke-width="3" fill="none"/>
+    <path d="M1050,660 Q1055,640 1060,660" stroke="#66BB6A" stroke-width="3" fill="none"/>
+
+    <!-- Tiny clouds -->
+    <g opacity="0.6">
+      <ellipse cx="200" cy="80" rx="60" ry="25" fill="white"/>
+      <ellipse cx="240" cy="70" rx="40" ry="20" fill="white"/>
+      <ellipse cx="160" cy="75" rx="35" ry="18" fill="white"/>
+    </g>
+    <g opacity="0.4">
+      <ellipse cx="700" cy="120" rx="70" ry="22" fill="white"/>
+      <ellipse cx="740" cy="110" rx="45" ry="18" fill="white"/>
+      <ellipse cx="660" cy="115" rx="40" ry="16" fill="white"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ==========================================
+     SCREEN 1: WELCOME / MODE SELECTION
+     ========================================== -->
+<div id="welcome-screen" class="screen active" role="main">
+  <div class="welcome-icons" aria-hidden="true">🐷 🥓</div>
+  <h1 class="game-title">Tic Tac Toe</h1>
+  <p class="game-subtitle">Pigs &amp; Bacon Edition</p>
+
+  <button class="mode-btn" id="btn-2player" aria-pressed="false" onclick="selectMode('2player')">
+    🎮 2 Player
+  </button>
+  <button class="mode-btn" id="btn-computer" aria-pressed="false" onclick="selectMode('computer')">
+    🤖 vs Computer
+  </button>
+
+  <div class="difficulty-section" id="difficulty-section" role="radiogroup" aria-label="Difficulty level">
+    <label>
+      <input type="radio" name="difficulty" value="easy" checked> Easy
+    </label>
+    <label>
+      <input type="radio" name="difficulty" value="hard"> Hard
+    </label>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startGame()">
+    🚀 Start Game
+  </button>
+</div>
+
+<!-- ==========================================
+     SCREEN 2: GAME BOARD
+     ========================================== -->
+<div id="game-screen" class="screen" role="main">
+  <div class="turn-indicator" id="turn-indicator" aria-live="polite">
+    <span class="turn-icon" id="turn-icon"></span>
+    <span id="turn-text">Bacon's Turn</span>
+  </div>
+
+  <div class="board-container">
+    <div class="board" id="board" role="grid" aria-label="Tic Tac Toe game board">
+      <!-- Cells generated by JS -->
+    </div>
+  </div>
+
+  <div class="scoreboard" aria-label="Scoreboard">
+    <div class="score-item">🥓 <span class="score-value" id="score-bacon">0</span></div>
+    <div class="score-item">🐷 <span class="score-value" id="score-pig">0</span></div>
+    <div class="score-item">🤝 <span class="score-value" id="score-draw">0</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-play-again" onclick="playAgain()">🔄 Play Again</button>
+    <button class="action-btn btn-new-game" onclick="newGame()">🏠 New Game</button>
+    <button class="action-btn btn-stats" onclick="toggleStats()">📊 Stats</button>
+  </div>
+</div>
+
+<!-- ==========================================
+     RESULT OVERLAY
+     ========================================== -->
+<div class="result-overlay" id="result-overlay" role="dialog" aria-modal="true" aria-live="assertive">
+  <div class="result-card">
+    <div class="result-emoji" id="result-emoji"></div>
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-actions">
+      <button class="action-btn btn-play-again" onclick="playAgain()">🔄 Play Again</button>
+      <button class="action-btn btn-new-game" onclick="newGame()">🏠 New Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- F15: Confetti container -->
+<div id="confetti-container"></div>
+
+<!-- F17: Stats panel -->
+<div id="stats-backdrop" onclick="toggleStats()"></div>
+<div id="stats-panel">
+  <div class="stats-header">
+    <span>📊 Stats</span>
+    <button class="stats-close" onclick="toggleStats()" aria-label="Close stats">&times;</button>
+  </div>
+  <div class="stats-row"><span>Total Games</span><span class="stats-value" id="stat-total">0</span></div>
+  <div class="stats-row"><span>🥓 Bacon Win %</span><span class="stats-value" id="stat-bacon-pct">—</span></div>
+  <div class="stats-row"><span>🐷 Pig Win %</span><span class="stats-value" id="stat-pig-pct">—</span></div>
+  <div class="stats-row"><span>⚡ Fastest Win</span><span class="stats-value" id="stat-fastest">—</span></div>
+  <div class="stats-row"><span>🏔️ Longest Game</span><span class="stats-value" id="stat-longest">—</span></div>
+</div>
+
+<!-- Coin Flip Overlay -->
+<div id="coin-flip-overlay">
+  <div class="coin-container">
+    <div class="coin" id="flip-coin">
+      <div class="coin-face bacon-side">🥓</div>
+      <div class="coin-face pig-side">🐷</div>
+    </div>
+  </div>
+  <div class="coin-result-text" id="coin-result-text"></div>
+</div>
+
+<!-- F18: Dancing pig easter egg -->
+<div id="dancing-pig" aria-hidden="true">🐷</div>
+
+<!-- ==========================================
+     INLINE SVGs (templates, cloned into cells)
+     ========================================== -->
+<svg id="svg-bacon-template" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="display:none">
+  <!-- Bacon strip 1: top-left to bottom-right -->
+  <g transform="rotate(45, 50, 50)">
+    <path d="M25,42 Q30,38 35,42 Q40,46 45,42 Q50,38 55,42 Q60,46 65,42 Q70,38 75,42 L75,58 Q70,62 65,58 Q60,54 55,58 Q50,62 45,58 Q40,54 35,58 Q30,62 25,58 Z"
+          fill="#C0392B" stroke="#922B21" stroke-width="1"/>
+    <path d="M30,46 Q35,43 40,46 Q45,49 50,46 Q55,43 60,46 Q65,49 70,46"
+          fill="none" stroke="#F5CBA7" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M30,53 Q35,56 40,53 Q45,50 50,53 Q55,56 60,53 Q65,50 70,53"
+          fill="none" stroke="#F5CBA7" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+  <!-- Bacon strip 2: top-right to bottom-left -->
+  <g transform="rotate(-45, 50, 50)">
+    <path d="M25,42 Q30,38 35,42 Q40,46 45,42 Q50,38 55,42 Q60,46 65,42 Q70,38 75,42 L75,58 Q70,62 65,58 Q60,54 55,58 Q50,62 45,58 Q40,54 35,58 Q30,62 25,58 Z"
+          fill="#E74C3C" stroke="#C0392B" stroke-width="1"/>
+    <path d="M30,46 Q35,43 40,46 Q45,49 50,46 Q55,43 60,46 Q65,49 70,46"
+          fill="none" stroke="#F5CBA7" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M30,53 Q35,56 40,53 Q45,50 50,53 Q55,56 60,53 Q65,50 70,53"
+          fill="none" stroke="#F5CBA7" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>
+
+<svg id="svg-pig-template" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="display:none">
+  <!-- Face -->
+  <circle cx="50" cy="54" r="34" fill="#F8BBD0" stroke="#E91E63" stroke-width="2"/>
+  <!-- Left ear -->
+  <path d="M22,30 L16,10 L34,22 Z" fill="#F48FB1" stroke="#E91E63" stroke-width="1.5"/>
+  <!-- Right ear -->
+  <path d="M78,30 L84,10 L66,22 Z" fill="#F48FB1" stroke="#E91E63" stroke-width="1.5"/>
+  <!-- Left eye -->
+  <circle cx="38" cy="46" r="5" fill="#3E2723"/>
+  <circle cx="40" cy="44" r="1.5" fill="#FFF"/>
+  <!-- Right eye -->
+  <circle cx="62" cy="46" r="5" fill="#3E2723"/>
+  <circle cx="64" cy="44" r="1.5" fill="#FFF"/>
+  <!-- Snout -->
+  <ellipse cx="50" cy="62" rx="16" ry="11" fill="#FF80AB" stroke="#E91E63" stroke-width="1.5"/>
+  <!-- Nostrils -->
+  <ellipse cx="44" cy="63" rx="3.5" ry="4" fill="#E91E63"/>
+  <ellipse cx="56" cy="63" rx="3.5" ry="4" fill="#E91E63"/>
+  <!-- Mouth (tiny smile) -->
+  <path d="M44,72 Q50,77 56,72" fill="none" stroke="#C2185B" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+
+<script>
+/* ============================================
+   GAME STATE
+   ============================================ */
+const WIN_LINES = [
+  [0,1,2],[3,4,5],[6,7,8], // rows
+  [0,3,6],[1,4,7],[2,5,8], // cols
+  [0,4,8],[2,4,6]          // diags
+];
+
+let gameMode = null;       // '2player' | 'computer'
+let difficulty = 'easy';   // 'easy' | 'hard'
+let board = Array(9).fill(null); // null | 'bacon' | 'pig'
+let currentPlayer = 'bacon';
+let gameOver = false;
+let scores = { bacon: 0, pig: 0, draw: 0 };
+let computerThinking = false;
+
+/* F17: Stats tracking */
+let stats = { totalGames: 0, baconWins: 0, pigWins: 0, draws: 0, fastestWin: null, longestGame: null, currentMoves: 0 };
+
+/* F18: Barn click tracking */
+let barnClicks = 0;
+let barnTimer = null;
+
+/* ============================================
+   MODE SELECTION
+   ============================================ */
+function selectMode(mode) {
+  gameMode = mode;
+  document.getElementById('btn-2player').classList.toggle('selected', mode === '2player');
+  document.getElementById('btn-computer').classList.toggle('selected', mode === 'computer');
+  document.getElementById('btn-2player').setAttribute('aria-pressed', mode === '2player');
+  document.getElementById('btn-computer').setAttribute('aria-pressed', mode === 'computer');
+  document.getElementById('difficulty-section').classList.toggle('visible', mode === 'computer');
+}
+
+function startGame() {
+  if (!gameMode) {
+    selectMode('2player'); // default
+  }
+  if (gameMode === 'computer') {
+    const checked = document.querySelector('input[name="difficulty"]:checked');
+    difficulty = checked ? checked.value : 'easy';
+  }
+  performCoinFlip(function() {
+    showScreen('game-screen');
+    board = Array(9).fill(null);
+    gameOver = false;
+    computerThinking = false;
+    stats.currentMoves = 0;
+    createBoard();
+    updateTurnIndicator();
+    updateHoverPreviews();
+    hideOverlay();
+    if (gameMode === 'computer' && currentPlayer === 'pig') {
+      computerThinking = true;
+      setTimeout(function() {
+        var move = getComputerMove();
+        if (move !== -1) {
+          placeMarker(move, 'pig');
+          if (!checkEnd()) {
+            currentPlayer = 'bacon';
+            updateTurnIndicator();
+          }
+        }
+        computerThinking = false;
+      }, 600);
+    }
+  });
+}
+
+/* ============================================
+   SCREEN MANAGEMENT
+   ============================================ */
+function showScreen(id) {
+  const currentScreen = document.querySelector('.screen.active');
+  const nextScreen = document.getElementById(id);
+  if (currentScreen && currentScreen.id !== id) {
+    currentScreen.classList.add('exiting');
+    setTimeout(() => {
+      currentScreen.classList.remove('active', 'exiting');
+      nextScreen.classList.add('active', 'entering');
+      setTimeout(() => {
+        nextScreen.classList.remove('entering');
+      }, 350);
+    }, 350);
+  } else {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    nextScreen.classList.add('active');
+  }
+}
+
+/* ============================================
+   BOARD SETUP
+   ============================================ */
+function createBoard() {
+  const boardEl = document.getElementById('board');
+  boardEl.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const row = Math.floor(i / 3) + 1;
+    const col = (i % 3) + 1;
+    const cell = document.createElement('button');
+    cell.className = 'cell';
+    cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('aria-label', 'Row ' + row + ' Column ' + col + ', empty');
+    cell.setAttribute('tabindex', '0');
+    cell.dataset.index = i;
+    cell.addEventListener('click', () => handleCellClick(i));
+    cell.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleCellClick(i);
+      }
+    });
+    /* F14: Add hover preview SVG to empty cell */
+    const previewSvg = currentPlayer === 'bacon' ? getBaconSVG() : getPigSVG();
+    previewSvg.classList.remove('marker');
+    previewSvg.classList.add('hover-preview');
+    cell.appendChild(previewSvg);
+    boardEl.appendChild(cell);
+  }
+}
+
+function resetBoard() {
+  board = Array(9).fill(null);
+  currentPlayer = 'bacon';
+  gameOver = false;
+  computerThinking = false;
+  stats.currentMoves = 0;
+  createBoard();
+  updateTurnIndicator();
+  hideOverlay();
+}
+
+/* ============================================
+   TURN INDICATOR
+   ============================================ */
+function updateTurnIndicator() {
+  const iconEl = document.getElementById('turn-icon');
+  const textEl = document.getElementById('turn-text');
+  if (currentPlayer === 'bacon') {
+    iconEl.innerHTML = '🥓';
+    textEl.textContent = "Bacon's Turn";
+  } else {
+    const isComputer = gameMode === 'computer';
+    iconEl.innerHTML = isComputer ? '🤖' : '🐷';
+    textEl.textContent = isComputer ? "Computer's Turn" : "Pig's Turn";
+  }
+  updateHoverPreviews();
+}
+
+/* ============================================
+   SVG MARKER HELPERS
+   ============================================ */
+function getBaconSVG() {
+  const tmpl = document.getElementById('svg-bacon-template');
+  const clone = tmpl.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.removeAttribute('style');
+  clone.classList.add('marker');
+  clone.setAttribute('aria-hidden', 'true');
+  return clone;
+}
+
+function getPigSVG() {
+  const tmpl = document.getElementById('svg-pig-template');
+  const clone = tmpl.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.removeAttribute('style');
+  clone.classList.add('marker');
+  clone.setAttribute('aria-hidden', 'true');
+  return clone;
+}
+
+/* ============================================
+   CELL CLICK HANDLER
+   ============================================ */
+function handleCellClick(index) {
+  if (gameOver || board[index] !== null || computerThinking) return;
+
+  placeMarker(index, currentPlayer);
+
+  if (checkEnd()) return;
+
+  currentPlayer = currentPlayer === 'bacon' ? 'pig' : 'bacon';
+  updateTurnIndicator();
+
+  // Computer turn
+  if (gameMode === 'computer' && currentPlayer === 'pig' && !gameOver) {
+    computerThinking = true;
+    setTimeout(() => {
+      const move = getComputerMove();
+      if (move !== -1) {
+        placeMarker(move, 'pig');
+        if (!checkEnd()) {
+          currentPlayer = 'bacon';
+          updateTurnIndicator();
+        }
+      }
+      computerThinking = false;
+    }, 400);
+  }
+}
+
+function placeMarker(index, player) {
+  stats.currentMoves++;
+  board[index] = player;
+  const cells = document.querySelectorAll('.cell');
+  const cell = cells[index];
+  /* F14: Remove hover preview before placing marker */
+  const preview = cell.querySelector('.hover-preview');
+  if (preview) preview.remove();
+  cell.classList.add('taken');
+  const row = Math.floor(index / 3) + 1;
+  const col = (index % 3) + 1;
+  cell.setAttribute('aria-label', 'Row ' + row + ' Column ' + col + ', ' + player);
+
+  if (player === 'bacon') {
+    cell.appendChild(getBaconSVG());
+  } else {
+    cell.appendChild(getPigSVG());
+  }
+}
+
+/* ============================================
+   WIN / DRAW DETECTION
+   ============================================ */
+function checkEnd() {
+  // Check wins
+  for (const line of WIN_LINES) {
+    const [a, b, c] = line;
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      gameOver = true;
+      highlightWin(line);
+      const winner = board[a];
+      scores[winner]++;
+      /* F17: Update game stats for win */
+      stats.totalGames++;
+      if (winner === 'bacon') stats.baconWins++;
+      else stats.pigWins++;
+      if (stats.fastestWin === null || stats.currentMoves < stats.fastestWin) stats.fastestWin = stats.currentMoves;
+      if (stats.longestGame === null || stats.currentMoves > stats.longestGame) stats.longestGame = stats.currentMoves;
+      updateScoreboard();
+      showResult(winner);
+      return true;
+    }
+  }
+  // Check draw
+  if (board.every(cell => cell !== null)) {
+    gameOver = true;
+    scores.draw++;
+    /* F17: Update game stats for draw */
+    stats.totalGames++;
+    stats.draws++;
+    if (stats.longestGame === null || stats.currentMoves > stats.longestGame) stats.longestGame = stats.currentMoves;
+    updateScoreboard();
+    showResult('draw');
+    return true;
+  }
+  return false;
+}
+
+function highlightWin(line) {
+  const cells = document.querySelectorAll('.cell');
+  line.forEach(i => cells[i].classList.add('win-cell'));
+}
+
+/* ============================================
+   SCOREBOARD
+   ============================================ */
+function updateScoreboard() {
+  document.getElementById('score-bacon').textContent = scores.bacon;
+  document.getElementById('score-pig').textContent = scores.pig;
+  document.getElementById('score-draw').textContent = scores.draw;
+}
+
+/* ============================================
+   RESULT OVERLAY
+   ============================================ */
+function showResult(result) {
+  const overlay = document.getElementById('result-overlay');
+  const emoji = document.getElementById('result-emoji');
+  const title = document.getElementById('result-title');
+  const sub = document.getElementById('result-sub');
+
+  title.className = 'result-title';
+
+  if (result === 'bacon') {
+    emoji.textContent = '🥓';
+    title.textContent = 'Bacon Wins!';
+    title.classList.add('bacon-wins');
+    const subs = [
+      'The sizzle was too strong!',
+      'Crispy victory!',
+      'Everything is better with bacon!',
+      'Sizzle sizzle, victory drizzle!'
+    ];
+    sub.textContent = subs[Math.floor(Math.random() * subs.length)];
+  } else if (result === 'pig') {
+    emoji.textContent = '🐷';
+    title.textContent = 'Pig Wins!';
+    title.classList.add('pig-wins');
+    const subs = [
+      'Oink oink, victory!',
+      'This little piggy won the game!',
+      'Squealing with delight!',
+      'Ham-azing performance!'
+    ];
+    sub.textContent = subs[Math.floor(Math.random() * subs.length)];
+  } else {
+    emoji.textContent = '🤝';
+    title.textContent = "It's a Tie!";
+    title.classList.add('draw-result');
+    const subs = [
+      'Neither pig nor bacon prevails!',
+      'A perfectly balanced breakfast!',
+      'The farm stays peaceful… for now.',
+      'Both sides sizzled equally!'
+    ];
+    sub.textContent = subs[Math.floor(Math.random() * subs.length)];
+  }
+
+  /* F15: Launch confetti for wins (not draws) */
+  if (result !== 'draw') {
+    if (gameMode === 'computer' && result === 'pig') {
+      launchConfetti('axe');
+    } else {
+      launchConfetti('bacon');
+    }
+  }
+
+  overlay.classList.add('active');
+
+  // Focus the first button in the overlay for keyboard users
+  setTimeout(() => {
+    const firstBtn = overlay.querySelector('.action-btn');
+    if (firstBtn) firstBtn.focus();
+  }, 100);
+}
+
+function hideOverlay() {
+  document.getElementById('result-overlay').classList.remove('active');
+}
+
+/* ============================================
+   ACTION BUTTONS
+   ============================================ */
+function playAgain() {
+  hideOverlay();
+  performCoinFlip(function() {
+    board = Array(9).fill(null);
+    gameOver = false;
+    computerThinking = false;
+    stats.currentMoves = 0;
+    createBoard();
+    updateTurnIndicator();
+    updateHoverPreviews();
+    if (gameMode === 'computer' && currentPlayer === 'pig') {
+      computerThinking = true;
+      setTimeout(function() {
+        var move = getComputerMove();
+        if (move !== -1) {
+          placeMarker(move, 'pig');
+          if (!checkEnd()) {
+            currentPlayer = 'bacon';
+            updateTurnIndicator();
+          }
+        }
+        computerThinking = false;
+      }, 600);
+    }
+  });
+}
+
+function newGame() {
+  scores = { bacon: 0, pig: 0, draw: 0 };
+  /* F17: Reset stats */
+  stats = { totalGames: 0, baconWins: 0, pigWins: 0, draws: 0, fastestWin: null, longestGame: null, currentMoves: 0 };
+  /* F17: Close stats panel if open */
+  document.getElementById('stats-panel').classList.remove('active');
+  document.getElementById('stats-backdrop').classList.remove('active');
+  updateScoreboard();
+  gameMode = null;
+  document.getElementById('btn-2player').classList.remove('selected');
+  document.getElementById('btn-computer').classList.remove('selected');
+  document.getElementById('btn-2player').setAttribute('aria-pressed', 'false');
+  document.getElementById('btn-computer').setAttribute('aria-pressed', 'false');
+  document.getElementById('difficulty-section').classList.remove('visible');
+  hideOverlay();
+  showScreen('welcome-screen');
+}
+
+/* ============================================
+   AI — COMPUTER PLAYER
+   ============================================ */
+function getComputerMove() {
+  const empty = board.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+  if (empty.length === 0) return -1;
+
+  if (difficulty === 'easy') {
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  // Hard: Minimax
+  return minimaxBest();
+}
+
+function minimaxBest() {
+  let bestScore = -Infinity;
+  let bestMove = -1;
+  for (let i = 0; i < 9; i++) {
+    if (board[i] === null) {
+      board[i] = 'pig';
+      const score = minimax(board, 0, false);
+      board[i] = null;
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = i;
+      }
+    }
+  }
+  return bestMove;
+}
+
+function minimax(b, depth, isMaximizing) {
+  const winner = getWinner(b);
+  if (winner === 'pig') return 10 - depth;
+  if (winner === 'bacon') return depth - 10;
+  if (b.every(c => c !== null)) return 0;
+
+  if (isMaximizing) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = 'pig';
+        best = Math.max(best, minimax(b, depth + 1, false));
+        b[i] = null;
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = 'bacon';
+        best = Math.min(best, minimax(b, depth + 1, true));
+        b[i] = null;
+      }
+    }
+    return best;
+  }
+}
+
+function getWinner(b) {
+  for (const [a, c, d] of WIN_LINES) {
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  }
+  return null;
+}
+
+/* ============================================
+   F14: HOVER PREVIEW HELPER
+   ============================================ */
+function updateHoverPreviews() {
+  const cells = document.querySelectorAll('.cell');
+  cells.forEach((cell, i) => {
+    if (board[i] !== null) return;
+    const old = cell.querySelector('.hover-preview');
+    if (old) old.remove();
+    const previewSvg = currentPlayer === 'bacon' ? getBaconSVG() : getPigSVG();
+    previewSvg.classList.remove('marker');
+    previewSvg.classList.add('hover-preview');
+    cell.appendChild(previewSvg);
+  });
+}
+
+/* ============================================
+   F15: CONFETTI
+   ============================================ */
+function launchConfetti(type) {
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  const emoji = type === 'axe' ? '🪓' : '🥓';
+  for (let i = 0; i < 50; i++) {
+    const el = document.createElement('span');
+    el.className = 'confetti-piece';
+    el.textContent = emoji;
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+    el.style.animationDelay = (Math.random() * 1) + 's';
+    el.style.fontSize = (14 + Math.random() * 8) + 'px';
+    container.appendChild(el);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 3500);
+}
+
+/* ============================================
+   F17: STATS DASHBOARD
+   ============================================ */
+function toggleStats() {
+  const panel = document.getElementById('stats-panel');
+  const backdrop = document.getElementById('stats-backdrop');
+  const isOpen = panel.classList.contains('active');
+  if (isOpen) {
+    panel.classList.remove('active');
+    backdrop.classList.remove('active');
+  } else {
+    updateStatsPanel();
+    panel.classList.add('active');
+    backdrop.classList.add('active');
+  }
+}
+
+function updateStatsPanel() {
+  document.getElementById('stat-total').textContent = stats.totalGames;
+  document.getElementById('stat-bacon-pct').textContent = stats.totalGames > 0
+    ? Math.round(stats.baconWins / stats.totalGames * 100) + '%' : '—';
+  document.getElementById('stat-pig-pct').textContent = stats.totalGames > 0
+    ? Math.round(stats.pigWins / stats.totalGames * 100) + '%' : '—';
+  document.getElementById('stat-fastest').textContent = stats.fastestWin !== null
+    ? stats.fastestWin + ' moves' : '—';
+  document.getElementById('stat-longest').textContent = stats.longestGame !== null
+    ? stats.longestGame + ' moves' : '—';
+}
+
+/* ============================================
+   F18: EASTER EGG — DANCING PIG
+   ============================================ */
+function onBarnClick() {
+  barnClicks++;
+  clearTimeout(barnTimer);
+  barnTimer = setTimeout(() => { barnClicks = 0; }, 3000);
+  if (barnClicks >= 5) {
+    barnClicks = 0;
+    clearTimeout(barnTimer);
+    triggerDancingPig();
+  }
+}
+
+function triggerDancingPig() {
+  const pig = document.getElementById('dancing-pig');
+  pig.classList.remove('active');
+  void pig.offsetWidth; /* force reflow to restart animation */
+  pig.classList.add('active');
+  setTimeout(() => { pig.classList.remove('active'); }, 3100);
+}
+
+/* ============================================
+   COIN FLIP
+   ============================================ */
+function performCoinFlip(callback) {
+  var overlay = document.getElementById('coin-flip-overlay');
+  var coin = document.getElementById('flip-coin');
+  var resultText = document.getElementById('coin-result-text');
+
+  var result = Math.random() < 0.5 ? 'bacon' : 'pig';
+
+  coin.classList.remove('land-bacon', 'land-pig');
+  resultText.style.animation = 'none';
+  resultText.offsetHeight;
+  resultText.style.animation = '';
+  resultText.style.opacity = '0';
+
+  if (result === 'bacon') {
+    resultText.textContent = '\u{1F953} Bacon goes first!';
+    coin.classList.add('land-bacon');
+  } else {
+    resultText.textContent = '\u{1F437} Pig goes first!';
+    coin.classList.add('land-pig');
+  }
+
+  overlay.classList.add('active');
+
+  setTimeout(function() {
+    overlay.classList.remove('active');
+    currentPlayer = result;
+    callback();
+  }, 2800);
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+createBoard();
+</script>
+</body>
+</html>

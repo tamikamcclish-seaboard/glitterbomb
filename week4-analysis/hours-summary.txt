@@ -1,0 +1,8 @@
+Actual rows: 893
+HTC_WeekA rows: 493
+HTC_WeekB rows: 539
+Actual resource totals: 2591.75, 2660.25, 2567.25, 2237.50
+Actual project subtotals: 2591.75, 2660.25, 2567.25, 2237.50
+Actual task details: 2591.75, 2660.25, 2567.25, 2237.50
+HTC_WeekA: 1355.85, 1163.33, 982.44, 915.46
+HTC_WeekB: 2056.62, 1359.87, 1080.95, 1023.42

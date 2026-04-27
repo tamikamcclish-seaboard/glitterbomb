@@ -1,0 +1,349 @@
+{
+  "visualType": "tableEx",
+  "projections": {
+    "Values": [
+      {
+        "queryRef": "Weekly Turnaround Document.Unique_ID"
+      },
+      {
+        "queryRef": "Project Master.Phase"
+      },
+      {
+        "queryRef": "Weekly Turnaround Document.Name"
+      },
+      {
+        "queryRef": "Weekly Turnaround Document.Resource_Names"
+      },
+      {
+        "queryRef": "Sum(Weekly Turnaround Document.Percent_Complete)"
+      },
+      {
+        "queryRef": "Weekly Turnaround Document.Start_Date"
+      },
+      {
+        "queryRef": "Weekly Turnaround Document.Finish_Date"
+      },
+      {
+        "queryRef": "Weekly Turnaround Document.Schedule Status"
+      }
+    ]
+  },
+  "prototypeQuery": {
+    "Version": 2,
+    "From": [
+      {
+        "Name": "w",
+        "Entity": "Weekly Turnaround Document",
+        "Type": 0
+      },
+      {
+        "Name": "p",
+        "Entity": "Project Master",
+        "Type": 0
+      }
+    ],
+    "Select": [
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Start_Date"
+        },
+        "Name": "Weekly Turnaround Document.Start_Date",
+        "NativeReferenceName": "Start Date"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Finish_Date"
+        },
+        "Name": "Weekly Turnaround Document.Finish_Date",
+        "NativeReferenceName": "Finish Date"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Schedule Status"
+        },
+        "Name": "Weekly Turnaround Document.Schedule Status",
+        "NativeReferenceName": "Schedule Status"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Name"
+        },
+        "Name": "Weekly Turnaround Document.Name",
+        "NativeReferenceName": "Name"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Resource_Names"
+        },
+        "Name": "Weekly Turnaround Document.Resource_Names",
+        "NativeReferenceName": "Resource_Names"
+      },
+      {
+        "Aggregation": {
+          "Expression": {
+            "Column": {
+              "Expression": {
+                "SourceRef": {
+                  "Source": "w"
+                }
+              },
+              "Property": "Percent_Complete"
+            }
+          },
+          "Function": 0
+        },
+        "Name": "Sum(Weekly Turnaround Document.Percent_Complete)",
+        "NativeReferenceName": "PC"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "w"
+            }
+          },
+          "Property": "Unique_ID"
+        },
+        "Name": "Weekly Turnaround Document.Unique_ID",
+        "NativeReferenceName": "ID"
+      },
+      {
+        "Column": {
+          "Expression": {
+            "SourceRef": {
+              "Source": "p"
+            }
+          },
+          "Property": "Phase"
+        },
+        "Name": "Project Master.Phase",
+        "NativeReferenceName": "Phase"
+      }
+    ],
+    "OrderBy": [
+      {
+        "Direction": 1,
+        "Expression": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Source": "w"
+              }
+            },
+            "Property": "Name"
+          }
+        }
+      }
+    ]
+  },
+  "columnProperties": {
+    "Sum(Weekly Turnaround Document.Percent_Complete)": {
+      "displayName": "PC"
+    },
+    "Weekly Turnaround Document.Unique_ID": {
+      "displayName": "ID"
+    },
+    "Weekly Turnaround Document.Start_Date": {
+      "displayName": "Start Date"
+    },
+    "Weekly Turnaround Document.Finish_Date": {
+      "displayName": "Finish Date"
+    }
+  },
+  "drillFilterOtherVisuals": true,
+  "objects": {
+    "values": [
+      {
+        "properties": {
+          "bold": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "columnHeaders": [
+      {
+        "properties": {
+          "bold": {
+            "expr": {
+              "Literal": {
+                "Value": "true"
+              }
+            }
+          },
+          "fontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "12D"
+              }
+            }
+          },
+          "alignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Center'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "columnWidth": [
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "88.63991802080317D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Start_Date"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "87.49087615584475D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Finish_Date"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "419.0269441869301D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Name"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "145.0517898052219D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Resource_Names"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "143.4627085936563D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Schedule Status"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "46.11940298507463D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Weekly Turnaround Document.Unique_ID"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "48.74623560229088D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "Sum(Weekly Turnaround Document.Percent_Complete)"
+        }
+      }
+    ],
+    "total": [
+      {
+        "properties": {
+          "totals": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "vcObjects": {
+    "title": [
+      {
+        "properties": {
+          "show": {
+            "expr": {
+              "Literal": {
+                "Value": "true"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

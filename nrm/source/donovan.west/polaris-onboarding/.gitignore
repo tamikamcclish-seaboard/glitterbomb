@@ -1,0 +1,17 @@
+﻿# Temp scripts (not source)
+gen-seed.cjs
+kudu-cmd.ps1
+seed.sql
+migrate-approval.cjs
+start.bat
+
+# TS build info (generated)
+*.tsbuildinfo
+
+# Vite config build output
+vite.config.d.ts
+vite.config.js
+
+# Auto-generated env files
+.env.local
+apps/web/.env.local

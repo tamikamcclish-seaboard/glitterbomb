@@ -1,0 +1,1518 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Purchase Request ΓÇö Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   DESIGN TOKENS ΓÇö Seaboard Foods
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+:root {
+  --color-primary: #02519B;
+  --color-primary-dark: #013A6F;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --shadow-xl: 0 12px 40px rgba(0,0,0,0.16);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   RESET & BASE
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-body);
+  background: var(--color-page-bg);
+}
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(2,81,155,0.25); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(2,81,155,0.45); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   HEADER
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.app-header {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.app-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.app-header .logo .material-icons { font-size: 28px; }
+.header-search {
+  margin-left: 40px;
+  flex: 1;
+  max-width: 480px;
+  position: relative;
+}
+.header-search input {
+  width: 100%;
+  padding: 8px 16px 8px 40px;
+  border: none;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: background 0.25s var(--ease);
+}
+.header-search input::placeholder { color: rgba(255,255,255,0.6); }
+.header-search input:focus { background: rgba(255,255,255,0.25); }
+.header-search .material-icons {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  opacity: 0.7;
+}
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cart-btn {
+  position: relative;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s var(--ease);
+}
+.cart-btn:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+.cart-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: badgePop 0.3s var(--spring);
+}
+@keyframes badgePop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 2px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+.user-avatar:hover { border-color: var(--color-accent); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   LEFT NAV
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 60px);
+}
+.side-nav {
+  width: 240px;
+  background: #fff;
+  border-right: 1px solid var(--color-stroke);
+  padding: 16px 0;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+  transition: width 0.3s var(--ease);
+}
+.nav-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #999;
+  padding: 12px 20px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-body);
+  border-left: 3px solid transparent;
+  transition: all 0.2s var(--ease);
+}
+.nav-item:hover {
+  background: var(--color-card-bg);
+  color: var(--color-primary);
+}
+.nav-item.active {
+  background: var(--color-card-bg);
+  color: var(--color-primary);
+  border-left-color: var(--color-primary);
+}
+.nav-item .material-icons { font-size: 20px; }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   MAIN CONTENT AREA
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.main-content {
+  flex: 1;
+  padding: 24px 32px;
+  overflow-y: auto;
+  animation: fadeUp 0.35s var(--ease);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--color-heading);
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 24px;
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   CATEGORY CARDS ΓÇö Home
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.category-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border-top: 4px solid var(--color-primary);
+  transition: all 0.25s var(--ease);
+  cursor: pointer;
+  border-bottom: none;
+}
+.category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-top-color: var(--color-accent);
+}
+.category-card .material-icons {
+  font-size: 36px;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+  transition: color 0.2s;
+}
+.category-card:hover .material-icons { color: var(--color-accent); }
+.category-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin-bottom: 4px;
+}
+.category-card p {
+  font-size: 12px;
+  color: #999;
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   PRODUCT GRID
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+.product-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s var(--ease);
+  position: relative;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+.product-img {
+  height: 140px;
+  background: var(--color-card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-img .material-icons {
+  font-size: 48px;
+  color: var(--color-primary);
+  opacity: 0.5;
+}
+.product-info {
+  padding: 14px 16px;
+}
+.product-info h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin-bottom: 4px;
+}
+.product-info p {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.product-category-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: rgba(2,81,155,0.08);
+  color: var(--color-primary);
+  margin-bottom: 10px;
+}
+.add-to-cart-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s var(--ease);
+}
+.add-to-cart-btn:hover { background: var(--color-accent); }
+.add-to-cart-btn .material-icons { font-size: 18px; }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   CART SIDEBAR
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.cart-overlay.open { opacity: 1; pointer-events: auto; }
+.cart-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 90vw;
+  height: 100vh;
+  background: #fff;
+  box-shadow: var(--shadow-xl);
+  z-index: 2001;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.35s var(--spring);
+}
+.cart-overlay.open .cart-panel { transform: translateX(0); }
+.cart-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-stroke);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cart-header h2 {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--color-heading);
+}
+.cart-close {
+  background: none;
+  border: none;
+  color: #999;
+  transition: color 0.2s;
+}
+.cart-close:hover { color: var(--color-error); }
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-stroke);
+  animation: fadeUp 0.3s var(--ease);
+}
+.cart-item-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cart-item-icon .material-icons { font-size: 24px; color: var(--color-primary); opacity: 0.6; }
+.cart-item-details { flex: 1; }
+.cart-item-details h4 { font-size: 14px; font-weight: 700; color: var(--color-heading); }
+.cart-item-details p { font-size: 12px; color: #999; }
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-stroke);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-body);
+  transition: all 0.2s var(--ease);
+}
+.qty-btn:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-card-bg); }
+.qty-value {
+  font-size: 14px;
+  font-weight: 700;
+  width: 28px;
+  text-align: center;
+}
+.remove-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  transition: color 0.2s;
+}
+.remove-btn:hover { color: var(--color-error); }
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #bbb;
+  text-align: center;
+}
+.cart-empty .material-icons { font-size: 56px; margin-bottom: 12px; opacity: 0.4; }
+.cart-empty h3 { font-size: 16px; font-weight: 700; color: #999; margin-bottom: 4px; }
+.cart-empty p { font-size: 13px; }
+.cart-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--color-stroke);
+}
+.cart-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #888;
+}
+.cart-summary strong { color: var(--color-heading); font-weight: 900; font-size: 16px; }
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s var(--ease);
+}
+.submit-btn:hover { background: var(--color-accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   ADMIN ΓÇö CATALOG MANAGEMENT
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.admin-search {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.admin-search input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.admin-search input:focus { border-color: var(--color-primary); }
+.admin-search .material-icons {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: #bbb;
+}
+.btn-primary {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s var(--ease);
+}
+.btn-primary:hover { background: var(--color-accent); transform: translateY(-1px); }
+.btn-secondary {
+  padding: 10px 20px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s var(--ease);
+}
+.btn-secondary:hover { background: var(--color-card-bg); }
+
+/* Data Table */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.data-table thead th {
+  background: var(--color-header-bg);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #888;
+  border-bottom: 2px solid var(--color-stroke);
+}
+.data-table tbody tr {
+  transition: background 0.15s;
+}
+.data-table tbody tr:hover { background: var(--color-card-bg); }
+.data-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-stroke);
+  font-size: 14px;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.status-chip.active {
+  background: rgba(76,175,80,0.1);
+  color: #2e7d32;
+  border: 1px solid rgba(76,175,80,0.25);
+}
+.status-chip.inactive {
+  background: rgba(244,67,54,0.08);
+  color: #c62828;
+  border: 1px solid rgba(244,67,54,0.2);
+}
+.action-btns { display: flex; gap: 6px; }
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  transition: all 0.2s var(--ease);
+}
+.icon-btn:hover { color: var(--color-primary); border-color: var(--color-primary); background: var(--color-card-bg); }
+.icon-btn.danger:hover { color: var(--color-error); border-color: var(--color-error); background: rgba(244,67,54,0.05); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   ADMIN ΓÇö REQUESTS VIEW
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.request-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.request-card:hover { box-shadow: var(--shadow-md); }
+.request-card-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  gap: 14px;
+  transition: background 0.15s;
+}
+.request-card-header:hover { background: var(--color-card-bg); }
+.request-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.request-meta { flex: 1; }
+.request-meta h4 { font-size: 15px; font-weight: 700; color: var(--color-heading); }
+.request-meta p { font-size: 12px; color: #999; }
+.request-status {
+  padding: 5px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.request-status.pending {
+  background: rgba(255,152,0,0.1);
+  color: #e65100;
+  border: 1px solid rgba(255,152,0,0.25);
+}
+.request-status.received {
+  background: rgba(76,175,80,0.1);
+  color: #2e7d32;
+  border: 1px solid rgba(76,175,80,0.25);
+}
+.request-expand {
+  color: #ccc;
+  transition: transform 0.3s var(--ease), color 0.2s;
+}
+.request-expand.expanded { transform: rotate(180deg); color: var(--color-primary); }
+.request-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s var(--ease);
+  border-top: 1px solid transparent;
+}
+.request-detail.open {
+  max-height: 400px;
+  border-top-color: var(--color-stroke);
+}
+.request-detail-inner {
+  padding: 16px 20px;
+}
+.request-line-items {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.request-line-items th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #999;
+  text-align: left;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-stroke);
+}
+.request-line-items td {
+  font-size: 13px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.mark-received-btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-success);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s var(--ease);
+}
+.mark-received-btn:hover { background: #388e3c; transform: translateY(-1px); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   MODAL
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 500px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.35s var(--spring);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-stroke);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h2 { font-size: 18px; font-weight: 900; color: var(--color-heading); }
+.modal-body { padding: 24px; }
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 6px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+.form-group textarea { min-height: 80px; resize: vertical; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-stroke);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   TOAST NOTIFICATION
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 4000;
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 320px;
+  transform: translateX(120%);
+  transition: transform 0.4s var(--spring);
+  border-left: 4px solid var(--color-success);
+}
+.toast.show { transform: translateX(0); }
+.toast .material-icons { font-size: 22px; color: var(--color-success); }
+.toast-content h4 { font-size: 14px; font-weight: 700; color: var(--color-heading); }
+.toast-content p { font-size: 12px; color: #888; }
+.toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+}
+.toast-close:hover { color: var(--color-error); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   ROLE SWITCHER (prototype only)
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+.role-switcher {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5000;
+  background: #fff;
+  border-radius: 30px;
+  box-shadow: var(--shadow-xl);
+  padding: 6px;
+  display: flex;
+  gap: 4px;
+}
+.role-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  color: var(--color-body);
+  transition: all 0.25s var(--ease);
+}
+.role-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+.role-btn:not(.active):hover { background: var(--color-card-bg); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   RESPONSIVE ΓÇö TABLET
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+@media (max-width: 900px) {
+  .side-nav { width: 60px; overflow: hidden; }
+  .side-nav .nav-section-label { display: none; }
+  .side-nav .nav-item span:not(.material-icons) { display: none; }
+  .side-nav .nav-item { justify-content: center; padding: 12px; }
+  .header-search { max-width: 280px; }
+  .category-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .side-nav { display: none; }
+  .app-header { padding: 0 12px; }
+  .header-search { margin-left: 12px; }
+  .main-content { padding: 16px; }
+  .category-grid { grid-template-columns: 1fr 1fr; }
+  .product-grid { grid-template-columns: 1fr; }
+  .cart-panel { width: 100vw; }
+  .role-switcher { bottom: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+     HEADER
+     ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+<header class="app-header">
+  <div class="logo">
+    <span class="material-icons">agriculture</span>
+    Farm Procurement
+  </div>
+  <div class="header-search" id="headerSearchWrap">
+    <span class="material-icons">search</span>
+    <input type="text" placeholder="Search items..." id="headerSearch" oninput="handleSearch(this.value)">
+  </div>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="openCart()" id="cartBtn" title="Shopping Cart">
+      <span class="material-icons">shopping_cart</span>
+      <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+    </button>
+    <div class="user-avatar" id="userInitials">JD</div>
+  </div>
+</header>
+
+<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+     LAYOUT ΓÇö NAV + CONTENT
+     ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+<div class="app-layout">
+  <!-- Left Nav -->
+  <nav class="side-nav" id="sideNav"></nav>
+
+  <!-- Main -->
+  <main class="main-content" id="mainContent"></main>
+</div>
+
+<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+     CART SIDEBAR
+     ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()">
+  <div class="cart-panel" onclick="event.stopPropagation()">
+    <div class="cart-header">
+      <h2>Shopping Cart</h2>
+      <button class="cart-close" onclick="closeCart()"><span class="material-icons">close</span></button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter"></div>
+  </div>
+</div>
+
+<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+     MODAL (Add/Edit Item)
+     ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Item</h2>
+      <button class="cart-close" onclick="closeModal()"><span class="material-icons">close</span></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="material-icons" id="toastIcon">check_circle</span>
+  <div class="toast-content">
+    <h4 id="toastTitle">Success</h4>
+    <p id="toastMsg">Action completed.</p>
+  </div>
+  <button class="toast-close" onclick="hideToast()"><span class="material-icons">close</span></button>
+</div>
+
+<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+     ROLE SWITCHER (prototype helper)
+     ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+<div class="role-switcher">
+  <button class="role-btn active" id="roleFM" onclick="switchRole('farm-manager')">
+    ≡ƒî╛ Farm Manager
+  </button>
+  <button class="role-btn" id="rolePS" onclick="switchRole('procurement')">
+    ≡ƒôª Procurement Staff
+  </button>
+</div>
+
+<script>
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   STATE
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+let currentRole = 'farm-manager';
+let currentPage = 'shop';
+let cart = [];
+let searchTerm = '';
+
+const categories = [
+  { id: 'farm-supplies',    name: 'Farm Supplies',          icon: 'grass',            desc: 'General farm supplies' },
+  { id: 'equipment',        name: 'Equipment & Parts',      icon: 'build',            desc: 'Tools & machinery' },
+  { id: 'feed',             name: 'Feed & Nutrition',       icon: 'restaurant',       desc: 'Animal feed products' },
+  { id: 'chemicals',        name: 'Chemicals & Treatments', icon: 'science',          desc: 'Chemicals & meds' },
+  { id: 'ppe',              name: 'PPE & Safety',           icon: 'health_and_safety',desc: 'Safety equipment' },
+  { id: 'maintenance',      name: 'Maintenance & Repair',   icon: 'home_repair_service', desc: 'Repair supplies' },
+  { id: 'office',           name: 'Office Supplies',        icon: 'edit_note',        desc: 'Office essentials' },
+];
+
+const catalogItems = [
+  { id:1,  name:'Vinyl Gloves (Box/100)',    cat:'farm-supplies',  desc:'Disposable vinyl gloves for general farm use', active:true },
+  { id:2,  name:'Hay Bale Twine 20k ft',    cat:'farm-supplies',  desc:'Heavy-duty polypropylene twine for baling', active:true },
+  { id:3,  name:'Wire Fence Pliers',         cat:'equipment',      desc:'Multi-purpose fencing pliers with hammer head', active:true },
+  { id:4,  name:'Power Drill Bit Set',       cat:'equipment',      desc:'HSS drill bits 1/16" to 1/2" ΓÇö 29pc set', active:true },
+  { id:5,  name:'Sow Gestation Feed 50lb',   cat:'feed',           desc:'Complete gestation diet for breeding sows', active:true },
+  { id:6,  name:'Nursery Starter Feed 50lb', cat:'feed',           desc:'High-protein starter for nursery pigs', active:true },
+  { id:7,  name:'Iodine Disinfectant 1gal',  cat:'chemicals',      desc:'Povidone-iodine solution for wound care', active:true },
+  { id:8,  name:'Fly Bait Granules 5lb',     cat:'chemicals',      desc:'Quick-acting granulated fly control', active:true },
+  { id:9,  name:'Hard Hat ΓÇö White',           cat:'ppe',            desc:'ANSI-rated Type I hard hat', active:true },
+  { id:10, name:'Steel Toe Boots Size 10',   cat:'ppe',            desc:'Waterproof, slip-resistant work boots', active:true },
+  { id:11, name:'PVC Gate Valve 4"',          cat:'maintenance',    desc:'Schedule 80 PVC gate valve for water lines', active:true },
+  { id:12, name:'LED Barn Light 100W',        cat:'maintenance',    desc:'Dusk-to-dawn LED fixture, waterproof', active:true },
+  { id:13, name:'Printer Paper Ream (500)',   cat:'office',         desc:'20lb white copy paper, letter size', active:true },
+  { id:14, name:'Black Ink Cartridge HP 61',  cat:'office',         desc:'Standard yield inkjet cartridge', active:true },
+  { id:15, name:'Hydraulic Hose 3/8" x 60"', cat:'equipment',      desc:'SAE 100R2AT braided hydraulic hose', active:true },
+  { id:16, name:'Welding Gloves ΓÇö Leather',   cat:'ppe',            desc:'Split cowhide MIG/Stick welding gloves', active:false },
+];
+
+const sampleRequests = [
+  {
+    id: 1001,
+    submitter: 'John Daniels',
+    initials: 'JD',
+    farm: 'Site 12 ΓÇö Guymon',
+    date: '2026-04-12 09:32 AM',
+    status: 'pending',
+    items: [
+      { name: 'Vinyl Gloves (Box/100)', qty: 10 },
+      { name: 'Iodine Disinfectant 1gal', qty: 3 },
+      { name: 'Hard Hat ΓÇö White', qty: 5 },
+    ]
+  },
+  {
+    id: 1002,
+    submitter: 'Sarah Miller',
+    initials: 'SM',
+    farm: 'Site 7 ΓÇö Hennessey',
+    date: '2026-04-11 02:15 PM',
+    status: 'received',
+    items: [
+      { name: 'Sow Gestation Feed 50lb', qty: 20 },
+      { name: 'Nursery Starter Feed 50lb', qty: 15 },
+    ]
+  },
+  {
+    id: 1003,
+    submitter: 'Mike Torres',
+    initials: 'MT',
+    farm: 'Site 3 ΓÇö Shawnee',
+    date: '2026-04-10 11:48 AM',
+    status: 'pending',
+    items: [
+      { name: 'LED Barn Light 100W', qty: 8 },
+      { name: 'PVC Gate Valve 4"', qty: 4 },
+      { name: 'Wire Fence Pliers', qty: 2 },
+      { name: 'Hay Bale Twine 20k ft', qty: 6 },
+    ]
+  },
+];
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   NAVIGATION
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function buildNav() {
+  const nav = document.getElementById('sideNav');
+  if (currentRole === 'farm-manager') {
+    nav.innerHTML = `
+      <div class="nav-section-label">Shop</div>
+      <button class="nav-item ${currentPage==='shop'?'active':''}" onclick="goTo('shop')">
+        <span class="material-icons">storefront</span><span>All Items</span>
+      </button>
+      ${categories.map(c => `
+        <button class="nav-item ${currentPage===c.id?'active':''}" onclick="goTo('${c.id}')">
+          <span class="material-icons">${c.icon}</span><span>${c.name}</span>
+        </button>
+      `).join('')}
+    `;
+  } else {
+    nav.innerHTML = `
+      <div class="nav-section-label">Admin</div>
+      <button class="nav-item ${currentPage==='catalog'?'active':''}" onclick="goTo('catalog')">
+        <span class="material-icons">inventory_2</span><span>Catalog</span>
+      </button>
+      <button class="nav-item ${currentPage==='requests'?'active':''}" onclick="goTo('requests')">
+        <span class="material-icons">receipt_long</span><span>Requests</span>
+      </button>
+    `;
+  }
+}
+
+function goTo(page) {
+  currentPage = page;
+  searchTerm = '';
+  document.getElementById('headerSearch').value = '';
+  render();
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   ROLE SWITCHING
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function switchRole(role) {
+  currentRole = role;
+  document.getElementById('roleFM').classList.toggle('active', role === 'farm-manager');
+  document.getElementById('rolePS').classList.toggle('active', role === 'procurement');
+  document.getElementById('headerSearchWrap').style.display = role === 'farm-manager' ? '' : 'block';
+  document.getElementById('cartBtn').style.display = role === 'farm-manager' ? '' : 'none';
+  document.getElementById('userInitials').textContent = role === 'farm-manager' ? 'JD' : 'PS';
+  currentPage = role === 'farm-manager' ? 'shop' : 'catalog';
+  render();
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   RENDERING
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function render() {
+  buildNav();
+  const main = document.getElementById('mainContent');
+  main.style.animation = 'none';
+  void main.offsetHeight;
+  main.style.animation = '';
+
+  if (currentRole === 'farm-manager') {
+    if (currentPage === 'shop') renderShop(main);
+    else renderCategory(main, currentPage);
+  } else {
+    if (currentPage === 'catalog') renderCatalog(main);
+    else renderRequests(main);
+  }
+  updateCartBadge();
+}
+
+/* ΓöÇΓöÇΓöÇ SHOP HOME ΓöÇΓöÇΓöÇ */
+function renderShop(el) {
+  const filtered = searchTerm
+    ? catalogItems.filter(i => i.active && (i.name.toLowerCase().includes(searchTerm) || i.desc.toLowerCase().includes(searchTerm)))
+    : null;
+
+  el.innerHTML = `
+    <h1 class="page-title">Shop</h1>
+    <p class="page-subtitle">Browse categories or search for the items your farm needs.</p>
+    ${!filtered ? `
+      <div class="category-grid">
+        ${categories.map(c => `
+          <div class="category-card" onclick="goTo('${c.id}')">
+            <span class="material-icons">${c.icon}</span>
+            <h3>${c.name}</h3>
+            <p>${catalogItems.filter(i=>i.cat===c.id && i.active).length} items</p>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+    ${filtered ? `
+      <p class="page-subtitle" style="margin-top:-12px">${filtered.length} result${filtered.length!==1?'s':''} for "${searchTerm}"</p>
+      <div class="product-grid">
+        ${filtered.map(renderProductCard).join('')}
+      </div>
+      ${filtered.length===0 ? renderEmptyState('search', 'No items found', 'Try a different search term.') : ''}
+    ` : `
+      <h2 style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--color-heading)">Featured Items</h2>
+      <div class="product-grid">
+        ${catalogItems.filter(i=>i.active).slice(0,8).map(renderProductCard).join('')}
+      </div>
+    `}
+  `;
+}
+
+/* ΓöÇΓöÇΓöÇ CATEGORY VIEW ΓöÇΓöÇΓöÇ */
+function renderCategory(el, catId) {
+  const cat = categories.find(c => c.id === catId);
+  let items = catalogItems.filter(i => i.cat === catId && i.active);
+  if (searchTerm) items = items.filter(i => i.name.toLowerCase().includes(searchTerm) || i.desc.toLowerCase().includes(searchTerm));
+
+  el.innerHTML = `
+    <h1 class="page-title">${cat.name}</h1>
+    <p class="page-subtitle">${items.length} item${items.length!==1?'s':''} available</p>
+    <div class="product-grid">
+      ${items.map(renderProductCard).join('')}
+    </div>
+    ${items.length===0 ? renderEmptyState('inventory_2', 'No items in this category', searchTerm ? 'Try a different search term.' : 'Check back later.') : ''}
+  `;
+}
+
+function renderProductCard(item) {
+  const cat = categories.find(c => c.id === item.cat);
+  return `
+    <div class="product-card">
+      <div class="product-img"><span class="material-icons">${cat ? cat.icon : 'inventory_2'}</span></div>
+      <div class="product-info">
+        <h4>${item.name}</h4>
+        <p>${item.desc}</p>
+        <span class="product-category-chip">${cat ? cat.name : ''}</span>
+      </div>
+      <button class="add-to-cart-btn" onclick="addToCart(${item.id})">
+        <span class="material-icons">add_shopping_cart</span> Add to Cart
+      </button>
+    </div>
+  `;
+}
+
+function renderEmptyState(icon, title, msg) {
+  return `
+    <div style="text-align:center;padding:48px 0;color:#bbb;">
+      <span class="material-icons" style="font-size:56px;opacity:0.35;display:block;margin-bottom:8px">${icon}</span>
+      <h3 style="font-size:16px;font-weight:700;color:#999;margin-bottom:4px">${title}</h3>
+      <p style="font-size:13px">${msg}</p>
+    </div>
+  `;
+}
+
+/* ΓöÇΓöÇΓöÇ CATALOG ADMIN ΓöÇΓöÇΓöÇ */
+function renderCatalog(el) {
+  let items = [...catalogItems];
+  if (searchTerm) items = items.filter(i => i.name.toLowerCase().includes(searchTerm) || i.desc.toLowerCase().includes(searchTerm));
+
+  el.innerHTML = `
+    <h1 class="page-title">Catalog Management</h1>
+    <p class="page-subtitle">Add, edit, or deactivate catalog items.</p>
+    <div class="admin-toolbar">
+      <div class="admin-search">
+        <span class="material-icons">search</span>
+        <input type="text" placeholder="Search catalog..." oninput="handleSearch(this.value)" value="${searchTerm}">
+      </div>
+      <button class="btn-primary" onclick="openAddItemModal()">
+        <span class="material-icons">add</span> Add Item
+      </button>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th style="width:100px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(i => {
+          const cat = categories.find(c => c.id === i.cat);
+          return `
+          <tr>
+            <td>
+              <strong>${i.name}</strong>
+              <br><span style="font-size:12px;color:#999">${i.desc}</span>
+            </td>
+            <td><span class="product-category-chip">${cat ? cat.name : ''}</span></td>
+            <td>
+              <span class="status-chip ${i.active ? 'active':'inactive'}">
+                <span class="material-icons" style="font-size:14px">${i.active?'check_circle':'cancel'}</span>
+                ${i.active?'Active':'Inactive'}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="icon-btn" title="Edit" onclick="openEditItemModal(${i.id})"><span class="material-icons" style="font-size:18px">edit</span></button>
+                <button class="icon-btn danger" title="${i.active?'Deactivate':'Activate'}" onclick="toggleActive(${i.id})">
+                  <span class="material-icons" style="font-size:18px">${i.active?'visibility_off':'visibility'}</span>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ΓöÇΓöÇΓöÇ REQUESTS ADMIN ΓöÇΓöÇΓöÇ */
+function renderRequests(el) {
+  el.innerHTML = `
+    <h1 class="page-title">Purchase Requests</h1>
+    <p class="page-subtitle">${sampleRequests.length} requests</p>
+    ${sampleRequests.map(r => `
+      <div class="request-card" id="req-${r.id}">
+        <div class="request-card-header" onclick="toggleRequest(${r.id})">
+          <div class="request-avatar">${r.initials}</div>
+          <div class="request-meta">
+            <h4>${r.submitter}</h4>
+            <p>${r.farm} ┬╖ ${r.date} ┬╖ ${r.items.length} item${r.items.length!==1?'s':''}</p>
+          </div>
+          <span class="request-status ${r.status}">${r.status === 'pending' ? 'Pending' : 'Received'}</span>
+          <span class="material-icons request-expand" id="expand-${r.id}">expand_more</span>
+        </div>
+        <div class="request-detail" id="detail-${r.id}">
+          <div class="request-detail-inner">
+            <table class="request-line-items">
+              <thead><tr><th>Item</th><th style="text-align:right">Qty</th></tr></thead>
+              <tbody>
+                ${r.items.map(li => `<tr><td>${li.name}</td><td style="text-align:right;font-weight:700">${li.qty}</td></tr>`).join('')}
+              </tbody>
+            </table>
+            ${r.status === 'pending' ? `<button class="mark-received-btn" onclick="markReceived(${r.id})"><span class="material-icons" style="font-size:16px">check</span> Mark as Received</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   CART
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function addToCart(itemId) {
+  const item = catalogItems.find(i => i.id === itemId);
+  if (!item) return;
+  const existing = cart.find(c => c.id === itemId);
+  if (existing) existing.qty++;
+  else cart.push({ id: itemId, name: item.name, cat: item.cat, desc: item.desc, qty: 1 });
+  updateCartBadge();
+  showToast('Added to Cart', `${item.name} added.`);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  if (total > 0) { badge.style.display = ''; badge.textContent = total; }
+  else badge.style.display = 'none';
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCartContents();
+}
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
+
+function renderCartContents() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><span class="material-icons">remove_shopping_cart</span><h3>Cart is empty</h3><p>Browse the catalog and add items.</p></div>`;
+    footer.innerHTML = '';
+    return;
+  }
+  container.innerHTML = cart.map(c => {
+    const cat = categories.find(ct => ct.id === c.cat);
+    return `
+    <div class="cart-item">
+      <div class="cart-item-icon"><span class="material-icons">${cat?cat.icon:'inventory_2'}</span></div>
+      <div class="cart-item-details">
+        <h4>${c.name}</h4>
+        <p>${cat?cat.name:''}</p>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(${c.id},-1)">ΓêÆ</button>
+        <span class="qty-value">${c.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${c.id})"><span class="material-icons">delete_outline</span></button>
+    </div>`;
+  }).join('');
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  footer.innerHTML = `
+    <div class="cart-summary"><span>Total Items</span><strong>${total}</strong></div>
+    <button class="submit-btn" onclick="submitRequest()"><span class="material-icons">send</span> Submit Request</button>
+  `;
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  updateCartBadge();
+  renderCartContents();
+}
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartBadge();
+  renderCartContents();
+}
+
+function submitRequest() {
+  if (cart.length === 0) return;
+  const items = cart.map(c => ({ name: c.name, qty: c.qty }));
+  sampleRequests.unshift({
+    id: Date.now(),
+    submitter: 'John Daniels',
+    initials: 'JD',
+    farm: 'Site 12 ΓÇö Guymon',
+    date: new Date().toLocaleString('en-US', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    status: 'pending',
+    items: items,
+  });
+  cart = [];
+  closeCart();
+  updateCartBadge();
+  showToast('Request Submitted', `Your purchase request has been sent to procurement.`, 'send');
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   SEARCH
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function handleSearch(val) {
+  searchTerm = val.toLowerCase().trim();
+  document.getElementById('headerSearch').value = val;
+  render();
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   REQUEST EXPAND/COLLAPSE
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function toggleRequest(id) {
+  const detail = document.getElementById(`detail-${id}`);
+  const icon = document.getElementById(`expand-${id}`);
+  detail.classList.toggle('open');
+  icon.classList.toggle('expanded');
+}
+
+function markReceived(id) {
+  const req = sampleRequests.find(r => r.id === id);
+  if (req) { req.status = 'received'; render(); showToast('Marked Received', `Request from ${req.submitter} marked as received.`); }
+}
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   CATALOG MODALS
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+function openAddItemModal() {
+  document.getElementById('modalTitle').textContent = 'Add New Item';
+  document.getElementById('modalBody').innerHTML = catalogForm();
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveNewItem()"><span class="material-icons">add</span> Add Item</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditItemModal(id) {
+  const item = catalogItems.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = 'Edit Item';
+  document.getElementById('modalBody').innerHTML = catalogForm(item);
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveEditItem(${id})"><span class="material-icons">save</span> Save Changes</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function catalogForm(item) {
+  return `
+    <div class="form-group">
+      <label>Item Name</label>
+      <input id="fName" type="text" value="${item?item.name:''}">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="fDesc">${item?item.desc:''}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="fCat">
+        ${categories.map(c => `<option value="${c.id}" ${item&&item.cat===c.id?'selected':''}>${c.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Image URL (optional)</label>
+      <input id="fImg" type="text" placeholder="https://...">
+    </div>
+  `;
+}
+
+function saveNewItem() {
+  const name = document.getElementById('fName').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  const cat = document.getElementById('fCat').value;
+  if (!name) return;
+  catalogItems.push({ id: Date.now(), name, desc, cat, active: true });
+  closeModal();
+  render();
+  showToast('Item Added', `${name} has been added to the catalog.`);
+}
+
+function saveEditItem(id) {
+  const item = catalogItems.find(i => i.id === id);
+  if (!item) return;
+  item.name = document.getElementById('fName').value.trim() || item.name;
+  item.desc = document.getElementById('fDesc').value.trim();
+  item.cat = document.getElementById('fCat').value;
+  closeModal();
+  render();
+  showToast('Item Updated', `${item.name} has been updated.`);
+}
+
+function toggleActive(id) {
+  const item = catalogItems.find(i => i.id === id);
+  if (!item) return;
+  item.active = !item.active;
+  render();
+  showToast(item.active ? 'Item Activated' : 'Item Deactivated', `${item.name} is now ${item.active?'active':'inactive'}.`);
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   TOAST
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+let toastTimer;
+function showToast(title, msg, icon) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon || 'check_circle';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); clearTimeout(toastTimer); }
+
+/* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+   INIT
+   ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# =============================================================================
+# Deliverables Sync — Publish project deliverables to the Innovation Wiki
+# =============================================================================
+# Syncs ONLY the deliverables that changed in the triggering commit to the
+# Innovation project wiki under Home/Deliverables/{project}/.
+#
+# This gives all team members (including Stakeholders) visibility into
+# what applications and integrations are being built in the Innovation
+# sandbox — without requiring repo access.
+#
+# Trigger: any change to a deliverables/ folder under source/ on dev.
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - dev
+  paths:
+    include:
+      - 'source/**/deliverables/**'
+
+resources:
+  repositories:
+    - repository: wiki
+      type: git
+      name: Innovation/Innovation.wiki
+      ref: wikiMaster
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+  - checkout: wiki
+    persistCredentials: true
+
+  - script: |
+      set -euo pipefail
+
+      SOURCE_ROOT="$(Build.SourcesDirectory)/Innovation/source"
+      WIKI_DIR="$(Build.SourcesDirectory)/Innovation.wiki"
+      WIKI_DEST="$WIKI_DIR/Home/Deliverables"
+
+      echo "=== Configuring git ==="
+      git config --global user.email "pipeline@seaboardfoods.com"
+      git config --global user.name "Deliverables Sync Pipeline"
+
+      echo "=== Identifying changed deliverables ==="
+      mkdir -p "$WIKI_DEST"
+
+      # Find deliverables directories that changed in the triggering commit.
+      # git diff HEAD~1 gives the files changed in the merge commit.
+      cd "$(Build.SourcesDirectory)/Innovation"
+      CHANGED_DELIVERABLES=$(git diff --name-only HEAD~1 HEAD -- 'source/**/deliverables/**' \
+        | sed -n 's|\(source/.*/deliverables\)/.*|\1|p' \
+        | sort -u)
+
+      if [ -z "$CHANGED_DELIVERABLES" ]; then
+        echo "No deliverables changed in this commit."
+        exit 0
+      fi
+
+      echo "Changed deliverables directories:"
+      echo "$CHANGED_DELIVERABLES"
+
+      FOUND=0
+      echo "$CHANGED_DELIVERABLES" | while read -r DELIV_REL; do
+        DELIV_DIR="$SOURCE_ROOT/${DELIV_REL#source/}"
+
+        # Verify the directory exists (it may have been deleted)
+        if [ ! -d "$DELIV_DIR" ]; then
+          echo "  Skipping $DELIV_REL (directory no longer exists)"
+          continue
+        fi
+
+        # Extract the project name from the path.
+        # Handles both patterns:
+        #   source/{username}/{project}/deliverables  -> project = {project}
+        #   source/{username}/deliverables             -> project = {username}
+        PROJECT_NAME=$(echo "$DELIV_REL" | sed 's|/deliverables$||' | awk -F/ '{print $NF}')
+
+        # Skip if the deliverables folder has no markdown files
+        if [ -z "$(find "$DELIV_DIR" -maxdepth 1 -name '*.md' -print -quit 2>/dev/null)" ]; then
+          echo "  Skipping $DELIV_REL (no markdown files)"
+          continue
+        fi
+
+        echo "  Publishing: $DELIV_REL -> Home/Deliverables/$PROJECT_NAME/"
+        DEST="$WIKI_DEST/$PROJECT_NAME"
+        mkdir -p "$DEST"
+
+        # Copy markdown files and subdirectories (docs/, prototype/ etc.)
+        rsync -av --delete \
+          --include='*.md' \
+          --include='*/' \
+          --include='*.html' \
+          --include='*.css' \
+          --include='*.js' \
+          --include='*.png' \
+          --include='*.jpg' \
+          --include='*.svg' \
+          --exclude='*' \
+          "$DELIV_DIR/" \
+          "$DEST/"
+
+        FOUND=$((FOUND + 1))
+      done
+
+      echo ""
+      echo "=== Pushing to wiki ==="
+      cd "$WIKI_DIR"
+      git add -A
+      if git diff --cached --quiet; then
+        echo "No changes to publish."
+      else
+        git status
+        git commit -m "Sync project deliverables - Build $(Build.BuildNumber)"
+        git push origin HEAD:wikiMaster
+        echo "Wiki updated successfully."
+      fi
+    displayName: 'Sync Deliverables to Innovation Wiki'

@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "GraphApi__TenantId": "",
+    "GraphApi__ClientId": "",
+    "GraphApi__ClientSecret": "",
+    "EmailSettings__SenderEmail": "noreply@seaboardfoods.com"
+  },
+  "ConnectionStrings": {
+    "StarLogDb": "Server=localhost;Database=StarLog;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}

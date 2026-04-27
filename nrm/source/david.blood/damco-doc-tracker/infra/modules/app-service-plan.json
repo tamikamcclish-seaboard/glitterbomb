@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.41.2.15936",
+      "templateHash": "13595939157607930001"
+    }
+  },
+  "parameters": {
+    "projectArea": {
+      "type": "string",
+      "metadata": {
+        "description": "Project area name (e.g. innovation)."
+      }
+    },
+    "environmentName": {
+      "type": "string",
+      "metadata": {
+        "description": "Environment suffix (nonprod, prod)."
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure region."
+      }
+    },
+    "skuName": {
+      "type": "string",
+      "defaultValue": "B1",
+      "metadata": {
+        "description": "App Service Plan SKU name (B1, S1, P1v3, etc.)."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {},
+      "metadata": {
+        "description": "Resource tags."
+      }
+    }
+  },
+  "variables": {
+    "planName": "[format('plan-{0}-{1}', parameters('projectArea'), parameters('environmentName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/serverfarms",
+      "apiVersion": "2023-12-01",
+      "name": "[variables('planName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "app",
+      "sku": {
+        "name": "[parameters('skuName')]"
+      }
+    }
+  ],
+  "outputs": {
+    "planId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Web/serverfarms', variables('planName'))]"
+    },
+    "planName": {
+      "type": "string",
+      "value": "[variables('planName')]"
+    }
+  }
+}

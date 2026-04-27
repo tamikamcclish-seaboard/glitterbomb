@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BA Peer Review Board — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ======================================
+   RESET & TOKENS
+   ====================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --color-primary:#02519B;--color-primary-dark:#013A6F;
+  --color-accent:#F0682E;
+  --color-heading:#000;--color-body:#35353A;
+  --color-stroke:#E3E3E3;--color-header-bg:#F7FAFF;
+  --color-page-bg:#F6F6F6;--color-card-bg:#F3F9FF;
+  --color-info:#2196F3;--color-success:#4CAF50;
+  --color-error:#F44336;--color-warning:#FF9800;
+  --color-purple:#9C27B0;
+  --header-height:60px;
+}
+html{font-size:14px}
+body{font-family:'Lato',sans-serif;color:var(--color-body);background:var(--color-page-bg);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c0c0c0;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#999}
+.hidden{display:none!important}
+a{color:var(--color-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ======================================
+   ANIMATIONS
+   ====================================== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes modalOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.92)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(120px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+/* ======================================
+   BUTTONS
+   ====================================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:14px;border-radius:10px;border:none;cursor:pointer;transition:all .2s ease;white-space:nowrap}
+.btn-primary{padding:12px 28px;background:var(--color-primary);color:#fff;box-shadow:0 2px 8px rgba(2,81,155,.25)}
+.btn-primary:hover{background:var(--color-accent);box-shadow:0 4px 16px rgba(240,104,46,.3);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;background:var(--color-primary)}
+.btn-secondary{padding:10px 24px;background:transparent;color:var(--color-primary);border:2px solid var(--color-primary)}
+.btn-secondary:hover{background:var(--color-primary);color:#fff}
+.btn-sm{padding:7px 16px;font-size:12px;border-radius:8px}
+.btn-danger{padding:12px 28px;background:var(--color-error);color:#fff;box-shadow:0 2px 8px rgba(244,67,54,.25)}
+.btn-danger:hover{background:#d32f2f;transform:translateY(-1px)}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:8px;background:none;border:none;color:rgba(255,255,255,.85);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-icon:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* ======================================
+   CHIPS / PILLS
+   ====================================== */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.chip .material-icons{font-size:15px}
+.chip-submitted{background:rgba(33,150,243,0.15);color:#1565C0;border:1px solid #bbdefb;border-left:3px solid #2196F3}
+.chip-in-review{background:rgba(255,152,0,0.15);color:#E65100;border:1px solid #ffe0b2;border-left:3px solid #FF9800}
+.chip-changes-requested{background:rgba(244,67,54,0.15);color:#C62828;border:1px solid #f8bbd0;border-left:3px solid #F44336}
+.chip-re-submitted{background:rgba(156,39,176,0.15);color:#6A1B9A;border:1px solid #e1bee7;border-left:3px solid #9C27B0}
+.chip-approved{background:rgba(76,175,80,0.15);color:#2E7D32;border:1px solid #c8e6c9;border-left:3px solid #4CAF50}
+.chip-normal{background:rgba(0,0,0,0.06);color:#555;border:1px solid #e0e0e0;border-left:3px solid #9e9e9e}
+.chip-high{background:rgba(255,152,0,0.18);color:#E65100;border:1px solid #ffe0b2;border-left:3px solid #FF9800}
+.chip-critical{background:rgba(244,67,54,0.18);color:#C62828;border:1px solid #f8bbd0;border-left:3px solid #F44336}
+.chip-type{background:#e3f2fd;color:var(--color-primary);border:1px solid #bbdefb}
+.chip-active{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9}
+.chip-inactive{background:#f5f5f5;color:#888;border:1px solid #e0e0e0}
+
+/* ======================================
+   FORM ELEMENTS
+   ====================================== */
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--color-body);margin-bottom:6px}
+.form-group label .req{color:var(--color-error)}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:2px solid var(--color-stroke);border-radius:8px;font-family:'Lato',sans-serif;font-size:14px;color:var(--color-body);background:#fff;transition:border-color .2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(2,81,155,.08)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2335353A' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.form-input:read-only{background:#f5f5f5;color:#888;cursor:default}
+.form-row{display:flex;gap:16px}
+.form-row .form-group{flex:1}
+.form-hint{font-size:12px;color:#888;margin-top:4px}
+.radio-group{display:flex;gap:12px;flex-wrap:wrap}
+.radio-card{flex:1;min-width:120px;padding:14px 16px;border:2px solid var(--color-stroke);border-radius:10px;cursor:pointer;transition:all .2s;text-align:center;position:relative}
+.radio-card:hover{border-color:var(--color-primary);background:#f0f6ff}
+.radio-card.selected{border-color:var(--color-primary);background:#e3effc;box-shadow:0 0 0 3px rgba(2,81,155,.12)}
+.radio-card .material-icons{font-size:24px;margin-bottom:4px;display:block}
+.radio-card .rc-label{font-weight:700;font-size:13px;display:block}
+.radio-card .rc-desc{font-size:11px;color:#888;margin-top:2px;display:block}
+
+/* ======================================
+   S1 — LOGIN
+   ====================================== */
+#screen-login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#013A6F 0%,#02519B 40%,#0369c7 100%);position:relative}
+#screen-login::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.08) 0%,transparent 60%)}
+.login-card{position:relative;background:#fff;border-radius:16px;padding:48px 40px 40px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.1);text-align:center;animation:fadeUp .5s ease}
+.login-logo{width:64px;height:64px;background:linear-gradient(135deg,#013A6F,#02519B);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 4px 16px rgba(2,81,155,.3)}
+.login-logo .material-icons{font-size:32px;color:#fff}
+.login-card h1{font-size:24px;font-weight:900;color:var(--color-heading);letter-spacing:-.5px;margin-bottom:4px}
+.login-card .subtitle{color:#888;font-size:13px;font-weight:300;margin-bottom:28px}
+.login-card label{display:block;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--color-body);margin-bottom:8px}
+.login-card input,.login-card select{width:100%;padding:12px 16px;border:2px solid var(--color-stroke);border-radius:10px;font-family:'Lato',sans-serif;font-size:15px;color:var(--color-body);background:#fff;transition:border-color .2s}
+.login-card input:focus,.login-card select:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(2,81,155,.12)}
+.login-card select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2335353A' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:36px;cursor:pointer}
+.login-divider{color:#aaa;font-size:12px;margin:16px 0;display:flex;align-items:center;gap:12px}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:#e0e0e0}
+.login-card .btn-primary{width:100%;margin-top:24px;padding:14px;font-size:15px}
+.login-hint{font-size:12px;color:#999;margin-top:16px;text-align:left}
+.login-hint .material-icons{font-size:14px;vertical-align:-2px;margin-right:4px}
+
+/* ======================================
+   APP SHELL
+   ====================================== */
+#app-shell{display:none;min-height:100vh;flex-direction:column}
+#app-shell.active{display:flex}
+
+/* Header */
+.app-header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:linear-gradient(135deg,#013A6F,#02519B);display:flex;align-items:center;padding:0 20px;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-brand{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.header-brand .material-icons{font-size:24px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:13px}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;border:2px solid rgba(255,255,255,.3)}
+
+/* Main content */
+.main-content{margin-top:var(--header-height);padding:28px 32px;min-height:calc(100vh - var(--header-height));animation:fadeUp .3s ease}
+
+/* ======================================
+   S2 — REVIEW BOARD
+   ====================================== */
+.board-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.board-title{font-size:22px;font-weight:900;color:var(--color-heading);letter-spacing:-.5px}
+.board-subtitle{font-size:13px;color:#888;margin-top:2px}
+
+/* Filter bar */
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;padding:14px 18px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:1.5px solid var(--color-stroke);border-radius:6px;font-family:'Lato',sans-serif;font-size:13px;color:var(--color-body);background:#fff;transition:border-color .2s}
+.filter-bar select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2335353A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer;min-width:130px}
+.filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:var(--color-primary)}
+.filter-bar input[type="text"]{min-width:200px}
+.filter-clear{font-size:12px;color:var(--color-primary);cursor:pointer;font-weight:600;padding:8px;border-radius:6px;transition:background .2s}
+.filter-clear:hover{background:#e3effc}
+
+/* Sort bar */
+.sort-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:#888}
+.sort-btn{padding:6px 12px;border:1.5px solid var(--color-stroke);border-radius:6px;font-family:'Lato',sans-serif;font-size:12px;font-weight:600;background:#fff;cursor:pointer;transition:all .15s;color:var(--color-body)}
+.sort-btn:hover{border-color:var(--color-primary);color:var(--color-primary)}
+.sort-btn.active{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+
+/* Submissions table */
+.sub-table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.sub-table thead th{padding:12px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;background:#fafbfc;border-bottom:2px solid var(--color-stroke)}
+.sub-table tbody tr{cursor:pointer;transition:background .15s;position:relative}
+.sub-table tbody tr:hover{background:#f0f6ff}
+.sub-table tbody tr.overdue-row{background:#fff8f6}
+.sub-table tbody tr.overdue-row:hover{background:#ffece8}
+.sub-table tbody td{padding:14px 16px;border-bottom:1px solid #f0f0f0;vertical-align:middle;font-size:13px}
+.sub-table tbody tr:last-child td{border-bottom:none}
+.td-title{font-weight:700;color:var(--color-heading)}
+.td-sub-meta{font-size:11px;color:#999;margin-top:2px}
+.overdue-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--color-error);text-transform:uppercase;margin-left:6px}
+.overdue-badge .material-icons{font-size:13px}
+.accent-bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.accent-bar.critical{background:var(--color-error)}
+.accent-bar.high{background:var(--color-accent)}
+
+/* Board stats */
+.board-stats{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.stat-card{flex:1;min-width:140px;padding:14px 18px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04);display:flex;align-items:center;gap:12px}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.stat-icon .material-icons{font-size:22px;color:#fff}
+.stat-num{font-size:22px;font-weight:900;color:var(--color-heading)}
+.stat-label{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+
+/* ======================================
+   MODALS
+   ====================================== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:modalIn .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid #f0f0f0}
+.modal-header h2{font-size:18px;font-weight:900;color:var(--color-heading)}
+.modal-close{background:none;border:none;cursor:pointer;color:#999;padding:4px;border-radius:6px;display:flex;align-items:center;transition:all .15s}
+.modal-close:hover{color:var(--color-error);background:#fef0f0}
+.modal-body{padding:20px 24px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px;border-top:1px solid #f0f0f0}
+
+/* Document summary card inside modals */
+.doc-summary{background:var(--color-card-bg);border:1px solid #d6e8f7;border-radius:10px;padding:14px 18px;margin:12px 0}
+.doc-summary .ds-row{display:flex;gap:8px;font-size:13px;margin-bottom:4px}
+.doc-summary .ds-row:last-child{margin-bottom:0}
+.doc-summary .ds-label{font-weight:700;color:#666;min-width:90px}
+.doc-summary .ds-value{color:var(--color-heading)}
+
+/* ======================================
+   S4 — DETAIL VIEW
+   ====================================== */
+.detail-back{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--color-primary);cursor:pointer;margin-bottom:16px;padding:6px 10px;border-radius:6px;transition:background .15s}
+.detail-back:hover{background:#e3effc;text-decoration:none}
+.detail-header-card{background:#fff;border-radius:12px;padding:24px 28px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04);margin-bottom:20px}
+.detail-title{font-size:20px;font-weight:900;color:var(--color-heading);letter-spacing:-.3px;margin-bottom:4px}
+.detail-meta-line{font-size:13px;color:#888;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.detail-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Tabs */
+.tabs-bar{display:flex;gap:0;border-bottom:2px solid var(--color-stroke);margin-bottom:20px}
+.tab-btn{padding:10px 20px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:'Lato',sans-serif;font-size:13px;font-weight:600;color:#888;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.tab-btn:hover{color:var(--color-primary)}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700}
+.tab-badge{background:var(--color-primary);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:12px}
+.tab-panel{background:#fff;border-radius:12px;padding:24px 28px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04);animation:fadeUp .25s ease}
+
+/* Overview tab */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.info-item{padding:12px 16px;background:var(--color-card-bg);border-radius:8px;border:1px solid #d6e8f7}
+.info-item .ii-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#888;margin-bottom:2px}
+.info-item .ii-value{font-size:14px;font-weight:600;color:var(--color-heading)}
+.notes-card{padding:16px 20px;background:#fffef5;border:1px solid #f0e8c0;border-radius:10px;margin-top:16px}
+.notes-card .nc-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#999;margin-bottom:4px}
+.notes-card .nc-text{font-size:14px;color:var(--color-body);font-style:italic;line-height:1.5}
+
+/* Feedback tab */
+.cycle-card{border:1px solid var(--color-stroke);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.cycle-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fafbfc;border-bottom:1px solid #f0f0f0;flex-wrap:wrap;gap:8px}
+.cycle-label{font-weight:700;font-size:14px;color:var(--color-heading)}
+.cycle-meta{font-size:12px;color:#888}
+.checklist-table{width:100%;border-collapse:collapse}
+.checklist-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#888;background:#fafbfc;border-bottom:1px solid #f0f0f0}
+.checklist-table td{padding:10px 14px;border-bottom:1px solid #f0f0f0;font-size:13px}
+.checklist-table tr:last-child td{border-bottom:none}
+.result-pass{color:#2e7d32;font-weight:700}.result-pass .material-icons{font-size:16px;vertical-align:-3px}
+.result-fail{color:#c62828;font-weight:700}.result-fail .material-icons{font-size:16px;vertical-align:-3px}
+.result-na{color:#888;font-weight:600}.result-na .material-icons{font-size:16px;vertical-align:-3px}
+.fail-comment{font-size:12px;color:#c62828;margin-top:4px;padding:6px 10px;background:#fce4ec;border-radius:6px;font-style:italic}
+.general-feedback{padding:14px 18px;border-top:1px solid #f0f0f0;background:#fafbfc}
+.general-feedback .gf-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#888;margin-bottom:4px}
+.general-feedback .gf-text{font-size:13px;color:var(--color-body);line-height:1.5}
+
+/* History tab — Timeline */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:#e0e0e0}
+.tl-event{position:relative;margin-bottom:24px;animation:fadeUp .3s ease}
+.tl-event:last-child{margin-bottom:0}
+.tl-dot{position:absolute;left:-32px;top:2px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:1}
+.tl-dot .material-icons{font-size:14px;color:#fff}
+.tl-dot.dot-created{background:var(--color-info)}
+.tl-dot.dot-claimed{background:var(--color-warning)}
+.tl-dot.dot-reviewed{background:var(--color-success)}
+.tl-dot.dot-changes{background:var(--color-error)}
+.tl-dot.dot-resubmitted{background:var(--color-purple)}
+.tl-dot.dot-approved{background:var(--color-success)}
+.tl-title{font-size:14px;font-weight:700;color:var(--color-heading)}
+.tl-meta{font-size:12px;color:#888;margin-top:2px}
+.tl-detail{font-size:12px;color:var(--color-body);margin-top:4px;padding:8px 12px;background:#f8f9fa;border-radius:6px;line-height:1.5}
+
+/* Empty state */
+.empty-state{text-align:center;padding:48px 20px}
+.empty-state .material-icons{font-size:56px;color:#ccc;margin-bottom:12px}
+.empty-state h3{font-size:16px;font-weight:700;color:#888;margin-bottom:4px}
+.empty-state p{font-size:13px;color:#aaa}
+
+/* ======================================
+   S6 — COMPLETE REVIEW FORM
+   ====================================== */
+.review-form-header{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.review-form-header .rf-title{font-size:18px;font-weight:900;color:var(--color-heading);margin-bottom:4px}
+.review-form-header .rf-meta{font-size:13px;color:#888;margin-bottom:8px}
+.review-form-header .rf-link{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--color-primary)}
+
+.checklist-form{background:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.checklist-form h3{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--color-heading);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.checklist-form h3 .material-icons{font-size:20px;color:var(--color-primary)}
+.checklist-form .cf-hint{font-size:12px;color:#888;margin-bottom:16px}
+.cl-item{padding:14px 16px;border:1px solid #f0f0f0;border-radius:8px;margin-bottom:10px;transition:all .15s}
+.cl-item:hover{border-color:#d0d0d0}
+.cl-item-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cl-num{width:28px;height:28px;border-radius:50%;background:var(--color-card-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--color-primary);flex-shrink:0}
+.cl-text{flex:1;font-size:13px;font-weight:600;color:var(--color-heading);min-width:150px}
+.cl-toggles{display:flex;gap:6px}
+.cl-toggle{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--color-stroke);background:#fff;transition:all .15s;color:var(--color-body)}
+.cl-toggle:hover{border-color:#bbb}
+.cl-toggle.pass-sel{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.cl-toggle.fail-sel{background:#fce4ec;color:#c62828;border-color:#ef9a9a}
+.cl-toggle.na-sel{background:#f5f5f5;color:#666;border-color:#ccc}
+.cl-comment{margin-top:10px;animation:slideDown .2s ease}
+.cl-progress{font-size:12px;font-weight:700;color:var(--color-primary);text-align:right;margin-top:8px}
+
+.feedback-section{background:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.feedback-section h3{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--color-heading);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.feedback-section h3 .material-icons{font-size:20px;color:var(--color-primary)}
+
+.outcome-section{background:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.outcome-section h3{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--color-heading);margin-bottom:12px}
+.outcome-cards{display:flex;gap:16px;flex-wrap:wrap}
+.outcome-card{flex:1;min-width:200px;padding:20px;border:2px solid var(--color-stroke);border-radius:12px;cursor:pointer;transition:all .2s;text-align:center}
+.outcome-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.outcome-card.oc-approved{border-color:#c8e6c9;background:#f1f8f2}
+.outcome-card.oc-approved.selected{border-color:#4CAF50;background:#e8f5e9;box-shadow:0 0 0 3px rgba(76,175,80,.2)}
+.outcome-card.oc-changes{border-color:#ffe0b2;background:#fffbf5}
+.outcome-card.oc-changes.selected{border-color:#FF9800;background:#fff3e0;box-shadow:0 0 0 3px rgba(255,152,0,.2)}
+.outcome-card .material-icons{font-size:32px;margin-bottom:6px;display:block}
+.outcome-card .oc-label{font-size:15px;font-weight:700;display:block;margin-bottom:2px}
+.outcome-card .oc-desc{font-size:12px;color:#888;display:block}
+
+.prev-review{background:var(--color-card-bg);border:1px solid #d6e8f7;border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.prev-review h4{font-size:13px;font-weight:700;color:var(--color-primary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.prev-review h4 .material-icons{font-size:18px}
+.prev-review .pr-meta{font-size:12px;color:#888;margin-bottom:4px}
+
+.review-submit-bar{display:flex;justify-content:flex-end;gap:12px;padding:20px 0}
+
+/* ======================================
+   S8 — ADMIN SETTINGS
+   ====================================== */
+.admin-layout{display:flex;gap:24px;align-items:flex-start}
+.admin-left{width:340px;flex-shrink:0}
+.admin-right{flex:1;min-width:0}
+.dt-list{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04);overflow:hidden}
+.dt-item{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:background .15s;gap:8px}
+.dt-item:last-child{border-bottom:none}
+.dt-item:hover{background:#f0f6ff}
+.dt-item.active{background:#e3effc;border-left:3px solid var(--color-primary)}
+.dt-name{font-size:13px;font-weight:700;color:var(--color-heading)}
+.dt-count{font-size:11px;color:#888}
+.dt-actions{display:flex;gap:4px}
+.dt-actions button{background:none;border:none;cursor:pointer;padding:4px;border-radius:4px;color:#888;transition:all .15s;display:flex;align-items:center}
+.dt-actions button:hover{color:var(--color-primary);background:#e3effc}
+
+.cl-editor{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04)}
+.cl-editor h3{font-size:16px;font-weight:900;color:var(--color-heading);margin-bottom:16px}
+.cl-editor-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #f0f0f0;border-radius:8px;margin-bottom:8px;background:#fafbfc}
+.cl-editor-item .drag-handle{cursor:grab;color:#ccc;display:flex;align-items:center}
+.cl-editor-item .drag-handle:active{cursor:grabbing}
+.cl-editor-item .cl-editor-num{font-size:12px;font-weight:700;color:var(--color-primary);width:20px;text-align:center}
+.cl-editor-item .cl-editor-text{flex:1;font-size:13px;color:var(--color-body)}
+.cl-editor-item .cl-remove{background:none;border:none;cursor:pointer;color:#ccc;padding:4px;border-radius:4px;display:flex;align-items:center;transition:all .15s}
+.cl-editor-item .cl-remove:hover{color:var(--color-error);background:#fef0f0}
+.add-item-row{display:flex;gap:8px;margin-top:12px}
+.add-item-row input{flex:1}
+.admin-notice{font-size:12px;color:var(--color-warning);display:flex;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;background:#fff9f0;border:1px solid #ffe0b2;border-radius:8px}
+.admin-notice .material-icons{font-size:16px}
+
+/* ======================================
+   TOAST
+   ====================================== */
+#toast-container{position:fixed;top:76px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.06);animation:toastIn .3s ease;min-width:280px;max-width:420px;border-left:4px solid #ccc}
+.toast.toast-success{border-left-color:var(--color-success)}
+.toast.toast-error{border-left-color:var(--color-error)}
+.toast.toast-info{border-left-color:var(--color-info)}
+.toast .material-icons{font-size:22px}
+.toast.toast-success .material-icons{color:var(--color-success)}
+.toast.toast-error .material-icons{color:var(--color-error)}
+.toast.toast-info .material-icons{color:var(--color-info)}
+.toast-msg{flex:1;font-size:13px;font-weight:600;color:var(--color-heading)}
+.toast-dismiss{background:none;border:none;cursor:pointer;color:#ccc;padding:2px;display:flex;align-items:center;transition:color .15s}
+.toast-dismiss:hover{color:var(--color-error)}
+.toast.removing{animation:toastOut .3s ease forwards}
+
+/* ======================================
+   RESPONSIVE
+   ====================================== */
+@media(max-width:900px){
+  .main-content{padding:20px 16px}
+  .board-header{flex-direction:column;align-items:flex-start}
+  .filter-bar{flex-direction:column}
+  .filter-bar select,.filter-bar input[type="text"]{min-width:100%;width:100%}
+  .sub-table{display:block;overflow-x:auto}
+  .admin-layout{flex-direction:column}
+  .admin-left{width:100%}
+  .form-row{flex-direction:column}
+  .outcome-cards{flex-direction:column}
+  .info-grid{grid-template-columns:1fr}
+  .board-stats{flex-direction:column}
+  .stat-card{min-width:auto}
+}
+@media(max-width:600px){
+  .main-content{padding:16px 10px}
+  .modal-box{max-width:100%;margin:10px;border-radius:12px}
+  .detail-header-card{padding:16px}
+  .tab-panel{padding:16px}
+  .checklist-form{padding:16px}
+  .feedback-section{padding:16px}
+  .outcome-section{padding:16px}
+  .cl-editor{padding:16px}
+  .header-brand span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div id="toast-container"></div>
+
+<!-- ============ S1: LOGIN ============ -->
+<div id="screen-login">
+  <div class="login-card">
+    <div class="login-logo"><span class="material-icons">rate_review</span></div>
+    <h1>BA Peer Review Board</h1>
+    <p class="subtitle">Structured peer review for BA documentation</p>
+    <label for="login-name">Enter your display name</label>
+    <input id="login-name" type="text" placeholder="e.g. Sarah Chen" autocomplete="off">
+    <div class="login-divider">or select existing</div>
+    <label for="login-select">Choose a registered name</label>
+    <select id="login-select">
+      <option value="">— Select —</option>
+      <option>Sarah Chen</option>
+      <option>Mike Rodriguez</option>
+      <option>Priya Patel</option>
+      <option>James Wilson</option>
+      <option>Emily Thompson</option>
+      <option>David Kim</option>
+      <option>Lisa Garcia</option>
+    </select>
+    <button class="btn btn-primary" id="login-btn" disabled>
+      <span class="material-icons">arrow_forward</span> Continue
+    </button>
+    <p class="login-hint"><span class="material-icons">info_outline</span> Your name will appear on all submissions and reviews you make.</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-brand"><span class="material-icons">rate_review</span> <span>BA Peer Review Board</span></span>
+    </div>
+    <div class="header-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">SC</div>
+        <span id="user-display-name">Sarah Chen</span>
+      </div>
+      <button class="btn-icon" id="nav-settings" title="Admin Settings"><span class="material-icons">settings</span></button>
+    </div>
+  </header>
+
+  <main class="main-content" id="main-content">
+    <!-- Screens injected here via JS -->
+  </main>
+</div>
+
+<script>
+/* ======================================================================
+   DATA LAYER
+   ====================================================================== */
+const DOC_TYPES = {
+  "BRD": { active: true, checklist: ["Business objectives clearly stated","Scope boundaries defined","Stakeholders identified","Requirements are numbered and testable","Acceptance criteria defined"] },
+  "FRD": { active: true, checklist: ["Functional requirements complete","Data flow diagrams included","System interfaces documented","Error handling defined"] },
+  "User Story": { active: true, checklist: ["User role clearly defined","Acceptance criteria present","Story is independently testable","Properly sized for a sprint"] },
+  "Process Flow": { active: true, checklist: ["Start and end points defined","Decision points documented","Swim lanes or roles identified"] },
+  "Data Dictionary": { active: true, checklist: ["All fields documented","Data types specified","Business definitions provided","Source system identified"] },
+  "Test Plan": { active: true, checklist: ["Test objectives defined","Scope identified","Entry/exit criteria stated","Test environment documented","Risk assessment included"] },
+  "RTM": { active: true, checklist: ["All requirements traced","Test cases linked","Coverage gaps identified"] },
+  "Wireframe/Prototype": { active: true, checklist: ["All screens represented","Navigation documented","Responsive considerations noted"] },
+  "Meeting Notes": { active: true, checklist: ["Attendees listed","Action items documented","Decisions recorded"] },
+  "Change Request": { active: true, checklist: ["Impact analysis included","Approval chain documented","Rollback plan defined","Timeline estimated"] }
+};
+
+let currentUser = "";
+const TODAY = new Date("2026-04-03");
+
+let submissions = [
+  { id:1, title:"Order Management BRD v2.1", type:"BRD", submitter:"Sarah Chen", reviewer:"Emily Thompson", status:"Approved", priority:"Normal", submitted:"2026-03-15", reviewBy:"2026-03-22", notes:"Final version after stakeholder review", link:"https://sharepoint.com/sites/ba/order-mgmt-brd", feedback:[{cycle:1,reviewer:"Emily Thompson",date:"2026-03-20",outcome:"Approved",checklist:[{item:"Business objectives clearly stated",result:"Pass",comment:""},{item:"Scope boundaries defined",result:"Pass",comment:""},{item:"Stakeholders identified",result:"Pass",comment:""},{item:"Requirements are numbered and testable",result:"Pass",comment:""},{item:"Acceptance criteria defined",result:"Pass",comment:""}],general:"Excellent work. Clear, comprehensive, and ready for sign-off."}], history:[{date:"2026-03-15 09:00",event:"Submission Created",user:"Sarah Chen",detail:"Type: BRD · Priority: Normal · Review by: Mar 22"},{date:"2026-03-16 10:30",event:"Review Claimed",user:"Emily Thompson",detail:"Status: Submitted → In Review"},{date:"2026-03-20 14:00",event:"Review Completed",user:"Emily Thompson",detail:"Outcome: Approved · Checklist: 5 Pass, 0 Fail, 0 N/A"},{date:"2026-03-20 14:00",event:"Status Changed",user:"System",detail:"Status: In Review → Approved"}] },
+  { id:2, title:"Inventory Tracking FRD", type:"FRD", submitter:"Mike Rodriguez", reviewer:"David Kim", status:"In Review", priority:"High", submitted:"2026-03-28", reviewBy:"2026-04-04", notes:"Please focus on the data flow section", link:"https://sharepoint.com/sites/ba/inventory-frd", feedback:[], history:[{date:"2026-03-28 11:00",event:"Submission Created",user:"Mike Rodriguez",detail:"Type: FRD · Priority: High · Review by: Apr 04"},{date:"2026-03-29 09:15",event:"Review Claimed",user:"David Kim",detail:"Status: Submitted → In Review"}] },
+  { id:3, title:"Vendor Portal User Stories", type:"User Story", submitter:"Priya Patel", reviewer:null, status:"Submitted", priority:"Critical", submitted:"2026-04-01", reviewBy:"2026-04-03", notes:"Sprint 14 deadline — urgent", link:"https://sharepoint.com/sites/ba/vendor-stories", feedback:[], history:[{date:"2026-04-01 08:30",event:"Submission Created",user:"Priya Patel",detail:"Type: User Story · Priority: Critical · Review by: Apr 03"}] },
+  { id:4, title:"Shipping Process Flow", type:"Process Flow", submitter:"James Wilson", reviewer:"Lisa Garcia", status:"Changes Requested", priority:"Normal", submitted:"2026-03-20", reviewBy:"2026-03-27", notes:"", link:"https://sharepoint.com/sites/ba/shipping-flow", feedback:[{cycle:1,reviewer:"Lisa Garcia",date:"2026-03-25",outcome:"Changes Requested",checklist:[{item:"Start and end points defined",result:"Pass",comment:""},{item:"Decision points documented",result:"Fail",comment:"Missing decision logic at step 4 — what happens if shipment is partial?"},{item:"Swim lanes or roles identified",result:"Fail",comment:"Warehouse and Logistics roles are combined — need separation"}],general:"Good foundation but two items need revision. The happy path is clear; edge cases need work."}], history:[{date:"2026-03-20 10:00",event:"Submission Created",user:"James Wilson",detail:"Type: Process Flow · Priority: Normal · Review by: Mar 27"},{date:"2026-03-22 13:00",event:"Review Claimed",user:"Lisa Garcia",detail:"Status: Submitted → In Review"},{date:"2026-03-25 15:30",event:"Review Completed",user:"Lisa Garcia",detail:"Outcome: Changes Requested · Checklist: 1 Pass, 2 Fail, 0 N/A"}] },
+  { id:5, title:"Customer Data Dictionary", type:"Data Dictionary", submitter:"Emily Thompson", reviewer:"Sarah Chen", status:"Re-submitted", priority:"High", submitted:"2026-03-25", reviewBy:"2026-04-01", notes:"Updated field definitions per feedback", link:"https://sharepoint.com/sites/ba/customer-dd", feedback:[{cycle:1,reviewer:"Sarah Chen",date:"2026-03-29",outcome:"Changes Requested",checklist:[{item:"All fields documented",result:"Pass",comment:""},{item:"Data types specified",result:"Fail",comment:"Several varchar fields missing length specs"},{item:"Business definitions provided",result:"Pass",comment:""},{item:"Source system identified",result:"N/A",comment:""}],general:"Most fields are well-documented. Please add varchar length specifications for the 12 fields flagged."}], history:[{date:"2026-03-25 09:00",event:"Submission Created",user:"Emily Thompson",detail:"Type: Data Dictionary · Priority: High · Review by: Apr 01"},{date:"2026-03-26 11:00",event:"Review Claimed",user:"Sarah Chen",detail:"Status: Submitted → In Review"},{date:"2026-03-29 16:00",event:"Review Completed",user:"Sarah Chen",detail:"Outcome: Changes Requested · Checklist: 2 Pass, 1 Fail, 1 N/A"},{date:"2026-03-31 08:00",event:"Re-submitted",user:"Emily Thompson",detail:"Notes: Updated varchar length specs for all 12 flagged fields"}] },
+  { id:6, title:"Payment Processing Test Plan", type:"Test Plan", submitter:"David Kim", reviewer:null, status:"Submitted", priority:"Normal", submitted:"2026-04-02", reviewBy:"2026-04-09", notes:"", link:"https://sharepoint.com/sites/ba/payment-testplan", feedback:[], history:[{date:"2026-04-02 14:00",event:"Submission Created",user:"David Kim",detail:"Type: Test Plan · Priority: Normal · Review by: Apr 09"}] },
+  { id:7, title:"Warehouse RTM", type:"RTM", submitter:"Lisa Garcia", reviewer:"Mike Rodriguez", status:"In Review", priority:"Normal", submitted:"2026-03-30", reviewBy:"2026-04-06", notes:"New traceability matrix for Phase 2", link:"https://sharepoint.com/sites/ba/warehouse-rtm", feedback:[], history:[{date:"2026-03-30 10:00",event:"Submission Created",user:"Lisa Garcia",detail:"Type: RTM · Priority: Normal · Review by: Apr 06"},{date:"2026-03-31 09:00",event:"Review Claimed",user:"Mike Rodriguez",detail:"Status: Submitted → In Review"}] },
+  { id:8, title:"Mobile App Wireframes", type:"Wireframe/Prototype", submitter:"Sarah Chen", reviewer:null, status:"Submitted", priority:"High", submitted:"2026-04-03", reviewBy:"2026-04-07", notes:"Initial wireframes — looking for UX feedback", link:"https://sharepoint.com/sites/ba/mobile-wireframes", feedback:[], history:[{date:"2026-04-03 09:30",event:"Submission Created",user:"Sarah Chen",detail:"Type: Wireframe/Prototype · Priority: High · Review by: Apr 07"}] }
+];
+let nextId = 9;
+
+/* ======================================================================
+   HELPERS
+   ====================================================================== */
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+function formatDate(ds){ if(!ds) return '—'; const d=new Date(ds+'T00:00:00'); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function isOverdue(reviewBy, status){ if(status==='Approved') return false; return new Date(reviewBy+'T00:00:00') < TODAY; }
+function getInitials(name){ return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function statusClass(s){ return 'chip-'+s.toLowerCase().replace(/\s+/g,'-'); }
+function priorityClass(p){ return 'chip-'+p.toLowerCase(); }
+function accentClass(p){ if(p==='Critical') return 'critical'; if(p==='High') return 'high'; return ''; }
+
+function statusIcon(s){
+  switch(s){
+    case 'Submitted': return 'upload_file';
+    case 'In Review': return 'pending';
+    case 'Changes Requested': return 'edit_note';
+    case 'Re-submitted': return 'replay';
+    case 'Approved': return 'check_circle';
+    default: return 'circle';
+  }
+}
+
+/* Toast */
+function showToast(msg, type='success'){
+  const c=document.getElementById('toast-container');
+  const icons={success:'check_circle',error:'error',info:'info'};
+  const t=document.createElement('div');
+  t.className='toast toast-'+type;
+  t.innerHTML=`<span class="material-icons">${icons[type]||'info'}</span><span class="toast-msg">${escapeHtml(msg)}</span><button class="toast-dismiss" onclick="dismissToast(this)"><span class="material-icons">close</span></button>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),300)},4000);
+}
+function dismissToast(btn){ const t=btn.closest('.toast'); t.classList.add('removing'); setTimeout(()=>t.remove(),300); }
+
+/* ======================================================================
+   LOGIN
+   ====================================================================== */
+const loginName=document.getElementById('login-name');
+const loginSelect=document.getElementById('login-select');
+const loginBtn=document.getElementById('login-btn');
+
+loginName.addEventListener('input',()=>{if(loginName.value.trim()) loginSelect.value=''; updateLoginBtn();});
+loginSelect.addEventListener('change',()=>{if(loginSelect.value) loginName.value=''; updateLoginBtn();});
+function updateLoginBtn(){ loginBtn.disabled = !(loginName.value.trim().length>=2 || loginSelect.value); }
+
+loginBtn.addEventListener('click',()=>{
+  currentUser = loginSelect.value || loginName.value.trim();
+  if(!currentUser) return;
+  document.getElementById('screen-login').classList.add('hidden');
+  const shell=document.getElementById('app-shell');
+  shell.classList.add('active');
+  document.getElementById('user-display-name').textContent=currentUser;
+  document.getElementById('user-avatar').textContent=getInitials(currentUser);
+  showBoard();
+});
+
+/* ======================================================================
+   NAVIGATION
+   ====================================================================== */
+const main=document.getElementById('main-content');
+document.getElementById('nav-settings').addEventListener('click',()=>showAdmin());
+
+function showBoard(){ main.innerHTML=renderBoard(); bindBoard(); }
+function showDetail(id){ main.innerHTML=renderDetail(id); bindDetail(id); }
+function showReviewForm(id){ main.innerHTML=renderReviewForm(id); bindReviewForm(id); }
+function showAdmin(){ main.innerHTML=renderAdmin(); bindAdmin(); }
+
+/* ======================================================================
+   S2 — BOARD RENDER
+   ====================================================================== */
+function renderBoard(){
+  const counts={Submitted:0,'In Review':0,'Changes Requested':0,'Re-submitted':0,Approved:0};
+  submissions.forEach(s=>counts[s.status]=(counts[s.status]||0)+1);
+  const overdueCount=submissions.filter(s=>isOverdue(s.reviewBy,s.status)).length;
+
+  return `
+  <div class="board-header">
+    <div><div class="board-title">Review Board</div><div class="board-subtitle">All BA documentation submissions</div></div>
+    <button class="btn btn-primary" onclick="openSubmitModal()"><span class="material-icons">add</span> Submit for Review</button>
+  </div>
+
+  <div class="board-stats">
+    <div class="stat-card"><div class="stat-icon" style="background:var(--color-info)"><span class="material-icons">upload_file</span></div><div><div class="stat-num">${counts.Submitted}</div><div class="stat-label">Submitted</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--color-warning)"><span class="material-icons">pending</span></div><div><div class="stat-num">${counts['In Review']}</div><div class="stat-label">In Review</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--color-error)"><span class="material-icons">edit_note</span></div><div><div class="stat-num">${counts['Changes Requested']}</div><div class="stat-label">Changes Req.</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--color-purple)"><span class="material-icons">replay</span></div><div><div class="stat-num">${counts['Re-submitted']}</div><div class="stat-label">Re-submitted</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--color-success)"><span class="material-icons">check_circle</span></div><div><div class="stat-num">${counts.Approved}</div><div class="stat-label">Approved</div></div></div>
+  </div>
+
+  <div class="filter-bar" id="filter-bar">
+    <select id="f-status"><option value="">All Statuses</option><option>Submitted</option><option>In Review</option><option>Changes Requested</option><option>Re-submitted</option><option>Approved</option></select>
+    <select id="f-type"><option value="">All Doc Types</option>${Object.keys(DOC_TYPES).filter(t=>DOC_TYPES[t].active).map(t=>`<option>${escapeHtml(t)}</option>`).join('')}</select>
+    <select id="f-priority"><option value="">All Priorities</option><option>Normal</option><option>High</option><option>Critical</option></select>
+    <input type="text" id="f-search" placeholder="Search titles...">
+    <span class="filter-clear" id="filter-clear">Clear Filters</span>
+  </div>
+
+  <div class="sort-bar">
+    <span>Sort by:</span>
+    <button class="sort-btn active" data-sort="submitted">Date Submitted</button>
+    <button class="sort-btn" data-sort="reviewBy">Review-by Date</button>
+    <button class="sort-btn" data-sort="priority">Priority</button>
+  </div>
+
+  <table class="sub-table" id="sub-table">
+    <thead>
+      <tr>
+        <th style="width:28%">Title</th>
+        <th>Type</th>
+        <th>Submitter</th>
+        <th>Reviewer</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Review By</th>
+        <th style="width:90px;text-align:center">Action</th>
+      </tr>
+    </thead>
+    <tbody id="sub-tbody"></tbody>
+  </table>
+  `;
+}
+
+function renderRows(list){
+  if(!list.length) return `<tr><td colspan="8"><div class="empty-state"><span class="material-icons">search_off</span><h3>No submissions found</h3><p>Try adjusting your filters.</p></div></td></tr>`;
+  return list.map(s=>{
+    const od=isOverdue(s.reviewBy,s.status);
+    const ac=accentClass(s.priority);
+    const canClaim=s.status==='Submitted' && s.submitter!==currentUser;
+    const claimCell=canClaim?`<td style="text-align:center"><button class="btn btn-primary btn-sm" style="padding:5px 12px;font-size:11px" onclick="event.stopPropagation();openClaimModal(${s.id})"><span class="material-icons" style="font-size:14px">assignment_ind</span> Claim</button></td>`:`<td></td>`;
+    return `<tr class="${od?'overdue-row':''}" onclick="showDetail(${s.id})" role="button" tabindex="0">
+      ${ac?`<td style="position:relative;padding-left:20px"><div class="accent-bar ${ac}"></div><div class="td-title">${escapeHtml(s.title)}</div><div class="td-sub-meta">Submitted ${formatDate(s.submitted)}</div></td>`:`<td><div class="td-title">${escapeHtml(s.title)}</div><div class="td-sub-meta">Submitted ${formatDate(s.submitted)}</div></td>`}
+      <td><span class="chip chip-type">${escapeHtml(s.type)}</span></td>
+      <td>${escapeHtml(s.submitter)}</td>
+      <td>${s.reviewer?escapeHtml(s.reviewer):'<span style="color:#aaa">Unclaimed</span>'}</td>
+      <td><span class="chip ${statusClass(s.status)}"><span class="material-icons">${statusIcon(s.status)}</span> ${escapeHtml(s.status)}</span></td>
+      <td><span class="chip ${priorityClass(s.priority)}">${escapeHtml(s.priority)}</span></td>
+      <td>${formatDate(s.reviewBy)}${od?'<span class="overdue-badge"><span class="material-icons">warning</span>OVERDUE</span>':''}</td>
+      ${claimCell}
+    </tr>`;
+  }).join('');
+}
+
+function bindBoard(){
+  let sortKey='submitted', sortAsc=false;
+  const tbody=document.getElementById('sub-tbody');
+  const fStatus=document.getElementById('f-status');
+  const fType=document.getElementById('f-type');
+  const fPriority=document.getElementById('f-priority');
+  const fSearch=document.getElementById('f-search');
+
+  function applyFilters(){
+    let list=[...submissions];
+    if(fStatus.value) list=list.filter(s=>s.status===fStatus.value);
+    if(fType.value) list=list.filter(s=>s.type===fType.value);
+    if(fPriority.value) list=list.filter(s=>s.priority===fPriority.value);
+    if(fSearch.value.trim()) { const q=fSearch.value.trim().toLowerCase(); list=list.filter(s=>s.title.toLowerCase().includes(q)); }
+    // sort
+    const priOrd={Critical:0,High:1,Normal:2};
+    list.sort((a,b)=>{
+      let v;
+      if(sortKey==='submitted') v=new Date(a.submitted)-new Date(b.submitted);
+      else if(sortKey==='reviewBy') v=new Date(a.reviewBy)-new Date(b.reviewBy);
+      else v=priOrd[a.priority]-priOrd[b.priority];
+      return sortAsc?v:-v;
+    });
+    tbody.innerHTML=renderRows(list);
+  }
+
+  [fStatus,fType,fPriority].forEach(el=>el.addEventListener('change',applyFilters));
+  fSearch.addEventListener('input',applyFilters);
+  document.getElementById('filter-clear').addEventListener('click',()=>{fStatus.value='';fType.value='';fPriority.value='';fSearch.value='';applyFilters();});
+
+  document.querySelectorAll('.sort-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      if(sortKey===btn.dataset.sort) sortAsc=!sortAsc; else { sortKey=btn.dataset.sort; sortAsc=false; }
+      applyFilters();
+    });
+  });
+  applyFilters();
+}
+
+/* ======================================================================
+   S3 — SUBMIT MODAL
+   ====================================================================== */
+function openSubmitModal(){
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.id='submit-modal';
+  overlay.innerHTML=`
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-header"><h2>Submit for Review</h2><button class="modal-close" onclick="closeModal('submit-modal')"><span class="material-icons">close</span></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Document Type <span class="req">*</span></label>
+        <select class="form-select" id="sm-type"><option value="">Select document type...</option>${Object.keys(DOC_TYPES).filter(t=>DOC_TYPES[t].active).map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Title <span class="req">*</span></label>
+        <input class="form-input" id="sm-title" type="text" placeholder="e.g. Order Management BRD v2.1">
+      </div>
+      <div class="form-group"><label>Document Link (URL) <span class="req">*</span></label>
+        <input class="form-input" id="sm-link" type="url" placeholder="https://...">
+        <div class="form-hint">SharePoint, OneDrive, Confluence, or any URL</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Review-by Date <span class="req">*</span></label>
+          <input class="form-input" id="sm-date" type="date" min="2026-04-03">
+        </div>
+        <div class="form-group"><label>Priority <span class="req">*</span></label>
+          <select class="form-select" id="sm-priority"><option value="Normal" selected>Normal</option><option value="High">High</option><option value="Critical">Critical</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Submitter</label>
+        <input class="form-input" type="text" value="${escapeHtml(currentUser)}" readonly>
+      </div>
+      <div class="form-group"><label>Notes for Reviewer (optional)</label>
+        <textarea class="form-textarea" id="sm-notes" placeholder="e.g. Please focus on the data flow section — it's new"></textarea>
+      </div>
+      <div class="form-hint" style="margin-top:-8px"><span class="req">*</span> Required fields</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('submit-modal')">Cancel</button>
+      <button class="btn btn-primary" id="sm-submit" disabled><span class="material-icons">check</span> Submit for Review</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay) closeModal('submit-modal');});
+
+  const fields=['sm-type','sm-title','sm-link','sm-date'];
+  const subBtn=document.getElementById('sm-submit');
+  fields.forEach(f=>document.getElementById(f).addEventListener('input',()=>{
+    subBtn.disabled=!fields.every(id=>document.getElementById(id).value.trim());
+  }));
+  fields.forEach(f=>document.getElementById(f).addEventListener('change',()=>{
+    subBtn.disabled=!fields.every(id=>document.getElementById(id).value.trim());
+  }));
+
+  subBtn.addEventListener('click',()=>{
+    const type=document.getElementById('sm-type').value;
+    const title=document.getElementById('sm-title').value.trim();
+    const link=document.getElementById('sm-link').value.trim();
+    const date=document.getElementById('sm-date').value;
+    const priority=document.getElementById('sm-priority').value;
+    const notes=document.getElementById('sm-notes').value.trim();
+    if(!type||!title||!link||!date) return;
+    const sub={id:nextId++,title,type,submitter:currentUser,reviewer:null,status:'Submitted',priority,submitted:'2026-04-03',reviewBy:date,notes,link,feedback:[],history:[{date:'2026-04-03 '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),event:'Submission Created',user:currentUser,detail:`Type: ${type} · Priority: ${priority} · Review by: ${formatDate(date)}`}]};
+    submissions.unshift(sub);
+    closeModal('submit-modal');
+    showToast('Submission created successfully');
+    showBoard();
+  });
+}
+
+function closeModal(id){ const m=document.getElementById(id); if(m) m.remove(); }
+
+/* ======================================================================
+   S4 — DETAIL VIEW
+   ====================================================================== */
+function renderDetail(id){
+  const s=submissions.find(x=>x.id===id);
+  if(!s) return '<div class="empty-state"><span class="material-icons">error</span><h3>Submission not found</h3></div>';
+  const od=isOverdue(s.reviewBy,s.status);
+
+  // Determine actions
+  let actions='';
+  if(s.status==='Submitted' && currentUser!==s.submitter) actions=`<button class="btn btn-primary btn-sm" onclick="openClaimModal(${s.id})"><span class="material-icons">assignment_ind</span> Claim Review</button>`;
+  if(s.status==='In Review' && currentUser===s.reviewer) actions=`<button class="btn btn-primary btn-sm" onclick="showReviewForm(${s.id})"><span class="material-icons">grading</span> Complete Review</button>`;
+  if(s.status==='Re-submitted' && currentUser===s.reviewer) actions=`<button class="btn btn-primary btn-sm" onclick="showReviewForm(${s.id})"><span class="material-icons">grading</span> Complete Review</button>`;
+  if(s.status==='Changes Requested' && currentUser===s.submitter) actions=`<button class="btn btn-primary btn-sm" onclick="openResubmitModal(${s.id})"><span class="material-icons">replay</span> Re-submit for Review</button>`;
+
+  // Feedback HTML
+  let feedbackHtml='';
+  if(s.feedback.length){
+    feedbackHtml=s.feedback.map((fb,i)=>`
+    <div class="cycle-card">
+      <div class="cycle-header">
+        <span class="cycle-label">Review Cycle ${fb.cycle}</span>
+        <span class="cycle-meta">${escapeHtml(fb.reviewer)} · ${formatDate(fb.date)} · <span class="chip ${fb.outcome==='Approved'?'chip-approved':'chip-changes-requested'}" style="font-size:10px">${escapeHtml(fb.outcome)}</span></span>
+      </div>
+      <table class="checklist-table">
+        <thead><tr><th>#</th><th>Item</th><th>Result</th></tr></thead>
+        <tbody>
+          ${fb.checklist.map((ci,j)=>`<tr><td>${j+1}</td><td>${escapeHtml(ci.item)}${ci.result==='Fail'&&ci.comment?`<div class="fail-comment">${escapeHtml(ci.comment)}</div>`:''}</td><td>${ci.result==='Pass'?'<span class="result-pass"><span class="material-icons">check_circle</span> Pass</span>':ci.result==='Fail'?'<span class="result-fail"><span class="material-icons">cancel</span> Fail</span>':'<span class="result-na"><span class="material-icons">remove_circle_outline</span> N/A</span>'}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      ${fb.general?`<div class="general-feedback"><div class="gf-label">General Feedback</div><div class="gf-text">${escapeHtml(fb.general)}</div></div>`:''}
+    </div>`).join('');
+  } else {
+    feedbackHtml=`<div class="empty-state"><span class="material-icons">rate_review</span><h3>No feedback yet</h3><p>This submission hasn't been reviewed yet.</p></div>`;
+  }
+
+  // History HTML
+  const historyHtml=s.history.map(h=>{
+    let dotC='dot-created';
+    if(h.event.includes('Claim')) dotC='dot-claimed';
+    else if(h.event.includes('Completed')&&h.detail.includes('Approved')) dotC='dot-approved';
+    else if(h.event.includes('Completed')) dotC='dot-changes';
+    else if(h.event.includes('Re-submitted')) dotC='dot-resubmitted';
+    else if(h.event.includes('Status')&&h.detail.includes('Approved')) dotC='dot-approved';
+    const icon=h.event.includes('Created')?'upload_file':h.event.includes('Claim')?'assignment_ind':h.event.includes('Re-submitted')?'replay':h.event.includes('Completed')?'grading':'swap_horiz';
+    return `<div class="tl-event"><div class="tl-dot ${dotC}"><span class="material-icons">${icon}</span></div><div class="tl-title">${escapeHtml(h.event)}</div><div class="tl-meta">by ${escapeHtml(h.user)} · ${escapeHtml(h.date)}</div><div class="tl-detail">${escapeHtml(h.detail)}</div></div>`;
+  }).join('');
+
+  return `
+  <a class="detail-back" onclick="showBoard()"><span class="material-icons">arrow_back</span> Back to Board</a>
+
+  <div class="detail-header-card">
+    <div class="detail-title">${escapeHtml(s.title)}</div>
+    <div class="detail-meta-line">
+      <span class="chip chip-type">${escapeHtml(s.type)}</span> · Submitted by ${escapeHtml(s.submitter)} · ${formatDate(s.submitted)}
+    </div>
+    <div class="detail-badges">
+      <span class="chip ${statusClass(s.status)}"><span class="material-icons" style="font-size:13px">${statusIcon(s.status)}</span> ${escapeHtml(s.status)}</span>
+      <span class="chip ${priorityClass(s.priority)}">${escapeHtml(s.priority)}</span>
+      <span style="font-size:13px;color:#666">Review by: ${formatDate(s.reviewBy)}</span>
+      ${od?'<span class="overdue-badge"><span class="material-icons">warning</span>OVERDUE</span>':''}
+    </div>
+    <div class="detail-actions">${actions}</div>
+  </div>
+
+  <div class="tabs-bar" id="detail-tabs">
+    <button class="tab-btn active" data-tab="overview"><span class="material-icons" style="font-size:18px">info</span> Overview</button>
+    <button class="tab-btn" data-tab="feedback"><span class="material-icons" style="font-size:18px">rate_review</span> Feedback${s.feedback.length?` (${s.feedback.length})`:''}</button>
+    <button class="tab-btn" data-tab="history"><span class="material-icons" style="font-size:18px">history</span> History <span class="tab-badge">${s.history.length}</span></button>
+  </div>
+
+  <div id="tab-overview" class="tab-panel">
+    <div class="info-grid">
+      <div class="info-item"><div class="ii-label">Document Type</div><div class="ii-value">${escapeHtml(s.type)}</div></div>
+      <div class="info-item"><div class="ii-label">Title</div><div class="ii-value">${escapeHtml(s.title)}</div></div>
+      <div class="info-item"><div class="ii-label">Submitter</div><div class="ii-value">${escapeHtml(s.submitter)}</div></div>
+      <div class="info-item"><div class="ii-label">Reviewer</div><div class="ii-value">${s.reviewer?escapeHtml(s.reviewer):'<span style="color:#aaa">Not yet claimed</span>'}</div></div>
+      <div class="info-item"><div class="ii-label">Submitted</div><div class="ii-value">${formatDate(s.submitted)}</div></div>
+      <div class="info-item"><div class="ii-label">Review By</div><div class="ii-value">${formatDate(s.reviewBy)}${od?' <span class="overdue-badge"><span class="material-icons">warning</span>OVERDUE</span>':''}</div></div>
+      <div class="info-item"><div class="ii-label">Priority</div><div class="ii-value"><span class="chip ${priorityClass(s.priority)}">${escapeHtml(s.priority)}</span></div></div>
+      <div class="info-item"><div class="ii-label">Status</div><div class="ii-value"><span class="chip ${statusClass(s.status)}">${escapeHtml(s.status)}</span></div></div>
+    </div>
+    <div class="info-item" style="margin-bottom:12px"><div class="ii-label">Document Link</div><div class="ii-value"><a href="${escapeHtml(s.link||'#')}" target="_blank" rel="noopener noreferrer"><span class="material-icons" style="font-size:16px;vertical-align:-3px">open_in_new</span> Open Document</a></div></div>
+    ${s.notes?`<div class="notes-card"><div class="nc-label">Submitter Notes</div><div class="nc-text">"${escapeHtml(s.notes)}"</div></div>`:''}
+  </div>
+
+  <div id="tab-feedback" class="tab-panel hidden">${feedbackHtml}</div>
+
+  <div id="tab-history" class="tab-panel hidden">
+    <div class="timeline">${historyHtml}</div>
+  </div>
+  `;
+}
+
+function bindDetail(id){
+  document.querySelectorAll('#detail-tabs .tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('#detail-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      ['overview','feedback','history'].forEach(t=>{
+        const panel=document.getElementById('tab-'+t);
+        if(panel) panel.classList.toggle('hidden',btn.dataset.tab!==t);
+      });
+    });
+  });
+}
+
+/* ======================================================================
+   S5 — CLAIM MODAL
+   ====================================================================== */
+function openClaimModal(id){
+  const s=submissions.find(x=>x.id===id);
+  if(!s) return;
+  if(currentUser===s.submitter){ showToast('You cannot review your own submission.','error'); return; }
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.id='claim-modal';
+  overlay.innerHTML=`
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header"><h2>Claim Review</h2><button class="modal-close" onclick="closeModal('claim-modal')"><span class="material-icons">close</span></button></div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;font-size:14px;color:var(--color-body)">You are about to claim this submission for review:</p>
+      <div class="doc-summary">
+        <div class="ds-row"><span class="ds-label">Title</span><span class="ds-value">${escapeHtml(s.title)}</span></div>
+        <div class="ds-row"><span class="ds-label">Type</span><span class="ds-value">${escapeHtml(s.type)}</span></div>
+        <div class="ds-row"><span class="ds-label">Submitted by</span><span class="ds-value">${escapeHtml(s.submitter)}</span></div>
+        <div class="ds-row"><span class="ds-label">Review by</span><span class="ds-value">${formatDate(s.reviewBy)}</span></div>
+        <div class="ds-row"><span class="ds-label">Priority</span><span class="ds-value"><span class="chip ${priorityClass(s.priority)}">${escapeHtml(s.priority)}</span></span></div>
+      </div>
+      <p style="font-size:13px;color:#666;margin-top:12px"><span class="material-icons" style="font-size:16px;vertical-align:-3px;color:var(--color-info)">info</span> Once claimed, you will be the sole reviewer. The status will change to "In Review."</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('claim-modal')">Cancel</button>
+      <button class="btn btn-primary" id="claim-confirm"><span class="material-icons">check</span> Confirm Claim</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay) closeModal('claim-modal');});
+
+  document.getElementById('claim-confirm').addEventListener('click',()=>{
+    s.status='In Review';
+    s.reviewer=currentUser;
+    s.history.push({date:'2026-04-03 '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),event:'Review Claimed',user:currentUser,detail:'Status: Submitted → In Review'});
+    closeModal('claim-modal');
+    showToast('Review claimed — you are now the reviewer.');
+    showDetail(id);
+  });
+}
+
+/* ======================================================================
+   S6 — COMPLETE REVIEW FORM
+   ====================================================================== */
+function renderReviewForm(id){
+  const s=submissions.find(x=>x.id===id);
+  if(!s) return '';
+  const checklist=DOC_TYPES[s.type]?DOC_TYPES[s.type].checklist:[];
+
+  let prevHtml='';
+  if(s.feedback.length){
+    const last=s.feedback[s.feedback.length-1];
+    prevHtml=`<div class="prev-review"><h4><span class="material-icons">history</span> Previous Review — Cycle ${last.cycle}</h4><div class="pr-meta">${escapeHtml(last.reviewer)} · ${formatDate(last.date)} · ${escapeHtml(last.outcome)}</div><div class="pr-meta">Checklist: ${last.checklist.filter(c=>c.result==='Pass').length} Pass, ${last.checklist.filter(c=>c.result==='Fail').length} Fail, ${last.checklist.filter(c=>c.result==='N/A').length} N/A</div>${last.general?`<div class="pr-meta" style="margin-top:6px;font-style:italic">"${escapeHtml(last.general)}"</div>`:''}</div>`;
+  }
+
+  return `
+  <a class="detail-back" onclick="showDetail(${id})"><span class="material-icons">arrow_back</span> Back to Submission</a>
+
+  <div class="review-form-header">
+    <div class="rf-title">Complete Review: ${escapeHtml(s.title)}</div>
+    <div class="rf-meta"><span class="chip chip-type">${escapeHtml(s.type)}</span> · Submitted by ${escapeHtml(s.submitter)} · <span class="chip ${statusClass(s.status)}" style="font-size:10px">${escapeHtml(s.status)}</span></div>
+    <a class="rf-link" href="${escapeHtml(s.link||'#')}" target="_blank" rel="noopener noreferrer"><span class="material-icons" style="font-size:16px">open_in_new</span> Open Document in New Tab</a>
+  </div>
+
+  ${prevHtml}
+
+  <div class="checklist-form">
+    <h3><span class="material-icons">checklist</span> Review Checklist (${escapeHtml(s.type)})</h3>
+    <div class="cf-hint">Evaluate each item. Items marked "Fail" require a comment.</div>
+    <div id="cl-items">
+      ${checklist.map((item,i)=>`
+      <div class="cl-item" data-idx="${i}">
+        <div class="cl-item-row">
+          <div class="cl-num">${i+1}</div>
+          <div class="cl-text">${escapeHtml(item)}</div>
+          <div class="cl-toggles">
+            <button class="cl-toggle" data-v="Pass" onclick="setCL(${i},'Pass',this)">Pass</button>
+            <button class="cl-toggle" data-v="Fail" onclick="setCL(${i},'Fail',this)">Fail</button>
+            <button class="cl-toggle" data-v="N/A" onclick="setCL(${i},'N/A',this)">N/A</button>
+          </div>
+        </div>
+        <div class="cl-comment hidden" id="cl-comment-${i}">
+          <div class="form-group" style="margin:0"><label>Comment (required for Fail) <span class="req">*</span></label><textarea class="form-textarea" id="cl-comment-text-${i}" placeholder="Explain the issue..." style="min-height:60px"></textarea></div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="cl-progress" id="cl-progress">0 / ${checklist.length} items evaluated</div>
+  </div>
+
+  <div class="feedback-section">
+    <h3><span class="material-icons">comment</span> General Feedback</h3>
+    <textarea class="form-textarea" id="rf-general" placeholder="Overall observations, suggestions, or commendations..." style="min-height:100px"></textarea>
+  </div>
+
+  <div class="outcome-section">
+    <h3>Review Outcome</h3>
+    <p style="font-size:13px;color:#888;margin-bottom:12px">Select your review decision:</p>
+    <div class="outcome-cards">
+      <div class="outcome-card oc-approved" id="oc-approved" onclick="setOutcome('Approved')">
+        <span class="material-icons" style="color:var(--color-success)">check_circle</span>
+        <span class="oc-label">Approved</span>
+        <span class="oc-desc">Document meets quality standards</span>
+      </div>
+      <div class="outcome-card oc-changes" id="oc-changes" onclick="setOutcome('Changes Requested')">
+        <span class="material-icons" style="color:var(--color-warning)">edit_note</span>
+        <span class="oc-label">Changes Requested</span>
+        <span class="oc-desc">Document needs revisions before approval</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-submit-bar">
+    <button class="btn btn-secondary" onclick="showDetail(${id})">Cancel</button>
+    <button class="btn btn-primary" id="rf-submit" disabled><span class="material-icons">check</span> Submit Review</button>
+  </div>`;
+}
+
+let clState={}, selectedOutcome='';
+
+function setCL(idx, val, btn){
+  clState[idx]=val;
+  const parent=btn.closest('.cl-item');
+  parent.querySelectorAll('.cl-toggle').forEach(b=>{b.classList.remove('pass-sel','fail-sel','na-sel')});
+  btn.classList.add(val==='Pass'?'pass-sel':val==='Fail'?'fail-sel':'na-sel');
+  const comment=document.getElementById('cl-comment-'+idx);
+  if(val==='Fail') comment.classList.remove('hidden'); else comment.classList.add('hidden');
+  updateProgress();
+}
+
+function setOutcome(val){
+  selectedOutcome=val;
+  document.getElementById('oc-approved').classList.toggle('selected',val==='Approved');
+  document.getElementById('oc-changes').classList.toggle('selected',val==='Changes Requested');
+  validateReview();
+}
+
+function updateProgress(){
+  const total=document.querySelectorAll('.cl-item').length;
+  const done=Object.keys(clState).length;
+  const prog=document.getElementById('cl-progress');
+  if(prog) prog.textContent=`${done} / ${total} items evaluated`;
+  validateReview();
+}
+
+function validateReview(){
+  const total=document.querySelectorAll('.cl-item').length;
+  const allDone=Object.keys(clState).length===total;
+  const failsOk=Object.entries(clState).every(([idx,val])=>{
+    if(val!=='Fail') return true;
+    const ta=document.getElementById('cl-comment-text-'+idx);
+    return ta && ta.value.trim().length>0;
+  });
+  const btn=document.getElementById('rf-submit');
+  if(btn) btn.disabled=!(allDone && failsOk && selectedOutcome);
+}
+
+function bindReviewForm(id){
+  clState={};
+  selectedOutcome='';
+  // Listen for fail comment input
+  document.querySelectorAll('[id^="cl-comment-text-"]').forEach(ta=>{
+    ta.addEventListener('input',validateReview);
+  });
+
+  document.getElementById('rf-submit').addEventListener('click',()=>{
+    const s=submissions.find(x=>x.id===id);
+    if(!s) return;
+    const checklist=DOC_TYPES[s.type]?DOC_TYPES[s.type].checklist:[];
+    const results=checklist.map((item,i)=>({item, result:clState[i]||'N/A', comment:clState[i]==='Fail'?(document.getElementById('cl-comment-text-'+i)?.value.trim()||''):''}));
+    const general=document.getElementById('rf-general').value.trim();
+    const cycle=s.feedback.length+1;
+    s.feedback.push({cycle,reviewer:currentUser,date:'2026-04-03',outcome:selectedOutcome,checklist:results,general});
+
+    const passCount=results.filter(r=>r.result==='Pass').length;
+    const failCount=results.filter(r=>r.result==='Fail').length;
+    const naCount=results.filter(r=>r.result==='N/A').length;
+    const prevStatus=s.status;
+    s.status=selectedOutcome==='Approved'?'Approved':'Changes Requested';
+    s.history.push({date:'2026-04-03 '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),event:'Review Completed',user:currentUser,detail:`Outcome: ${selectedOutcome} · Checklist: ${passCount} Pass, ${failCount} Fail, ${naCount} N/A`});
+    s.history.push({date:'2026-04-03 '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),event:'Status Changed',user:'System',detail:`Status: ${prevStatus} → ${s.status}`});
+
+    showToast(selectedOutcome==='Approved'?'Review submitted — document approved!':'Review submitted — changes requested.');
+    showDetail(id);
+  });
+}
+
+/* ======================================================================
+   S7 — RE-SUBMIT MODAL
+   ====================================================================== */
+function openResubmitModal(id){
+  const s=submissions.find(x=>x.id===id);
+  if(!s) return;
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.id='resub-modal';
+  overlay.innerHTML=`
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-header"><h2>Re-submit for Review</h2><button class="modal-close" onclick="closeModal('resub-modal')"><span class="material-icons">close</span></button></div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;font-size:14px;color:var(--color-body)">You are re-submitting this document after making requested changes:</p>
+      <div class="doc-summary">
+        <div class="ds-row"><span class="ds-label">Title</span><span class="ds-value">${escapeHtml(s.title)}</span></div>
+        <div class="ds-row"><span class="ds-label">Type</span><span class="ds-value">${escapeHtml(s.type)}</span></div>
+        <div class="ds-row"><span class="ds-label">Reviewer</span><span class="ds-value">${escapeHtml(s.reviewer||'—')} (still assigned)</span></div>
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <label>What did you change? (optional)</label>
+        <textarea class="form-textarea" id="resub-notes" placeholder="e.g. Updated scope section per feedback, added acceptance criteria for F3 and F7"></textarea>
+      </div>
+      <p style="font-size:13px;color:#666"><span class="material-icons" style="font-size:16px;vertical-align:-3px;color:var(--color-info)">info</span> The original reviewer (${escapeHtml(s.reviewer||'—')}) will review the updated version. The checklist will reset for a fresh evaluation.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('resub-modal')">Cancel</button>
+      <button class="btn btn-primary" id="resub-confirm"><span class="material-icons">replay</span> Re-submit for Review</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay) closeModal('resub-modal');});
+
+  document.getElementById('resub-confirm').addEventListener('click',()=>{
+    const notes=document.getElementById('resub-notes').value.trim();
+    s.status='Re-submitted';
+    s.history.push({date:'2026-04-03 '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),event:'Re-submitted',user:currentUser,detail:`Notes: ${notes||'(no notes provided)'}`});
+    closeModal('resub-modal');
+    showToast('Document re-submitted for review.');
+    showDetail(id);
+  });
+}
+
+/* ======================================================================
+   S8 — ADMIN SETTINGS
+   ====================================================================== */
+let adminSelectedType='BRD';
+
+function renderAdmin(){
+  const types=Object.keys(DOC_TYPES);
+  const sel=DOC_TYPES[adminSelectedType];
+
+  return `
+  <a class="detail-back" onclick="showBoard()"><span class="material-icons">arrow_back</span> Back to Board</a>
+
+  <div class="board-header" style="margin-bottom:16px">
+    <div><div class="board-title">Admin — Document Types &amp; Checklists</div><div class="board-subtitle">Manage document types and their review checklists</div></div>
+    <button class="btn btn-primary btn-sm" onclick="addDocType()"><span class="material-icons">add</span> Add Document Type</button>
+  </div>
+
+  <div class="admin-layout">
+    <div class="admin-left">
+      <div class="dt-list" id="dt-list">
+        ${types.map(t=>`
+        <div class="dt-item ${t===adminSelectedType?'active':''}" onclick="selectDocType('${escapeHtml(t).replace(/'/g,"\\'")}')">
+          <div>
+            <div class="dt-name">${escapeHtml(t)}</div>
+            <div class="dt-count">${DOC_TYPES[t].checklist.length} items · <span class="chip ${DOC_TYPES[t].active?'chip-active':'chip-inactive'}" style="font-size:10px;padding:1px 8px">${DOC_TYPES[t].active?'Active':'Inactive'}</span></div>
+          </div>
+          <div class="dt-actions">
+            <button title="Toggle active" onclick="event.stopPropagation();toggleDocType('${escapeHtml(t).replace(/'/g,"\\'")}')"><span class="material-icons" style="font-size:18px">${DOC_TYPES[t].active?'toggle_on':'toggle_off'}</span></button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="admin-right">
+      <div class="cl-editor" id="cl-editor">
+        <h3>Editing: ${escapeHtml(adminSelectedType)}</h3>
+        <div id="cl-editor-items">
+          ${sel.checklist.map((item,i)=>`
+          <div class="cl-editor-item">
+            <span class="drag-handle"><span class="material-icons" style="font-size:18px">drag_indicator</span></span>
+            <span class="cl-editor-num">${i+1}</span>
+            <span class="cl-editor-text">${escapeHtml(item)}</span>
+            <button class="cl-remove" onclick="removeChecklistItem(${i})"><span class="material-icons" style="font-size:18px">close</span></button>
+          </div>`).join('')}
+        </div>
+        <div class="add-item-row">
+          <input class="form-input" id="new-cl-item" placeholder="New checklist item text..." style="font-size:13px">
+          <button class="btn btn-primary btn-sm" onclick="addChecklistItem()"><span class="material-icons" style="font-size:16px">add</span> Add</button>
+        </div>
+        <div class="admin-notice"><span class="material-icons">info</span> Changes apply to new reviews only. In-progress reviews retain the checklist version they started with.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindAdmin(){
+  const input=document.getElementById('new-cl-item');
+  if(input){
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addChecklistItem();}});
+  }
+}
+
+function selectDocType(t){ adminSelectedType=t; showAdmin(); }
+
+function toggleDocType(t){
+  DOC_TYPES[t].active=!DOC_TYPES[t].active;
+  showToast(DOC_TYPES[t].active?`${t} activated`:`${t} deactivated`,'info');
+  showAdmin();
+}
+
+function addDocType(){
+  const name=prompt('Enter new document type name:');
+  if(!name||!name.trim()) return;
+  const n=name.trim();
+  if(DOC_TYPES[n]){showToast('Document type already exists.','error');return;}
+  DOC_TYPES[n]={active:true,checklist:['Review item 1']};
+  adminSelectedType=n;
+  showToast(`Document type "${n}" created.`);
+  showAdmin();
+}
+
+function removeChecklistItem(idx){
+  DOC_TYPES[adminSelectedType].checklist.splice(idx,1);
+  showAdmin();
+}
+
+function addChecklistItem(){
+  const input=document.getElementById('new-cl-item');
+  const text=input.value.trim();
+  if(!text) return;
+  DOC_TYPES[adminSelectedType].checklist.push(text);
+  showAdmin();
+  showToast('Checklist item added.','info');
+}
+</script>
+</body>
+</html>

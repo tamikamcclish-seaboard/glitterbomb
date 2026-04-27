@@ -1,0 +1,18 @@
+Create a RDB table out of the CSV file C:\Users\nate.dow\source\repos\NateDemo1\Company_Division_Facility_Mapping.csv, using the first row for column names. Make the Notes column varchar(51) and nullable, and make sure the double-quotes around data for that column are removed. Make all other columns varchar(3) and not nullable. After the table is created, load the contents of the file to the table. Then create a simple web based CRUD app to maintain the table.
+
+Make the data panel wide enough that I can see the edit and delete buttons.
+
+Given the data that's loaded, determine what columns would be needed for a unique key for this table.
+
+Add a primary key to the table for these five columns: Company_Nbr_M3, Division_Nbr_M3, Facility_Nbr_M3, Company_Nbr_JDE, Payroll_Company
+
+	>>> Question after reading direction feedback:
+how do i Open the browser console on the page?
+
+	>>> Following AI instructions, ran this in browser console to remove old copy of table from local DB:
+localStorage.removeItem('facilityMappingDb')
+
+	>>> After realizing there was a primary key issue with the CRUD app that made us lose a row:
+Clear the table and reload it from C:\Users\nate.dow\source\repos\NateDemo1\Company_Division_Facility_Mapping.csv
+
+Modify the web app to assure a row with a duplicate primary key does not get inserted.

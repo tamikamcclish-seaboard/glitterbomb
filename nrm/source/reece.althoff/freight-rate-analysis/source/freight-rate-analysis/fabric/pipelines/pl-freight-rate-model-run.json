@@ -1,0 +1,62 @@
+{
+  "name": "pl-freight-rate-model-run",
+  "objectType": "DataPipeline",
+  "properties": {
+    "activities": [
+      {
+        "name": "RunFreightRateCalculation",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "typeProperties": {
+          "notebookId": "{{nb-freight-rate-calculation-id}}",
+          "workspaceId": "{{workspace-id}}",
+          "parameters": {
+            "runId": {
+              "value": { "value": "@pipeline().parameters.runId", "type": "Expression" },
+              "type": "string"
+            },
+            "triggeredBy": {
+              "value": { "value": "@pipeline().parameters.triggeredBy", "type": "Expression" },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30
+        }
+      },
+      {
+        "name": "HandleFailure",
+        "type": "SetVariable",
+        "dependsOn": [
+          {
+            "activity": "RunFreightRateCalculation",
+            "dependencyConditions": ["Failed"]
+          }
+        ],
+        "typeProperties": {
+          "variableName": "pipelineStatus",
+          "value": "Failed"
+        }
+      }
+    ],
+    "parameters": {
+      "runId": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "triggeredBy": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    },
+    "variables": {
+      "pipelineStatus": {
+        "type": "String",
+        "defaultValue": "Running"
+      }
+    }
+  }
+}

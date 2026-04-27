@@ -1,0 +1,93 @@
+Employee Expense Reimbursement Approval Process
+Business Process Charter — Finance & HR Operations
+
+Overview
+--------
+This document describes the end-to-end process for submitting, reviewing, approving, and
+reimbursing employee expense claims within the organization. The process ensures financial
+controls are met, receipts are validated, and approvals are obtained at the appropriate
+levels before any payment is issued.
+
+Trigger
+-------
+The process begins when an Employee incurs a business-related expense and is ready to
+submit a claim for reimbursement.
+
+Actors / Roles
+--------------
+- Employee: The staff member who incurred the business expense and initiates the claim.
+- Department Head: The Employee's direct manager who performs the first-level review.
+- Finance Manager: Responsible for financial compliance checks and secondary approval.
+- Director: Senior leader required to approve claims that exceed the $500 threshold.
+- Payroll: Processes approved payments and distributes reimbursements.
+
+Process Steps
+-------------
+
+Step 1 — Employee Submits Expense Report
+The Employee completes the expense report form, attaching all relevant receipts and
+supporting documentation. The completed report is submitted electronically to the
+Department Head via the expense management system.
+
+Step 2 — Department Head Reviews for Completeness
+The Department Head opens the submitted report and checks that all line items have
+corresponding receipts attached and that the expense categories are correctly classified.
+
+Decision Point 1 — Are Receipts Provided?
+If any receipts are missing or illegible, the Department Head flags the report as
+incomplete and returns it to the Employee with a request for correction. The Employee
+must re-submit the corrected report with all required documentation before the process
+can continue.
+
+If all receipts are present and the report is complete, the Department Head approves the
+first-level review and forwards the expense report to the Finance Manager.
+
+Step 3 — Finance Manager Reviews Amount and Policy Compliance
+The Finance Manager reviews the expense report to confirm that all claimed expenses fall
+within company policy limits and that the total amount is correctly calculated.
+
+Decision Point 2 — Does the Total Amount Exceed $500?
+If the total reimbursement amount is greater than $500, the Finance Manager escalates
+the request to the Director for additional approval. The Director reviews the business
+justification and either approves or rejects the claim. If the Director rejects the
+claim, the Finance Manager notifies the Employee with the reason for rejection and the
+process ends.
+
+If the total amount is $500 or less, or if the Director has approved the escalated
+claim, the Finance Manager marks the request as financially approved and submits it to
+Payroll for processing.
+
+Step 4 — Payroll Processes the Reimbursement
+Payroll receives the fully approved expense report and schedules the reimbursement
+payment. Payment is issued within five (5) business days of receipt by Payroll.
+
+Step 5 — Employee Receives Payment Confirmation
+Once payment has been issued, Payroll sends an automated payment confirmation email
+to the Employee. The email includes the reimbursement amount, the pay date, and a
+reference number the Employee can use for recordkeeping.
+
+Business Rules and Policies
+----------------------------
+- All expense claims must be submitted within 30 days of the expense being incurred.
+- Receipts are mandatory for all individual expenses over $25.
+- Expenses over $500 in total require Director-level sign-off before payment.
+- Payroll must process all approved claims within 5 business days.
+- Rejected claims may be resubmitted once per quarter with additional justification.
+
+SLAs
+----
+- Department Head review: 2 business days
+- Finance Manager review: 2 business days
+- Director approval (if required): 1 business day
+- Payroll processing: 5 business days
+- Total end-to-end (under $500, no corrections): ~9 business days
+
+Key Stakeholders
+----------------
+- Employee (initiates, corrects, receives payment)
+- Department Head (first-level approval)
+- Finance Manager (compliance review and escalation)
+- Director (high-value authorization)
+- Payroll (executes payment)
+
+End of Charter

@@ -1,0 +1,13 @@
+.vscode/*
+!.vscode/settings.json
+.env
+*.db
+*.sqlite
+cache/
+__pycache__/
+node_modules/
+dist/
+build/
+**/data/groups.json
+**/data/cache.json
+**/generateMockTemp.ts

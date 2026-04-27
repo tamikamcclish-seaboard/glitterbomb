@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Detail</title>
+<style>
+  :root {
+    --phase-discovery: #2196F3;
+    --phase-requirements: #4CAF50;
+    --phase-design: #FF9800;
+    --phase-build: #9C27B0;
+    --phase-test: #F44336;
+    --phase-close: #607D8B;
+    --cat-initiation: #26A69A;
+    --cat-requirements: #4CAF50;
+    --cat-design: #FF9800;
+    --cat-build: #9C27B0;
+    --cat-test: #F44336;
+    --cat-close: #607D8B;
+    --cat-milestones: #FFD700;
+    --cat-kpms: #E91E63;
+    --cat-deliverable: #42A5F5;
+    --cat-project: #888;
+    --cat-post-go-live: #78909C;
+    --cat-default: #5C6BC0;
+    --milestone-color: #FFD700;
+    --bg-dark: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-row: #0f3460;
+    --bg-row-alt: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border: #2a2a4a;
+    --today: #ff4757;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: var(--text-primary); overflow-x: hidden; }
+  .header { background: linear-gradient(135deg, #0f3460, #533483); padding: 24px 32px; display: flex; flex-direction: column; align-items: flex-start; box-shadow: 0 4px 20px rgba(0,0,0,0.3); gap: 12px; }
+  .header h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+  .controls button { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; transition: background 0.2s; }
+  .controls button:hover { background: rgba(255,255,255,0.2); }
+  .controls button.active { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.5); }
+  .resource-filter { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; min-width: 180px; cursor: pointer; outline: none; }
+  .resource-filter option { background: #1a1a2e; color: #e0e0e0; }
+  .multi-select { position: relative; min-width: 150px; text-align: left; }
+  .multi-select .ms-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 6px 28px 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; display: block; position: relative; text-align: left; width: 100%; }
+  .multi-select .ms-btn::after { content: '\25BC'; font-size: 9px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+  .multi-select .ms-btn:hover { background: rgba(255,255,255,0.15); }
+  .multi-select .ms-dropdown { display: none; position: absolute; top: 100%; left: 0; z-index: 50; background: #1a1a2e; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; max-height: 260px; overflow-y: auto; min-width: 100%; margin-top: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: left; }
+  .multi-select.open .ms-dropdown { display: block; }
+  .multi-select .ms-dropdown label { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; font-size: 12px; color: #e0e0e0; cursor: pointer; transition: background 0.1s; justify-content: flex-start; text-align: left; }
+  .multi-select .ms-dropdown label:hover { background: rgba(255,255,255,0.08); }
+  .multi-select .ms-dropdown input[type="checkbox"] { accent-color: #64b5f6; width: 14px; height: 14px; }
+  .ms-clear { font-size: 10px; color: var(--text-secondary); cursor: pointer; padding: 4px 12px; display: block; border-top: 1px solid rgba(255,255,255,0.1); text-align: left; }
+  .ms-clear:hover { color: white; }
+  .legend { display: flex; gap: 16px; padding: 12px 32px; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-swatch.milestone { width: 12px; height: 12px; transform: rotate(45deg); }
+  .summary-bar { display: flex; gap: 24px; padding: 16px 32px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .summary-stat { text-align: center; }
+  .summary-stat .value { font-size: 24px; font-weight: 700; color: #64b5f6; }
+  .summary-stat .label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .health-indicator { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-left: 24px; border-left: 1px solid var(--border); }
+  .health-dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+  .health-dot.green { background: #4CAF50; color: #4CAF50; }
+  .health-dot.amber { background: #FF9800; color: #FF9800; }
+  .health-dot.red { background: #F44336; color: #F44336; }
+  .health-dot.not-started { background: #64b5f6; color: #64b5f6; }
+  .health-label { font-size: 13px; font-weight: 600; }
+  .health-label.green { color: #4CAF50; }
+  .health-label.amber { color: #FF9800; }
+  .health-label.red { color: #F44336; }
+  .health-label.not-started { color: #64b5f6; }
+  .health-detail { font-size: 11px; color: var(--text-secondary); }
+  .status-comments-bar { display: flex; align-items: flex-start; gap: 16px; padding: 12px 32px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .status-comments-bar .sc-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); white-space: nowrap; padding-top: 2px; }
+  .status-comments-bar .sc-text { font-size: 13px; color: var(--text-primary); line-height: 1.5; }
+  .status-comments-bar .sc-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .gantt-container { display: flex; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 200px); }
+  .task-list { min-width: 720px; max-width: 720px; flex-shrink: 0; background: var(--bg-card); border-right: 2px solid var(--border); position: sticky; left: 0; z-index: 10; }
+  .task-list-header { display: grid; grid-template-columns: 1fr 70px 72px 72px 72px 42px 60px 56px; padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); background: #0d1b36; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 11; }
+  .task-row { display: grid; grid-template-columns: 1fr 70px 72px 72px 72px 42px 60px 56px; padding: 0 12px; height: 46px; align-items: center; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.15s; }
+  .task-row:hover { background: rgba(255,255,255,0.05); }
+  .task-row.phase { background: rgba(255,255,255,0.06); font-weight: 600; font-size: 12.5px; cursor: pointer; user-select: none; }
+  .task-row.phase:hover { background: rgba(255,255,255,0.10); }
+  .chevron { display: inline-block; width: 12px; font-size: 10px; transition: transform 0.2s; color: var(--text-secondary); }
+  .chevron.collapsed { transform: rotate(-90deg); }
+  .task-row.summary-task { font-weight: 500; }
+  .task-row.milestone-row { font-style: italic; color: var(--milestone-color); }
+  .task-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+  .task-responsible { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-date { font-size: 10px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-var { font-size: 10px; font-weight: 600; text-align: center; }
+  .task-var.positive { color: #ef5350; }
+  .task-var.negative { color: #66bb6a; }
+  .task-var.zero { color: var(--text-secondary); }
+  .task-progress { font-size: 11px; text-align: right; }
+  .chart-area { flex-grow: 1; position: relative; min-width: 800px; }
+  .chart-header { position: sticky; top: 0; z-index: 5; background: #0d1b36; }
+  .month-row { position: relative; height: 28px; border-bottom: 1px solid var(--border); }
+  .month-cell { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border-right: 1px solid var(--border); color: var(--text-secondary); overflow: hidden; }
+  .week-row { position: relative; height: 22px; border-bottom: 1px solid var(--border); }
+  .week-cell { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; border-right: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.3); overflow: hidden; }
+  .chart-body { position: relative; }
+  .chart-row { height: 46px; position: relative; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .chart-row:nth-child(even) { background: rgba(255,255,255,0.015); }
+  .bar { position: absolute; top: 4px; height: 16px; border-radius: 4px; cursor: pointer; transition: filter 0.2s, transform 0.1s; z-index: 2; min-width: 3px; }
+  .baseline-bar { position: absolute; top: 24px; height: 8px; border-radius: 3px; opacity: 0.45; z-index: 1; min-width: 3px; border: 1px dashed rgba(255,255,255,0.35); cursor: pointer; }
+  .baseline-bar:hover { opacity: 0.7; }
+  .bar:hover { filter: brightness(1.3); transform: scaleY(1.15); z-index: 3; }
+  .bar .progress-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 4px; background: rgba(255,255,255,0.25); }
+  .bar.summary-bar-type { height: 10px; top: 6px; border-radius: 2px; opacity: 0.7; }
+  .baseline-bar.summary-baseline { top: 20px; height: 6px; }
+  .bar.summary-bar-type::before, .bar.summary-bar-type::after { content: ''; position: absolute; bottom: -4px; width: 8px; height: 8px; background: inherit; clip-path: polygon(50% 100%, 0 0, 100% 0); }
+  .bar.summary-bar-type::before { left: 0; }
+  .bar.summary-bar-type::after { right: 0; }
+  .milestone-diamond { position: absolute; top: 6px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--milestone-color); z-index: 3; cursor: pointer; transition: transform 0.2s; }
+  .milestone-diamond:hover { transform: rotate(45deg) scale(1.3); }
+  .baseline-diamond { position: absolute; top: 24px; width: 10px; height: 10px; transform: rotate(45deg); opacity: 0.4; border: 1px dashed rgba(255,255,255,0.5); z-index: 1; cursor: pointer; }
+  .baseline-diamond:hover { opacity: 0.7; }
+  .today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--today); z-index: 4; pointer-events: none; }
+  .today-line .today-label { position: absolute; top: 4px; left: 4px; font-size: 9px; font-weight: 700; color: var(--today); letter-spacing: 0.5px; white-space: nowrap; background: rgba(26,26,46,0.85); padding: 2px 5px; border-radius: 3px; z-index: 5; }
+  .tooltip { position: fixed; background: #1e1e3a; border: 1px solid #444; border-radius: 8px; padding: 12px 16px; font-size: 12px; z-index: 100; pointer-events: none; display: none; max-width: 340px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .tooltip .tt-title { font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #fff; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 3px; }
+  .tooltip .tt-label { color: var(--text-secondary); }
+  .tooltip .tt-value { color: var(--text-primary); font-weight: 500; }
+  .progress-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+  .progress-badge.done { background: #2e7d32; color: white; }
+  .progress-badge.partial { background: #f57f17; color: white; }
+  .progress-badge.none { background: #555; color: #aaa; }
+  .tab-nav { display: flex; background: #0a0a1a; border-bottom: 2px solid #2a2a4a; }
+  .tab-link { padding: 10px 24px; color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .tab-link.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+  .loading { display: flex; justify-content: center; align-items: center; height: 60vh; font-size: 18px; color: var(--text-secondary); }
+  .error { display: flex; justify-content: center; align-items: center; height: 60vh; font-size: 18px; color: #F44336; }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav" id="tabNav">
+  <a class="tab-link" href="portfolio.html">Portfolio Overview</a>
+  <a class="tab-link" href="timeline.html">High Level Timeline</a>
+  <a class="tab-link" href="weekly-tad.html">Weekly TAD</a>
+  <a class="tab-link" href="resource.html">Resource</a>
+</nav>
+
+<div class="header" id="projectHeader">
+  <div>
+    <h1 id="headerTitle">Loading...</h1>
+    <div class="subtitle" id="headerSubtitle"></div>
+  </div>
+  <div class="controls">
+    <div class="multi-select" id="resourceFilter" data-label="All Resources"></div>
+    <div class="multi-select" id="progressFilter" data-label="All Progress"></div>
+    <div class="multi-select" id="scheduleFilter" data-label="All Schedule"></div>
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-discovery)"></div>Phase 1: Discovery</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-requirements)"></div>Phase 2: Requirements</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-design)"></div>Phase 3: Design</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-build)"></div>Phase 4: Build</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-test)"></div>Phase 5: Test</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--phase-close)"></div>Phase 6: Close</div>
+  <div class="legend-item"><div class="legend-swatch milestone" style="background:var(--milestone-color)"></div>Milestone</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.15);border:1px dashed rgba(255,255,255,0.5);height:8px;border-radius:3px"></div>Baseline</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--today);width:3px;border-radius:1px"></div><span id="todayLabel">Today</span></div>
+  <script>document.getElementById('todayLabel').textContent='Today ('+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+')';</script>
+</div>
+
+<div class="summary-bar" id="summaryBar"></div>
+<div class="status-comments-bar" id="statusCommentsBar"></div>
+
+<div class="gantt-container" id="ganttContainer">
+  <div class="task-list" id="taskList"></div>
+  <div class="chart-area" id="chartArea"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ─── Get project ID from URL ─────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+const projectId = params.get('id');
+if (!projectId) {
+  document.getElementById('ganttContainer').innerHTML = '<div class="error">No project ID specified. Use ?id=XXXX</div>';
+}
+
+let tasks = [];
+let projectStart, projectEnd;
+let spData = {};
+const dayMs = 86400000;
+const dayWidth = 5;
+let chartWidth = 0;
+const collapsedPhases = {};
+
+const phaseColors = {
+  project:      '#888',
+  discovery:    getComputedStyle(document.documentElement).getPropertyValue('--phase-discovery').trim(),
+  requirements: getComputedStyle(document.documentElement).getPropertyValue('--phase-requirements').trim(),
+  design:       getComputedStyle(document.documentElement).getPropertyValue('--phase-design').trim(),
+  build:        getComputedStyle(document.documentElement).getPropertyValue('--phase-build').trim(),
+  test:         getComputedStyle(document.documentElement).getPropertyValue('--phase-test').trim(),
+  close:        getComputedStyle(document.documentElement).getPropertyValue('--phase-close').trim(),
+};
+
+const categoryColors = {
+  'Initiation':    getComputedStyle(document.documentElement).getPropertyValue('--cat-initiation').trim(),
+  'Requirements':  getComputedStyle(document.documentElement).getPropertyValue('--cat-requirements').trim(),
+  'Design':        getComputedStyle(document.documentElement).getPropertyValue('--cat-design').trim(),
+  'Build':         getComputedStyle(document.documentElement).getPropertyValue('--cat-build').trim(),
+  'Test':          getComputedStyle(document.documentElement).getPropertyValue('--cat-test').trim(),
+  'Close':         getComputedStyle(document.documentElement).getPropertyValue('--cat-close').trim(),
+  'Milestones':    getComputedStyle(document.documentElement).getPropertyValue('--cat-milestones').trim(),
+  'KPMS':          getComputedStyle(document.documentElement).getPropertyValue('--cat-kpms').trim(),
+  'Deliverable':   getComputedStyle(document.documentElement).getPropertyValue('--cat-deliverable').trim(),
+  'Deliverables':  getComputedStyle(document.documentElement).getPropertyValue('--cat-deliverable').trim(),
+  'Project':       getComputedStyle(document.documentElement).getPropertyValue('--cat-project').trim(),
+  'Post Go Live':  getComputedStyle(document.documentElement).getPropertyValue('--cat-post-go-live').trim(),
+};
+const defaultCatColor = getComputedStyle(document.documentElement).getPropertyValue('--cat-default').trim();
+let useCategoryGrouping = false;
+
+// ─── Reorganize tasks by Activity Category ───────────────────────────
+function reorganizeByCategory(taskList) {
+  // Check if any task has activityCategory
+  const hasCat = taskList.some(t => t.activityCategory && t.activityCategory !== 'Project');
+  if (!hasCat) return taskList;
+
+  useCategoryGrouping = true;
+
+  // Gather ordered unique categories, preserving first-seen order
+  const catOrder = [];
+  const catSeen = new Set();
+  for (const t of taskList) {
+    const cat = t.activityCategory || '';
+    if (cat && cat !== 'Project' && !catSeen.has(cat)) {
+      catOrder.push(cat);
+      catSeen.add(cat);
+    }
+  }
+
+  // Group tasks by category
+  const groups = {};
+  catOrder.forEach(c => groups[c] = []);
+  const projectTask = taskList.find(t => t.type === 'project');
+  for (const t of taskList) {
+    if (t.type === 'project') continue;
+    const cat = t.activityCategory || '';
+    if (cat && groups[cat]) {
+      groups[cat].push(t);
+    }
+  }
+
+  // Build new task array with synthetic category-group headers
+  const result = [];
+  if (projectTask) result.push(projectTask);
+
+  catOrder.forEach(cat => {
+    const groupTasks = groups[cat];
+    if (!groupTasks || groupTasks.length === 0) return;
+
+    // Compute group summary dates and pct
+    const starts = groupTasks.filter(t => t.start).map(t => t.start);
+    const ends = groupTasks.filter(t => t.end).map(t => t.end);
+    const bStarts = groupTasks.filter(t => t.bStart).map(t => t.bStart);
+    const bEnds = groupTasks.filter(t => t.bEnd).map(t => t.bEnd);
+    const pcts = groupTasks.filter(t => t.type !== 'milestone').map(t => t.pct || 0);
+    const catId = 'cat-' + cat.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const catColor = categoryColors[cat] || defaultCatColor;
+
+    // Register color for this category key
+    phaseColors[catId] = catColor;
+
+    // Synthetic group header (acts as a collapsible phase)
+    const groupHeader = {
+      id: catId,
+      name: cat,
+      type: 'phase',
+      start: starts.length ? starts.reduce((a, b) => a < b ? a : b) : '',
+      end: ends.length ? ends.reduce((a, b) => a > b ? a : b) : '',
+      pct: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0,
+      responsible: '',
+      phase: catId,
+      _isCategoryGroup: true
+    };
+    if (bStarts.length) groupHeader.bStart = bStarts.reduce((a, b) => a < b ? a : b);
+    if (bEnds.length) groupHeader.bEnd = bEnds.reduce((a, b) => a > b ? a : b);
+    result.push(groupHeader);
+
+    // Add child tasks, overwrite their phase to the category key
+    groupTasks.forEach(t => {
+      const clone = Object.assign({}, t);
+      clone.type = (t.type === 'phase' || t.type === 'summary') ? 'summary' : t.type;
+      clone.phase = catId;
+      result.push(clone);
+    });
+  });
+
+  return result;
+}
+
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+// ─── Load project data ───────────────────────────────────────────────
+async function loadProject() {
+  if (!projectId) return;
+
+  try {
+    const resp = await fetch('projects/' + encodeURIComponent(projectId) + '.json');
+    if (!resp.ok) throw new Error('Project data not found');
+    const data = await resp.json();
+
+    tasks = data.tasks || [];
+    spData = data.status || {};
+
+    // Reorganize by Activity Category if the field exists
+    tasks = reorganizeByCategory(tasks);
+
+    // Parse project timeline from data
+    const ps = data.projectStart.split('-').map(Number);
+    const pe = data.projectEnd.split('-').map(Number);
+    projectStart = new Date(ps[0], ps[1] - 1, ps[2]);
+    projectEnd = new Date(pe[0], pe[1] - 1, pe[2]);
+    const totalDays = Math.ceil((projectEnd - projectStart) / dayMs);
+    chartWidth = totalDays * dayWidth;
+
+    // Update page title and header
+    document.title = data.projectName || ('Project ' + projectId);
+    document.getElementById('headerTitle').textContent = data.projectName || ('Project ' + projectId);
+    document.getElementById('headerSubtitle').textContent = data.subtitle || '';
+
+    // Default all phases to collapsed
+    tasks.filter(t => t.type === 'phase').forEach(t => collapsedPhases[t.id] = true);
+
+    // Populate resource filter
+    const allResources = new Set();
+    tasks.forEach(t => {
+      const src = t.resource || t.responsible || '';
+      if (src) src.split(',').forEach(r => { const n = r.trim(); if (n) allResources.add(n); });
+    });
+    buildMultiSelect(document.getElementById('resourceFilter'), [...allResources].sort(), renderChart);
+    buildMultiSelect(document.getElementById('progressFilter'), [
+      {value: 'complete', label: 'Complete (100%)'},
+      {value: 'in-progress', label: 'In Progress (1-99%)'},
+      {value: 'not-started', label: 'Not Started (0%)'},
+      {value: 'incomplete', label: 'Incomplete (< 100%)'}
+    ], renderChart);
+    buildMultiSelect(document.getElementById('scheduleFilter'), [
+      {value: 'finish-week', label: 'Finish This Week'},
+      {value: 'in-progress-week', label: 'In Progress'},
+      {value: 'start-week', label: 'Scheduled to Start'}
+    ], renderChart);
+
+    renderSummary();
+    renderChart();
+  } catch (err) {
+    document.getElementById('ganttContainer').innerHTML = '<div class="error">Error loading project: ' + err.message + '</div>';
+  }
+
+  // Build dynamic tabs
+  try {
+    const pagesResp = await fetch('/api/project-pages');
+    const pages = await pagesResp.json();
+    const portfolioResp = await fetch('portfolio-data.json');
+    const portfolioData = await portfolioResp.json();
+    const nav = document.getElementById('tabNav');
+    pages.forEach(pid => {
+      const proj = portfolioData.find(p => (p['Project Id'] || '').trim() === pid);
+      const label = proj ? proj['Project'] : 'Project ' + pid;
+      const shortLabel = label.length > 30 ? label.substring(0, 28) + '…' : label;
+      const a = document.createElement('a');
+      a.className = 'tab-link' + (pid === projectId ? ' active' : '');
+      a.href = 'project.html?id=' + encodeURIComponent(pid);
+      a.textContent = shortLabel;
+      a.title = label;
+      nav.appendChild(a);
+    });
+  } catch (e) { /* tabs are optional */ }
+}
+
+// ─── Chart rendering (same logic as gantt-chart.html) ────────────────
+function parseLocal(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function dayOffset(dateStr) {
+  return Math.round((parseLocal(dateStr) - projectStart) / dayMs) * dayWidth;
+}
+
+function barWidth(startStr, endStr) {
+  const days = Math.round((parseLocal(endStr) - parseLocal(startStr)) / dayMs) + 1;
+  return Math.max(days * dayWidth, 3);
+}
+
+function formatDate(d) {
+  return parseLocal(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function shortDate(s) {
+  if (!s) return '\u2014';
+  const d = parseLocal(s);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function taskVariance(endStr, blEndStr) {
+  if (!endStr || !blEndStr) return null;
+  const a = parseLocal(endStr), b = parseLocal(blEndStr);
+  const sign = a > b ? 1 : (a < b ? -1 : 0);
+  if (sign === 0) return 0;
+  const lo = sign > 0 ? b : a;
+  const hi = sign > 0 ? a : b;
+  let count = 0;
+  const d = new Date(lo);
+  d.setDate(d.getDate() + 1);
+  while (d <= hi) {
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) count++;
+    d.setDate(d.getDate() + 1);
+  }
+  return count * sign;
+}
+
+function varianceCell(endStr, blEndStr) {
+  const v = taskVariance(endStr, blEndStr);
+  if (v === null) return '<div class="task-var zero">\u2014</div>';
+  const cls = v > 0 ? 'positive' : (v < 0 ? 'negative' : 'zero');
+  const txt = v > 0 ? '+' + v : String(v);
+  return '<div class="task-var ' + cls + '">' + txt + '</div>';
+}
+
+function indent(task) {
+  if (task.type === 'project') return '';
+  if (task.type === 'phase' || task.type === 'milestone' && task.id.startsWith('ms-start')) return '&ensp;';
+  if (task.type === 'summary') return '&ensp;&ensp;';
+  if (task.type === 'milestone') return '&ensp;&ensp;';
+  return '&ensp;&ensp;&ensp;';
+}
+
+function progressBadge(pct) {
+  if (pct >= 100) return '<span class="progress-badge done">100%</span>';
+  if (pct > 0) return '<span class="progress-badge partial">' + pct + '%</span>';
+  return '<span class="progress-badge none">0%</span>';
+}
+
+function getVisibleTasks() {
+  const selectedResources = getSelectedValues('resourceFilter');
+  const selectedProgress = getSelectedValues('progressFilter');
+  const selectedSchedules = getSelectedValues('scheduleFilter');
+
+  const todayDay = today.getDay();
+  const diffToMon = todayDay === 0 ? -6 : 1 - todayDay;
+  const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diffToMon);
+  const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+
+  function matchesProgress(t) {
+    if (selectedProgress.length === 0) return true;
+    if (t.type === 'phase' || t.type === 'project') return true;
+    return selectedProgress.some(sp => {
+      if (sp === 'complete') return t.pct >= 100;
+      if (sp === 'in-progress') return t.pct > 0 && t.pct < 100;
+      if (sp === 'not-started') return t.pct === 0;
+      if (sp === 'incomplete') return t.pct < 100;
+      return false;
+    });
+  }
+
+  function matchesResource(t) {
+    if (selectedResources.length === 0) return true;
+    const src = t.resource || t.responsible || '';
+    const names = src ? src.split(',').map(r => r.trim()) : [];
+    return selectedResources.some(sr => names.includes(sr));
+  }
+
+  function matchesSchedule(t) {
+    if (selectedSchedules.length === 0) return true;
+    if (t.type === 'phase' || t.type === 'project') return true;
+    const tStart = parseLocal(t.start);
+    const tEnd = parseLocal(t.end);
+    return selectedSchedules.some(ss => {
+      if (ss === 'finish-week') return tEnd >= weekStart && tEnd <= weekEnd;
+      if (ss === 'in-progress-week') return tStart <= weekEnd && tEnd >= weekStart;
+      if (ss === 'start-week') return tStart >= weekStart && tStart <= weekEnd;
+      return false;
+    });
+  }
+
+  function matchesAll(t) { return matchesResource(t) && matchesProgress(t) && matchesSchedule(t); }
+
+  const hasActiveFilter = selectedResources.length > 0 || selectedProgress.length > 0 || selectedSchedules.length > 0;
+  const phasesWithMatch = new Set();
+  if (hasActiveFilter) {
+    let currentPhaseId = null;
+    for (const t of tasks) {
+      if (t.type === 'phase') { currentPhaseId = t.id; continue; }
+      if (t.type === 'project') continue;
+      if (matchesAll(t) && currentPhaseId) phasesWithMatch.add(currentPhaseId);
+    }
+  }
+
+  const result = [];
+  let currentPhaseId = null;
+  for (let i = 0; i < tasks.length; i++) {
+    const t = tasks[i];
+    if (t.type === 'project') { result.push(t); continue; }
+    if (t.type === 'phase') {
+      currentPhaseId = t.id;
+      if (hasActiveFilter && !phasesWithMatch.has(t.id)) continue;
+      result.push(t);
+      continue;
+    }
+    if (currentPhaseId && collapsedPhases[currentPhaseId]) continue;
+    if (!matchesAll(t)) continue;
+    result.push(t);
+  }
+  return result;
+}
+
+function renderSummary() {
+  const phases = tasks.filter(t => t.type === 'phase');
+  const totalPct = Math.round(tasks[0] ? tasks[0].pct : 0);
+  const done = tasks.filter(t => t.type === 'task' && t.pct >= 100).length;
+  const total = tasks.filter(t => t.type === 'task').length;
+  const daysToGo = projectEnd ? Math.ceil((projectEnd - today) / dayMs) : 0;
+
+  const healthMap = {
+    'green': { color: 'green', text: 'Green' },
+    'yellow': { color: 'amber', text: 'Yellow' },
+    'red': { color: 'red', text: 'Red' },
+    'on track': { color: 'green', text: 'On Track' },
+    'at risk': { color: 'amber', text: 'At Risk' },
+    'off track': { color: 'red', text: 'Off Track' },
+    'not started': { color: 'not-started', text: 'Not Started' },
+    'complete': { color: 'green', text: 'Complete' },
+  };
+
+  const spHealthKey = (spData.projectHealth || '').toLowerCase().trim();
+  const health = healthMap[spHealthKey] || { color: 'amber', text: spData.projectHealth || 'Unknown' };
+
+  const projStartTask = tasks[0] ? parseLocal(tasks[0].start) : projectStart;
+  const projEndTask = tasks[0] ? parseLocal(tasks[0].end) : projectEnd;
+  const totalSpan = projEndTask - projStartTask;
+  const elapsed = Math.max(0, Math.min(today - projStartTask, totalSpan));
+  const schedPct = totalSpan > 0 ? Math.round((elapsed / totalSpan) * 100) : 0;
+
+  let html = '<div class="summary-stat"><div class="value">' + totalPct + '%</div><div class="label">Overall</div></div>';
+  html += '<div class="summary-stat"><div class="value">' + done + '/' + total + '</div><div class="label">Tasks Done</div></div>';
+  html += '<div class="summary-stat"><div class="value">' + daysToGo + '</div><div class="label">Days to Go-Live</div></div>';
+  phases.forEach(p => {
+    html += '<div class="summary-stat"><div class="value" style="color:' + (phaseColors[p.phase] || '#666') + '">' + p.pct + '%</div><div class="label">' + p.name.replace('Phase ', 'Ph') + '</div></div>';
+  });
+  html += '<div class="health-indicator"><div class="health-dot ' + health.color + '"></div><div><div class="health-label ' + health.color + '">' + health.text + '</div><div class="health-detail">' + schedPct + '% elapsed &bull; ' + totalPct + '% done</div></div></div>';
+  document.getElementById('summaryBar').innerHTML = html;
+
+  const modDate = spData.modified ? new Date(spData.modified).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  document.getElementById('statusCommentsBar').innerHTML =
+    '<div class="sc-label">Status Comments</div><div><div class="sc-text">' + (spData.statusComments || 'No comments available.') +
+    '</div><div class="sc-meta">Last updated ' + modDate + ' by ' + (spData.modifiedBy || '') +
+    ' &bull; Phase: ' + (spData.currentPhase || '') + ' &bull; PM: ' + (spData.pm || '') +
+    ' &bull; Sponsor: ' + (spData.sponsor || '') + '</div></div>';
+}
+
+/* ── Multi-select component ── */
+function buildMultiSelect(container, options, onChange) {
+  const label = container.dataset.label || 'All';
+  let html = '<button class="ms-btn" type="button">' + label + '</button><div class="ms-dropdown">';
+  options.forEach(o => {
+    const val = typeof o === 'string' ? o : o.value;
+    const txt = typeof o === 'string' ? o : o.label;
+    html += '<label><input type="checkbox" value="' + val + '"> ' + txt + '</label>';
+  });
+  html += '<span class="ms-clear">Clear all</span></div>';
+  container.innerHTML = html;
+  const btn = container.querySelector('.ms-btn');
+  btn.addEventListener('click', function(e) { e.stopPropagation(); container.classList.toggle('open'); });
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', function() { updateMsLabel(container, label); if (onChange) onChange(); });
+  });
+  container.querySelector('.ms-clear').addEventListener('click', function() {
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateMsLabel(container, label); if (onChange) onChange();
+  });
+}
+function updateMsLabel(container, defaultLabel) {
+  const checked = [...container.querySelectorAll('input:checked')];
+  const btn = container.querySelector('.ms-btn');
+  if (checked.length === 0) btn.textContent = defaultLabel;
+  else if (checked.length === 1) btn.textContent = checked[0].parentElement.textContent.trim();
+  else btn.textContent = checked.length + ' selected';
+}
+function getSelectedValues(containerId) {
+  return [...document.getElementById(containerId).querySelectorAll('input:checked')].map(cb => cb.value);
+}
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.multi-select.open').forEach(ms => { if (!ms.contains(e.target)) ms.classList.remove('open'); });
+});
+
+function renderChart() {
+  if (!tasks.length) return;
+  const visible = getVisibleTasks();
+  const taskList = document.getElementById('taskList');
+  const chartArea = document.getElementById('chartArea');
+
+  let tlHtml = '<div class="task-list-header"><div>Task</div><div style="text-align:right">%</div><div>Start</div><div>Finish</div><div>BL Finish</div><div style="text-align:center">Var</div><div>Owner</div><div style="text-align:center">Dur</div></div>';
+  visible.forEach((t, vi) => {
+    const cls = t.type === 'phase' || t.type === 'project' ? 'phase' : t.type === 'milestone' ? 'milestone-row' : t.type === 'summary' ? 'summary-task' : '';
+    const prefix = t.deliverable ? '<span style="color:#64b5f6;font-size:10px">' + t.deliverable + '</span> ' : '';
+    const chevron = t.type === 'phase' ? '<span class="chevron ' + (collapsedPhases[t.id] ? 'collapsed' : '') + '">&#9660;</span> ' : '';
+    const phaseAttr = t.type === 'phase' ? ' data-phase-id="' + t.id + '"' : '';
+    const duration = (t.type === 'milestone') ? '0d' : Math.max(Math.round((parseLocal(t.end) - parseLocal(t.start)) / dayMs) + 1, 1) + 'd';
+    const blFinish = t.bEnd || '';
+    tlHtml += '<div class="task-row ' + cls + '"' + phaseAttr + '>' +
+      '<div class="task-name" title="' + t.name + '">' + indent(t) + chevron + prefix + t.name + '</div>' +
+      '<div class="task-progress">' + progressBadge(t.pct) + '</div>' +
+      '<div class="task-date">' + shortDate(t.start) + '</div>' +
+      '<div class="task-date">' + shortDate(t.end) + '</div>' +
+      '<div class="task-date">' + shortDate(blFinish) + '</div>' +
+      varianceCell(t.end, blFinish) +
+      '<div class="task-responsible" title="' + t.responsible + '">' + (t.responsible ? t.responsible.split(',')[0] : '') + '</div>' +
+      '<div style="text-align:center;font-size:11px;color:var(--text-secondary)">' + duration + '</div>' +
+      '</div>';
+  });
+  taskList.innerHTML = tlHtml;
+
+  taskList.querySelectorAll('.task-row.phase[data-phase-id]').forEach(row => {
+    row.addEventListener('click', () => {
+      collapsedPhases[row.dataset.phaseId] = !collapsedPhases[row.dataset.phaseId];
+      renderChart();
+    });
+  });
+
+  let headerHtml = '<div class="chart-header">';
+  headerHtml += '<div class="month-row" style="width:' + chartWidth + 'px">';
+  let cur = new Date(projectStart);
+  while (cur < projectEnd) {
+    const nextMonth = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    const sliceEnd = nextMonth < projectEnd ? nextMonth : projectEnd;
+    const leftPx = Math.round((cur - projectStart) / dayMs) * dayWidth;
+    const rightPx = Math.round((sliceEnd - projectStart) / dayMs) * dayWidth;
+    const w = rightPx - leftPx;
+    const label = cur.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    headerHtml += '<div class="month-cell" style="left:' + leftPx + 'px;width:' + w + 'px">' + (w > 40 ? label : '') + '</div>';
+    cur = nextMonth;
+  }
+  headerHtml += '</div>';
+
+  headerHtml += '<div class="week-row" style="width:' + chartWidth + 'px">';
+  let weekCur = new Date(projectStart);
+  while (weekCur < projectEnd) {
+    const nextWeek = new Date(weekCur.getFullYear(), weekCur.getMonth(), weekCur.getDate() + 7);
+    const sliceEnd = nextWeek < projectEnd ? nextWeek : projectEnd;
+    const leftPx = Math.round((weekCur - projectStart) / dayMs) * dayWidth;
+    const rightPx = Math.round((sliceEnd - projectStart) / dayMs) * dayWidth;
+    const w = rightPx - leftPx;
+    const label = weekCur.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
+    headerHtml += '<div class="week-cell" style="left:' + leftPx + 'px;width:' + w + 'px">' + (w > 25 ? label : '') + '</div>';
+    weekCur = new Date(weekCur.getFullYear(), weekCur.getMonth(), weekCur.getDate() + 7);
+  }
+  headerHtml += '</div></div>';
+
+  let bodyHtml = '<div class="chart-body" style="width:' + chartWidth + 'px">';
+  const freshNow = new Date();
+  const freshToday = new Date(freshNow.getFullYear(), freshNow.getMonth(), freshNow.getDate());
+  const todayDays = Math.round((freshToday - projectStart) / dayMs);
+  const todayX = todayDays * dayWidth;
+  const todayLabelText = freshToday.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
+  bodyHtml += '<div class="today-line" style="left:' + todayX + 'px"><span class="today-label">TODAY ' + todayLabelText + '</span></div>';
+
+  visible.forEach((t, i) => {
+    const left = dayOffset(t.start);
+    const w = barWidth(t.start, t.end);
+    const color = phaseColors[t.phase] || '#666';
+    bodyHtml += '<div class="chart-row">';
+    if (t.bStart && t.bEnd) {
+      const bLeft = dayOffset(t.bStart);
+      const bW = barWidth(t.bStart, t.bEnd);
+      if (t.type === 'milestone') {
+        bodyHtml += '<div class="baseline-diamond" style="left:' + (bLeft - 5) + 'px;background:' + color + '" data-idx="' + i + '" data-baseline="1"></div>';
+      } else if (t.type === 'phase' || t.type === 'project') {
+        bodyHtml += '<div class="baseline-bar summary-baseline" style="left:' + bLeft + 'px;width:' + bW + 'px;background:' + color + '" data-idx="' + i + '" data-baseline="1"></div>';
+      } else {
+        bodyHtml += '<div class="baseline-bar" style="left:' + bLeft + 'px;width:' + bW + 'px;background:' + color + '" data-idx="' + i + '" data-baseline="1"></div>';
+      }
+    }
+    if (t.type === 'milestone') {
+      bodyHtml += '<div class="milestone-diamond" style="left:' + (left - 7) + 'px" data-idx="' + i + '"></div>';
+    } else if (t.type === 'phase' || t.type === 'project') {
+      bodyHtml += '<div class="bar summary-bar-type" style="left:' + left + 'px;width:' + w + 'px;background:' + color + '" data-idx="' + i + '"><div class="progress-fill" style="width:' + t.pct + '%"></div></div>';
+    } else {
+      bodyHtml += '<div class="bar" style="left:' + left + 'px;width:' + w + 'px;background:' + color + '" data-idx="' + i + '"><div class="progress-fill" style="width:' + t.pct + '%"></div></div>';
+    }
+    bodyHtml += '</div>';
+  });
+  bodyHtml += '</div>';
+  chartArea.innerHTML = headerHtml + bodyHtml;
+  attachTooltips(visible);
+}
+
+function attachTooltips(visible) {
+  const tooltip = document.getElementById('tooltip');
+  document.querySelectorAll('.bar, .milestone-diamond, .baseline-bar, .baseline-diamond').forEach(el => {
+    el.addEventListener('mouseenter', e => {
+      const t = visible[parseInt(el.dataset.idx)];
+      const isBaseline = el.dataset.baseline === '1';
+      const title = isBaseline ? t.name + ' (Baseline)' : t.name;
+      tooltip.innerHTML = '<div class="tt-title">' + title + '</div>' +
+        '<div class="tt-row"><span class="tt-label">Start</span><span class="tt-value">' + formatDate(t.start) + '</span></div>' +
+        '<div class="tt-row"><span class="tt-label">Finish</span><span class="tt-value">' + formatDate(t.end) + '</span></div>' +
+        (t.bStart ? '<div class="tt-row"><span class="tt-label">Baseline Start</span><span class="tt-value">' + formatDate(t.bStart) + '</span></div>' : '') +
+        (t.bEnd ? '<div class="tt-row"><span class="tt-label">Baseline Finish</span><span class="tt-value">' + formatDate(t.bEnd) + '</span></div>' : '') +
+        '<div class="tt-row"><span class="tt-label">Progress</span><span class="tt-value">' + t.pct + '%</span></div>' +
+        (t.responsible ? '<div class="tt-row"><span class="tt-label">Owner</span><span class="tt-value">' + t.responsible + '</span></div>' : '') +
+        (t.deliverable ? '<div class="tt-row"><span class="tt-label">Deliverable</span><span class="tt-value">' + t.deliverable + '</span></div>' : '');
+      tooltip.style.display = 'block';
+    });
+    el.addEventListener('mousemove', e => {
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top = (e.clientY + 14) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  });
+}
+
+function collapseAll() {
+  tasks.filter(t => t.type === 'phase').forEach(t => collapsedPhases[t.id] = true);
+  renderChart();
+}
+
+function expandAll() {
+  tasks.filter(t => t.type === 'phase').forEach(t => collapsedPhases[t.id] = false);
+  renderChart();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────
+loadProject();
+</script>
+</body>
+</html>

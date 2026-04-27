@@ -1,0 +1,65 @@
+.scoreboard {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 1rem 0;
+}
+
+.card {
+  flex: 0 1 120px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  overflow: hidden;
+}
+
+.accent {
+  height: 4px;
+}
+
+.accentX {
+  background-color: #02519b;
+}
+
+.accentO {
+  background-color: #f0682e;
+}
+
+.accentDraw {
+  background-color: #999;
+}
+
+.cardBody {
+  padding: 12px 8px;
+}
+
+.label {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 4px;
+}
+
+.value {
+  font-family: 'Lato', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #222;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .scoreboard {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card {
+    flex: 0 1 auto;
+    width: 180px;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "configurations": {
+    "default": {
+      "appLocation": "frontend",
+      "outputLocation": "frontend/dist",
+      "appDevserverUrl": "http://localhost:5173",
+      "apiDevserverUrl": "http://localhost:5296",
+      "devserverTimeout": 60000
+    }
+  }
+}

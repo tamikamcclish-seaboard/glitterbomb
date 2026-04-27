@@ -1,0 +1,55 @@
+Company_Nbr_M3,Division_Nbr_M3,Facility_Nbr_M3,Company_Nbr_Oms,Company_Nbr_JDE,Company_Nbr_SBE,Payroll_Company,Notes
+100,100,101,N/A,300,N/A,N/A,Each company could have multiple payroll companies.
+100,100,102,N/A,303,N/A,N/A,
+100,100,103,N/A,304,N/A,N/A,
+100,100,104,N/A,N/A,N/A,N/A,
+100,109,109,N/A,299,N/A,N/A,
+100,110,111,N/A,298,N/A,N/A,
+100,120,121,N/A,310,N/A,N/A,
+100,120,121,N/A,302,N/A,N/A,
+100,130,131,N/A,315,N/A,N/A,
+100,130,131,N/A,305,N/A,N/A,
+100,140,141,N/A,390,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,140,141,N/A,355,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,200,201,N/A,361,361,N/A,"Not in M3 yet, Division/Facility may change"
+100,300,301,N/A,350,N/A,N/A,
+100,490,491,N/A,320,N/A,N/A,
+100,490,491,N/A,362,N/A,N/A,
+100,500,501,360,360,N/A,GU3,
+100,500,502,N/A,359,N/A,N/A,
+100,500,502,N/A,368,N/A,N/A,
+100,600,601,960,960,N/A,N/A,
+100,610,611,N/A,980,N/A,N/A,
+100,620,621,N/A,970,N/A,N/A,
+100,600,691,N/A,950,N/A,N/A,
+100,600,695,N/A,900,N/A,N/A,
+100,700,701,440,440,N/A,Y53,
+100,700,750,N/A,N/A,N/A,N/A,
+100,800,801,364,364,N/A,MWP,
+100,800,802,363,363,N/A,MWG,
+100,800,801,N/A,364,N/A,MWS,
+100,800,802,N/A,363,N/A,MWJ,
+100,800,803,N/A,372,N/A,JL9,
+100,800,803,N/A,372,N/A,JMF,
+100,800,808,N/A,366,N/A,N/A,
+100,800,809,N/A,365,N/A,N/A,
+100,800,890,N/A,N/A,N/A,N/A,
+100,N/A,N/A,N/A,340,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,N/A,N/A,N/A,339,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,N/A,N/A,N/A,345,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,300,301,N/A,351,N/A,N/A,
+100,300,301,N/A,352,N/A,N/A,
+100,200,N/A,N/A,369,369,N/A,"Not in M3 yet, Division/Facility may change"
+100,N/A,N/A,N/A,370,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,N/A,N/A,N/A,371,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,200,N/A,N/A,373,373,N/A,"Not in M3 yet, Division/Facility may change"
+100,200,N/A,N/A,374,374,N/A,"Not in M3 yet, Division/Facility may change"
+100,200,N/A,N/A,375,375,N/A,"Not in M3 yet, Division/Facility may change"
+100,900,N/A,N/A,381,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,N/A,N/A,N/A,356,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+100,200,N/A,N/A,376,376,N/A,
+100,200,N/A,N/A,377,N/A,N/A,
+100,200,N/A,N/A,378,N/A,N/A,
+100,900,N/A,N/A,379,N/A,N/A,
+100,N/A,N/A,N/A,392,N/A,N/A,"Not in M3 yet, Division/Facility may change"
+

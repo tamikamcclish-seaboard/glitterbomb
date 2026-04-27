@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Natural Resource Management – Digital Intake | P2P Suite</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --color-primary: #0066cc;
+      --color-primary-hover: #0052a3;
+      --color-primary-active: #003d7a;
+      --color-secondary: #f0f4f8;
+      --color-secondary-border: #cbd5e1;
+      --color-text-primary: #1a202c;
+      --color-text-secondary: #4a5568;
+      --color-text-tertiary: #718096;
+      --color-bg-base: #ffffff;
+      --color-bg-light: #f7fafc;
+      --color-border: #e2e8f0;
+      --color-success: #16a34a;
+      --color-success-light: #dcfce7;
+      --color-warning: #ca8a04;
+      --color-warning-light: #fef3c7;
+      --color-error: #dc2626;
+      --color-error-light: #fee2e2;
+      --color-nav-bg: #1a202c;
+      --color-nav-text: #e2e8f0;
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+      --spacing-2xl: 32px;
+      --font-size-sm: 0.875rem;
+      --font-size-base: 1rem;
+      --font-size-lg: 1.125rem;
+      --font-size-xl: 1.25rem;
+      --font-size-2xl: 1.5rem;
+      --font-weight-regular: 400;
+      --font-weight-medium: 500;
+      --font-weight-semibold: 600;
+      --font-weight-bold: 700;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background-color: var(--color-bg-light);
+      color: var(--color-text-primary);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .app-header {
+      background: var(--color-bg-base);
+      border-bottom: 1px solid var(--color-border);
+      padding: var(--spacing-lg) var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      font-size: var(--font-size-lg);
+    }
+
+    .logo-placeholder {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, #0052a3 100%);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: var(--font-weight-bold);
+      font-size: var(--font-size-lg);
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-lg);
+    }
+
+    .header-control {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+    }
+
+    .header-control select {
+      min-width: 140px;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      background: var(--color-bg-base);
+      color: var(--color-text-primary);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .app-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ===== LEFT NAVIGATION ===== */
+    .app-sidebar {
+      width: 220px;
+      background: var(--color-nav-bg);
+      border-right: 1px solid rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-top: var(--spacing-lg);
+    }
+
+    .nav-section {
+      padding: var(--spacing-lg) 0;
+    }
+
+    .nav-label {
+      font-size: 0.75rem;
+      font-weight: var(--font-weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a0aec0;
+      padding: 0 var(--spacing-lg);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .nav-item {
+      display: block;
+      padding: var(--spacing-md) var(--spacing-lg);
+      color: var(--color-nav-text);
+      text-decoration: none;
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-left-color: var(--color-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(0, 102, 204, 0.1);
+      border-left-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .nav-item:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .app-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .page-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--spacing-2xl);
+    }
+
+    .page-header {
+      margin-bottom: var(--spacing-2xl);
+    }
+
+    .page-title {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .page-subtitle {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== CARDS & SECTIONS ===== */
+    .card {
+      background: var(--color-bg-base);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .card-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .form-group label .required {
+      color: var(--color-error);
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      font-size: var(--font-size-base);
+      font-family: inherit;
+      background: var(--color-bg-base);
+      color: var(--color-text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .form-group input::placeholder,
+    .form-group select,
+    .form-group textarea::placeholder {
+      color: var(--color-text-tertiary);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    .form-helper {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-tertiary);
+      margin-top: var(--spacing-sm);
+    }
+
+    .form-error {
+      font-size: var(--font-size-sm);
+      color: var(--color-error);
+      margin-top: var(--spacing-sm);
+      display: none;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    /* ===== BUTTONS ===== */
+    .button-group {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin-top: var(--spacing-lg);
+    }
+
+    button {
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: none;
+      border-radius: 6px;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    button:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--color-primary-active);
+    }
+
+    /* Secondary Button */
+    .btn-secondary {
+      background: var(--color-secondary);
+      color: var(--color-primary);
+      border: 1px solid var(--color-secondary-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--color-border);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background: var(--color-secondary-border);
+    }
+
+    /* Tertiary Button */
+    .btn-tertiary {
+      background: transparent;
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+    }
+
+    .btn-tertiary:hover:not(:disabled) {
+      background: rgba(0, 102, 204, 0.05);
+    }
+
+    .btn-tertiary:active:not(:disabled) {
+      background: rgba(0, 102, 204, 0.1);
+    }
+
+    /* Danger Button */
+    .btn-danger {
+      background: var(--color-error);
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-danger:active:not(:disabled) {
+      background: #991b1b;
+    }
+
+    .btn-small {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-sm);
+    }
+
+    /* ===== MODALS ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--color-bg-base);
+      padding: var(--spacing-2xl);
+      border-radius: 8px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .modal-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .modal-description {
+      font-size: var(--font-size-base);
+      color: var(--color-text-secondary);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: flex-end;
+      margin-top: var(--spacing-xl);
+    }
+
+    /* ===== REVIEW / OUTPUT ===== */
+    .review-section,
+    .output-section {
+      background: var(--color-bg-light);
+      padding: var(--spacing-lg);
+      border-radius: 6px;
+      margin-bottom: var(--spacing-lg);
+      border-left: 3px solid var(--color-primary);
+    }
+
+    .review-section h3,
+    .output-section h3 {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .review-item,
+    .output-item {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--spacing-md) 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: var(--font-size-sm);
+    }
+
+    .review-item:last-child,
+    .output-item:last-child {
+      border-bottom: none;
+    }
+
+    .review-label,
+    .output-label {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
+    }
+
+    .review-value,
+    .output-value {
+      color: var(--color-text-secondary);
+      text-align: right;
+    }
+
+    /* ===== STATUS BADGE ===== */
+    .status-badge {
+      display: inline-block;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: var(--font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge.draft {
+      background: var(--color-warning-light);
+      color: #b45309;
+    }
+
+    .status-badge.submitted {
+      background: var(--color-success-light);
+      color: #15803d;
+    }
+
+    /* ===== HISTORY TABLE ===== */
+    .history-controls {
+      display: flex;
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+      align-items: flex-end;
+    }
+
+    .history-search {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .history-search input {
+      width: 100%;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      font-size: var(--font-size-base);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .history-table th {
+      background: var(--color-bg-light);
+      padding: var(--spacing-lg);
+      text-align: left;
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .history-table td {
+      padding: var(--spacing-lg);
+      border-bottom: 1px solid var(--color-border);
+      font-size: var(--font-size-sm);
+    }
+
+    .history-table tbody tr:hover {
+      background: var(--color-bg-light);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      align-items: center;
+    }
+
+    .table-actions button {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: 0.8rem;
+    }
+
+    /* ===== HOME HERO ===== */
+    .home-hero {
+      text-align: center;
+      padding: var(--spacing-2xl) 0;
+    }
+
+    .home-hero h2 {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .home-hero p {
+      font-size: var(--font-size-base);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--spacing-2xl);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .home-actions {
+      display: flex;
+      gap: var(--spacing-lg);
+      justify-content: center;
+    }
+
+    /* ===== TOASTS ===== */
+    .toast {
+      position: fixed;
+      bottom: var(--spacing-lg);
+      right: var(--spacing-lg);
+      background: var(--color-success);
+      color: white;
+      padding: var(--spacing-lg) var(--spacing-xl);
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      animation: slideIn 0.3s ease;
+      z-index: 999;
+      max-width: 400px;
+    }
+
+    .toast.error {
+      background: var(--color-error);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-2xl);
+      color: var(--color-text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-lg);
+      opacity: 0.5;
+    }
+
+    .empty-state-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .empty-state-description {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .role-banner,
+    .loading-panel,
+    .distribution-result,
+    .settings-grid {
+      margin-top: var(--spacing-lg);
+    }
+
+    .role-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-lg);
+      padding: var(--spacing-lg);
+      background: #eef6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      color: #1e40af;
+    }
+
+    .role-banner strong {
+      color: var(--color-text-primary);
+    }
+
+    .permission-note {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      margin-top: var(--spacing-sm);
+    }
+
+    .loading-panel {
+      display: none;
+      align-items: center;
+      gap: var(--spacing-md);
+      padding: var(--spacing-lg);
+      background: var(--color-bg-light);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+    }
+
+    .loading-panel.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .distribution-controls {
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .distribution-controls .form-group {
+      min-width: 220px;
+    }
+
+    .distribution-result {
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-radius: 6px;
+      background: var(--color-success-light);
+      color: #166534;
+      display: none;
+    }
+
+    .distribution-result.error {
+      background: var(--color-error-light);
+      color: #991b1b;
+    }
+
+    .distribution-result.show {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--spacing-lg);
+    }
+
+    .setting-card {
+      background: var(--color-bg-light);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: var(--spacing-lg);
+    }
+
+    .setting-card h3 {
+      font-size: var(--font-size-lg);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .setting-card p {
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-controls {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .app-sidebar {
+        width: 180px;
+      }
+
+      .page-container {
+        padding: var(--spacing-lg);
+      }
+
+      .card {
+        padding: var(--spacing-lg);
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .history-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .history-search {
+        min-width: auto;
+      }
+
+      .home-actions {
+        flex-direction: column;
+      }
+
+      .role-banner,
+      .distribution-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <div class="app-header">
+    <div class="header-logo">
+      <div class="logo-placeholder">P2P</div>
+      <span>P2P Suite</span>
+    </div>
+    <div class="header-controls">
+      <div class="header-control">
+        <label for="activeRoleSelect">Active Role</label>
+        <select id="activeRoleSelect" onchange="app.changeRole(this.value)">
+          <option value="Viewer">Viewer</option>
+          <option value="Contributor">Contributor</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div class="header-control">
+        <label for="integrationModeSelect">Integration Mode</label>
+        <select id="integrationModeSelect" onchange="app.changeIntegrationMode(this.value)">
+          <option value="random">Random</option>
+          <option value="success">Always Success</option>
+          <option value="failure">Always Failure</option>
+        </select>
+      </div>
+      <div class="header-user">
+        <span id="userDisplay">Bootcamp User</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="app-container">
+    <!-- LEFT NAVIGATION -->
+    <nav class="app-sidebar">
+      <div class="nav-section">
+        <div class="nav-label">Menu</div>
+        <button class="nav-item active" onclick="app.goHome()" aria-label="Home">Home</button>
+        <button class="nav-item" onclick="app.goToNewSubmission()" aria-label="New Submission">New Submission</button>
+        <button class="nav-item" onclick="app.goToOutput()" aria-label="Standardized Output">Standardized Output</button>
+        <button class="nav-item" onclick="app.goToHistory()" aria-label="Submission History">Submission History</button>
+        <button class="nav-item" id="settingsNavItem" onclick="app.goToSettings()" aria-label="Settings">Settings</button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="app-content">
+      <div class="page-container">
+        <!-- HOME SCREEN -->
+        <div id="homeScreen" class="screen active">
+          <div class="page-header">
+            <h1 class="page-title">Natural Resource Management</h1>
+            <p class="page-subtitle">Digital Intake System</p>
+          </div>
+
+          <div class="card">
+            <div class="role-banner">
+              <div>
+                <strong>Authorization Simulation</strong>
+                <div class="permission-note" id="roleSummaryText"></div>
+              </div>
+              <span id="roleBadge" class="status-badge draft">Viewer</span>
+            </div>
+            <div class="home-hero">
+              <h2>Digitize Natural Resource Management forms for consistency and efficiency.</h2>
+              <p>Use this form to capture Natural Resource Management data in a consistent format and generate a standardized output for sharing.</p>
+              <div class="home-actions">
+                <button class="btn-primary" onclick="app.goToNewSubmission()">Start New Submission</button>
+                <button class="btn-secondary" onclick="app.goToHistory()">View Past Submissions</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW SUBMISSION SCREEN -->
+        <div id="newSubmissionScreen" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">New Submission</h1>
+            <p class="page-subtitle">Complete the form below and review before submitting.</p>
+          </div>
+
+          <div class="card">
+            <form id="submissionForm">
+              <!-- Submission Details -->
+              <div class="card-section">
+                <h2 class="section-title">Submission Details</h2>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="submissionName">Submission Name <span class="required">*</span></label>
+                    <input type="text" id="submissionName" placeholder="e.g., 'Guymon – March Water'">
+                    <div class="form-helper">Use a meaningful label to find this later.</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="submittedBy">Submitted By</label>
+                    <input type="text" id="submittedBy" placeholder="Your name">
+                    <div class="form-helper">Auto-filled when available.</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="submissionDate">Submission Date</label>
+                    <input type="date" id="submissionDate">
+                    <div class="form-helper">Defaults to today.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Location & Reporting Period -->
+              <div class="card-section">
+                <h2 class="section-title">Location & Reporting Period</h2>
+                <div class="form-group">
+                  <label for="facilityLocation">Facility / Location <span class="required">*</span></label>
+                  <input type="text" id="facilityLocation" placeholder="Enter facility name">
+                  <div class="form-helper">Select the facility this submission applies to.</div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="reportingPeriodStart">Reporting Period Start <span class="required">*</span></label>
+                    <input type="date" id="reportingPeriodStart">
+                    <div class="form-helper">Start date for this reporting period.</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="reportingPeriodEnd">Reporting Period End <span class="required">*</span></label>
+                    <input type="date" id="reportingPeriodEnd">
+                    <div class="form-helper">End date for this reporting period.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Resource Details -->
+              <div class="card-section">
+                <h2 class="section-title">Resource Details</h2>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="resourceType">Resource Type <span class="required">*</span></label>
+                    <select id="resourceType">
+                      <option value="">Select resource type…</option>
+                      <option value="Water">Water</option>
+                      <option value="Energy">Energy</option>
+                      <option value="Fuel">Fuel</option>
+                      <option value="Waste">Waste</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quantity">Quantity <span class="required">*</span></label>
+                    <input type="number" id="quantity" placeholder="Enter a numeric value" step="0.01">
+                  </div>
+                  <div class="form-group">
+                    <label for="unitOfMeasure">Unit of Measure <span class="required">*</span></label>
+                    <select id="unitOfMeasure">
+                      <option value="">Select unit…</option>
+                      <option value="Gallons">Gallons</option>
+                      <option value="Liters">Liters</option>
+                      <option value="kWh">kWh</option>
+                      <option value="MMBtu">MMBtu</option>
+                      <option value="Tons">Tons</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="dataSource">Data Source</label>
+                  <select id="dataSource">
+                    <option value="">Select data source…</option>
+                    <option value="Meter Reading">Meter Reading</option>
+                    <option value="Invoice">Invoice</option>
+                    <option value="System Extract">System Extract</option>
+                    <option value="Estimate">Estimate</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <div class="form-helper">Where did this value come from?</div>
+                </div>
+              </div>
+
+              <!-- Notes & Attachments -->
+              <div class="card-section">
+                <h2 class="section-title">Notes & Attachments</h2>
+                <div class="form-group">
+                  <label for="commentsNotes">Comments / Notes</label>
+                  <textarea id="commentsNotes" placeholder="Add context, exceptions, or supporting details…"></textarea>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="button-group" style="margin-top: var(--spacing-2xl);">
+                <button type="button" class="btn-secondary" id="saveDraftButton" onclick="app.saveDraft()">Save Draft</button>
+                <button type="button" class="btn-primary" onclick="app.goToReview()">Continue to Review</button>
+                <button type="button" class="btn-tertiary" onclick="app.goHome()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- REVIEW SCREEN -->
+        <div id="reviewScreen" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">Review Submission</h1>
+            <p class="page-subtitle">Please confirm the information below is accurate. Submitting will generate a standardized output.</p>
+          </div>
+
+          <div class="card">
+            <div id="reviewContent"></div>
+            <div id="reviewLoadingPanel" class="loading-panel" aria-live="polite">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="reviewLoadingText">Processing simulated integration...</span>
+            </div>
+
+            <div class="button-group" style="margin-top: var(--spacing-2xl); border-top: 1px solid var(--color-border); padding-top: var(--spacing-xl);">
+              <button type="button" class="btn-secondary" onclick="app.goToNewSubmission()">Back to Edit</button>
+              <button type="button" class="btn-primary" id="submitButton" onclick="app.showSubmitConfirm()">Submit & Generate Output</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STANDARDIZED OUTPUT SCREEN -->
+        <div id="outputScreen" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">Standardized Output</h1>
+            <p class="page-subtitle">This output is generated from the submitted data for consistent sharing and reporting.</p>
+          </div>
+
+          <div class="card">
+            <div id="outputContent"></div>
+            <div class="output-section">
+              <h3>Distribution</h3>
+              <div class="distribution-controls">
+                <div class="form-group">
+                  <label for="distributionDestination">Destination</label>
+                  <select id="distributionDestination">
+                    <option value="Email">Email</option>
+                    <option value="SharePoint">SharePoint</option>
+                    <option value="Reporting Feed">Reporting Feed</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-primary" id="distributionSendButton" onclick="app.sendDistribution()">Send</button>
+              </div>
+              <div id="distributionLoadingPanel" class="loading-panel" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Sending to simulated destination...</span>
+              </div>
+              <div id="distributionResult" class="distribution-result"></div>
+            </div>
+
+            <div class="button-group" style="margin-top: var(--spacing-2xl); border-top: 1px solid var(--color-border); padding-top: var(--spacing-xl);">
+              <button type="button" class="btn-secondary" onclick="app.copyToClipboard()">Copy Summary</button>
+              <button type="button" class="btn-primary" onclick="app.goToNewSubmission()">Create New Submission</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMISSION HISTORY SCREEN -->
+        <div id="historyScreen" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">Submission History</h1>
+            <p class="page-subtitle">View and manage your past submissions.</p>
+          </div>
+
+          <div class="card">
+            <div class="history-controls">
+              <div class="history-search">
+                <input type="text" id="searchInput" placeholder="Search by facility, resource type, or date…" onkeyup="app.filterHistory()" aria-label="Search submissions">
+              </div>
+              <button type="button" class="btn-tertiary btn-small" onclick="app.clearSearch()" aria-label="Clear search">Clear</button>
+            </div>
+
+            <div id="historyContent"></div>
+          </div>
+        </div>
+
+        <!-- SETTINGS SCREEN -->
+        <div id="settingsScreen" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Admin-only placeholder page for future P2P configuration and integration settings.</p>
+          </div>
+
+          <div class="card">
+            <div class="settings-grid">
+              <div class="setting-card">
+                <h3>Authorization Provider</h3>
+                <p>Placeholder for future role mappings to Entra ID or OneLogin groups.</p>
+                <button type="button" class="btn-secondary" disabled>Configure Identity</button>
+              </div>
+              <div class="setting-card">
+                <h3>Distribution Connections</h3>
+                <p>Placeholder for Email, SharePoint, and Reporting Feed endpoint settings.</p>
+                <button type="button" class="btn-secondary" disabled>Manage Endpoints</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT CONFIRMATION MODAL -->
+  <div id="submitModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Submit this record?</h2>
+        <p class="modal-description">You'll generate a standardized output based on the information entered.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="app.closeSubmitModal()">Cancel</button>
+        <button class="btn-primary" onclick="app.submitRecord()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./services/integrations.js"></script>
+  <script src="./services/demoData.js"></script>
+  <script>
+    const app = {
+      currentScreen: 'home',
+      submissions: [],
+      currentSubmission: null,
+      currentSubmissionId: null,
+      activeRole: 'Viewer',
+      integrationMode: 'random',
+      distributionResult: null,
+
+      init() {
+        this.loadSubmissions();
+        this.loadPreferences();
+        this.setDefaultDates();
+        this.updateNavigation();
+        this.applyRoleToUi();
+      },
+
+      loadPreferences() {
+        this.activeRole = localStorage.getItem('nrmActiveRole') || 'Viewer';
+        this.integrationMode = localStorage.getItem('nrmIntegrationMode') || 'random';
+        document.getElementById('activeRoleSelect').value = this.activeRole;
+        document.getElementById('integrationModeSelect').value = this.integrationMode;
+      },
+
+      changeRole(role) {
+        this.activeRole = role;
+        localStorage.setItem('nrmActiveRole', role);
+        this.applyRoleToUi();
+        if (role !== 'Admin' && this.currentScreen === 'settings') {
+          this.goHome();
+        }
+        this.showToast(`Active role changed to ${role}.`);
+      },
+
+      changeIntegrationMode(mode) {
+        this.integrationMode = mode;
+        localStorage.setItem('nrmIntegrationMode', mode);
+        this.showToast(`Integration mode set to ${mode}.`);
+      },
+
+      roleCan(permission) {
+        const permissions = {
+          Viewer: ['viewHistory', 'viewOutput'],
+          Contributor: ['viewHistory', 'viewOutput', 'saveDraft', 'submitRecord'],
+          Admin: ['viewHistory', 'viewOutput', 'saveDraft', 'submitRecord', 'viewSettings']
+        };
+
+        return permissions[this.activeRole]?.includes(permission) ?? false;
+      },
+
+      enforcePermission(permission) {
+        if (this.roleCan(permission)) {
+          return true;
+        }
+
+        this.showToast("You don't have permission to perform this action.", 'error');
+        return false;
+      },
+
+      applyRoleToUi() {
+        const roleBadge = document.getElementById('roleBadge');
+        const roleSummaryText = document.getElementById('roleSummaryText');
+        const saveDraftButton = document.getElementById('saveDraftButton');
+        const submitButton = document.getElementById('submitButton');
+        const settingsNavItem = document.getElementById('settingsNavItem');
+        const distributionSendButton = document.getElementById('distributionSendButton');
+
+        roleBadge.textContent = this.activeRole;
+        roleBadge.className = `status-badge ${this.activeRole === 'Admin' ? 'submitted' : 'draft'}`;
+
+        const summaries = {
+          Viewer: 'Viewer can review history and standardized output only.',
+          Contributor: 'Contributor can save drafts and submit records.',
+          Admin: 'Admin can manage drafts, submit records, and access placeholder settings.'
+        };
+
+        roleSummaryText.textContent = summaries[this.activeRole];
+        saveDraftButton.disabled = !this.roleCan('saveDraft');
+        submitButton.disabled = !this.roleCan('submitRecord');
+        distributionSendButton.disabled = !this.roleCan('submitRecord');
+        settingsNavItem.style.display = this.roleCan('viewSettings') ? 'block' : 'none';
+      },
+
+      setDefaultDates() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('submissionDate').value = today;
+      },
+
+      updateNavigation() {
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.classList.remove('active');
+        });
+        document.querySelector(`[onclick="app.${this.getNavMethod()}()"]`)?.classList.add('active');
+      },
+
+      getNavMethod() {
+        switch(this.currentScreen) {
+          case 'home': return 'goHome';
+          case 'newSubmission': return 'goToNewSubmission';
+          case 'output': return 'goToOutput';
+          case 'history': return 'goToHistory';
+          case 'settings': return 'goToSettings';
+          default: return 'goHome';
+        }
+      },
+
+      goHome() {
+        this.currentScreen = 'home';
+        this.currentSubmission = null;
+        this.currentSubmissionId = null;
+        this.showScreen('homeScreen');
+        this.updateNavigation();
+      },
+
+      goToNewSubmission() {
+        this.currentSubmission = {
+          submissionId: null,
+          submissionName: '',
+          submittedBy: '',
+          submissionDate: new Date().toISOString().split('T')[0],
+          facilityLocation: '',
+          reportingPeriodStart: '',
+          reportingPeriodEnd: '',
+          resourceType: '',
+          quantity: '',
+          unitOfMeasure: '',
+          dataSource: '',
+          commentsNotes: '',
+          status: 'Draft',
+          lastUpdated: new Date().toISOString()
+        };
+        this.resetForm();
+        this.currentScreen = 'newSubmission';
+        this.showScreen('newSubmissionScreen');
+        this.updateNavigation();
+      },
+
+      goToReview() {
+        if (!this.validateForm()) {
+          this.showToast('Please fill in all required fields.', 'error');
+          return;
+        }
+
+        if (!this.validateDates()) {
+          this.showToast('Reporting period end must be on or after start date.', 'error');
+          return;
+        }
+
+        if (!this.validateQuantity()) {
+          this.showToast('Quantity must be a valid number.', 'error');
+          return;
+        }
+
+        this.collectFormData();
+        this.renderReview();
+        this.currentScreen = 'review';
+        this.showScreen('reviewScreen');
+      },
+
+      goToOutput() {
+        if (!this.enforcePermission('viewOutput')) {
+          return;
+        }
+
+        if (!this.currentSubmission) {
+          this.showToast('No submitted record is available yet.', 'error');
+          return;
+        }
+
+        this.renderOutput();
+        this.currentScreen = 'output';
+        this.showScreen('outputScreen');
+        this.updateNavigation();
+      },
+
+      goToHistory() {
+        if (!this.enforcePermission('viewHistory')) {
+          return;
+        }
+
+        this.currentScreen = 'history';
+        this.renderHistory();
+        this.showScreen('historyScreen');
+        this.updateNavigation();
+      },
+
+      goToSettings() {
+        if (!this.enforcePermission('viewSettings')) {
+          return;
+        }
+
+        this.currentScreen = 'settings';
+        this.showScreen('settingsScreen');
+        this.updateNavigation();
+      },
+
+      showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+          screen.classList.remove('active');
+        });
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0, 0);
+      },
+
+      resetForm() {
+        document.getElementById('submissionForm').reset();
+        this.setDefaultDates();
+        this.currentSubmissionId = null;
+      },
+
+      validateForm() {
+        const required = ['submissionName', 'facilityLocation', 'reportingPeriodStart', 'reportingPeriodEnd', 'resourceType', 'quantity', 'unitOfMeasure'];
+        return required.every(field => {
+          const value = document.getElementById(field).value.trim();
+          return value !== '';
+        });
+      },
+
+      validateDates() {
+        const start = document.getElementById('reportingPeriodStart').value;
+        const end = document.getElementById('reportingPeriodEnd').value;
+        if (!start || !end) return true;
+        return new Date(end) >= new Date(start);
+      },
+
+      validateQuantity() {
+        const quantity = document.getElementById('quantity').value;
+        return quantity === '' || !isNaN(parseFloat(quantity));
+      },
+
+      collectFormData() {
+        this.currentSubmission = {
+          submissionId: this.currentSubmissionId || 'SUB-' + Date.now(),
+          submissionName: document.getElementById('submissionName').value,
+          submittedBy: document.getElementById('submittedBy').value || 'Unknown',
+          submissionDate: document.getElementById('submissionDate').value,
+          facilityLocation: document.getElementById('facilityLocation').value,
+          reportingPeriodStart: document.getElementById('reportingPeriodStart').value,
+          reportingPeriodEnd: document.getElementById('reportingPeriodEnd').value,
+          resourceType: document.getElementById('resourceType').value,
+          quantity: parseFloat(document.getElementById('quantity').value),
+          unitOfMeasure: document.getElementById('unitOfMeasure').value,
+          dataSource: document.getElementById('dataSource').value || 'Not specified',
+          commentsNotes: document.getElementById('commentsNotes').value,
+          status: 'Draft',
+          lastUpdated: new Date().toISOString()
+        };
+      },
+
+      saveDraft() {
+        if (!this.enforcePermission('saveDraft')) {
+          return;
+        }
+
+        if (!this.validateForm()) {
+          this.showToast('Please fill in all required fields to save.', 'error');
+          return;
+        }
+
+        this.collectFormData();
+        this.currentSubmission.status = 'Draft';
+        
+        const existing = this.submissions.findIndex(s => s.submissionId === this.currentSubmission.submissionId);
+        if (existing >= 0) {
+          this.submissions[existing] = this.currentSubmission;
+        } else {
+          this.submissions.push(this.currentSubmission);
+        }
+
+        this.saveSubmissions();
+        this.showToast('Draft saved. You can return to finish anytime.');
+        setTimeout(() => this.goHome(), 1500);
+      },
+
+      renderReview() {
+        const html = `
+          <div class="review-section">
+            <h3>Submission Details</h3>
+            <div class="review-item">
+              <span class="review-label">Submission Name:</span>
+              <span class="review-value">${this.currentSubmission.submissionName}</span>
+            </div>
+            <div class="review-item">
+              <span class="review-label">Submitted By:</span>
+              <span class="review-value">${this.currentSubmission.submittedBy}</span>
+            </div>
+            <div class="review-item">
+              <span class="review-label">Submission Date:</span>
+              <span class="review-value">${this.formatDate(this.currentSubmission.submissionDate)}</span>
+            </div>
+          </div>
+
+          <div class="review-section">
+            <h3>Location & Reporting Period</h3>
+            <div class="review-item">
+              <span class="review-label">Facility / Location:</span>
+              <span class="review-value">${this.currentSubmission.facilityLocation}</span>
+            </div>
+            <div class="review-item">
+              <span class="review-label">Reporting Period:</span>
+              <span class="review-value">${this.formatDate(this.currentSubmission.reportingPeriodStart)} to ${this.formatDate(this.currentSubmission.reportingPeriodEnd)}</span>
+            </div>
+          </div>
+
+          <div class="review-section">
+            <h3>Resource Details</h3>
+            <div class="review-item">
+              <span class="review-label">Resource Type:</span>
+              <span class="review-value">${this.currentSubmission.resourceType}</span>
+            </div>
+            <div class="review-item">
+              <span class="review-label">Quantity:</span>
+              <span class="review-value">${this.currentSubmission.quantity} ${this.currentSubmission.unitOfMeasure}</span>
+            </div>
+            <div class="review-item">
+              <span class="review-label">Data Source:</span>
+              <span class="review-value">${this.currentSubmission.dataSource}</span>
+            </div>
+          </div>
+
+          ${this.currentSubmission.commentsNotes ? `
+          <div class="review-section">
+            <h3>Notes</h3>
+            <div class="review-item">
+              <span class="review-value">${this.currentSubmission.commentsNotes}</span>
+            </div>
+          </div>
+          ` : ''}
+        `;
+        document.getElementById('reviewContent').innerHTML = html;
+      },
+
+      renderOutput() {
+        const html = `
+          <div class="output-section">
+            <h3>Record Information</h3>
+            <div class="output-item">
+              <span class="output-label">Record ID</span>
+              <span class="output-value">${this.currentSubmission.submissionId}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Submission Name</span>
+              <span class="output-value">${this.currentSubmission.submissionName}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Submitted By</span>
+              <span class="output-value">${this.currentSubmission.submittedBy}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Submission Date</span>
+              <span class="output-value">${this.formatDate(this.currentSubmission.submissionDate)}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Status</span>
+              <span class="output-value"><span class="status-badge submitted">${this.currentSubmission.status}</span></span>
+            </div>
+          </div>
+
+          <div class="output-section">
+            <h3>Reporting Period</h3>
+            <div class="output-item">
+              <span class="output-label">Facility / Location</span>
+              <span class="output-value">${this.currentSubmission.facilityLocation}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Period Start</span>
+              <span class="output-value">${this.formatDate(this.currentSubmission.reportingPeriodStart)}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Period End</span>
+              <span class="output-value">${this.formatDate(this.currentSubmission.reportingPeriodEnd)}</span>
+            </div>
+          </div>
+
+          <div class="output-section">
+            <h3>Resource Summary</h3>
+            <div class="output-item">
+              <span class="output-label">Resource Type</span>
+              <span class="output-value">${this.currentSubmission.resourceType}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Quantity & Unit</span>
+              <span class="output-value">${this.currentSubmission.quantity} ${this.currentSubmission.unitOfMeasure}</span>
+            </div>
+            <div class="output-item">
+              <span class="output-label">Data Source</span>
+              <span class="output-value">${this.currentSubmission.dataSource}</span>
+            </div>
+          </div>
+
+          ${this.currentSubmission.commentsNotes ? `
+          <div class="output-section">
+            <h3>Additional Notes</h3>
+            <div class="output-item">
+              <span class="output-value">${this.currentSubmission.commentsNotes}</span>
+            </div>
+          </div>
+          ` : ''}
+        `;
+        document.getElementById('outputContent').innerHTML = html;
+        this.renderDistributionResult();
+      },
+
+      renderDistributionResult() {
+        const resultElement = document.getElementById('distributionResult');
+
+        if (!this.distributionResult) {
+          resultElement.className = 'distribution-result';
+          resultElement.textContent = '';
+          return;
+        }
+
+        resultElement.className = `distribution-result show${this.distributionResult.ok ? '' : ' error'}`;
+        resultElement.textContent = this.distributionResult.message;
+      },
+
+      renderHistory() {
+        if (this.submissions.length === 0) {
+          document.getElementById('historyContent').innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📋</div>
+              <p class="empty-state-title">No submissions yet</p>
+              <p class="empty-state-description">Start a new submission to get going!</p>
+            </div>
+          `;
+          return;
+        }
+
+        let tableHTML = `
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Facility / Location</th>
+                <th>Reporting Period</th>
+                <th>Resource Type</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        this.submissions.forEach(sub => {
+          const statusClass = sub.status === 'Draft' ? 'draft' : 'submitted';
+          tableHTML += `
+            <tr>
+              <td>${sub.submissionId}</td>
+              <td>${sub.facilityLocation}</td>
+              <td>${this.formatDate(sub.reportingPeriodStart)} to ${this.formatDate(sub.reportingPeriodEnd)}</td>
+              <td>${sub.resourceType}</td>
+              <td><span class="status-badge ${statusClass}">${sub.status}</span></td>
+              <td>${this.formatDateTime(sub.lastUpdated)}</td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn-secondary btn-small" onclick="app.viewSubmission('${sub.submissionId}')">View</button>
+                  ${sub.status === 'Draft' ? `<button class="btn-tertiary btn-small" onclick="app.editSubmission('${sub.submissionId}')">Edit</button>` : ''}
+                  ${sub.status === 'Submitted' ? `<button class="btn-tertiary btn-small" onclick="app.viewOutput('${sub.submissionId}')">Output</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        tableHTML += `</tbody></table>`;
+        document.getElementById('historyContent').innerHTML = tableHTML;
+      },
+
+      filterHistory() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('.history-table tbody tr');
+
+        rows.forEach(row => {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+      },
+
+      clearSearch() {
+        document.getElementById('searchInput').value = '';
+        this.filterHistory();
+      },
+
+      viewSubmission(submissionId) {
+        this.currentSubmission = this.submissions.find(s => s.submissionId === submissionId);
+        this.renderReview();
+        this.currentScreen = 'review';
+        this.showScreen('reviewScreen');
+      },
+
+      editSubmission(submissionId) {
+        if (!this.enforcePermission('saveDraft')) {
+          return;
+        }
+
+        const submission = this.submissions.find(s => s.submissionId === submissionId);
+        if (!submission) return;
+
+        this.currentSubmissionId = submissionId;
+        this.currentSubmission = submission;
+
+        document.getElementById('submissionName').value = submission.submissionName;
+        document.getElementById('submittedBy').value = submission.submittedBy;
+        document.getElementById('submissionDate').value = submission.submissionDate;
+        document.getElementById('facilityLocation').value = submission.facilityLocation;
+        document.getElementById('reportingPeriodStart').value = submission.reportingPeriodStart;
+        document.getElementById('reportingPeriodEnd').value = submission.reportingPeriodEnd;
+        document.getElementById('resourceType').value = submission.resourceType;
+        document.getElementById('quantity').value = submission.quantity;
+        document.getElementById('unitOfMeasure').value = submission.unitOfMeasure;
+        document.getElementById('dataSource').value = submission.dataSource;
+        document.getElementById('commentsNotes').value = submission.commentsNotes;
+
+        this.currentScreen = 'newSubmission';
+        this.showScreen('newSubmissionScreen');
+        this.updateNavigation();
+      },
+
+      viewOutput(submissionId) {
+        this.currentSubmission = this.submissions.find(s => s.submissionId === submissionId);
+        this.goToOutput();
+      },
+
+      showSubmitConfirm() {
+        if (!this.enforcePermission('submitRecord')) {
+          return;
+        }
+
+        document.getElementById('submitModal').classList.add('active');
+      },
+
+      closeSubmitModal() {
+        document.getElementById('submitModal').classList.remove('active');
+      },
+
+      async submitRecord() {
+        if (!this.enforcePermission('submitRecord')) {
+          return;
+        }
+
+        this.closeSubmitModal();
+        this.currentSubmission.status = 'Submitted';
+        this.currentSubmission.lastUpdated = new Date().toISOString();
+
+        this.setLoadingState('reviewLoadingPanel', true, 'Submitting record to simulated integration...');
+        const submitResult = await window.integrationService.submitRecord(this.currentSubmission, { forceSuccess: this.integrationMode });
+
+        if (!submitResult.ok) {
+          this.setLoadingState('reviewLoadingPanel', false);
+          this.showToast(submitResult.errorMessage, 'error');
+          return;
+        }
+
+        document.getElementById('reviewLoadingText').textContent = 'Generating standardized output...';
+        const outputResult = await window.integrationService.generateOutput(this.currentSubmission, { forceSuccess: this.integrationMode });
+        this.setLoadingState('reviewLoadingPanel', false);
+
+        if (!outputResult.ok) {
+          this.showToast(outputResult.errorMessage, 'error');
+          return;
+        }
+
+        const existing = this.submissions.findIndex(s => s.submissionId === this.currentSubmission.submissionId);
+        if (existing >= 0) {
+          this.submissions[existing] = this.currentSubmission;
+        } else {
+          this.submissions.push(this.currentSubmission);
+        }
+
+        this.saveSubmissions();
+        this.distributionResult = null;
+        this.goToOutput();
+        this.showToast('Submission created and output generated.');
+      },
+
+      async sendDistribution() {
+        if (!this.enforcePermission('submitRecord')) {
+          return;
+        }
+
+        if (!this.currentSubmission || this.currentSubmission.status !== 'Submitted') {
+          this.showToast('Submit a record before sending distribution.', 'error');
+          return;
+        }
+
+        const destination = document.getElementById('distributionDestination').value;
+        this.setLoadingState('distributionLoadingPanel', true);
+        const result = await window.integrationService.sendDistribution({
+          destination,
+          submissionId: this.currentSubmission.submissionId
+        }, { forceSuccess: this.integrationMode });
+        this.setLoadingState('distributionLoadingPanel', false);
+
+        if (result.ok) {
+          const timestamp = this.formatDateTime(result.timestamp);
+          this.distributionResult = {
+            ok: true,
+            message: `Sent successfully (simulated) to ${destination} at ${timestamp}.`
+          };
+          this.showToast('Distribution sent successfully.');
+        } else {
+          this.distributionResult = {
+            ok: false,
+            message: `${result.errorMessage} ${this.formatDateTime(result.timestamp)}`
+          };
+          this.showToast(result.errorMessage, 'error');
+        }
+
+        this.renderDistributionResult();
+      },
+
+      setLoadingState(panelId, isLoading, text) {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+
+        if (text) {
+          const label = panel.querySelector('span:last-child');
+          if (label) {
+            label.textContent = text;
+          }
+        }
+
+        panel.classList.toggle('active', isLoading);
+      },
+
+      formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      },
+
+      formatDateTime(isoStr) {
+        const date = new Date(isoStr);
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      },
+
+      copyToClipboard() {
+        const output = document.getElementById('outputContent').innerText;
+        navigator.clipboard.writeText(output).then(() => {
+          this.showToast('Summary copied to clipboard.');
+        }).catch(() => {
+          this.showToast('Failed to copy to clipboard.', 'error');
+        });
+      },
+
+      showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      },
+
+      saveSubmissions() {
+        localStorage.setItem('nrmSubmissions', JSON.stringify(this.submissions));
+      },
+
+      loadSubmissions() {
+        const saved = localStorage.getItem('nrmSubmissions');
+        if (saved) {
+          this.submissions = JSON.parse(saved);
+        } else if (window.DEMO_SUBMISSIONS) {
+          this.submissions = JSON.parse(JSON.stringify(window.DEMO_SUBMISSIONS));
+        } else {
+          this.submissions = [];
+        }
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>

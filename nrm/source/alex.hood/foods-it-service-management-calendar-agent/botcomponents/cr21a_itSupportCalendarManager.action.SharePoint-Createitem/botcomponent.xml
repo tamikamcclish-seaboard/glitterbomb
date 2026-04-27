@@ -1,0 +1,10 @@
+<botcomponent schemaname="cr21a_itSupportCalendarManager.action.SharePoint-Createitem">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>SharePoint - Create item</name>
+  <parentbotid>
+    <schemaname>cr21a_itSupportCalendarManager</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

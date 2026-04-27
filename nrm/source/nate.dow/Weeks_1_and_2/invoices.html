@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Manager</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 24px; color: #1a1a2e; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        /* Form */
+        .form-card { background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+        .form-card h2 { margin-bottom: 16px; font-size: 1.1rem; color: #444; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: .85rem; margin-bottom: 4px; color: #555; }
+        .form-group input, .form-group select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: .95rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #4361ee; box-shadow: 0 0 0 2px rgba(67,97,238,.2); }
+        .btn-row { margin-top: 16px; display: flex; gap: 8px; }
+        button { padding: 8px 20px; border: none; border-radius: 4px; font-size: .9rem; cursor: pointer; transition: background .2s; }
+        .btn-primary { background: #4361ee; color: #fff; }
+        .btn-primary:hover { background: #3a56d4; }
+        .btn-secondary { background: #e0e0e0; color: #333; }
+        .btn-secondary:hover { background: #d0d0d0; }
+        .btn-danger { background: #e63946; color: #fff; }
+        .btn-danger:hover { background: #c5303c; }
+        .btn-edit { background: #f4a261; color: #fff; }
+        .btn-edit:hover { background: #e08a4a; }
+
+        /* Table */
+        .table-card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.1); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #4361ee; color: #fff; text-align: left; padding: 10px 12px; font-size: .85rem; }
+        td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: .9rem; }
+        tr:hover td { background: #f7f8fc; }
+        .status-draft { color: #888; }
+        .status-sent { color: #4361ee; }
+        .status-paid { color: #2a9d8f; font-weight: 600; }
+        .status-overdue { color: #e63946; font-weight: 600; }
+        .actions { display: flex; gap: 6px; }
+        .empty-msg { text-align: center; padding: 32px; color: #999; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #2a9d8f; color: #fff; padding: 12px 20px; border-radius: 6px; font-size: .9rem; opacity: 0; transition: opacity .3s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>&#128451; Invoice Manager</h1>
+
+        <div class="form-card">
+            <h2 id="formTitle">New Invoice</h2>
+            <input type="hidden" id="editId" value="">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="invoiceNumber">Invoice #</label>
+                    <input type="text" id="invoiceNumber" placeholder="INV-001">
+                </div>
+                <div class="form-group">
+                    <label for="customerName">Customer</label>
+                    <input type="text" id="customerName" placeholder="Customer name">
+                </div>
+                <div class="form-group">
+                    <label for="invoiceDate">Invoice Date</label>
+                    <input type="date" id="invoiceDate">
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount ($)</label>
+                    <input type="number" id="amount" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="Draft">Draft</option>
+                        <option value="Sent">Sent</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Overdue">Overdue</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn-primary" onclick="saveInvoice()">Save</button>
+                <button class="btn-secondary" onclick="resetForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Invoice #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Due</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceBody"></tbody>
+            </table>
+            <div id="emptyMsg" class="empty-msg">No invoices yet. Add one above.</div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let db;
+
+        async function initDb() {
+            const SQL = await initSqlJs({
+                locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+            });
+
+            // Restore from localStorage if available
+            const saved = localStorage.getItem('invoiceDb');
+            if (saved) {
+                const buf = Uint8Array.from(atob(saved), c => c.charCodeAt(0));
+                db = new SQL.Database(buf);
+            } else {
+                db = new SQL.Database();
+            }
+
+            db.run(`CREATE TABLE IF NOT EXISTS Invoice (
+                InvoiceId    INTEGER PRIMARY KEY AUTOINCREMENT,
+                InvoiceNumber TEXT NOT NULL,
+                CustomerName  TEXT NOT NULL,
+                InvoiceDate   TEXT NOT NULL,
+                DueDate       TEXT NOT NULL,
+                Amount        REAL NOT NULL DEFAULT 0,
+                Status        TEXT NOT NULL DEFAULT 'Draft'
+            )`);
+
+            persist();
+            renderTable();
+        }
+
+        function persist() {
+            const data = db.export();
+            const b64 = btoa(String.fromCharCode(...data));
+            localStorage.setItem('invoiceDb', b64);
+        }
+
+        function renderTable() {
+            const rows = db.exec("SELECT InvoiceId, InvoiceNumber, CustomerName, InvoiceDate, DueDate, Amount, Status FROM Invoice ORDER BY InvoiceId DESC");
+            const tbody = document.getElementById('invoiceBody');
+            const emptyMsg = document.getElementById('emptyMsg');
+
+            if (!rows.length || !rows[0].values.length) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+
+            tbody.innerHTML = rows[0].values.map(r => {
+                const [id, num, cust, dt, due, amt, st] = r;
+                const cls = 'status-' + st.toLowerCase();
+                return `<tr>
+                    <td>${id}</td>
+                    <td>${esc(num)}</td>
+                    <td>${esc(cust)}</td>
+                    <td>${esc(dt)}</td>
+                    <td>${esc(due)}</td>
+                    <td>$${Number(amt).toFixed(2)}</td>
+                    <td class="${cls}">${esc(st)}</td>
+                    <td class="actions">
+                        <button class="btn-edit" onclick="editInvoice(${id})">Edit</button>
+                        <button class="btn-danger" onclick="deleteInvoice(${id})">Del</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function saveInvoice() {
+            const id = document.getElementById('editId').value;
+            const num = document.getElementById('invoiceNumber').value.trim();
+            const cust = document.getElementById('customerName').value.trim();
+            const dt = document.getElementById('invoiceDate').value;
+            const due = document.getElementById('dueDate').value;
+            const amt = parseFloat(document.getElementById('amount').value) || 0;
+            const st = document.getElementById('status').value;
+
+            if (!num || !cust || !dt || !due) {
+                toast('Please fill in all required fields.', true);
+                return;
+            }
+
+            if (id) {
+                db.run("UPDATE Invoice SET InvoiceNumber=?, CustomerName=?, InvoiceDate=?, DueDate=?, Amount=?, Status=? WHERE InvoiceId=?",
+                    [num, cust, dt, due, amt, st, parseInt(id, 10)]);
+                toast('Invoice updated.');
+            } else {
+                db.run("INSERT INTO Invoice (InvoiceNumber, CustomerName, InvoiceDate, DueDate, Amount, Status) VALUES (?,?,?,?,?,?)",
+                    [num, cust, dt, due, amt, st]);
+                toast('Invoice created.');
+            }
+
+            persist();
+            renderTable();
+            resetForm();
+        }
+
+        function editInvoice(id) {
+            const rows = db.exec("SELECT InvoiceNumber, CustomerName, InvoiceDate, DueDate, Amount, Status FROM Invoice WHERE InvoiceId=?", [id]);
+            if (!rows.length) return;
+            const [num, cust, dt, due, amt, st] = rows[0].values[0];
+
+            document.getElementById('editId').value = id;
+            document.getElementById('invoiceNumber').value = num;
+            document.getElementById('customerName').value = cust;
+            document.getElementById('invoiceDate').value = dt;
+            document.getElementById('dueDate').value = due;
+            document.getElementById('amount').value = amt;
+            document.getElementById('status').value = st;
+            document.getElementById('formTitle').textContent = 'Edit Invoice #' + num;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteInvoice(id) {
+            if (!confirm('Delete this invoice?')) return;
+            db.run("DELETE FROM Invoice WHERE InvoiceId=?", [id]);
+            persist();
+            renderTable();
+            toast('Invoice deleted.');
+        }
+
+        function resetForm() {
+            document.getElementById('editId').value = '';
+            document.getElementById('invoiceNumber').value = '';
+            document.getElementById('customerName').value = '';
+            document.getElementById('invoiceDate').value = '';
+            document.getElementById('dueDate').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('status').value = 'Draft';
+            document.getElementById('formTitle').textContent = 'New Invoice';
+        }
+
+        function toast(msg, isError) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.background = isError ? '#e63946' : '#2a9d8f';
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().slice(0, 10);
+            const due = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+            document.getElementById('invoiceDate').value = today;
+            document.getElementById('dueDate').value = due;
+        });
+
+        initDb();
+    </script>
+</body>
+</html>

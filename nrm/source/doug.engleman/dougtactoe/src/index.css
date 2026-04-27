@@ -1,0 +1,39 @@
+/* Seaboard Foods Theme */
+:root {
+  --color-primary: #02519B;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+
+  --player-x: #02519B;
+  --player-o: #F0682E;
+
+  --font-family: 'Lato', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  color: var(--color-body);
+  background: var(--color-page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: contents;
+}

@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timber Tally — Woodmill Puzzle Game (Prototype R7)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ============================================
+   TIMBER TALLY — Interactive HTML Prototype R7
+   Rustic Woodmill Theme
+   R4: Variable branch costs (1-3 per product)
+   R5: Processing animations (4 types + speed toggle)
+   R7: Horizontal belt strip layout (Option A)
+   UX Validation Only — Not Production Code
+   ============================================ */
+
+:root {
+  --wood-dark: #3E2723;
+  --wood-medium: #5D4037;
+  --wood-light: #8D6E63;
+  --wood-pale: #BCAAA4;
+  --wood-grain: #D7CCC8;
+  --wood-bg: #EFEBE9;
+  --cream: #FFF8E1;
+  --parchment: #F5F0E1;
+  --forest-green: #2E7D32;
+  --forest-light: #4CAF50;
+  --amber: #F9A825;
+  --amber-light: #FFF176;
+  --rust: #BF360C;
+  --rust-light: #F0682E;
+  --gold: #FFD54F;
+  --gold-border: #FFB300;
+  --red: #C62828;
+  --text-dark: #3E2723;
+  --text-body: #4E342E;
+  --text-light: #8D6E63;
+  --shadow: rgba(62, 39, 35, 0.3);
+  --sp-xs: 4px; --sp-sm: 8px; --sp-md: 16px; --sp-lg: 24px; --sp-xl: 32px; --sp-2xl: 48px;
+  --radius: 6px; --radius-lg: 12px;
+  --anim-mult: 1;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Lato', sans-serif; background: var(--wood-bg); color: var(--text-body); min-height: 100vh; overflow-x: hidden; }
+
+/* ── HEADER ── */
+.header {
+  background: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 5px),
+    linear-gradient(180deg, #4E342E 0%, #3E2723 100%);
+  color: var(--cream); padding: var(--sp-md) var(--sp-lg); display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: var(--sp-sm);
+  box-shadow: 0 3px 10px var(--shadow); position: sticky; top: 0; z-index: 100;
+}
+.header-title { font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: var(--sp-sm); }
+.header-stats { display: flex; gap: var(--sp-lg); font-size: 14px; flex-wrap: wrap; align-items: center; }
+.header-stat { display: flex; align-items: center; gap: var(--sp-xs); }
+.header-stat .label { color: var(--wood-pale); font-size: 12px; }
+.header-stat .value { color: var(--gold); font-weight: 700; }
+.timer { background: var(--wood-dark); color: var(--amber); font-family: 'Courier New', monospace; font-size: 18px; font-weight: 700; padding: var(--sp-xs) var(--sp-md); border-radius: var(--radius); border: 2px solid var(--amber); min-width: 90px; text-align: center; }
+.speed-toggle { display: inline-flex; align-items: center; gap: 4px; background: var(--wood-dark); border: 2px solid var(--wood-light); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; color: var(--cream); font-size: 13px; font-weight: 700; transition: background 0.15s; user-select: none; min-height: 36px; }
+.speed-toggle:hover { background: var(--wood-medium); }
+.speed-toggle .material-icons { font-size: 18px; }
+
+/* ── SCREENS ── */
+.screen { display: none; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── WELCOME ── */
+.welcome { max-width: 600px; margin: 0 auto; padding: var(--sp-2xl) var(--sp-lg); text-align: center; }
+.welcome-banner { background: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.04) 4px, rgba(0,0,0,0.04) 6px), linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%); color: var(--cream); padding: var(--sp-2xl) var(--sp-lg); border-radius: var(--radius-lg); box-shadow: 0 4px 20px var(--shadow); margin-bottom: var(--sp-xl); }
+.welcome-icons { font-size: 48px; margin-bottom: var(--sp-md); }
+.welcome-title { font-size: 42px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; margin-bottom: var(--sp-sm); text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+.welcome-subtitle { font-size: 16px; color: var(--wood-pale); font-weight: 400; letter-spacing: 2px; }
+.how-to-play { background: var(--parchment); border: 2px solid var(--wood-light); border-radius: var(--radius); padding: var(--sp-lg); margin-bottom: var(--sp-lg); text-align: left; }
+.how-to-play h3 { color: var(--wood-dark); font-size: 16px; margin-bottom: var(--sp-md); display: flex; align-items: center; gap: var(--sp-sm); }
+.how-to-play p { font-size: 14px; line-height: 1.6; margin-bottom: var(--sp-sm); color: var(--text-body); }
+.resource-summary { display: flex; gap: var(--sp-sm); flex-wrap: wrap; margin-top: var(--sp-md); }
+.resource-chip { background: var(--cream); border: 1px solid var(--wood-pale); border-radius: 20px; padding: var(--sp-xs) var(--sp-md); font-size: 12px; font-weight: 700; color: var(--wood-dark); }
+.mode-selector { background: var(--cream); border: 2px solid var(--wood-light); border-radius: var(--radius); padding: var(--sp-lg); margin-bottom: var(--sp-lg); }
+.mode-selector h3 { font-size: 14px; color: var(--wood-dark); margin-bottom: var(--sp-md); text-transform: uppercase; letter-spacing: 1px; }
+.mode-option { display: flex; align-items: center; gap: var(--sp-md); padding: var(--sp-sm) var(--sp-md); border-radius: var(--radius); cursor: pointer; transition: background 0.15s; margin-bottom: var(--sp-sm); }
+.mode-option:hover { background: rgba(93,64,55,0.08); }
+.mode-option input[type="radio"] { accent-color: var(--wood-dark); width: 18px; height: 18px; cursor: pointer; }
+.mode-label { font-weight: 700; color: var(--wood-dark); font-size: 15px; }
+.mode-desc { font-size: 12px; color: var(--text-light); }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-sm); padding: var(--sp-md) var(--sp-xl); font-family: 'Lato', sans-serif; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: linear-gradient(180deg, var(--wood-medium) 0%, var(--wood-dark) 100%); color: var(--cream); box-shadow: 0 3px 8px var(--shadow); border: 2px solid var(--wood-light); }
+.btn-primary:hover { background: linear-gradient(180deg, var(--rust-light) 0%, var(--rust) 100%); transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow); }
+.btn-secondary { background: transparent; color: var(--wood-dark); border: 2px solid var(--wood-light); }
+.btn-secondary:hover { background: var(--wood-grain); }
+.btn-shop { background: linear-gradient(180deg, #FFB300 0%, #F9A825 100%); color: var(--wood-dark); border: 2px solid #E65100; }
+.btn-shop:hover { background: linear-gradient(180deg, #FFD54F 0%, #FFB300 100%); transform: translateY(-1px); }
+.btn-small { padding: var(--sp-xs) var(--sp-md); font-size: 12px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+/* ── HORIZONTAL BELT STRIP (between header and game grid) ── */
+.belt-strip {
+  height: 70px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 3px solid var(--wood-dark);
+  border-top: 2px solid var(--wood-light);
+  background: repeating-linear-gradient(90deg, var(--wood-medium) 0, var(--wood-medium) 12px, var(--wood-light) 12px, var(--wood-light) 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.belt-strip .belt-surface {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.belt-strip .belt-chevrons {
+  position: absolute;
+  top: 0; left: 0; width: 200%; height: 100%;
+  background: repeating-linear-gradient(120deg, transparent 0, transparent 28px, rgba(255,255,255,0.07) 28px, rgba(255,255,255,0.07) 32px, transparent 32px, transparent 56px);
+  animation: beltScroll calc(4s * var(--anim-mult)) linear infinite;
+}
+@keyframes beltScroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.belt-strip .belt-label {
+  position: relative;
+  z-index: 3;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--cream);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.belt-strip .belt-label.hidden { display: none; }
+.belt-machines {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.belt-machines .machine {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  opacity: 0.4;
+  filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.3));
+  transition: opacity 0.3s, transform 0.3s;
+}
+.belt-strip.active .belt-machines .machine {
+  opacity: 0.9;
+  animation: machineWork calc(0.4s * var(--anim-mult)) ease-in-out infinite alternate;
+}
+@keyframes machineWork {
+  0% { transform: translateY(-50%) rotate(-5deg); }
+  100% { transform: translateY(-50%) rotate(5deg); }
+}
+@keyframes sparkPop {
+  0% { transform: scale(0.5); opacity: 1; }
+  50% { transform: scale(1.5) translateY(-10px); opacity: 1; }
+  100% { transform: scale(0.8) translateY(-20px); opacity: 0; }
+}
+
+/* ── 2-COLUMN GAME BOARD (R7: sidebar + main area) ── */
+.game-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--sp-md);
+  padding: var(--sp-md);
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 140px);
+}
+.sidebar { display: flex; flex-direction: column; gap: var(--sp-md); }
+.panel { background: var(--parchment); border: 2px solid var(--wood-light); border-radius: var(--radius); overflow: hidden; }
+.panel-header { background: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 5px), linear-gradient(180deg, var(--wood-light) 0%, var(--wood-medium) 100%); color: var(--cream); padding: var(--sp-sm) var(--sp-md); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: var(--sp-sm); }
+.panel-body { padding: var(--sp-md); }
+
+/* ── INVENTORY ── */
+.inventory-row { display: flex; align-items: center; gap: var(--sp-sm); margin-bottom: var(--sp-sm); padding: var(--sp-sm); background: var(--cream); border-radius: var(--radius); border: 1px solid var(--wood-pale); }
+.inv-icon { font-size: 20px; width: 28px; text-align: center; }
+.inv-label { font-size: 13px; font-weight: 700; color: var(--wood-dark); min-width: 70px; }
+.inv-bar { flex: 1; height: 16px; background: var(--wood-grain); border-radius: 8px; overflow: hidden; }
+.inv-bar-fill { height: 100%; border-radius: 8px; transition: width 0.3s ease; }
+.inv-bar-fill.trunk { background: linear-gradient(90deg, var(--wood-medium), var(--wood-dark)); }
+.inv-bar-fill.branch { background: linear-gradient(90deg, #6D4C41, #4E342E); }
+.inv-bar-fill.leaf { background: linear-gradient(90deg, var(--forest-green), #1B5E20); }
+.inv-count { font-size: 16px; font-weight: 900; color: var(--wood-dark); min-width: 36px; text-align: right; }
+
+.leaf-cap-indicator { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm); background: var(--cream); border-radius: var(--radius); border: 2px solid var(--forest-green); margin-top: var(--sp-sm); font-size: 13px; font-weight: 700; }
+.leaf-cap-indicator.at-cap { border-color: var(--red); background: #FFEBEE; }
+.leaf-cap-indicator .cap-icon { font-size: 18px; }
+.leaf-cap-indicator .cap-text { color: var(--forest-green); }
+.leaf-cap-indicator.at-cap .cap-text { color: var(--red); }
+
+/* ── CELLAR ── */
+.cellar-row { display: flex; align-items: center; gap: var(--sp-sm); margin-bottom: var(--sp-sm); font-size: 13px; }
+.cellar-label { font-weight: 700; color: var(--wood-dark); min-width: 70px; }
+.cellar-bar { flex: 1; height: 12px; background: var(--wood-grain); border-radius: 6px; overflow: hidden; }
+.cellar-bar-fill { height: 100%; border-radius: 6px; background: var(--wood-pale); transition: width 0.3s ease; }
+.cellar-cap { font-size: 12px; color: var(--text-light); min-width: 60px; text-align: right; }
+
+/* ── CONTRACTS ── */
+.main-area { display: flex; flex-direction: column; gap: var(--sp-md); }
+.contracts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-md); }
+
+.contract-card { background: var(--cream); border: 2px solid var(--wood-pale); border-radius: var(--radius); padding: var(--sp-md); position: relative; transition: all 0.2s; }
+.contract-card:hover { border-color: var(--wood-light); box-shadow: 0 2px 8px var(--shadow); }
+.contract-card.fulfilled { background: #E8F5E9; border-color: var(--forest-green); opacity: 0.85; }
+.contract-card.carried-over { border-color: var(--rust-light); background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(191,54,12,0.03) 10px, rgba(191,54,12,0.03) 12px), var(--cream); }
+.contract-card.priority { border: 3px solid var(--gold-border); box-shadow: 0 0 8px rgba(255,179,0,0.3); }
+.contract-card.priority.carried-over { border-color: var(--gold-border); background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,179,0,0.04) 10px, rgba(255,179,0,0.04) 12px), var(--cream); }
+.contract-card.blocked { opacity: 0.6; }
+.contract-card.fulfill-glow { animation: fulfillGlow calc(0.4s * var(--anim-mult)) ease; }
+@keyframes fulfillGlow { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,0.6); } 50% { box-shadow: 0 0 20px 6px rgba(46,125,50,0.4); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+
+.priority-label { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; color: #E65100; background: #FFF3E0; border: 1px solid var(--gold-border); padding: 2px 8px; border-radius: 10px; margin-bottom: var(--sp-xs); }
+.contract-product { font-size: 15px; font-weight: 700; color: var(--wood-dark); margin-bottom: var(--sp-xs); display: flex; align-items: center; gap: var(--sp-sm); }
+.contract-product .product-icon { font-size: 20px; }
+.contract-type { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; margin-bottom: var(--sp-sm); }
+.type-trunk { background: #D7CCC8; color: var(--wood-dark); }
+.type-branch { background: #EFEBE9; color: #4E342E; }
+.type-leaf { background: #C8E6C9; color: #1B5E20; }
+.contract-price { font-size: 18px; font-weight: 900; color: var(--forest-green); margin-bottom: var(--sp-xs); }
+.contract-price .base-price { text-decoration: line-through; color: var(--text-light); font-size: 13px; font-weight: 400; margin-right: var(--sp-sm); }
+.contract-price .bonus-price { color: #E65100; }
+.contract-cost { font-size: 12px; color: var(--text-light); margin-bottom: var(--sp-sm); }
+.carry-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--rust); background: #FFCCBC; padding: 2px 8px; border-radius: 10px; margin-bottom: var(--sp-sm); }
+.carry-badge.priority-penalty { color: #E65100; background: #FFF3E0; border: 1px solid var(--gold-border); }
+.status-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: var(--sp-sm); }
+.status-pending { background: #FFF9C4; color: #F57F17; }
+.status-fulfilled { background: #C8E6C9; color: #2E7D32; }
+.status-blocked { background: #FFCDD2; color: #C62828; }
+.contract-actions { margin-top: var(--sp-sm); }
+
+/* ── WORKSHOP ── */
+.workshop-slots { display: flex; flex-direction: column; gap: var(--sp-sm); }
+.workshop-slot { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-sm) var(--sp-md); background: #E8F5E9; border: 1px solid var(--forest-green); border-radius: var(--radius); flex-wrap: wrap; gap: var(--sp-xs); }
+.workshop-slot .slot-product { font-weight: 700; color: var(--forest-green); display: flex; align-items: center; gap: var(--sp-sm); font-size: 14px; }
+.workshop-slot .slot-revenue { font-weight: 900; color: var(--forest-green); }
+.workshop-revenue-total { display: flex; justify-content: space-between; padding: var(--sp-sm) var(--sp-md); margin-top: var(--sp-sm); border-top: 2px dashed var(--wood-pale); font-weight: 700; color: var(--wood-dark); }
+.end-day-bar { padding: var(--sp-md); text-align: center; background: var(--parchment); border-top: 3px solid var(--wood-light); position: sticky; bottom: 0; }
+
+/* ── RESULTS ── */
+.results { max-width: 700px; margin: 0 auto; padding: var(--sp-lg); }
+.results-card { background: var(--parchment); border: 3px solid var(--wood-light); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 4px 20px var(--shadow); }
+.results-hero { background: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.03) 4px, rgba(0,0,0,0.03) 6px), linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%); color: var(--cream); padding: var(--sp-xl); text-align: center; }
+.results-stars { font-size: 36px; margin-bottom: var(--sp-sm); }
+.results-profit { font-size: 42px; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+.results-label { font-size: 14px; color: var(--wood-pale); text-transform: uppercase; letter-spacing: 2px; margin-top: var(--sp-xs); }
+.results-body { padding: var(--sp-lg); }
+.results-section { margin-bottom: var(--sp-lg); }
+.results-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--wood-light); padding-bottom: var(--sp-sm); margin-bottom: var(--sp-sm); border-bottom: 2px solid var(--wood-grain); display: flex; align-items: center; gap: var(--sp-sm); }
+.results-line { display: flex; justify-content: space-between; padding: var(--sp-xs) 0; font-size: 14px; }
+.results-line .rl-label { display: flex; align-items: center; gap: var(--sp-sm); }
+.results-line .rl-value { font-weight: 700; }
+.results-line .rl-value.positive { color: var(--forest-green); }
+.results-line .rl-value.negative { color: var(--red); }
+.results-total { display: flex; justify-content: space-between; padding: var(--sp-sm) 0; font-size: 16px; font-weight: 900; border-top: 2px solid var(--wood-pale); margin-top: var(--sp-sm); }
+.results-net { display: flex; justify-content: space-between; padding: var(--sp-md); font-size: 18px; font-weight: 900; background: var(--cream); border: 2px solid var(--wood-light); border-radius: var(--radius); margin: var(--sp-md) 0; }
+.optimal-row { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-sm) var(--sp-md); background: var(--cream); border: 1px solid var(--wood-pale); border-radius: var(--radius); margin-bottom: var(--sp-sm); }
+.optimal-label { font-size: 14px; font-weight: 700; color: var(--wood-dark); }
+.optimal-value { font-size: 18px; font-weight: 900; color: var(--forest-green); }
+.optimal-pct { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.pct-100 { background: #C8E6C9; color: #2E7D32; }
+.pct-good { background: #FFF9C4; color: #F57F17; }
+.pct-low { background: #FFCCBC; color: #BF360C; }
+.results-actions { display: flex; gap: var(--sp-md); justify-content: center; padding: var(--sp-lg); flex-wrap: wrap; }
+
+/* ── LEADERBOARD ── */
+.leaderboard { max-width: 700px; margin: 0 auto; padding: var(--sp-lg); }
+.lb-card { background: var(--parchment); border: 3px solid var(--wood-light); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 4px 20px var(--shadow); }
+.lb-header { background: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.03) 4px, rgba(0,0,0,0.03) 6px), linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%); color: var(--cream); padding: var(--sp-lg); text-align: center; }
+.lb-header h2 { font-size: 22px; text-transform: uppercase; letter-spacing: 2px; }
+.lb-header p { font-size: 13px; color: var(--wood-pale); margin-top: var(--sp-xs); }
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th { background: var(--wood-grain); color: var(--wood-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: var(--sp-sm) var(--sp-md); text-align: left; border-bottom: 2px solid var(--wood-pale); }
+.lb-table td { padding: var(--sp-sm) var(--sp-md); font-size: 14px; border-bottom: 1px solid var(--wood-grain); }
+.lb-table tr:nth-child(even) td { background: var(--cream); }
+.lb-rank { font-weight: 900; font-size: 18px; color: var(--wood-dark); }
+.lb-rank.gold { color: #F9A825; }
+.lb-time { font-family: 'Courier New', monospace; font-weight: 700; color: var(--wood-dark); }
+.lb-actions { display: flex; gap: var(--sp-md); justify-content: center; padding: var(--sp-lg); }
+.lb-empty { text-align: center; padding: var(--sp-2xl); color: var(--text-light); font-style: italic; }
+
+/* ── SHOP ── */
+.shop { max-width: 800px; margin: 0 auto; padding: var(--sp-lg); }
+.shop-banner { background: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.03) 4px, rgba(0,0,0,0.03) 6px), linear-gradient(135deg, var(--wood-medium) 0%, var(--wood-dark) 100%); color: var(--cream); padding: var(--sp-xl); text-align: center; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.shop-banner h2 { font-size: 24px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: var(--sp-sm); }
+.shop-balance { font-size: 28px; font-weight: 900; color: var(--gold); text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+.shop-body { background: var(--parchment); border: 3px solid var(--wood-light); border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: var(--sp-lg); }
+.upgrade-category { margin-bottom: var(--sp-xl); }
+.upgrade-category-title { font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--wood-dark); padding: var(--sp-sm) var(--sp-md); background: var(--wood-grain); border-radius: var(--radius); margin-bottom: var(--sp-md); display: flex; align-items: center; gap: var(--sp-sm); }
+.upgrade-current { font-size: 13px; color: var(--text-light); margin-bottom: var(--sp-md); padding: 0 var(--sp-sm); }
+.upgrade-tier { background: var(--cream); border: 2px solid var(--wood-pale); border-radius: var(--radius); padding: var(--sp-md); margin-bottom: var(--sp-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); }
+.upgrade-tier.locked { opacity: 0.5; }
+.upgrade-tier.current-tier { border-color: var(--forest-green); background: #E8F5E9; }
+.upgrade-info { flex: 1; min-width: 200px; }
+.upgrade-tier-name { font-weight: 900; color: var(--wood-dark); font-size: 14px; margin-bottom: 2px; }
+.upgrade-effect { font-size: 13px; color: var(--text-body); }
+.upgrade-price { font-weight: 900; font-size: 16px; color: var(--wood-dark); }
+.shop-actions { display: flex; gap: var(--sp-md); justify-content: center; padding: var(--sp-lg) 0 0; }
+
+/* ── PROCESSING ANIMATIONS ── */
+.anim-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+.anim-sprite { position: absolute; font-size: 32px; z-index: 51; pointer-events: none; filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4)); }
+
+/* Tree Arrival */
+@keyframes treeDropIn {
+  0% { transform: translateY(-150px) scale(0.5); opacity: 0; }
+  60% { transform: translateY(10px) scale(1.1); opacity: 1; }
+  80% { transform: translateY(-5px) scale(0.95); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes treeSplit {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.8; }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes flyToTrunk {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-40px, -30px) scale(0.6); opacity: 0; }
+}
+@keyframes flyToBranch {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(40px, -20px) scale(0.6); opacity: 0; }
+}
+@keyframes flyToLeaf {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(0px, 30px) scale(0.5); opacity: 0; }
+}
+@keyframes counterPulse {
+  0% { transform: scale(1); } 50% { transform: scale(1.3); color: var(--forest-green); } 100% { transform: scale(1); }
+}
+
+/* Cellar deposit */
+@keyframes slideToCell {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(80px); opacity: 0.5; }
+}
+@keyframes crumble {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(0.5) rotate(25deg); opacity: 0.6; }
+  100% { transform: scale(0) rotate(45deg); opacity: 0; }
+}
+@keyframes dustPuff {
+  0% { transform: scale(0); opacity: 0.6; }
+  50% { transform: scale(1.5); opacity: 0.3; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes renderPenaltyFade {
+  0% { opacity: 0; transform: translateY(10px); }
+  30% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ── TREE ARRIVAL OVERLAY ── */
+.tree-arrival-overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: all; cursor: pointer; z-index: 60;
+  background: rgba(239,235,233,0.85);
+}
+.tree-arrival-overlay .tree-graphic { font-size: 72px; }
+.tree-arrival-overlay .tree-graphic.dropping {
+  animation: treeDropIn calc(0.6s * var(--anim-mult)) ease-out forwards;
+}
+.tree-arrival-overlay .tree-graphic.splitting {
+  animation: treeSplit calc(0.5s * var(--anim-mult)) ease-in forwards;
+}
+.tree-arrival-overlay .component-fly { position: absolute; font-size: 28px; }
+.tree-arrival-overlay .component-fly.fly-trunk { animation: flyToTrunk calc(0.5s * var(--anim-mult)) ease-out forwards; }
+.tree-arrival-overlay .component-fly.fly-branch { animation: flyToBranch calc(0.5s * var(--anim-mult)) ease-out forwards; }
+.tree-arrival-overlay .component-fly.fly-leaf { animation: flyToLeaf calc(0.6s * var(--anim-mult)) ease-out forwards; }
+.tree-arrival-overlay .skip-hint { margin-top: var(--sp-lg); font-size: 13px; color: var(--text-light); font-style: italic; }
+
+/* Fulfillment floating sprite */
+.fulfill-sprite { position: fixed; font-size: 28px; z-index: 55; pointer-events: none; filter: drop-shadow(2px 2px 6px rgba(0,0,0,0.4)); transition: none; }
+.undo-sprite { position: fixed; font-size: 28px; z-index: 55; pointer-events: none; filter: drop-shadow(2px 2px 6px rgba(0,0,0,0.4)); transition: none; }
+
+/* Cellar deposit (plays inside sidebar cellar area) */
+.cellar-anim-overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(62,39,35,0.3); z-index: 55; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; border-radius: var(--radius);
+}
+.cellar-anim-item {
+  position: absolute; font-size: 24px; pointer-events: none;
+  animation: slideToCell calc(0.8s * var(--anim-mult)) ease-in forwards;
+}
+.cellar-anim-item.crumbling {
+  animation: crumble calc(0.6s * var(--anim-mult)) ease-in forwards;
+}
+.cellar-dust {
+  position: absolute; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(188,170,164,0.6), transparent);
+  pointer-events: none;
+  animation: dustPuff calc(0.8s * var(--anim-mult)) ease-out forwards;
+}
+.render-penalty-flash {
+  position: absolute; font-size: 18px; font-weight: 900; color: var(--red);
+  pointer-events: none;
+  animation: renderPenaltyFade calc(1.5s * var(--anim-mult)) ease-out forwards;
+}
+
+/* ── UTILITY ANIMATIONS ── */
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.shake { animation: shake 0.2s ease; }
+@keyframes purchaseFlash { 0% { background: #C8E6C9; } 100% { background: var(--cream); } }
+.purchase-flash { animation: purchaseFlash 0.3s ease; }
+
+.toast { position: fixed; top: 80px; right: 20px; background: var(--wood-dark); color: var(--cream); padding: var(--sp-md) var(--sp-lg); border-radius: var(--radius); font-size: 14px; font-weight: 700; z-index: 999; box-shadow: 0 4px 16px var(--shadow); display: none; animation: fadeIn 0.3s ease; }
+.toast.error { border-left: 4px solid var(--red); }
+.toast.success { border-left: 4px solid var(--forest-green); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .belt-strip { height: 50px; }
+  .game-layout { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; flex-wrap: wrap; }
+  .sidebar .panel { flex: 1; min-width: 200px; }
+  .contracts-grid { grid-template-columns: 1fr 1fr; }
+  .header { font-size: 13px; } .header-title { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .contracts-grid { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: column; }
+  .sidebar .panel { min-width: 100%; }
+  .welcome-title { font-size: 28px; }
+  .results-profit { font-size: 32px; }
+  .header-stats { gap: var(--sp-sm); }
+}
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  :root { --anim-mult: 0 !important; }
+  .belt-chevrons { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- ═══════ S1: WELCOME ═══════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="header"><div class="header-title">🌲 Timber Tally</div></div>
+  <div class="welcome">
+    <div class="welcome-banner">
+      <div class="welcome-icons">🌲 🪓 🌲</div>
+      <div class="welcome-title">Timber Tally</div>
+      <div class="welcome-subtitle">A Woodmill Puzzle Game</div>
+    </div>
+    <div class="how-to-play">
+      <h3><span class="material-icons" style="font-size:20px">help_outline</span> How to Play</h3>
+      <p>Purchase trees each day. Break them into <strong>Trunks</strong>, <strong>Branches</strong>, and <strong>Leaves</strong>. Fulfill contracts to maximize profit. Store leftover components in the <strong>Cellar</strong> for future days.</p>
+      <p>⭐ <strong>Priority</strong> contracts pay 1.5× but penalize 5× if unfulfilled! 🍃 <strong>Leaf cap</strong> limits leaf contracts per day. 🌿 Branch products cost <strong>1–3 branches</strong> each — branch supply is a real constraint! Overflow inventory is <strong>rendered</strong> at $0.01/unit loss.</p>
+      <div class="resource-summary">
+        <span class="resource-chip">🪵 1 Tree → 2T + 10B + 100L</span>
+        <span class="resource-chip">💰 $10.00/tree</span>
+        <span class="resource-chip">📦 Cellar: 3T/20B/200L</span>
+        <span class="resource-chip">🍃 Leaf Cap: 2/day</span>
+        <span class="resource-chip">🌿 1–3 Branches/product</span>
+        <span class="resource-chip">⭐ Priority = 1.5× pay</span>
+      </div>
+    </div>
+    <div class="mode-selector">
+      <h3>Select Mode</h3>
+      <label class="mode-option">
+        <input type="radio" name="mode" value="beginner" checked>
+        <div><div class="mode-label">Beginner</div><div class="mode-desc">No timer — think as long as you want</div></div>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="mode" value="hard">
+        <div><div class="mode-label">Hard Mode</div><div class="mode-desc">Speed-run timer — animations default to Fast</div></div>
+      </label>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()" style="width:100%; font-size:18px;">🪓 Start Day</button>
+  </div>
+</div>
+
+<!-- ═══════ S2: GAME BOARD (R7: Horizontal Belt Strip) ═══════ -->
+<div id="screen-game" class="screen">
+  <div class="header">
+    <div class="header-title">🌲 Timber Tally</div>
+    <div class="header-stats">
+      <div class="header-stat"><span class="label">Day</span><span class="value" id="hdr-day">1</span></div>
+      <div class="header-stat"><span class="label">Best</span><span class="value" id="hdr-best">$0.00</span></div>
+      <div class="header-stat"><span class="label">Cumul.</span><span class="value" id="hdr-cumul">$0.00</span></div>
+      <div class="speed-toggle" id="speed-toggle" onclick="cycleAnimSpeed()" role="button" tabindex="0" aria-label="Animation speed: Normal">
+        <span class="material-icons">settings</span>
+        <span id="speed-label">Normal</span>
+      </div>
+    </div>
+    <div class="timer" id="timer-display" style="display:none;">0:00.0</div>
+  </div>
+  <div class="belt-strip" id="belt-strip">
+    <div class="belt-surface"><div class="belt-chevrons"></div></div>
+    <div class="belt-machines">
+      <span class="machine" style="left: 15%">🪚</span>
+      <span class="machine" style="left: 30%">⚙️</span>
+      <span class="machine" style="left: 50%">🔨</span>
+      <span class="machine" style="left: 65%">🪚</span>
+      <span class="machine" style="left: 80%">⚙️</span>
+    </div>
+    <span class="belt-label" id="belt-label">⚙ Processing Line ⚙</span>
+  </div>
+  <div class="game-layout">
+    <div class="sidebar" id="sidebar">
+      <section class="panel" aria-label="Supply inventory" id="supply-section" style="position:relative;">
+        <div class="panel-header"><span class="material-icons" style="font-size:18px">inventory_2</span> Supply</div>
+        <div class="panel-body" id="supply-panel"></div>
+      </section>
+      <section class="panel" aria-label="Cellar storage" id="cellar-section" style="position:relative;">
+        <div class="panel-header"><span class="material-icons" style="font-size:18px">warehouse</span> Cellar</div>
+        <div class="panel-body" id="cellar-panel"></div>
+      </section>
+    </div>
+    <div class="main-area">
+      <section class="panel" aria-label="Active contracts">
+        <div class="panel-header">
+          <span class="material-icons" style="font-size:18px">description</span> Contracts
+          <span id="contract-count" style="margin-left:auto; font-size:12px; opacity:0.8;"></span>
+        </div>
+        <div class="panel-body"><div class="contracts-grid" id="contracts-grid"></div></div>
+      </section>
+      <section class="panel" aria-label="Workshop — fulfilled contracts">
+        <div class="panel-header"><span class="material-icons" style="font-size:18px">handyman</span> Workshop</div>
+        <div class="panel-body">
+          <div class="workshop-slots" id="workshop-slots"></div>
+          <div class="workshop-revenue-total" id="workshop-total" style="display:none;">
+            <span>Revenue so far</span><span id="workshop-revenue">$0.00</span>
+          </div>
+        </div>
+      </section>
+      <div class="end-day-bar">
+        <button class="btn btn-primary" onclick="endDay()" id="end-day-btn" style="min-width:200px;">🪓 End Day</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ S3: RESULTS ═══════ -->
+<div id="screen-results" class="screen">
+  <div class="header">
+    <div class="header-title">🌲 Timber Tally</div>
+    <div class="header-stats"><div class="header-stat"><span class="label">Day</span><span class="value" id="res-day">1</span></div></div>
+  </div>
+  <div class="results">
+    <div class="results-card">
+      <div class="results-hero">
+        <div class="results-stars" id="res-stars">★★★</div>
+        <div class="results-profit" id="res-profit">$0.00</div>
+        <div class="results-label">Day's Net Profit</div>
+      </div>
+      <div class="results-body">
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">payments</span> Revenue</div>
+          <div id="res-revenue-lines"></div>
+          <div class="results-total"><span>Total Revenue</span><span id="res-revenue-total" class="positive">$0.00</span></div>
+        </div>
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">receipt_long</span> Costs</div>
+          <div id="res-cost-lines"></div>
+          <div class="results-total"><span>Total Costs</span><span id="res-cost-total" class="negative">$0.00</span></div>
+        </div>
+        <div class="results-net" id="res-net-line"><span>NET PROFIT</span><span id="res-net-value">$0.00</span></div>
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">emoji_events</span> Optimal</div>
+          <div class="optimal-row">
+            <div><div class="optimal-label">🎯 Optimal Profit</div></div>
+            <div style="text-align:right;"><div class="optimal-value" id="res-optimal">$0.00</div><div class="optimal-pct pct-100" id="res-pct">100%</div></div>
+          </div>
+        </div>
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">warehouse</span> Cellar Deposit</div>
+          <div id="res-cellar-lines"></div>
+        </div>
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">next_plan</span> Carry-Over Contracts</div>
+          <div id="res-carryover"></div>
+        </div>
+        <div class="results-section">
+          <div class="results-section-title"><span class="material-icons" style="font-size:16px">trending_up</span> Session Stats</div>
+          <div class="results-line"><span class="rl-label">📈 Cumulative Profit</span><span class="rl-value" id="res-cumul">$0.00</span></div>
+          <div class="results-line"><span class="rl-label">🏆 Best Day Profit</span><span class="rl-value" id="res-best">$0.00</span></div>
+          <div class="results-line" id="res-time-row" style="display:none;"><span class="rl-label">⏱ Completion Time</span><span class="rl-value" id="res-time">0:00.0</span></div>
+        </div>
+      </div>
+      <div class="results-actions">
+        <button class="btn btn-shop" onclick="showScreen('screen-shop')">🛒 Shop</button>
+        <button class="btn btn-primary" onclick="newDay()">🪓 New Day</button>
+        <button class="btn btn-secondary" onclick="newGame()">🌲 New Game</button>
+        <button class="btn btn-secondary" id="res-lb-btn" onclick="showScreen('screen-leaderboard')" style="display:none;">📋 Leaderboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ S4: LEADERBOARD ═══════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="header">
+    <div class="header-title">🌲 Timber Tally</div>
+    <div class="header-stats"><div class="header-stat"><span class="label">Speed-Run Leaderboard</span></div></div>
+  </div>
+  <div class="leaderboard">
+    <div class="lb-card">
+      <div class="lb-header"><h2>🏆 Hard Mode — Fastest Completions</h2><p>Session-based — resets on page refresh</p></div>
+      <div id="lb-body"><div class="lb-empty">No entries yet. Complete a day in Hard Mode to appear here.</div></div>
+    </div>
+    <div class="lb-actions">
+      <button class="btn btn-secondary" onclick="showScreen('screen-results')">← Back to Results</button>
+      <button class="btn btn-secondary" onclick="newGame()">🌲 New Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ S5: SHOP ═══════ -->
+<div id="screen-shop" class="screen">
+  <div class="header">
+    <div class="header-title">🌲 Timber Tally</div>
+    <div class="header-stats"><div class="header-stat"><span class="label">🛒 Workshop Shop</span></div></div>
+  </div>
+  <div class="shop">
+    <div class="shop-banner">
+      <h2>🔨 Woodmill Upgrades — General Store 🔨</h2>
+      <div>💰 Spendable Balance:</div>
+      <div class="shop-balance" id="shop-balance">$0.00</div>
+    </div>
+    <div class="shop-body" id="shop-body"></div>
+    <div class="shop-actions">
+      <button class="btn btn-secondary" onclick="showScreen('screen-results')">← Back to Results</button>
+      <button class="btn btn-secondary" onclick="newGame()">🌲 New Game</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   TIMBER TALLY — Prototype R7 Game Logic
+   R4: Variable branch costs (1-3 per product)
+   R5: Processing animations + speed toggle
+   R7: Horizontal belt strip layout (Option A)
+   UX Validation Only — Not Production Code
+   ============================================ */
+
+/* ── PRODUCT CATALOG (R4: variable branch costs) ── */
+const PRODUCTS = {
+  trunk: [
+    { name: 'Bedframe', icon: '🛏️', cost: 1, price: 32.00 },
+    { name: 'Dining Table', icon: '🪑', cost: 1, price: 28.00 },
+    { name: 'Bookshelf', icon: '📚', cost: 1, price: 25.00 },
+    { name: 'Rocking Chair', icon: '🪑', cost: 1, price: 22.00 },
+    { name: 'Garden Bench', icon: '🪵', cost: 1, price: 18.00 },
+  ],
+  branch: [
+    { name: 'Wooden Train', icon: '🚂', cost: 3, price: 3.50 },
+    { name: 'Toy Horse', icon: '🐴', cost: 3, price: 3.00 },
+    { name: 'Cutting Board', icon: '🔪', cost: 2, price: 2.75 },
+    { name: 'Picture Frame', icon: '🖼️', cost: 2, price: 2.50 },
+    { name: 'Rolling Pin', icon: '🪵', cost: 1, price: 2.25 },
+    { name: 'Wooden Spoon Set', icon: '🥄', cost: 1, price: 2.00 },
+    { name: 'Coat Hook', icon: '🪝', cost: 1, price: 1.50 },
+  ],
+  leaf: [
+    { name: 'Wrapping Paper Roll', icon: '🎁', cost: 25, price: 3.00 },
+    { name: 'Sketch Pad', icon: '📒', cost: 20, price: 2.50 },
+    { name: 'Origami Kit', icon: '🦢', cost: 15, price: 2.00 },
+    { name: 'Notebook', icon: '📓', cost: 10, price: 1.50 },
+    { name: 'Paper Bag Bundle', icon: '🛍️', cost: 8, price: 1.00 },
+    { name: 'Greeting Card Set', icon: '💌', cost: 5, price: 0.75 },
+  ],
+};
+
+const ALL_PRODUCTS = [];
+for (const type of ['trunk', 'branch', 'leaf']) {
+  for (const p of PRODUCTS[type]) ALL_PRODUCTS.push({ ...p, type });
+}
+
+const TREE_YIELD = { trunk: 2, branch: 10, leaf: 100 };
+const TREE_COST = 10.00;
+
+const UPGRADES = {
+  cellar: {
+    name: 'Cellar Expansion', icon: '📦',
+    tiers: [
+      { name: 'Base', trunk: 3, branch: 20, leaf: 200, price: 0 },
+      { name: 'Tier 1', trunk: 5, branch: 35, leaf: 350, price: 75 },
+      { name: 'Tier 2', trunk: 8, branch: 50, leaf: 500, price: 200 },
+      { name: 'Tier 3', trunk: 12, branch: 75, leaf: 750, price: 500 },
+    ]
+  },
+  supply: {
+    name: 'Supply Increase', icon: '🌲',
+    tiers: [
+      { name: 'Base', trees: 1, price: 0 },
+      { name: 'Tier 1', trees: 2, price: 100 },
+      { name: 'Tier 2', trees: 3, price: 300 },
+    ]
+  },
+  leafCap: {
+    name: 'Leaf Processing', icon: '🍃',
+    tiers: [
+      { name: 'Base', cap: 2, price: 0 },
+      { name: 'Tier 1', cap: 3, price: 125 },
+      { name: 'Tier 2', cap: 4, price: 300 },
+    ]
+  }
+};
+
+/* ── ANIMATION SPEED ── */
+const ANIM_SPEEDS = ['Normal', 'Fast', 'Off'];
+let animSpeedIndex = 0;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function getAnimMult() {
+  if (reducedMotion) return 0;
+  if (ANIM_SPEEDS[animSpeedIndex] === 'Normal') return 1;
+  if (ANIM_SPEEDS[animSpeedIndex] === 'Fast') return 0.5;
+  return 0;
+}
+
+function applyAnimSpeed() {
+  const mult = getAnimMult();
+  document.documentElement.style.setProperty('--anim-mult', mult);
+  const label = reducedMotion ? 'Off (OS)' : ANIM_SPEEDS[animSpeedIndex];
+  const el = document.getElementById('speed-label');
+  if (el) el.textContent = label;
+  const toggle = document.getElementById('speed-toggle');
+  if (toggle) toggle.setAttribute('aria-label', 'Animation speed: ' + label);
+  try { sessionStorage.setItem('tt-anim-speed', animSpeedIndex); } catch(e) {}
+}
+
+function cycleAnimSpeed() {
+  if (reducedMotion) {
+    showToast('Reduced motion enabled in system settings', 'error');
+    return;
+  }
+  animSpeedIndex = (animSpeedIndex + 1) % ANIM_SPEEDS.length;
+  applyAnimSpeed();
+}
+
+// Restore from session
+try {
+  const saved = sessionStorage.getItem('tt-anim-speed');
+  if (saved !== null) animSpeedIndex = parseInt(saved, 10) || 0;
+} catch(e) {}
+
+/* ── GAME STATE ── */
+let state = {
+  mode: 'beginner', day: 0,
+  inventory: { trunk: 0, branch: 0, leaf: 0 },
+  cellar: { trunk: 0, branch: 0, leaf: 0 },
+  contracts: [],
+  leafFulfilled: 0,
+  cumulativeProfit: 0, bestDayProfit: 0,
+  upgrades: { cellar: 0, supply: 0, leafCap: 0 },
+  leaderboard: [],
+  timerStart: null, timerElapsed: 0, timerInterval: null,
+  dayStartInventory: { trunk: 0, branch: 0, leaf: 0 },
+  animating: false,
+};
+
+function $(id) { return document.getElementById(id); }
+function money(v) { return (v < 0 ? '−' : '') + '$' + Math.abs(v).toFixed(2); }
+function moneyPlain(v) { return '$' + v.toFixed(2); }
+function getCellarCap() { return UPGRADES.cellar.tiers[state.upgrades.cellar]; }
+function getTreeCount() { return UPGRADES.supply.tiers[state.upgrades.supply].trees; }
+function getLeafCap() { return UPGRADES.leafCap.tiers[state.upgrades.leafCap].cap; }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'screen-shop') renderShop();
+}
+
+function showToast(msg, type) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || '');
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+function getStars(profit) {
+  if (profit >= 50) return { count: 3, display: '★★★' };
+  if (profit >= 30) return { count: 2, display: '★★' };
+  if (profit > 0) return { count: 1, display: '★' };
+  return { count: 0, display: '☆' };
+}
+
+function formatTime(ms) {
+  const totalSec = ms / 1000;
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+}
+
+function randomProduct() {
+  const r = Math.random();
+  const type = r < 0.30 ? 'trunk' : r < 0.75 ? 'branch' : 'leaf';
+  const pool = PRODUCTS[type];
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  return { ...p, type };
+}
+
+/* ── TIMER ── */
+function startTimer() {
+  state.timerStart = Date.now(); state.timerElapsed = 0;
+  $('timer-display').style.display = 'block';
+  $('timer-display').textContent = '0:00.0';
+  state.timerInterval = setInterval(() => {
+    state.timerElapsed = Date.now() - state.timerStart;
+    $('timer-display').textContent = formatTime(state.timerElapsed);
+  }, 100);
+}
+function stopTimer() {
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  if (state.timerStart) state.timerElapsed = Date.now() - state.timerStart;
+}
+
+/* ── PRIORITY ── */
+function assignPriority(contracts) {
+  let priorityIndices = [];
+  contracts.forEach((c, i) => { if (Math.random() < 0.2) priorityIndices.push(i); });
+  if (priorityIndices.length === 0) priorityIndices.push(Math.floor(Math.random() * contracts.length));
+  while (priorityIndices.length > 2) priorityIndices.pop();
+  contracts.forEach((c, i) => { c.priority = priorityIndices.includes(i); });
+}
+
+/* ── COST LABEL (R4: variable branch costs) ── */
+function getCostLabel(c) {
+  if (c.type === 'trunk') return 'Trunk × 1';
+  if (c.type === 'branch') return 'Branch × ' + c.cost;
+  return c.cost + ' Leaves';
+}
+function getTypeIcon(type) {
+  return type === 'trunk' ? '🪵' : type === 'branch' ? '🌿' : '🍃';
+}
+
+/* ── BELT LABEL MANAGEMENT ── */
+function updateBeltLabel() {
+  const label = $('belt-label');
+  if (!label) return;
+  const fulfilled = state.contracts.filter(c => c.fulfilled).length;
+  if (fulfilled > 0) { label.classList.add('hidden'); }
+  else { label.classList.remove('hidden'); label.textContent = '⚙ Processing Line ⚙'; }
+}
+
+/* ── TREE ARRIVAL ANIMATION (covers sidebar supply-section) ── */
+function playTreeArrival(callback) {
+  const mult = getAnimMult();
+  if (mult === 0) { callback(); return; }
+
+  const supplySection = $('supply-section');
+  supplySection.style.position = 'relative';
+  const overlay = document.createElement('div');
+  overlay.className = 'tree-arrival-overlay';
+  overlay.innerHTML = '<div class="tree-graphic" id="tree-anim">🌲</div><div class="skip-hint">Click to skip</div>';
+  supplySection.appendChild(overlay);
+
+  let skipped = false;
+  const skip = () => {
+    if (skipped) return;
+    skipped = true;
+    overlay.remove();
+    callback();
+  };
+  overlay.addEventListener('click', skip);
+
+  const tree = overlay.querySelector('.tree-graphic');
+  tree.classList.add('dropping');
+
+  const totalDur = 2500 * mult;
+  setTimeout(() => {
+    if (skipped) return;
+    tree.classList.remove('dropping');
+    tree.classList.add('splitting');
+
+    // Show component particles
+    const components = [
+      { emoji: '🪵', cls: 'fly-trunk' },
+      { emoji: '🪵', cls: 'fly-trunk' },
+      { emoji: '🌿', cls: 'fly-branch' },
+      { emoji: '🌿', cls: 'fly-branch' },
+      { emoji: '🌿', cls: 'fly-branch' },
+      { emoji: '🍃', cls: 'fly-leaf' },
+      { emoji: '🍃', cls: 'fly-leaf' },
+      { emoji: '🍃', cls: 'fly-leaf' },
+    ];
+    components.forEach((comp, i) => {
+      setTimeout(() => {
+        if (skipped) return;
+        const el = document.createElement('span');
+        el.className = 'component-fly ' + comp.cls;
+        el.textContent = comp.emoji;
+        el.style.top = '50%';
+        el.style.left = (40 + Math.random() * 20) + '%';
+        overlay.appendChild(el);
+      }, i * 60 * mult);
+    });
+
+    setTimeout(() => { if (!skipped) skip(); }, 1500 * mult);
+  }, 700 * mult);
+
+  setTimeout(() => { if (!skipped) skip(); }, totalDur + 500);
+}
+
+/* ── FULFILLMENT ANIMATION (R7: belt-strip based) ──
+   PHASE 1: Sprite starts at left edge of belt-strip, slides RIGHT across to ~75%
+   (midway transforms from raw material icon to product icon)
+   PHASE 2: Sprite drops DOWN from belt-strip to the target contract card
+   Then green glow on card */
+function playFulfillAnim(contract, cardElement) {
+  const mult = getAnimMult();
+  if (mult === 0) return;
+
+  const belt = $('belt-strip');
+  const beltRect = belt.getBoundingClientRect();
+  const cardRect = cardElement ? cardElement.getBoundingClientRect() : null;
+
+  const sprite = document.createElement('div');
+  sprite.className = 'fulfill-sprite';
+  sprite.textContent = getTypeIcon(contract.type);
+
+  const startX = beltRect.left + 30;
+  const startY = beltRect.top + beltRect.height / 2 - 14;
+  sprite.style.left = startX + 'px';
+  sprite.style.top = startY + 'px';
+  document.body.appendChild(sprite);
+
+  const label = $('belt-label');
+  if (label) label.classList.add('hidden');
+  belt.classList.add('active');
+
+  // PHASE 1: Slide across belt (SLOWER: 1200ms)
+  const beltTargetX = beltRect.left + beltRect.width * 0.85;
+  const beltTargetY = beltRect.top + beltRect.height / 2 - 14;
+  const dur1 = 1200 * mult;
+  sprite.style.transition = `left ${dur1}ms ease-in-out, top ${dur1}ms ease-in-out, transform ${dur1}ms ease`;
+  requestAnimationFrame(() => {
+    sprite.style.left = beltTargetX + 'px';
+    sprite.style.top = beltTargetY + 'px';
+    sprite.style.transform = 'scale(1.3)';
+  });
+
+  // At 25%: sparks at first saw
+  setTimeout(() => {
+    showSparks(belt, 0.30);
+  }, dur1 * 0.25);
+
+  // At 50%: transform icon + sparks at hammer
+  setTimeout(() => {
+    sprite.textContent = contract.icon;
+    sprite.style.transform = 'scale(1.1)';
+    showSparks(belt, 0.50);
+  }, dur1 * 0.5);
+
+  // At 75%: sparks at second saw
+  setTimeout(() => {
+    showSparks(belt, 0.65);
+  }, dur1 * 0.75);
+
+  // PHASE 2: Drop to card (600ms)
+  setTimeout(() => {
+    const endX = cardRect ? cardRect.left + cardRect.width / 2 - 14 : beltTargetX;
+    const endY = cardRect ? cardRect.top + 10 : beltTargetY + 100;
+    const dur2 = 600 * mult;
+    sprite.style.transition = `left ${dur2}ms ease-in-out, top ${dur2}ms ease-in-out, transform ${dur2}ms ease, opacity ${dur2}ms ease`;
+    requestAnimationFrame(() => {
+      sprite.style.left = endX + 'px';
+      sprite.style.top = endY + 'px';
+      sprite.style.transform = 'scale(0.8)';
+      sprite.style.opacity = '0.6';
+    });
+  }, dur1);
+
+  // Green glow on card
+  setTimeout(() => {
+    if (cardElement) cardElement.classList.add('fulfill-glow');
+    setTimeout(() => { if (cardElement) cardElement.classList.remove('fulfill-glow'); }, 400 * mult);
+  }, dur1 + 400 * mult);
+
+  // Cleanup
+  setTimeout(() => {
+    sprite.remove();
+    belt.classList.remove('active');
+    if (label) label.classList.remove('hidden');
+  }, dur1 + 700 * mult);
+}
+
+function showSparks(belt, xPercent) {
+  const mult = getAnimMult();
+  if (mult === 0) return;
+  const beltRect = belt.getBoundingClientRect();
+  const spark = document.createElement('div');
+  spark.textContent = '✨';
+  spark.style.cssText = `position:fixed; font-size:20px; pointer-events:none; z-index:56; left:${beltRect.left + beltRect.width * xPercent}px; top:${beltRect.top + 5}px; animation: sparkPop calc(0.5s * var(--anim-mult)) ease-out forwards;`;
+  document.body.appendChild(spark);
+  setTimeout(() => spark.remove(), 600 * mult);
+}
+
+/* ── UNDO ANIMATION (R7: card → UP to belt-strip → slide left → fade) ── */
+function playUndoAnim(contract, cardElement) {
+  const mult = getAnimMult();
+  if (mult === 0) return;
+
+  const belt = $('belt-strip');
+  const cardRect = cardElement ? cardElement.getBoundingClientRect() : null;
+  const beltRect = belt.getBoundingClientRect();
+
+  const sprite = document.createElement('div');
+  sprite.className = 'undo-sprite';
+  sprite.textContent = contract.icon;
+
+  // Start at card position
+  const startX = cardRect ? cardRect.left + cardRect.width / 2 - 14 : beltRect.left + beltRect.width * 0.75;
+  const startY = cardRect ? cardRect.top + 10 : beltRect.bottom + 50;
+  sprite.style.left = startX + 'px';
+  sprite.style.top = startY + 'px';
+  sprite.style.opacity = '1';
+  document.body.appendChild(sprite);
+
+  // PHASE 1: Rise UP from card to belt strip
+  const beltMidX = beltRect.left + beltRect.width * 0.6;
+  const beltMidY = beltRect.top + beltRect.height / 2 - 14;
+  const dur1 = 400 * mult;
+  sprite.style.transition = `left ${dur1}ms ease-in-out, top ${dur1}ms ease-in-out, transform ${dur1}ms ease`;
+  requestAnimationFrame(() => {
+    sprite.style.left = beltMidX + 'px';
+    sprite.style.top = beltMidY + 'px';
+    sprite.style.transform = 'scale(1.2)';
+  });
+
+  // PHASE 2: Slide left across belt, transform back to raw icon, fade out at left edge
+  setTimeout(() => {
+    sprite.textContent = getTypeIcon(contract.type);
+    const endX = beltRect.left + 30;
+    const endY = beltRect.top + beltRect.height / 2 - 14;
+    const dur2 = 400 * mult;
+    sprite.style.transition = `left ${dur2}ms ease-in-out, top ${dur2}ms ease-in-out, transform ${dur2}ms ease, opacity ${dur2}ms ease`;
+    requestAnimationFrame(() => {
+      sprite.style.left = endX + 'px';
+      sprite.style.top = endY + 'px';
+      sprite.style.transform = 'scale(1)';
+      sprite.style.opacity = '0';
+    });
+  }, dur1);
+
+  setTimeout(() => sprite.remove(), dur1 + 500 * mult);
+}
+
+/* ── CELLAR DEPOSIT ANIMATION (plays inside cellar section) ── */
+function playCellarAnim(renderPenalties, callback) {
+  const mult = getAnimMult();
+  if (mult === 0) { callback(); return; }
+
+  const cellarSection = $('cellar-section');
+  cellarSection.style.position = 'relative';
+  const overlay = document.createElement('div');
+  overlay.className = 'cellar-anim-overlay';
+  cellarSection.appendChild(overlay);
+
+  const types = ['trunk', 'branch', 'leaf'];
+  const icons = { trunk: '🪵', branch: '🌿', leaf: '🍃' };
+  let delay = 0;
+
+  types.forEach(type => {
+    const rp = renderPenalties[type];
+    const stored = Math.min(state.inventory[type], getCellarCap()[type]);
+    const showCount = Math.min(stored, 5); // Show max 5 items per type for visual clarity
+
+    // Items sliding to cellar
+    for (let i = 0; i < showCount; i++) {
+      setTimeout(() => {
+        const item = document.createElement('div');
+        item.className = 'cellar-anim-item';
+        item.textContent = icons[type];
+        item.style.left = (20 + Math.random() * 60) + '%';
+        item.style.top = '30%';
+        overlay.appendChild(item);
+        setTimeout(() => item.remove(), 900 * mult);
+      }, delay + i * 80 * mult);
+    }
+
+    // Overflow items crumbling
+    if (rp.overflow > 0) {
+      const crumbleCount = Math.min(rp.overflow, 4);
+      for (let i = 0; i < crumbleCount; i++) {
+        setTimeout(() => {
+          const item = document.createElement('div');
+          item.className = 'cellar-anim-item crumbling';
+          item.textContent = icons[type];
+          item.style.left = (30 + Math.random() * 40) + '%';
+          item.style.top = '55%';
+          overlay.appendChild(item);
+
+          // Dust puff
+          setTimeout(() => {
+            const dust = document.createElement('div');
+            dust.className = 'cellar-dust';
+            dust.style.left = item.style.left;
+            dust.style.top = '60%';
+            overlay.appendChild(dust);
+            setTimeout(() => dust.remove(), 800 * mult);
+          }, 300 * mult);
+
+          setTimeout(() => item.remove(), 700 * mult);
+        }, delay + (showCount + i) * 100 * mult);
+      }
+
+      // Render penalty text
+      setTimeout(() => {
+        const penText = document.createElement('div');
+        penText.className = 'render-penalty-flash';
+        penText.textContent = '−' + moneyPlain(rp.cost) + ' rendered';
+        penText.style.left = '50%';
+        penText.style.top = '70%';
+        penText.style.transform = 'translateX(-50%)';
+        overlay.appendChild(penText);
+        setTimeout(() => penText.remove(), 1500 * mult);
+      }, delay + (showCount + 4) * 100 * mult);
+    }
+
+    delay += 400 * mult;
+  });
+
+  const totalDur = delay + 1200 * mult;
+  setTimeout(() => {
+    overlay.remove();
+    callback();
+  }, totalDur);
+}
+
+/* ── GAME FLOW ── */
+function startGame() {
+  state.mode = document.querySelector('input[name="mode"]:checked').value;
+  state.day = 0; state.cumulativeProfit = 0; state.bestDayProfit = 0;
+  state.cellar = { trunk: 0, branch: 0, leaf: 0 };
+  state.contracts = [];
+  state.upgrades = { cellar: 0, supply: 0, leafCap: 0 };
+  state.leaderboard = [];
+
+  // Hard mode defaults to Fast animation speed
+  if (state.mode === 'hard' && !reducedMotion) {
+    animSpeedIndex = 1; // Fast
+  } else if (!reducedMotion) {
+    animSpeedIndex = 0; // Normal
+  }
+  applyAnimSpeed();
+
+  newDay();
+}
+
+function newDay() {
+  state.day++;
+  state.leafFulfilled = 0;
+  const trees = getTreeCount();
+  state.inventory = {
+    trunk: TREE_YIELD.trunk * trees + state.cellar.trunk,
+    branch: TREE_YIELD.branch * trees + state.cellar.branch,
+    leaf: TREE_YIELD.leaf * trees + state.cellar.leaf,
+  };
+  state.dayStartInventory = { ...state.inventory };
+
+  // Increment carry-over age
+  state.contracts.forEach(c => { if (!c.fulfilled) c.carryAge++; });
+  state.contracts = state.contracts.filter(c => !c.fulfilled);
+
+  // Generate 8 new contracts
+  let nextId = state.contracts.length > 0 ? Math.max(...state.contracts.map(c => c.id)) + 1 : 1;
+  const newContracts = [];
+  for (let i = 0; i < 8; i++) {
+    const p = randomProduct();
+    newContracts.push({
+      id: nextId++, name: p.name, type: p.type, icon: p.icon,
+      cost: p.cost, price: p.price, fulfilled: false, carryAge: 0, priority: false,
+    });
+  }
+  assignPriority(newContracts);
+  state.contracts.push(...newContracts);
+
+  $('hdr-day').textContent = state.day;
+  $('hdr-best').textContent = moneyPlain(state.bestDayProfit);
+  $('hdr-cumul').textContent = moneyPlain(state.cumulativeProfit);
+
+  showScreen('screen-game');
+  renderGameBoard();
+
+  // Play tree arrival animation, then start timer
+  state.animating = true;
+  playTreeArrival(() => {
+    state.animating = false;
+    if (state.mode === 'hard') startTimer();
+    else $('timer-display').style.display = 'none';
+    renderGameBoard(); // Refresh to ensure all counters are correct
+  });
+}
+
+function renderGameBoard() { renderSupply(); renderCellar(); renderContracts(); renderWorkshop(); updateBeltLabel(); }
+
+function renderSupply() {
+  const trees = getTreeCount();
+  const maxT = 6 * trees + 12, maxB = 30 * trees + 75, maxL = 300 * trees + 750;
+  const inv = state.inventory;
+  const leafCap = getLeafCap();
+  const atCap = state.leafFulfilled >= leafCap;
+  $('supply-panel').innerHTML = `
+    <div class="inventory-row" aria-label="Trunks: ${inv.trunk}">
+      <span class="inv-icon">🪵</span><span class="inv-label">Trunks</span>
+      <div class="inv-bar"><div class="inv-bar-fill trunk" style="width:${Math.min(100,(inv.trunk/maxT)*100)}%"></div></div>
+      <span class="inv-count">${inv.trunk}</span>
+    </div>
+    <div class="inventory-row" aria-label="Branches: ${inv.branch}">
+      <span class="inv-icon">🌿</span><span class="inv-label">Branches</span>
+      <div class="inv-bar"><div class="inv-bar-fill branch" style="width:${Math.min(100,(inv.branch/maxB)*100)}%"></div></div>
+      <span class="inv-count">${inv.branch}</span>
+    </div>
+    <div class="inventory-row" aria-label="Leaves: ${inv.leaf}">
+      <span class="inv-icon">🍃</span><span class="inv-label">Leaves</span>
+      <div class="inv-bar"><div class="inv-bar-fill leaf" style="width:${Math.min(100,(inv.leaf/maxL)*100)}%"></div></div>
+      <span class="inv-count">${inv.leaf}</span>
+    </div>
+    <div style="font-size:11px; color:var(--text-light); text-align:center;">${trees} tree${trees>1?'s':''} purchased (includes cellar)</div>
+    <div class="leaf-cap-indicator ${atCap ? 'at-cap' : ''}" aria-label="Leaf processing: ${state.leafFulfilled} of ${leafCap}">
+      <span class="cap-icon">🍃</span>
+      <span class="cap-text">Leaf Processing: ${state.leafFulfilled} / ${leafCap}</span>
+      ${atCap ? '<span style="margin-left:auto;font-size:11px;color:var(--red);">AT CAP</span>' : ''}
+    </div>
+  `;
+}
+
+function renderCellar() {
+  const c = state.cellar; const cap = getCellarCap();
+  $('cellar-panel').innerHTML = `
+    <div class="cellar-row">
+      <span class="inv-icon">🪵</span><span class="cellar-label">Trunks</span>
+      <div class="cellar-bar"><div class="cellar-bar-fill" style="width:${cap.trunk?((c.trunk/cap.trunk)*100):0}%"></div></div>
+      <span class="cellar-cap">${c.trunk}/${cap.trunk}</span>
+    </div>
+    <div class="cellar-row">
+      <span class="inv-icon">🌿</span><span class="cellar-label">Branches</span>
+      <div class="cellar-bar"><div class="cellar-bar-fill" style="width:${cap.branch?((c.branch/cap.branch)*100):0}%"></div></div>
+      <span class="cellar-cap">${c.branch}/${cap.branch}</span>
+    </div>
+    <div class="cellar-row">
+      <span class="inv-icon">🍃</span><span class="cellar-label">Leaves</span>
+      <div class="cellar-bar"><div class="cellar-bar-fill" style="width:${cap.leaf?((c.leaf/cap.leaf)*100):0}%"></div></div>
+      <span class="cellar-cap">${c.leaf}/${cap.leaf}</span>
+    </div>
+    <div style="font-size:11px; color:var(--text-light); text-align:center;">Tier: ${UPGRADES.cellar.tiers[state.upgrades.cellar].name}</div>
+  `;
+}
+
+function renderContracts() {
+  const fulfilled = state.contracts.filter(c => c.fulfilled);
+  $('contract-count').textContent = `${fulfilled.length}/${state.contracts.length} fulfilled`;
+  const leafCap = getLeafCap();
+  const atLeafCap = state.leafFulfilled >= leafCap;
+
+  let html = '';
+  for (const c of state.contracts) {
+    const canAfford = state.inventory[c.type] >= c.cost;
+    const isLeafBlocked = c.type === 'leaf' && atLeafCap && !c.fulfilled;
+    const effectivePrice = c.priority ? c.price * 1.5 : c.price;
+    const typeClass = 'type-' + c.type;
+    const costLabel = getCostLabel(c);
+    const penaltyRate = c.priority ? 0.05 : 0.01;
+
+    let cardClasses = 'contract-card';
+    if (c.fulfilled) cardClasses += ' fulfilled';
+    if (c.carryAge > 0 && !c.fulfilled) cardClasses += ' carried-over';
+    if (c.priority) cardClasses += ' priority';
+    if (isLeafBlocked && !c.fulfilled) cardClasses += ' blocked';
+
+    html += `<div class="${cardClasses}" id="card-${c.id}" aria-label="${c.priority?'Priority ':''}${c.name}, ${c.type}, ${costLabel}, ${moneyPlain(effectivePrice)}, ${c.fulfilled?'Fulfilled':isLeafBlocked?'Blocked by cap':'Pending'}">`;
+    if (c.priority) html += `<div class="priority-label">⭐ PRIORITY</div>`;
+    html += `<div class="contract-product"><span class="product-icon">${c.icon}</span>${c.name}</div>`;
+    html += `<span class="contract-type ${typeClass}">${costLabel}</span>`;
+    if (c.carryAge > 0 && !c.fulfilled) {
+      const cls = c.priority ? 'carry-badge priority-penalty' : 'carry-badge';
+      html += `<span class="${cls}">⚠ Day ${c.carryAge} — ${money(c.carryAge * penaltyRate)} (${c.priority?'$0.05':'$0.01'}/day)</span>`;
+    }
+    html += `<div class="contract-price">`;
+    if (c.priority) html += `<span class="base-price">${moneyPlain(c.price)}</span><span class="bonus-price">${moneyPlain(effectivePrice)}</span>`;
+    else html += moneyPlain(c.price);
+    html += `</div>`;
+    html += `<div class="contract-cost">${costLabel}</div>`;
+    if (c.fulfilled) html += '<span class="status-badge status-fulfilled">✅ Fulfilled</span>';
+    else if (isLeafBlocked) html += '<span class="status-badge status-blocked">🍃 Blocked by Cap</span>';
+    else html += '<span class="status-badge status-pending">Pending</span>';
+    html += `<div class="contract-actions">`;
+    if (c.fulfilled) html += `<button class="btn btn-small btn-secondary" onclick="undoAssign(${c.id})">Undo</button>`;
+    else {
+      const disabled = (!canAfford || isLeafBlocked) ? 'disabled' : '';
+      let title = '';
+      if (isLeafBlocked) title = 'title="Leaf processing cap reached"';
+      else if (!canAfford && c.type === 'branch') title = `title="Need ${c.cost} branches, have ${state.inventory.branch}"`;
+      else if (!canAfford) title = `title="Not enough ${c.type}"`;
+      html += `<button class="btn btn-small btn-primary" onclick="assignContract(${c.id})" ${disabled} ${title}>Assign</button>`;
+    }
+    html += `</div></div>`;
+  }
+  $('contracts-grid').innerHTML = html;
+}
+
+function renderWorkshop() {
+  const fulfilled = state.contracts.filter(c => c.fulfilled);
+  const total = fulfilled.reduce((sum, c) => sum + (c.priority ? c.price * 1.5 : c.price), 0);
+  if (fulfilled.length === 0) {
+    $('workshop-slots').innerHTML = '<div style="text-align:center; color:var(--text-light); padding:var(--sp-lg); font-style:italic;">Assign contracts to see them here</div>';
+    $('workshop-total').style.display = 'none';
+  } else {
+    let html = '';
+    for (const c of fulfilled) {
+      const ep = c.priority ? c.price * 1.5 : c.price;
+      const costNote = c.type === 'branch' ? ` (${c.cost}B)` : c.type === 'leaf' ? ` (${c.cost}L)` : '';
+      html += `<div class="workshop-slot">
+        <span class="slot-product">✅ ${c.icon} ${c.name}${c.priority?' ⭐':''}${costNote}</span>
+        <span class="slot-revenue">${moneyPlain(ep)}</span>
+        <button class="btn btn-small btn-secondary" onclick="undoAssign(${c.id})">Undo</button>
+      </div>`;
+    }
+    $('workshop-slots').innerHTML = html;
+    $('workshop-total').style.display = 'flex';
+    $('workshop-revenue').textContent = moneyPlain(total);
+  }
+}
+
+/* ── ASSIGN / UNDO ── */
+function assignContract(id) {
+  if (state.animating) return;
+  const c = state.contracts.find(x => x.id === id);
+  if (!c || c.fulfilled) return;
+  if (c.type === 'leaf' && state.leafFulfilled >= getLeafCap()) {
+    showToast('Leaf processing cap reached!', 'error'); return;
+  }
+  if (state.inventory[c.type] < c.cost) {
+    if (c.type === 'branch') showToast(`Need ${c.cost} branches, have ${state.inventory.branch}!`, 'error');
+    else showToast(`Not enough ${c.type}!`, 'error');
+    return;
+  }
+  state.inventory[c.type] -= c.cost;
+  c.fulfilled = true;
+  if (c.type === 'leaf') state.leafFulfilled++;
+
+  // Play fulfillment animation
+  const cardEl = document.getElementById('card-' + c.id);
+  playFulfillAnim(c, cardEl);
+
+  renderGameBoard();
+  const ep = c.priority ? c.price * 1.5 : c.price;
+  showToast(`${c.name} fulfilled! +${moneyPlain(ep)}${c.priority?' ⭐':''}`, 'success');
+}
+
+function undoAssign(id) {
+  if (state.animating) return;
+  const c = state.contracts.find(x => x.id === id);
+  if (!c || !c.fulfilled) return;
+
+  const cardEl = document.getElementById('card-' + c.id);
+  playUndoAnim(c, cardEl);
+
+  state.inventory[c.type] += c.cost;
+  c.fulfilled = false;
+  if (c.type === 'leaf') state.leafFulfilled--;
+  renderGameBoard();
+}
+
+/* ── END DAY ── */
+function endDay() {
+  if (state.animating) return;
+  if (state.mode === 'hard') stopTimer();
+  state.animating = true;
+
+  const fulfilled = state.contracts.filter(c => c.fulfilled);
+  const unfulfilled = state.contracts.filter(c => !c.fulfilled);
+  const trees = getTreeCount();
+  const treeCost = TREE_COST * trees;
+
+  // Revenue
+  const revenue = fulfilled.reduce((s, c) => s + (c.priority ? c.price * 1.5 : c.price), 0);
+
+  // Contract penalties
+  let normalPenalty = 0, priorityPenalty = 0;
+  const penaltyItems = [];
+  for (const c of unfulfilled) {
+    const rate = c.priority ? 0.05 : 0.01;
+    if (c.priority) priorityPenalty += rate; else normalPenalty += rate;
+    penaltyItems.push({ name: c.name, icon: c.icon, priority: c.priority, rate, amount: rate, age: c.carryAge + 1 });
+  }
+  const totalPenalty = normalPenalty + priorityPenalty;
+
+  // Render penalties
+  const cap = getCellarCap();
+  const renderPenalties = {};
+  let totalRenderPenalty = 0;
+  for (const type of ['trunk', 'branch', 'leaf']) {
+    const overflow = Math.max(0, state.inventory[type] - cap[type]);
+    const cost = overflow * 0.01;
+    renderPenalties[type] = { overflow, cost };
+    totalRenderPenalty += cost;
+  }
+
+  // Cellar deposit
+  const cellarDeposit = {};
+  for (const type of ['trunk', 'branch', 'leaf']) {
+    cellarDeposit[type] = Math.min(state.inventory[type], cap[type]);
+  }
+  state.cellar = { ...cellarDeposit };
+
+  // Net profit
+  const dayProfit = revenue - treeCost - totalPenalty - totalRenderPenalty;
+  state.cumulativeProfit += dayProfit;
+  if (dayProfit > state.bestDayProfit) state.bestDayProfit = dayProfit;
+
+  // Optimal
+  const optimalProfit = computeOptimal(treeCost);
+
+  // Leaderboard
+  if (state.mode === 'hard') {
+    state.leaderboard.push({ day: state.day, time: state.timerElapsed, profit: dayProfit, stars: getStars(dayProfit).display });
+    state.leaderboard.sort((a, b) => a.time - b.time);
+  }
+
+  // Play cellar deposit animation, then show results
+  playCellarAnim(renderPenalties, () => {
+    state.animating = false;
+    renderResults(fulfilled, unfulfilled, revenue, treeCost, penaltyItems, totalPenalty, renderPenalties, totalRenderPenalty, dayProfit, optimalProfit, cellarDeposit);
+    showScreen('screen-results');
+  });
+}
+
+/* ── OPTIMAL SOLVER ── */
+function computeOptimal(treeCost) {
+  const inv = { ...state.dayStartInventory };
+  const allC = state.contracts;
+  const n = allC.length;
+  const leafCap = getLeafCap();
+  let bestRev = 0;
+
+  const limit = Math.min(1 << n, 1 << 20);
+  for (let mask = 0; mask < limit; mask++) {
+    let t = 0, b = 0, l = 0, rev = 0, lc = 0;
+    for (let i = 0; i < n; i++) {
+      if (mask & (1 << i)) {
+        const c = allC[i];
+        if (c.type === 'trunk') t += c.cost;
+        else if (c.type === 'branch') b += c.cost;
+        else { l += c.cost; lc++; }
+        rev += c.priority ? c.price * 1.5 : c.price;
+      }
+    }
+    if (t <= inv.trunk && b <= inv.branch && l <= inv.leaf && lc <= leafCap) {
+      if (rev > bestRev) bestRev = rev;
+    }
+  }
+
+  // Compute optimal render penalty (with best revenue subset)
+  // Approximate: use same leftover → compute overflow
+  const cap = getCellarCap();
+  let optRender = 0;
+  for (const type of ['trunk', 'branch', 'leaf']) {
+    const overflow = Math.max(0, inv[type] - cap[type]);
+    optRender += overflow * 0.01;
+  }
+
+  // Penalty for unfulfilled (approximate same set as player's)
+  return bestRev - treeCost;
+}
+
+/* ── RESULTS RENDERER ── */
+function renderResults(fulfilled, unfulfilled, revenue, treeCost, penaltyItems, totalPenalty, renderPenalties, totalRenderPenalty, dayProfit, optimalProfit, cellarDeposit) {
+  const stars = getStars(dayProfit);
+  $('res-day').textContent = state.day + ' Complete';
+  $('res-stars').textContent = stars.display;
+  $('res-profit').textContent = dayProfit >= 0 ? moneyPlain(dayProfit) : money(dayProfit);
+
+  // Revenue lines
+  let revHtml = '';
+  for (const c of fulfilled) {
+    const ep = c.priority ? c.price * 1.5 : c.price;
+    const costLabel = getCostLabel(c);
+    revHtml += `<div class="results-line">
+      <span class="rl-label">✅ ${c.icon} ${c.name}${c.priority?' ⭐':''} (${costLabel})</span>
+      <span class="rl-value positive">${c.priority ? '<s style="color:var(--text-light);font-size:12px">'+moneyPlain(c.price)+'</s> → ' : ''}${moneyPlain(ep)}</span>
+    </div>`;
+  }
+  $('res-revenue-lines').innerHTML = revHtml;
+  $('res-revenue-total').textContent = moneyPlain(revenue);
+
+  // Cost lines
+  let costHtml = `<div class="results-line"><span class="rl-label">🌲 Tree purchase (${getTreeCount()} tree${getTreeCount()>1?'s':''})</span><span class="rl-value negative">${money(-treeCost)}</span></div>`;
+  if (penaltyItems.length > 0) {
+    costHtml += `<div style="margin-top:var(--sp-sm);font-size:12px;font-weight:700;color:var(--wood-light);text-transform:uppercase;">Contract Penalties</div>`;
+    for (const p of penaltyItems) {
+      costHtml += `<div class="results-line"><span class="rl-label" style="font-size:13px">⚠ ${p.icon} ${p.name} (${p.priority?'priority $0.05':'normal $0.01'}/day)</span><span class="rl-value negative">${money(-p.amount)}</span></div>`;
+    }
+  }
+  costHtml += `<div style="margin-top:var(--sp-sm);font-size:12px;font-weight:700;color:var(--wood-light);text-transform:uppercase;">Render Penalties</div>`;
+  for (const type of ['trunk', 'branch', 'leaf']) {
+    const rp = renderPenalties[type];
+    const icon = getTypeIcon(type);
+    const label = type.charAt(0).toUpperCase() + type.slice(1) + 's';
+    costHtml += `<div class="results-line"><span class="rl-label" style="font-size:13px">${icon} ${label}: ${rp.overflow} overflow × $0.01</span><span class="rl-value ${rp.cost>0?'negative':''}">${rp.cost > 0 ? money(-rp.cost) : '$0.00'}</span></div>`;
+  }
+  $('res-cost-lines').innerHTML = costHtml;
+  const totalCosts = treeCost + totalPenalty + totalRenderPenalty;
+  $('res-cost-total').textContent = money(-totalCosts);
+
+  // Net
+  $('res-net-value').textContent = dayProfit >= 0 ? moneyPlain(dayProfit) : money(dayProfit);
+  $('res-net-value').style.color = dayProfit >= 0 ? 'var(--forest-green)' : 'var(--red)';
+
+  // Optimal
+  $('res-optimal').textContent = moneyPlain(Math.max(0, optimalProfit));
+  const pct = optimalProfit > 0 ? Math.round((dayProfit / optimalProfit) * 100) : (dayProfit >= 0 ? 100 : 0);
+  const pctEl = $('res-pct');
+  pctEl.textContent = Math.min(pct, 100) + '%';
+  pctEl.className = 'optimal-pct ' + (pct >= 95 ? 'pct-100' : pct >= 70 ? 'pct-good' : 'pct-low');
+
+  // Cellar
+  const cap = getCellarCap();
+  let cellarHtml = '';
+  for (const type of ['trunk', 'branch', 'leaf']) {
+    const label = type.charAt(0).toUpperCase() + type.slice(1) + 's';
+    const rp = renderPenalties[type];
+    const icon = getTypeIcon(type);
+    cellarHtml += `<div class="results-line"><span class="rl-label">${icon} ${label}: ${cellarDeposit[type]}/${cap[type]} stored</span><span class="rl-value ${rp.overflow > 0 ? 'negative' : ''}">${rp.overflow > 0 ? rp.overflow + ' RENDERED ('+money(-rp.cost)+')' : '—'}</span></div>`;
+  }
+  $('res-cellar-lines').innerHTML = cellarHtml;
+
+  // Carry-overs
+  if (unfulfilled.length === 0) {
+    $('res-carryover').innerHTML = '<div style="color:var(--forest-green); font-weight:700;">All contracts fulfilled! 🎉</div>';
+  } else {
+    let coHtml = '';
+    for (const c of unfulfilled) {
+      const rate = c.priority ? '$0.05' : '$0.01';
+      coHtml += `<div class="results-line"><span class="rl-label">⚠ ${c.icon} ${c.name}${c.priority?' ⭐':''}</span><span class="rl-value negative">carries over (age ${c.carryAge + 1}, ${rate}/day)</span></div>`;
+    }
+    $('res-carryover').innerHTML = coHtml;
+  }
+
+  // Session stats
+  $('res-cumul').textContent = moneyPlain(state.cumulativeProfit);
+  $('res-best').textContent = moneyPlain(state.bestDayProfit);
+
+  if (state.mode === 'hard') {
+    $('res-time-row').style.display = 'flex';
+    $('res-time').textContent = formatTime(state.timerElapsed);
+    $('res-lb-btn').style.display = 'inline-flex';
+  } else {
+    $('res-time-row').style.display = 'none';
+    $('res-lb-btn').style.display = 'none';
+  }
+  renderLeaderboard();
+}
+
+/* ── SHOP ── */
+function renderShop() {
+  $('shop-balance').textContent = moneyPlain(state.cumulativeProfit);
+  let html = '';
+  for (const [key, upg] of Object.entries(UPGRADES)) {
+    html += `<div class="upgrade-category">
+      <div class="upgrade-category-title">${upg.icon} ${upg.name}</div>
+      <div class="upgrade-current">Current: ${upg.tiers[state.upgrades[key]].name}`;
+    if (key === 'cellar') { const t = upg.tiers[state.upgrades[key]]; html += ` (${t.trunk}T / ${t.branch}B / ${t.leaf}L)`; }
+    else if (key === 'supply') { html += ` (${upg.tiers[state.upgrades[key]].trees} tree${upg.tiers[state.upgrades[key]].trees>1?'s':''}/day)`; }
+    else { html += ` (${upg.tiers[state.upgrades[key]].cap} leaf contracts/day)`; }
+    html += `</div>`;
+
+    for (let i = 1; i < upg.tiers.length; i++) {
+      const tier = upg.tiers[i];
+      const isCurrent = state.upgrades[key] >= i;
+      const isNext = state.upgrades[key] === i - 1;
+      const canAfford = state.cumulativeProfit >= tier.price;
+      const locked = !isNext && !isCurrent;
+
+      let effect = '';
+      if (key === 'cellar') effect = `→ ${tier.trunk}T / ${tier.branch}B / ${tier.leaf}L`;
+      else if (key === 'supply') effect = `→ ${tier.trees} trees/day ($${tier.trees * 10}/day)`;
+      else effect = `→ ${tier.cap} leaf contracts/day`;
+
+      html += `<div class="upgrade-tier ${isCurrent?'current-tier':''} ${locked?'locked':''}">
+        <div class="upgrade-info">
+          <div class="upgrade-tier-name">${tier.name} ${isCurrent?'✅':locked?'🔒':''}</div>
+          <div class="upgrade-effect">${effect}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="upgrade-price">${moneyPlain(tier.price)}</div>
+          ${isCurrent ? '<span style="font-size:12px;color:var(--forest-green);font-weight:700;">OWNED</span>'
+            : isNext ? `<button class="btn btn-small btn-primary" onclick="buyUpgrade('${key}',${i})" ${canAfford?'':' disabled title="Can\'t afford"'}>🪓 Buy — ${moneyPlain(tier.price)}</button>`
+            : '<span style="font-size:12px;color:var(--text-light);">Locked</span>'}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  $('shop-body').innerHTML = html;
+}
+
+function buyUpgrade(key, tierIndex) {
+  const tier = UPGRADES[key].tiers[tierIndex];
+  if (state.cumulativeProfit < tier.price) { showToast("Can't afford this upgrade!", 'error'); return; }
+  state.cumulativeProfit -= tier.price;
+  state.upgrades[key] = tierIndex;
+  showToast(`${UPGRADES[key].name} upgraded to ${tier.name}!`, 'success');
+  renderShop();
+}
+
+function newGame() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  const lb = state.leaderboard;
+  state = {
+    mode: 'beginner', day: 0,
+    inventory: { trunk: 0, branch: 0, leaf: 0 },
+    cellar: { trunk: 0, branch: 0, leaf: 0 },
+    contracts: [], leafFulfilled: 0,
+    cumulativeProfit: 0, bestDayProfit: 0,
+    upgrades: { cellar: 0, supply: 0, leafCap: 0 },
+    leaderboard: lb,
+    timerStart: null, timerElapsed: 0, timerInterval: null,
+    dayStartInventory: { trunk: 0, branch: 0, leaf: 0 },
+    animating: false,
+  };
+  showScreen('screen-welcome');
+}
+
+function renderLeaderboard() {
+  const lb = state.leaderboard;
+  if (lb.length === 0) { $('lb-body').innerHTML = '<div class="lb-empty">No entries yet. Complete a day in Hard Mode to appear here.</div>'; return; }
+  let html = `<table class="lb-table"><thead><tr><th>#</th><th>Time</th><th>Day</th><th>Stars</th><th>Profit</th></tr></thead><tbody>`;
+  lb.forEach((entry, i) => {
+    html += `<tr><td><span class="lb-rank ${i===0?'gold':''}">${i+1}</span></td><td><span class="lb-time">${formatTime(entry.time)}</span></td><td>Day ${entry.day}</td><td>${entry.stars}</td><td>${moneyPlain(entry.profit)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  $('lb-body').innerHTML = html;
+}
+
+/* ── INIT ── */
+applyAnimSpeed();
+</script>
+</body>
+</html>

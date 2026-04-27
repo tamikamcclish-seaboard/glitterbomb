@@ -1,0 +1,20 @@
+kind: TaskDialog
+inputs:
+  - kind: ManualTaskInput
+    propertyName: dataset
+    value: https://seaboardcorp.sharepoint.com/sites/FoodsITServiceManagement
+
+modelDisplayName: Get item
+modelDescription: Gets a single item by its id from a SharePoint list.
+outputs:
+  - propertyName: Response
+
+action:
+  kind: InvokeConnectorTaskAction
+  connectionReference: cr21a_itSupportCalendarManager.shared_sharepointonline.shared-sharepointonl-d20559da-8707-460e-8fed-6e424030a4f0
+  connectionProperties:
+    mode: Invoker
+
+  operationId: GetItem
+
+outputMode: All

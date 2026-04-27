@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Glitterbomb Dashboard</title>
+    <style>
+        body {
+            font-family: system-ui, Arial, sans-serif;
+            background: #fafafa;
+            padding: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 16px;
+            text-decoration: none;
+            color: black;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Glitterbomb Projects</h1>
+    <p>Quick launch dashboard</p>
+
+    <div class="grid">
+        <a href="https://github.com/tamika-mcclish/Glitterbomb_LCARS" class="card" target="_blank" rel="noreferrer">
+            <strong>LCARS</strong>
+            <div>UI experiments</div>
+        </a>
+
+        <a href="https://github.com/tamika-mcclish/Glitterbomb_NRM" class="card" target="_blank" rel="noreferrer">
+            <strong>NRM</strong>
+            <div>NRM work</div>
+        </a>
+
+        <a href="https://github.com/tamika-mcclish/GlitterBomb_PM%20Tracker" class="card" target="_blank" rel="noreferrer">
+            <strong>PM Tracker</strong>
+            <div>Project tracking apps</div>
+        </a>
+
+        <a href="https://github.com/tamika-mcclish/GlitterBomb_TIC%20TAC%20TOE" class="card" target="_blank" rel="noreferrer">
+            <strong>Tic Tac Toe</strong>
+            <div>Fun / practice</div>
+        </a>
+    </div>
+</body>
+</html>

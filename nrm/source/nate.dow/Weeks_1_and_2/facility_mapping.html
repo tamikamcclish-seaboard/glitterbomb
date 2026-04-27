@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company / Division / Facility Mapping</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 24px; color: #1a1a2e; }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* Form */
+        .form-card { background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+        .form-card h2 { margin-bottom: 16px; font-size: 1.1rem; color: #444; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: .8rem; margin-bottom: 4px; color: #555; font-weight: 600; }
+        .form-group input { padding: 7px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: .9rem; }
+        .form-group input:focus { outline: none; border-color: #4361ee; box-shadow: 0 0 0 2px rgba(67,97,238,.2); }
+        .form-group input.invalid { border-color: #e63946; }
+        .form-group .hint { font-size: .7rem; color: #999; margin-top: 2px; }
+        .form-group.wide { grid-column: span 2; }
+        .btn-row { margin-top: 16px; display: flex; gap: 8px; }
+        button { padding: 8px 20px; border: none; border-radius: 4px; font-size: .9rem; cursor: pointer; transition: background .2s; }
+        .btn-primary { background: #4361ee; color: #fff; }
+        .btn-primary:hover { background: #3a56d4; }
+        .btn-secondary { background: #e0e0e0; color: #333; }
+        .btn-secondary:hover { background: #d0d0d0; }
+        .btn-danger { background: #e63946; color: #fff; font-size: .8rem; padding: 5px 12px; }
+        .btn-danger:hover { background: #c5303c; }
+        .btn-edit { background: #f4a261; color: #fff; font-size: .8rem; padding: 5px 12px; }
+        .btn-edit:hover { background: #e08a4a; }
+
+        /* Table */
+        .table-card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.1); overflow-x: auto; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .table-header span { font-size: .85rem; color: #777; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th { background: #4361ee; color: #fff; text-align: left; padding: 9px 10px; font-size: .78rem; white-space: nowrap; }
+        td { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: .85rem; white-space: nowrap; }
+        tr:hover td { background: #f7f8fc; }
+        .actions { display: flex; gap: 5px; }
+        .empty-msg { text-align: center; padding: 32px; color: #999; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #2a9d8f; color: #fff; padding: 12px 20px; border-radius: 6px; font-size: .9rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; }
+        .toast.show { opacity: 1; }
+        .row-count { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Company / Division / Facility Mapping</h1>
+
+        <div class="form-card">
+            <h2 id="formTitle">New Record</h2>
+            <input type="hidden" id="editKey" value="">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fCompanyM3">Company_Nbr_M3 *</label>
+                    <input type="text" id="fCompanyM3" maxlength="3" placeholder="e.g. 100">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fDivisionM3">Division_Nbr_M3 *</label>
+                    <input type="text" id="fDivisionM3" maxlength="3" placeholder="e.g. 100">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fFacilityM3">Facility_Nbr_M3 *</label>
+                    <input type="text" id="fFacilityM3" maxlength="3" placeholder="e.g. 101">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fCompanyOms">Company_Nbr_Oms *</label>
+                    <input type="text" id="fCompanyOms" maxlength="3" placeholder="e.g. N/A">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fCompanyJDE">Company_Nbr_JDE *</label>
+                    <input type="text" id="fCompanyJDE" maxlength="3" placeholder="e.g. 300">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fCompanySBE">Company_Nbr_SBE *</label>
+                    <input type="text" id="fCompanySBE" maxlength="3" placeholder="e.g. N/A">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group">
+                    <label for="fPayroll">Payroll_Company *</label>
+                    <input type="text" id="fPayroll" maxlength="3" placeholder="e.g. N/A">
+                    <span class="hint">varchar(3), required</span>
+                </div>
+                <div class="form-group wide">
+                    <label for="fNotes">Notes</label>
+                    <input type="text" id="fNotes" maxlength="51" placeholder="Optional notes (max 51 chars)">
+                    <span class="hint">varchar(51), nullable</span>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn-primary" onclick="saveRecord()">Save</button>
+                <button class="btn-secondary" onclick="resetForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">
+                <h2>Records</h2>
+                <span><span id="rowCount" class="row-count">0</span> rows</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company_Nbr_M3</th>
+                        <th>Division_Nbr_M3</th>
+                        <th>Facility_Nbr_M3</th>
+                        <th>Company_Nbr_Oms</th>
+                        <th>Company_Nbr_JDE</th>
+                        <th>Company_Nbr_SBE</th>
+                        <th>Payroll_Company</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div id="emptyMsg" class="empty-msg">No records found.</div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let db;
+
+        // ---------- seed data from the CSV (first row was header) ----------
+        const CSV_ROWS = [
+            ["100","100","101","N/A","300","N/A","N/A","Each company could have multiple payroll companies."],
+            ["100","100","102","N/A","303","N/A","N/A",""],
+            ["100","100","103","N/A","304","N/A","N/A",""],
+            ["100","100","104","N/A","N/A","N/A","N/A",""],
+            ["100","109","109","N/A","299","N/A","N/A",""],
+            ["100","110","111","N/A","298","N/A","N/A",""],
+            ["100","120","121","N/A","310","N/A","N/A",""],
+            ["100","120","121","N/A","302","N/A","N/A",""],
+            ["100","130","131","N/A","315","N/A","N/A",""],
+            ["100","130","131","N/A","305","N/A","N/A",""],
+            ["100","140","141","N/A","390","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","140","141","N/A","355","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","200","201","N/A","361","361","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","300","301","N/A","350","N/A","N/A",""],
+            ["100","490","491","N/A","320","N/A","N/A",""],
+            ["100","490","491","N/A","362","N/A","N/A",""],
+            ["100","500","501","360","360","N/A","GU3",""],
+            ["100","500","502","N/A","359","N/A","N/A",""],
+            ["100","500","502","N/A","368","N/A","N/A",""],
+            ["100","600","601","960","960","N/A","N/A",""],
+            ["100","610","611","N/A","980","N/A","N/A",""],
+            ["100","620","621","N/A","970","N/A","N/A",""],
+            ["100","600","691","N/A","950","N/A","N/A",""],
+            ["100","600","695","N/A","900","N/A","N/A",""],
+            ["100","700","701","440","440","N/A","Y53",""],
+            ["100","700","750","N/A","N/A","N/A","N/A",""],
+            ["100","800","801","364","364","N/A","MWP",""],
+            ["100","800","802","363","363","N/A","MWG",""],
+            ["100","800","801","N/A","364","N/A","MWS",""],
+            ["100","800","802","N/A","363","N/A","MWJ",""],
+            ["100","800","803","N/A","372","N/A","JL9",""],
+            ["100","800","803","N/A","372","N/A","JMF",""],
+            ["100","800","808","N/A","366","N/A","N/A",""],
+            ["100","800","809","N/A","365","N/A","N/A",""],
+            ["100","800","890","N/A","N/A","N/A","N/A",""],
+            ["100","N/A","N/A","N/A","340","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","N/A","N/A","N/A","339","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","N/A","N/A","N/A","345","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","300","301","N/A","351","N/A","N/A",""],
+            ["100","300","301","N/A","352","N/A","N/A",""],
+            ["100","200","N/A","N/A","369","369","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","N/A","N/A","N/A","370","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","N/A","N/A","N/A","371","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","200","N/A","N/A","373","373","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","200","N/A","N/A","374","374","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","200","N/A","N/A","375","375","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","900","N/A","N/A","381","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","N/A","N/A","N/A","356","N/A","N/A","Not in M3 yet, Division/Facility may change"],
+            ["100","200","N/A","N/A","376","376","N/A",""],
+            ["100","200","N/A","N/A","377","N/A","N/A",""],
+            ["100","200","N/A","N/A","378","N/A","N/A",""],
+            ["100","900","N/A","N/A","379","N/A","N/A",""],
+            ["100","N/A","N/A","N/A","392","N/A","N/A","Not in M3 yet, Division/Facility may change"]
+        ];
+
+        // ---------- bootstrap ----------
+        async function initDb() {
+            const SQL = await initSqlJs({
+                locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+            });
+
+            // Always start fresh from CSV seed data
+            localStorage.removeItem('facilityMappingDb');
+            db = new SQL.Database();
+
+            db.run(`CREATE TABLE IF NOT EXISTS Company_Division_Facility_Mapping (
+                Company_Nbr_M3   VARCHAR(3)  NOT NULL,
+                Division_Nbr_M3  VARCHAR(3)  NOT NULL,
+                Facility_Nbr_M3  VARCHAR(3)  NOT NULL,
+                Company_Nbr_Oms  VARCHAR(3)  NOT NULL,
+                Company_Nbr_JDE  VARCHAR(3)  NOT NULL,
+                Company_Nbr_SBE  VARCHAR(3)  NOT NULL,
+                Payroll_Company  VARCHAR(3)  NOT NULL,
+                Notes            VARCHAR(51) NULL,
+                PRIMARY KEY (Company_Nbr_M3, Division_Nbr_M3, Facility_Nbr_M3, Company_Nbr_JDE, Payroll_Company)
+            )`);
+
+            const stmt = db.prepare(
+                "INSERT INTO Company_Division_Facility_Mapping (Company_Nbr_M3,Division_Nbr_M3,Facility_Nbr_M3,Company_Nbr_Oms,Company_Nbr_JDE,Company_Nbr_SBE,Payroll_Company,Notes) VALUES (?,?,?,?,?,?,?,?)"
+            );
+            for (const r of CSV_ROWS) {
+                const notes = r[7] === "" ? null : r[7];
+                stmt.run([r[0], r[1], r[2], r[3], r[4], r[5], r[6], notes]);
+            }
+            stmt.free();
+
+            persist();
+            renderTable();
+        }
+
+        function persist() {
+            const data = db.export();
+            const b64 = btoa(String.fromCharCode(...data));
+            localStorage.setItem('facilityMappingDb', b64);
+        }
+
+        // ---------- PK helpers ----------
+        const PK_COLS = ['Company_Nbr_M3','Division_Nbr_M3','Facility_Nbr_M3','Company_Nbr_JDE','Payroll_Company'];
+        const PK_IDX  = [0, 1, 2, 4, 6]; // indices into COLS / vals arrays
+
+        function pkWhere(pk) {
+            return PK_COLS.map(c => c + '=?').join(' AND ');
+        }
+        function pkVals(row) {
+            return PK_IDX.map(i => row[i]);
+        }
+        function pkId(row) {
+            return JSON.stringify(PK_IDX.map(i => row[i]));
+        }
+
+        // ---------- render ----------
+        function renderTable() {
+            const rows = db.exec(
+                "SELECT Company_Nbr_M3, Division_Nbr_M3, Facility_Nbr_M3, Company_Nbr_Oms, Company_Nbr_JDE, Company_Nbr_SBE, Payroll_Company, Notes FROM Company_Division_Facility_Mapping ORDER BY Company_Nbr_M3, Division_Nbr_M3, Facility_Nbr_M3, Company_Nbr_JDE, Payroll_Company"
+            );
+            const tbody = document.getElementById('tableBody');
+            const emptyMsg = document.getElementById('emptyMsg');
+            const rowCount = document.getElementById('rowCount');
+
+            if (!rows.length || !rows[0].values.length) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                rowCount.textContent = '0';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+            rowCount.textContent = rows[0].values.length;
+
+            tbody.innerHTML = rows[0].values.map(r => {
+                const [c1, c2, c3, c4, c5, c6, c7, notes] = r;
+                const key = esc(pkId(r));
+                return `<tr>
+                    <td>${esc(c1)}</td>
+                    <td>${esc(c2)}</td>
+                    <td>${esc(c3)}</td>
+                    <td>${esc(c4)}</td>
+                    <td>${esc(c5)}</td>
+                    <td>${esc(c6)}</td>
+                    <td>${esc(c7)}</td>
+                    <td>${notes == null ? '' : esc(notes)}</td>
+                    <td class="actions">
+                        <button class="btn-edit" onclick='editRecord(${key})'>Edit</button>
+                        <button class="btn-danger" onclick='deleteRecord(${key})'>Del</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function esc(s) {
+            if (s == null) return '';
+            const d = document.createElement('div');
+            d.textContent = String(s);
+            return d.innerHTML;
+        }
+
+        // ---------- field IDs mapped to column order ----------
+        const FIELDS = ['fCompanyM3','fDivisionM3','fFacilityM3','fCompanyOms','fCompanyJDE','fCompanySBE','fPayroll','fNotes'];
+        const COLS   = ['Company_Nbr_M3','Division_Nbr_M3','Facility_Nbr_M3','Company_Nbr_Oms','Company_Nbr_JDE','Company_Nbr_SBE','Payroll_Company','Notes'];
+
+        // ---------- save (create / update) ----------
+        function saveRecord() {
+            const editKey = document.getElementById('editKey').value;
+            const vals = FIELDS.map(f => document.getElementById(f).value);
+
+            // Validate required fields (all except Notes)
+            let valid = true;
+            for (let i = 0; i < 7; i++) {
+                const el = document.getElementById(FIELDS[i]);
+                if (!vals[i].trim()) { el.classList.add('invalid'); valid = false; }
+                else { el.classList.remove('invalid'); }
+            }
+            if (!valid) { toast('All fields except Notes are required.', true); return; }
+
+            // Enforce max lengths
+            for (let i = 0; i < 7; i++) {
+                if (vals[i].length > 3) { toast(COLS[i] + ' must be at most 3 characters.', true); return; }
+            }
+            if (vals[7].length > 51) { toast('Notes must be at most 51 characters.', true); return; }
+
+            const trimmed = vals.map((v, i) => i < 7 ? v.trim() : (v.trim() || null));
+
+            const newPk = PK_IDX.map(i => trimmed[i]);
+
+            if (editKey) {
+                const origPk = JSON.parse(editKey);
+                // If PK columns changed, check the new PK doesn't already exist
+                if (JSON.stringify(newPk) !== JSON.stringify(origPk)) {
+                    const dup = db.exec(`SELECT 1 FROM Company_Division_Facility_Mapping WHERE ${pkWhere()}`, newPk);
+                    if (dup.length && dup[0].values.length) {
+                        toast('A record with that key already exists.', true);
+                        return;
+                    }
+                }
+                db.run(
+                    `UPDATE Company_Division_Facility_Mapping SET ${COLS.map(c => c + '=?').join(',')} WHERE ${pkWhere()}`,
+                    [...trimmed, ...origPk]
+                );
+                toast('Record updated.');
+            } else {
+                const dup = db.exec(`SELECT 1 FROM Company_Division_Facility_Mapping WHERE ${pkWhere()}`, newPk);
+                if (dup.length && dup[0].values.length) {
+                    toast('A record with that key already exists.', true);
+                    return;
+                }
+                db.run(
+                    `INSERT INTO Company_Division_Facility_Mapping (${COLS.join(',')}) VALUES (?,?,?,?,?,?,?,?)`,
+                    trimmed
+                );
+                toast('Record created.');
+            }
+
+            persist();
+            renderTable();
+            resetForm();
+        }
+
+        // ---------- edit ----------
+        function editRecord(keyJson) {
+            const pk = typeof keyJson === 'string' ? JSON.parse(keyJson) : keyJson;
+            const rows = db.exec(
+                `SELECT ${COLS.join(',')} FROM Company_Division_Facility_Mapping WHERE ${pkWhere()}`, pk
+            );
+            if (!rows.length) return;
+            const vals = rows[0].values[0];
+
+            document.getElementById('editKey').value = JSON.stringify(pk);
+            FIELDS.forEach((f, i) => {
+                document.getElementById(f).value = vals[i] == null ? '' : vals[i];
+                document.getElementById(f).classList.remove('invalid');
+            });
+            document.getElementById('formTitle').textContent = 'Edit Record';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------- delete ----------
+        function deleteRecord(keyJson) {
+            if (!confirm('Delete this record?')) return;
+            const pk = typeof keyJson === 'string' ? JSON.parse(keyJson) : keyJson;
+            db.run(`DELETE FROM Company_Division_Facility_Mapping WHERE ${pkWhere()}`, pk);
+            persist();
+            renderTable();
+            toast('Record deleted.');
+        }
+
+        // ---------- reset ----------
+        function resetForm() {
+            document.getElementById('editKey').value = '';
+            FIELDS.forEach(f => {
+                document.getElementById(f).value = '';
+                document.getElementById(f).classList.remove('invalid');
+            });
+            document.getElementById('formTitle').textContent = 'New Record';
+        }
+
+        // ---------- toast ----------
+        function toast(msg, isError) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.background = isError ? '#e63946' : '#2a9d8f';
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        initDb();
+    </script>
+</body>
+</html>

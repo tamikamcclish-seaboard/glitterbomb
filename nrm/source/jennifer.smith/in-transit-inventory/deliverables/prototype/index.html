@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In-Transit Inventory — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  color: #35353A;
+  background: #F6F6F6;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========== CSS TOKENS ========== */
+:root {
+  --color-primary: #02519B;
+  --color-primary-dark: #013A6F;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #b0bec5; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #90a4ae; }
+
+/* ========== FOCUS ========== */
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ========== HEADER ========== */
+.header {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.15);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.header-logo .material-icons { font-size: 22px; color: #fff; }
+.header-title { font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.user-avatar {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.2);
+  border: 2px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+
+/* ========== CONTAINER ========== */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  animation: fadeUp .5s var(--ease) both;
+}
+
+/* ========== PAGE TITLE ========== */
+.page-title {
+  font-size: 22px; font-weight: 900; color: var(--color-heading);
+  letter-spacing: -.3px; margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.5;
+}
+
+/* ========== SUMMARY CARDS ========== */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.summary-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  display: flex; align-items: flex-start; gap: 14px;
+  transition: box-shadow .3s var(--ease), transform .2s var(--ease);
+  cursor: pointer;
+}
+.summary-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.summary-card.active {
+  border: 2px solid var(--color-primary);
+}
+.summary-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.summary-icon .material-icons { font-size: 24px; color: #fff; }
+.summary-icon.blue { background: var(--color-primary); }
+.summary-icon.orange { background: var(--color-warning); }
+.summary-icon.red { background: var(--color-error); }
+.summary-icon.green { background: var(--color-success); }
+.summary-icon.gray { background: #78909c; }
+.summary-content { flex: 1; }
+.summary-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: #6b7280; margin-bottom: 2px;
+}
+.summary-value {
+  font-size: 28px; font-weight: 900; color: var(--color-heading);
+  line-height: 1.2;
+}
+.summary-sub {
+  font-size: 12px; color: #9ca3af; margin-top: 2px;
+}
+
+/* ========== FILTER BAR ========== */
+.filter-bar {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.filter-bar label {
+  font-size: 12px; font-weight: 700; color: #6b7280;
+  text-transform: uppercase; letter-spacing: .8px;
+}
+.filter-select {
+  border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  color: var(--color-body);
+  background: #FAFBFD;
+  min-width: 160px;
+  transition: border-color .2s var(--ease);
+}
+.filter-select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+.filter-search {
+  border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px 8px 34px;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  color: var(--color-body);
+  background: #FAFBFD;
+  min-width: 220px;
+  transition: border-color .2s var(--ease);
+}
+.filter-search:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+.search-wrapper {
+  position: relative;
+  display: flex; align-items: center;
+}
+.search-wrapper .material-icons {
+  position: absolute; left: 10px;
+  font-size: 18px; color: #9ca3af;
+}
+.filter-spacer { flex: 1; }
+.refresh-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--color-primary); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  padding: 8px 16px; font-size: 13px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.refresh-btn:hover { background: var(--color-accent); }
+.refresh-btn .material-icons { font-size: 18px; }
+
+/* ========== DATA TABLE ========== */
+.table-panel {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.table-header {
+  padding: 18px 24px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--color-stroke);
+}
+.table-title {
+  font-size: 14px; font-weight: 700; color: var(--color-heading);
+  display: flex; align-items: center; gap: 8px;
+}
+.table-title .material-icons { font-size: 20px; color: var(--color-primary); }
+.table-count {
+  font-size: 12px; font-weight: 600; color: #9ca3af;
+  background: #f1f5f9; padding: 3px 10px; border-radius: 12px;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table thead th {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; color: #6b7280;
+  padding: 12px 16px;
+  text-align: left;
+  background: #FAFBFD;
+  border-bottom: 2px solid var(--color-stroke);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color .2s var(--ease);
+}
+.data-table thead th:hover { color: var(--color-primary); }
+.data-table tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background .15s var(--ease);
+  cursor: pointer;
+}
+.data-table tbody tr:hover { background: var(--color-card-bg); }
+.data-table tbody td {
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--color-body);
+  white-space: nowrap;
+}
+.data-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* ========== STATUS BADGES ========== */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.status-badge .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+.status-shipped { background: #e3f2fd; color: #1565c0; }
+.status-shipped .dot { background: #1565c0; }
+.status-in-transit { background: #fff3e0; color: #e65100; }
+.status-in-transit .dot { background: #e65100; }
+.status-expected-today { background: #e8f5e9; color: #2e7d32; }
+.status-expected-today .dot { background: #2e7d32; }
+.status-on-yard { background: #f3e5f5; color: #6a1b9a; }
+.status-on-yard .dot { background: #6a1b9a; }
+.status-receiving { background: #e0f2f1; color: #00695c; }
+.status-receiving .dot { background: #00695c; }
+.status-overdue { background: #ffebee; color: #c62828; }
+.status-overdue .dot { background: #c62828; animation: pulse 1.5s ease-in-out infinite; }
+
+/* ========== SOURCE BADGES ========== */
+.source-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.source-carlisle { background: #e8eaf6; color: #283593; }
+.source-edi { background: #e0f7fa; color: #00695c; }
+.source-manual { background: #fff8e1; color: #f57f17; }
+
+/* ========== AGE INDICATOR ========== */
+.age-normal { color: var(--color-body); }
+.age-warn { color: var(--color-warning); font-weight: 700; }
+.age-critical { color: var(--color-error); font-weight: 700; }
+
+/* ========== DETAIL PANEL (SLIDE-IN) ========== */
+.detail-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.35);
+  z-index: 200;
+  animation: backdropIn .2s var(--ease) both;
+}
+.detail-backdrop.open { display: block; }
+.detail-panel {
+  position: fixed; top: 0; right: 0;
+  width: 560px; max-width: 90vw;
+  height: 100vh;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  z-index: 201;
+  overflow-y: auto;
+  animation: slideIn .3s var(--ease) both;
+}
+.detail-header {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 24px;
+  position: sticky; top: 0; z-index: 10;
+}
+.detail-header-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.detail-title { font-size: 20px; font-weight: 900; }
+.detail-close {
+  background: rgba(255,255,255,.15);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.detail-close:hover { background: rgba(255,255,255,.3); }
+.detail-meta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 13px; opacity: .9;
+}
+.detail-meta-item {
+  display: flex; align-items: center; gap: 4px;
+}
+.detail-meta-item .material-icons { font-size: 16px; }
+
+.detail-body { padding: 24px; }
+
+.detail-section {
+  margin-bottom: 24px;
+}
+.detail-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--color-primary);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.detail-section-title .material-icons { font-size: 16px; }
+
+/* ========== DETAIL: STATUS TIMELINE ========== */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.timeline::before {
+  content: '';
+  position: absolute; left: 10px; top: 4px; bottom: 4px;
+  width: 2px;
+  background: var(--color-stroke);
+}
+.timeline-item {
+  position: relative;
+  padding-bottom: 20px;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot {
+  position: absolute; left: -22px; top: 2px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-xs);
+}
+.timeline-dot.completed { background: var(--color-success); }
+.timeline-dot.active { background: var(--color-warning); animation: pulse 1.5s ease-in-out infinite; }
+.timeline-dot.pending { background: #e0e0e0; }
+.timeline-label {
+  font-size: 13px; font-weight: 700; color: var(--color-heading);
+  margin-bottom: 2px;
+}
+.timeline-time {
+  font-size: 12px; color: #9ca3af;
+}
+
+/* ========== DETAIL: DATA GRID ========== */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+}
+.detail-field-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .6px; color: #9ca3af;
+  margin-bottom: 2px;
+}
+.detail-field-value {
+  font-size: 14px; color: var(--color-heading); font-weight: 600;
+}
+
+/* ========== DETAIL: LINE ITEMS TABLE ========== */
+.line-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.line-items-table thead th {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .6px; color: #6b7280;
+  padding: 8px 12px;
+  text-align: left;
+  background: #f8fafc;
+  border-bottom: 2px solid var(--color-stroke);
+}
+.line-items-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* ========== EMPTY STATE ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9ca3af;
+}
+.empty-state .material-icons {
+  font-size: 48px; margin-bottom: 12px; opacity: .4;
+}
+.empty-state p { font-size: 14px; }
+
+/* ========== PROTOTYPE BANNER ========== */
+.proto-banner {
+  background: #fffde7;
+  border-bottom: 1px solid #fff9c4;
+  padding: 8px 24px;
+  font-size: 12px;
+  color: #f57f17;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+}
+.proto-banner .material-icons { font-size: 16px; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .summary-row { grid-template-columns: 1fr 1fr; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .data-table { font-size: 12px; }
+  .detail-panel { width: 100vw; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PROTOTYPE NOTICE -->
+<div class="proto-banner">
+  <span class="material-icons">science</span>
+  PROTOTYPE — Concept screens with placeholder data. Not connected to live systems.
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <span class="material-icons">local_shipping</span>
+    </div>
+    <span class="header-title">In-Transit Inventory</span>
+  </div>
+  <div class="header-right">
+    <div class="user-avatar" title="Jennifer Smith">JS</div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="container">
+
+  <!-- Page Title -->
+  <h1 class="page-title">In-Transit Dashboard</h1>
+  <p class="page-subtitle">All inventory currently between origin and destination — updated from Carlisle, EDI, and manual entries.</p>
+
+  <!-- Summary Cards -->
+  <div class="summary-row">
+    <div class="summary-card active" onclick="filterByStatus('all')">
+      <div class="summary-icon blue">
+        <span class="material-icons">inventory_2</span>
+      </div>
+      <div class="summary-content">
+        <div class="summary-label">Total In-Transit</div>
+        <div class="summary-value">42</div>
+        <div class="summary-sub">transfers across all locations</div>
+      </div>
+    </div>
+    <div class="summary-card" onclick="filterByStatus('expected-today')">
+      <div class="summary-icon green">
+        <span class="material-icons">today</span>
+      </div>
+      <div class="summary-content">
+        <div class="summary-label">Expected Today</div>
+        <div class="summary-value">8</div>
+        <div class="summary-sub">arriving by end of day</div>
+      </div>
+    </div>
+    <div class="summary-card" onclick="filterByStatus('on-yard')">
+      <div class="summary-icon gray">
+        <span class="material-icons">warehouse</span>
+      </div>
+      <div class="summary-content">
+        <div class="summary-label">On Yard</div>
+        <div class="summary-value">3</div>
+        <div class="summary-sub">awaiting unload</div>
+      </div>
+    </div>
+    <div class="summary-card" onclick="filterByStatus('overdue')">
+      <div class="summary-icon red">
+        <span class="material-icons">warning</span>
+      </div>
+      <div class="summary-content">
+        <div class="summary-label">Overdue</div>
+        <div class="summary-value">4</div>
+        <div class="summary-sub">past expected arrival</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <label>Filters</label>
+    <select class="filter-select" id="filter-destination" onchange="applyFilters()">
+      <option value="">All Destinations</option>
+      <option value="Guymon">Guymon Plant</option>
+      <option value="Merriam">Merriam DC</option>
+      <option value="Hennessey">Hennessey Plant</option>
+      <option value="Lineage-KC">Lineage Cold — KC</option>
+      <option value="US-Cold-Dallas">US Cold — Dallas</option>
+    </select>
+    <select class="filter-select" id="filter-origin" onchange="applyFilters()">
+      <option value="">All Origins</option>
+      <option value="Guymon">Guymon Plant</option>
+      <option value="Merriam">Merriam DC</option>
+      <option value="Hennessey">Hennessey Plant</option>
+      <option value="Lineage-KC">Lineage Cold — KC</option>
+      <option value="US-Cold-Dallas">US Cold — Dallas</option>
+    </select>
+    <select class="filter-select" id="filter-source" onchange="applyFilters()">
+      <option value="">All Sources</option>
+      <option value="Carlisle">Carlisle</option>
+      <option value="EDI">EDI</option>
+      <option value="Manual">Manual</option>
+    </select>
+    <select class="filter-select" id="filter-status" onchange="applyFilters()">
+      <option value="">All Statuses</option>
+      <option value="Shipped">Shipped</option>
+      <option value="In-Transit">In-Transit</option>
+      <option value="Expected Today">Expected Today</option>
+      <option value="On Yard">On Yard</option>
+      <option value="Receiving">Receiving</option>
+      <option value="Overdue">Overdue</option>
+    </select>
+    <div class="search-wrapper">
+      <span class="material-icons">search</span>
+      <input type="text" class="filter-search" id="filter-search" placeholder="Search transfer #, item, BOL..." oninput="applyFilters()">
+    </div>
+    <div class="filter-spacer"></div>
+    <button class="refresh-btn" onclick="refreshData()">
+      <span class="material-icons">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Data Table -->
+  <div class="table-panel">
+    <div class="table-header">
+      <div class="table-title">
+        <span class="material-icons">list_alt</span>
+        In-Transit Transfers
+      </div>
+      <span class="table-count" id="row-count">12 transfers</span>
+    </div>
+    <table class="data-table" id="transfers-table">
+      <thead>
+        <tr>
+          <th>Transfer #</th>
+          <th>Status</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Items</th>
+          <th>Total Wt (lbs)</th>
+          <th>Shipped</th>
+          <th>Expected</th>
+          <th>Age</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="transfers-body">
+        <!-- Populated by JS -->
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- DETAIL PANEL (Slide-in) -->
+<div class="detail-backdrop" id="detail-backdrop" onclick="closeDetail()">
+  <div class="detail-panel" onclick="event.stopPropagation()">
+    <div class="detail-header">
+      <div class="detail-header-top">
+        <div class="detail-title" id="detail-transfer-id">TO-2026-04871</div>
+        <button class="detail-close" onclick="closeDetail()" aria-label="Close detail panel">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="detail-meta">
+        <div class="detail-meta-item">
+          <span class="material-icons">place</span>
+          <span id="detail-route">Guymon Plant → Lineage Cold — KC</span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="material-icons">scale</span>
+          <span id="detail-total-weight">41,200 lbs</span>
+        </div>
+        <div class="detail-meta-item" id="detail-source-wrap">
+          <span class="material-icons">input</span>
+          <span id="detail-source-type">Carlisle</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-body">
+
+      <!-- Status Timeline -->
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <span class="material-icons">timeline</span>
+          Transfer Progress
+        </div>
+        <div class="timeline" id="detail-timeline">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Transfer Details -->
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <span class="material-icons">description</span>
+          Transfer Details
+        </div>
+        <div class="detail-grid" id="detail-fields">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <span class="material-icons">list</span>
+          Line Items
+        </div>
+        <table class="line-items-table" id="detail-line-items">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Description</th>
+              <th>Cases</th>
+              <th>Weight (lbs)</th>
+              <th>Received</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== PLACEHOLDER DATA ==========
+const TRANSFERS = [
+  {
+    id: 'TO-2026-04871',
+    status: 'In-Transit',
+    origin: 'Guymon',
+    originLabel: 'Guymon Plant',
+    destination: 'Lineage-KC',
+    destLabel: 'Lineage Cold — KC',
+    items: 4,
+    totalWeight: 41200,
+    shipped: '2026-04-12 06:15',
+    expected: '2026-04-13 14:00',
+    age: 1.3,
+    source: 'Carlisle',
+    bol: 'BOL-889921',
+    carrier: 'Prime Inc.',
+    loadId: 'LD-55821',
+    lineItems: [
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 120, weight: 14400, received: null },
+      { item: '10082', desc: 'Bnls Picnic Shoulder', cases: 80, weight: 10800, received: null },
+      { item: '10123', desc: 'St. Louis Ribs 3-pk', cases: 60, weight: 9000, received: null },
+      { item: '10201', desc: 'Ground Pork 80/20', cases: 50, weight: 7000, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 4:30 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 12 — 5:45 AM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 12 — 6:15 AM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 13 2:00 PM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04866',
+    status: 'Expected Today',
+    origin: 'Hennessey',
+    originLabel: 'Hennessey Plant',
+    destination: 'Guymon',
+    destLabel: 'Guymon Plant',
+    items: 2,
+    totalWeight: 22500,
+    shipped: '2026-04-12 03:00',
+    expected: '2026-04-13 11:00',
+    age: 1.5,
+    source: 'Carlisle',
+    bol: 'BOL-889903',
+    carrier: 'Werner Enterprises',
+    loadId: 'LD-55804',
+    lineItems: [
+      { item: '10300', desc: 'Trimmed Bellies', cases: 100, weight: 15000, received: null },
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 60, weight: 7500, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 2:00 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 12 — 2:30 AM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 12 — 3:00 AM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 13 11:00 AM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04858',
+    status: 'On Yard',
+    origin: 'Guymon',
+    originLabel: 'Guymon Plant',
+    destination: 'Merriam',
+    destLabel: 'Merriam DC',
+    items: 3,
+    totalWeight: 33800,
+    shipped: '2026-04-11 22:00',
+    expected: '2026-04-13 08:00',
+    age: 2.1,
+    source: 'Carlisle',
+    bol: 'BOL-889887',
+    carrier: 'Heartland Express',
+    loadId: 'LD-55798',
+    lineItems: [
+      { item: '10082', desc: 'Bnls Picnic Shoulder', cases: 140, weight: 18900, received: null },
+      { item: '10201', desc: 'Ground Pork 80/20', cases: 70, weight: 9800, received: null },
+      { item: '10410', desc: 'Seasoned Patty 4oz', cases: 40, weight: 5100, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 10:00 AM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 11 — 9:30 PM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 11 — 10:00 PM', status: 'completed' },
+      { label: 'In Transit', time: '', status: 'completed' },
+      { label: 'On Yard', time: 'Apr 13 — 7:45 AM (manual)', status: 'active' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04855',
+    status: 'Overdue',
+    origin: 'Lineage-KC',
+    originLabel: 'Lineage Cold — KC',
+    destination: 'Guymon',
+    destLabel: 'Guymon Plant',
+    items: 2,
+    totalWeight: 18400,
+    shipped: '2026-04-10 14:00',
+    expected: '2026-04-12 10:00',
+    age: 3.0,
+    source: 'EDI',
+    bol: 'BOL-889845',
+    carrier: 'JB Hunt',
+    loadId: 'LD-55776',
+    lineItems: [
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 90, weight: 10800, received: null },
+      { item: '10123', desc: 'St. Louis Ribs 3-pk', cases: 50, weight: 7600, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 10 — 8:00 AM', status: 'completed' },
+      { label: 'Shipped (EDI 945)', time: 'Apr 10 — 2:00 PM', status: 'completed' },
+      { label: 'In Transit', time: 'Expected Apr 12 10:00 AM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04850',
+    status: 'In-Transit',
+    origin: 'US-Cold-Dallas',
+    originLabel: 'US Cold — Dallas',
+    destination: 'Hennessey',
+    destLabel: 'Hennessey Plant',
+    items: 1,
+    totalWeight: 8200,
+    shipped: '2026-04-12 16:00',
+    expected: '2026-04-14 06:00',
+    age: 0.8,
+    source: 'Manual',
+    bol: 'BOL-889910',
+    carrier: 'Unknown',
+    loadId: '—',
+    lineItems: [
+      { item: '10550', desc: 'Rendered Lard 50lb', cases: 164, weight: 8200, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 12 — 12:00 PM', status: 'completed' },
+      { label: 'Shipped (Manual Entry)', time: 'Apr 12 — 4:00 PM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 14 6:00 AM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04849',
+    status: 'Expected Today',
+    origin: 'Guymon',
+    originLabel: 'Guymon Plant',
+    destination: 'US-Cold-Dallas',
+    destLabel: 'US Cold — Dallas',
+    items: 5,
+    totalWeight: 52300,
+    shipped: '2026-04-11 20:00',
+    expected: '2026-04-13 16:00',
+    age: 1.8,
+    source: 'Carlisle',
+    bol: 'BOL-889880',
+    carrier: 'Swift Transportation',
+    loadId: 'LD-55793',
+    lineItems: [
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 100, weight: 12000, received: null },
+      { item: '10082', desc: 'Bnls Picnic Shoulder', cases: 80, weight: 10800, received: null },
+      { item: '10123', desc: 'St. Louis Ribs 3-pk', cases: 70, weight: 10500, received: null },
+      { item: '10201', desc: 'Ground Pork 80/20', cases: 80, weight: 11200, received: null },
+      { item: '10300', desc: 'Trimmed Bellies', cases: 52, weight: 7800, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 2:00 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 11 — 7:30 PM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 11 — 8:00 PM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 13 4:00 PM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04843',
+    status: 'Overdue',
+    origin: 'US-Cold-Dallas',
+    originLabel: 'US Cold — Dallas',
+    destination: 'Merriam',
+    destLabel: 'Merriam DC',
+    items: 2,
+    totalWeight: 16000,
+    shipped: '2026-04-09 10:00',
+    expected: '2026-04-11 18:00',
+    age: 4.2,
+    source: 'Manual',
+    bol: '—',
+    carrier: 'Unknown',
+    loadId: '—',
+    lineItems: [
+      { item: '10410', desc: 'Seasoned Patty 4oz', cases: 100, weight: 8500, received: null },
+      { item: '10300', desc: 'Trimmed Bellies', cases: 50, weight: 7500, received: null },
+    ],
+    timeline: [
+      { label: 'Manual Entry', time: 'Apr 10 — 9:00 AM', status: 'completed' },
+      { label: 'In Transit', time: 'Expected Apr 11 6:00 PM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04870',
+    status: 'Receiving',
+    origin: 'Hennessey',
+    originLabel: 'Hennessey Plant',
+    destination: 'Merriam',
+    destLabel: 'Merriam DC',
+    items: 3,
+    totalWeight: 28600,
+    shipped: '2026-04-11 18:00',
+    expected: '2026-04-13 06:00',
+    age: 1.9,
+    source: 'Carlisle',
+    bol: 'BOL-889875',
+    carrier: 'Heartland Express',
+    loadId: 'LD-55790',
+    lineItems: [
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 80, weight: 9600, received: 80 },
+      { item: '10201', desc: 'Ground Pork 80/20', cases: 60, weight: 8400, received: 60 },
+      { item: '10082', desc: 'Bnls Picnic Shoulder', cases: 78, weight: 10600, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 12:00 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 11 — 5:15 PM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 11 — 6:00 PM', status: 'completed' },
+      { label: 'In Transit', time: '', status: 'completed' },
+      { label: 'On Yard', time: 'Apr 13 — 6:10 AM', status: 'completed' },
+      { label: 'Receiving', time: 'Apr 13 — 6:30 AM (2 of 3 items scanned)', status: 'active' },
+    ]
+  },
+  {
+    id: 'TO-2026-04860',
+    status: 'Shipped',
+    origin: 'Guymon',
+    originLabel: 'Guymon Plant',
+    destination: 'Lineage-KC',
+    destLabel: 'Lineage Cold — KC',
+    items: 2,
+    totalWeight: 19500,
+    shipped: '2026-04-13 05:30',
+    expected: '2026-04-14 12:00',
+    age: 0.2,
+    source: 'Carlisle',
+    bol: 'BOL-889935',
+    carrier: 'Prime Inc.',
+    loadId: 'LD-55830',
+    lineItems: [
+      { item: '10300', desc: 'Trimmed Bellies', cases: 80, weight: 12000, received: null },
+      { item: '10123', desc: 'St. Louis Ribs 3-pk', cases: 50, weight: 7500, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 12 — 4:00 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 13 — 4:45 AM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 13 — 5:30 AM', status: 'active' },
+      { label: 'In Transit', time: 'Est. arrival Apr 14 12:00 PM', status: 'pending' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04862',
+    status: 'Expected Today',
+    origin: 'Lineage-KC',
+    originLabel: 'Lineage Cold — KC',
+    destination: 'Hennessey',
+    destLabel: 'Hennessey Plant',
+    items: 3,
+    totalWeight: 26700,
+    shipped: '2026-04-11 15:00',
+    expected: '2026-04-13 09:00',
+    age: 2.0,
+    source: 'EDI',
+    bol: 'BOL-889860',
+    carrier: 'Schneider',
+    loadId: 'LD-55785',
+    lineItems: [
+      { item: '10201', desc: 'Ground Pork 80/20', cases: 100, weight: 14000, received: null },
+      { item: '10550', desc: 'Rendered Lard 50lb', cases: 80, weight: 4000, received: null },
+      { item: '10410', desc: 'Seasoned Patty 4oz', cases: 68, weight: 8700, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 11 — 10:00 AM', status: 'completed' },
+      { label: 'Shipped (EDI 945)', time: 'Apr 11 — 3:00 PM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 13 9:00 AM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04840',
+    status: 'Overdue',
+    origin: 'Hennessey',
+    originLabel: 'Hennessey Plant',
+    destination: 'Lineage-KC',
+    destLabel: 'Lineage Cold — KC',
+    items: 1,
+    totalWeight: 7200,
+    shipped: '2026-04-10 08:00',
+    expected: '2026-04-11 20:00',
+    age: 3.3,
+    source: 'Carlisle',
+    bol: 'BOL-889830',
+    carrier: 'Werner Enterprises',
+    loadId: 'LD-55770',
+    lineItems: [
+      { item: '10082', desc: 'Bnls Picnic Shoulder', cases: 53, weight: 7200, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 9 — 4:00 PM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 10 — 7:00 AM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 10 — 8:00 AM', status: 'completed' },
+      { label: 'In Transit', time: 'Expected Apr 11 8:00 PM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+  {
+    id: 'TO-2026-04868',
+    status: 'In-Transit',
+    origin: 'Merriam',
+    originLabel: 'Merriam DC',
+    destination: 'US-Cold-Dallas',
+    destLabel: 'US Cold — Dallas',
+    items: 4,
+    totalWeight: 38100,
+    shipped: '2026-04-12 12:00',
+    expected: '2026-04-14 08:00',
+    age: 1.0,
+    source: 'Carlisle',
+    bol: 'BOL-889918',
+    carrier: 'JB Hunt',
+    loadId: 'LD-55815',
+    lineItems: [
+      { item: '10045', desc: 'Bone-In Loin Vac Pk', cases: 110, weight: 13200, received: null },
+      { item: '10300', desc: 'Trimmed Bellies', cases: 60, weight: 9000, received: null },
+      { item: '10123', desc: 'St. Louis Ribs 3-pk', cases: 55, weight: 8250, received: null },
+      { item: '10410', desc: 'Seasoned Patty 4oz', cases: 60, weight: 7650, received: null },
+    ],
+    timeline: [
+      { label: 'Order Created', time: 'Apr 12 — 8:00 AM', status: 'completed' },
+      { label: 'Picked & Loaded', time: 'Apr 12 — 11:15 AM', status: 'completed' },
+      { label: 'Shipped', time: 'Apr 12 — 12:00 PM', status: 'completed' },
+      { label: 'In Transit', time: 'Est. arrival Apr 14 8:00 AM', status: 'active' },
+      { label: 'On Yard', time: '—', status: 'pending' },
+      { label: 'Received', time: '—', status: 'pending' },
+    ]
+  },
+];
+
+// ========== RENDER TABLE ==========
+function getStatusBadge(status) {
+  const map = {
+    'Shipped':        { cls: 'status-shipped',        label: 'Shipped' },
+    'In-Transit':     { cls: 'status-in-transit',     label: 'In Transit' },
+    'Expected Today': { cls: 'status-expected-today', label: 'Expected Today' },
+    'On Yard':        { cls: 'status-on-yard',        label: 'On Yard' },
+    'Receiving':      { cls: 'status-receiving',       label: 'Receiving' },
+    'Overdue':        { cls: 'status-overdue',        label: 'Overdue' },
+  };
+  const s = map[status] || { cls: 'status-in-transit', label: status };
+  return '<span class="status-badge ' + s.cls + '"><span class="dot"></span>' + s.label + '</span>';
+}
+
+function getSourceBadge(source) {
+  const cls = source === 'Carlisle' ? 'source-carlisle' : source === 'EDI' ? 'source-edi' : 'source-manual';
+  return '<span class="source-badge ' + cls + '">' + source + '</span>';
+}
+
+function getAgeClass(age, status) {
+  if (status === 'Overdue') return 'age-critical';
+  if (age > 2) return 'age-warn';
+  return 'age-normal';
+}
+
+function formatWeight(w) {
+  return w.toLocaleString();
+}
+
+function formatDate(d) {
+  const dt = new Date(d);
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return mon[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getHours().toString().padStart(2,'0') + ':' + dt.getMinutes().toString().padStart(2,'0');
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('transfers-body');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><span class="material-icons">search_off</span><p>No transfers match the current filters.</p></div></td></tr>';
+    document.getElementById('row-count').textContent = '0 transfers';
+    return;
+  }
+  tbody.innerHTML = data.map(function(t) {
+    return '<tr onclick="openDetail(\'' + t.id + '\')">'
+      + '<td>' + t.id + '</td>'
+      + '<td>' + getStatusBadge(t.status) + '</td>'
+      + '<td>' + t.originLabel + '</td>'
+      + '<td>' + t.destLabel + '</td>'
+      + '<td style="text-align:center">' + t.items + '</td>'
+      + '<td style="text-align:right">' + formatWeight(t.totalWeight) + '</td>'
+      + '<td>' + formatDate(t.shipped) + '</td>'
+      + '<td>' + formatDate(t.expected) + '</td>'
+      + '<td class="' + getAgeClass(t.age, t.status) + '">' + t.age.toFixed(1) + 'd</td>'
+      + '<td>' + getSourceBadge(t.source) + '</td>'
+      + '</tr>';
+  }).join('');
+  document.getElementById('row-count').textContent = data.length + ' transfer' + (data.length !== 1 ? 's' : '');
+}
+
+// ========== FILTERING ==========
+function applyFilters() {
+  var dest = document.getElementById('filter-destination').value;
+  var origin = document.getElementById('filter-origin').value;
+  var source = document.getElementById('filter-source').value;
+  var status = document.getElementById('filter-status').value;
+  var search = document.getElementById('filter-search').value.toLowerCase();
+
+  var filtered = TRANSFERS.filter(function(t) {
+    if (dest && t.destination !== dest) return false;
+    if (origin && t.origin !== origin) return false;
+    if (source && t.source !== source) return false;
+    if (status && t.status !== status) return false;
+    if (search) {
+      var haystack = (t.id + ' ' + t.bol + ' ' + t.originLabel + ' ' + t.destLabel + ' ' + t.lineItems.map(function(li) { return li.item + ' ' + li.desc; }).join(' ')).toLowerCase();
+      if (haystack.indexOf(search) === -1) return false;
+    }
+    return true;
+  });
+  renderTable(filtered);
+}
+
+function filterByStatus(status) {
+  // Reset other filters
+  document.getElementById('filter-destination').value = '';
+  document.getElementById('filter-origin').value = '';
+  document.getElementById('filter-source').value = '';
+  document.getElementById('filter-search').value = '';
+
+  if (status === 'all') {
+    document.getElementById('filter-status').value = '';
+  } else if (status === 'overdue') {
+    document.getElementById('filter-status').value = 'Overdue';
+  } else if (status === 'expected-today') {
+    document.getElementById('filter-status').value = 'Expected Today';
+  } else if (status === 'on-yard') {
+    document.getElementById('filter-status').value = 'On Yard';
+  }
+  applyFilters();
+}
+
+function refreshData() {
+  // Simulate refresh
+  var btn = document.querySelector('.refresh-btn');
+  btn.innerHTML = '<span class="material-icons" style="animation: pulse .6s ease-in-out 2">sync</span> Refreshing...';
+  setTimeout(function() {
+    btn.innerHTML = '<span class="material-icons">refresh</span> Refresh';
+  }, 1200);
+}
+
+// ========== DETAIL PANEL ==========
+function openDetail(id) {
+  var t = TRANSFERS.find(function(x) { return x.id === id; });
+  if (!t) return;
+
+  document.getElementById('detail-transfer-id').textContent = t.id;
+  document.getElementById('detail-route').textContent = t.originLabel + ' → ' + t.destLabel;
+  document.getElementById('detail-total-weight').textContent = formatWeight(t.totalWeight) + ' lbs';
+  document.getElementById('detail-source-type').textContent = t.source;
+
+  // Timeline
+  var tlHtml = t.timeline.map(function(step) {
+    return '<div class="timeline-item">'
+      + '<div class="timeline-dot ' + step.status + '"></div>'
+      + '<div class="timeline-label">' + step.label + '</div>'
+      + '<div class="timeline-time">' + step.time + '</div>'
+      + '</div>';
+  }).join('');
+  document.getElementById('detail-timeline').innerHTML = tlHtml;
+
+  // Detail fields
+  var fields = [
+    { label: 'Transfer Order', value: t.id },
+    { label: 'Status', value: t.status },
+    { label: 'Origin', value: t.originLabel },
+    { label: 'Destination', value: t.destLabel },
+    { label: 'BOL #', value: t.bol },
+    { label: 'Load ID', value: t.loadId },
+    { label: 'Carrier', value: t.carrier },
+    { label: 'Source', value: t.source },
+    { label: 'Shipped', value: formatDate(t.shipped) },
+    { label: 'Expected Arrival', value: formatDate(t.expected) },
+    { label: 'Days In-Transit', value: t.age.toFixed(1) + ' days' },
+    { label: 'Total Weight', value: formatWeight(t.totalWeight) + ' lbs' },
+  ];
+  document.getElementById('detail-fields').innerHTML = fields.map(function(f) {
+    return '<div>'
+      + '<div class="detail-field-label">' + f.label + '</div>'
+      + '<div class="detail-field-value">' + f.value + '</div>'
+      + '</div>';
+  }).join('');
+
+  // Line items
+  var liTbody = t.lineItems.map(function(li) {
+    var recText = li.received ? li.received + ' / ' + li.cases : '—';
+    return '<tr>'
+      + '<td style="font-weight:700;color:var(--color-primary)">' + li.item + '</td>'
+      + '<td>' + li.desc + '</td>'
+      + '<td style="text-align:center">' + li.cases + '</td>'
+      + '<td style="text-align:right">' + formatWeight(li.weight) + '</td>'
+      + '<td style="text-align:center">' + recText + '</td>'
+      + '</tr>';
+  }).join('');
+  document.getElementById('detail-line-items').querySelector('tbody').innerHTML = liTbody;
+
+  document.getElementById('detail-backdrop').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-backdrop').classList.remove('open');
+}
+
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeDetail();
+});
+
+// ========== INIT ==========
+renderTable(TRANSFERS);
+</script>
+
+</body>
+</html>

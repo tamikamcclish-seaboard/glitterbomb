@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+LegalLens-*.zip
+LegalLens-v*/
+
+# Backend local data (JSON file storage)
+backend/data/
+backend/.env
+
+# Deploy package: bundled binaries (in zip only, not in git)
+deploy-package/node.exe
+deploy-package/.env
+
+# TypeScript declaration artifacts in deploy
+deploy-package/taskpane/*.d.ts
+deploy-package/taskpane/*.d.ts.map
+deploy-package/taskpane/*.js.map
+deploy-package/taskpane/*.js.bak

@@ -1,0 +1,57 @@
+.nameBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  transition: background 0.15s ease;
+}
+
+.nameBtn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.nameText {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editIcon {
+  font-size: 10px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.nameBtn:hover .editIcon {
+  opacity: 1;
+}
+
+.input {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #fff;
+  width: 90px;
+  outline: none;
+  text-align: center;
+}
+
+.input:focus {
+  box-shadow: 0 0 0 2px rgba(233, 30, 99, 0.2);
+}

@@ -1,0 +1,19 @@
+{
+  "name": "3gtms_to_oms_load_integration",
+  "version": "1.0.0",
+  "description": "**AID Framework** — AI Assisted Developer",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  }
+}

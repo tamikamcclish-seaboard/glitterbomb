@@ -1,0 +1,1551 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.42.1.51946",
+      "templateHash": "10900962478426072633"
+    }
+  },
+  "parameters": {
+    "environmentName": {
+      "type": "string",
+      "metadata": {
+        "description": "Short environment name (dev or prod)"
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure region for all resources"
+      }
+    },
+    "tags": {
+      "type": "object",
+      "metadata": {
+        "description": "Resource tags applied to all resources"
+      }
+    },
+    "sqlAdminLogin": {
+      "type": "string",
+      "metadata": {
+        "description": "Login name for the Entra SQL administrator"
+      }
+    },
+    "sqlAdminObjectId": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Object ID of the Entra user or group that will be the SQL Entra admin"
+      }
+    },
+    "azureClientId": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Application (client) ID of the SWA Entra app registration"
+      }
+    },
+    "azureClientSecret": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Client secret of the SWA Entra app registration"
+      }
+    },
+    "corsOrigin": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Allowed CORS origin (SWA default hostname). Leave empty on initial provision; set after first deploy."
+      }
+    },
+    "appServicePlanSku": {
+      "type": "string",
+      "metadata": {
+        "description": "App Service Plan SKU name (B2 dev / P1v3 prod)"
+      }
+    },
+    "sqlDatabaseSku": {
+      "type": "string",
+      "metadata": {
+        "description": "SQL Database SKU name (Standard S3 dev / GP_Gen5_2 prod)"
+      }
+    },
+    "zoneRedundant": {
+      "type": "bool",
+      "metadata": {
+        "description": "Enable zone redundancy on the SQL Database (false dev / true prod)"
+      }
+    },
+    "shortTermBackupRetentionDays": {
+      "type": "int",
+      "metadata": {
+        "description": "Short-term backup retention in days (7 dev / 35 prod)"
+      }
+    },
+    "storageSku": {
+      "type": "string",
+      "metadata": {
+        "description": "Storage Account SKU (Standard_LRS dev / Standard_GRS prod)"
+      }
+    },
+    "blobSoftDeleteRetentionDays": {
+      "type": "int",
+      "metadata": {
+        "description": "Blob soft-delete retention in days (7 dev / 30 prod)"
+      }
+    },
+    "softDeleteRetentionInDays": {
+      "type": "int",
+      "metadata": {
+        "description": "Key Vault soft-delete retention in days (7 dev / 90 prod)"
+      }
+    },
+    "enablePurgeProtection": {
+      "type": "bool",
+      "metadata": {
+        "description": "Enable Key Vault purge protection (false dev / true prod)"
+      }
+    },
+    "gpt4oCapacity": {
+      "type": "int",
+      "metadata": {
+        "description": "GPT-4o capacity in thousands of tokens per minute (10 dev / 40 prod)"
+      }
+    },
+    "retentionInDays": {
+      "type": "int",
+      "metadata": {
+        "description": "Log Analytics retention in days (30 dev / 90 prod)"
+      }
+    },
+    "aspnetcoreEnvironment": {
+      "type": "string",
+      "metadata": {
+        "description": "ASP.NET Core environment name (Development / Production)"
+      }
+    }
+  },
+  "variables": {
+    "sqlConnectionString": "[format('Server=tcp:sql-pit-{0}.database.windows.net,1433;Database=sqldb-pit-{1};Authentication=Active Directory Default;Encrypt=True', parameters('environmentName'), parameters('environmentName'))]",
+    "storageBlobContributorRoleId": "ba92f5b4-2d11-453d-a403-e96b0029c9fe",
+    "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e0",
+    "openAiUserRoleId": "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.Storage/storageAccounts', format('stpit{0}', parameters('environmentName')))]",
+      "name": "[guid(format('app-pit-{0}', parameters('environmentName')), variables('storageBlobContributorRoleId'), format('stpit{0}', parameters('environmentName')))]",
+      "properties": {
+        "roleDefinitionId": "[resourceId('Microsoft.Authorization/roleDefinitions', variables('storageBlobContributorRoleId'))]",
+        "principalId": "[reference(resourceId('Microsoft.Resources/deployments', 'appService'), '2025-04-01').outputs.appServicePrincipalId.value]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'appService')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.KeyVault/vaults', format('kv-pit-{0}', parameters('environmentName')))]",
+      "name": "[guid(format('app-pit-{0}', parameters('environmentName')), variables('keyVaultSecretsUserRoleId'), format('kv-pit-{0}', parameters('environmentName')))]",
+      "properties": {
+        "roleDefinitionId": "[resourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
+        "principalId": "[reference(resourceId('Microsoft.Resources/deployments', 'appService'), '2025-04-01').outputs.appServicePrincipalId.value]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'appService')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName')))]",
+      "name": "[guid(format('app-pit-{0}', parameters('environmentName')), variables('openAiUserRoleId'), format('oai-pit-{0}', parameters('environmentName')))]",
+      "properties": {
+        "roleDefinitionId": "[resourceId('Microsoft.Authorization/roleDefinitions', variables('openAiUserRoleId'))]",
+        "principalId": "[reference(resourceId('Microsoft.Resources/deployments', 'appService'), '2025-04-01').outputs.appServicePrincipalId.value]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'appService')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "monitoring",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "retentionInDays": {
+            "value": "[parameters('retentionInDays')]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "9379235493663772234"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "retentionInDays": {
+              "type": "int",
+              "metadata": {
+                "description": "Log Analytics retention in days (30 dev / 90 prod)"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.OperationalInsights/workspaces",
+              "apiVersion": "2023-09-01",
+              "name": "[format('law-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "properties": {
+                "sku": {
+                  "name": "PerGB2018"
+                },
+                "retentionInDays": "[parameters('retentionInDays')]",
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              }
+            },
+            {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[format('appi-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "kind": "web",
+              "properties": {
+                "Application_Type": "web",
+                "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('law-pit-{0}', parameters('environmentName')))]",
+                "IngestionMode": "LogAnalytics",
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('law-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace"
+              },
+              "value": "[resourceId('Microsoft.OperationalInsights/workspaces', format('law-pit-{0}', parameters('environmentName')))]"
+            },
+            "appInsightsConnectionString": {
+              "type": "string",
+              "metadata": {
+                "description": "Connection string for Application Insights"
+              },
+              "value": "[reference(resourceId('Microsoft.Insights/components', format('appi-pit-{0}', parameters('environmentName'))), '2020-02-02').ConnectionString]"
+            },
+            "appInsightsInstrumentationKey": {
+              "type": "string",
+              "metadata": {
+                "description": "Instrumentation key for Application Insights (legacy)"
+              },
+              "value": "[reference(resourceId('Microsoft.Insights/components', format('appi-pit-{0}', parameters('environmentName'))), '2020-02-02').InstrumentationKey]"
+            },
+            "appInsightsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of Application Insights"
+              },
+              "value": "[resourceId('Microsoft.Insights/components', format('appi-pit-{0}', parameters('environmentName')))]"
+            },
+            "logAnalyticsName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Log Analytics Workspace"
+              },
+              "value": "[format('law-pit-{0}', parameters('environmentName'))]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "keyVault",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "softDeleteRetentionInDays": {
+            "value": "[parameters('softDeleteRetentionInDays')]"
+          },
+          "enablePurgeProtection": {
+            "value": "[parameters('enablePurgeProtection')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "8317067187953956886"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "softDeleteRetentionInDays": {
+              "type": "int",
+              "metadata": {
+                "description": "Soft-delete retention in days (7 dev / 90 prod)"
+              }
+            },
+            "enablePurgeProtection": {
+              "type": "bool",
+              "metadata": {
+                "description": "Enable purge protection (required in prod)"
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.KeyVault/vaults",
+              "apiVersion": "2023-07-01",
+              "name": "[format('kv-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "properties": {
+                "sku": {
+                  "family": "A",
+                  "name": "standard"
+                },
+                "tenantId": "[tenant().tenantId]",
+                "enableRbacAuthorization": true,
+                "enableSoftDelete": true,
+                "softDeleteRetentionInDays": "[parameters('softDeleteRetentionInDays')]",
+                "enablePurgeProtection": "[if(parameters('enablePurgeProtection'), true(), null())]",
+                "publicNetworkAccess": "Enabled",
+                "networkAcls": {
+                  "bypass": "AzureServices",
+                  "defaultAction": "Allow"
+                }
+              }
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.KeyVault/vaults', format('kv-pit-{0}', parameters('environmentName')))]",
+              "name": "[format('kv-pit-{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "category": "AuditEvent",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "AllMetrics",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.KeyVault/vaults', format('kv-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "keyVaultId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Key Vault"
+              },
+              "value": "[resourceId('Microsoft.KeyVault/vaults', format('kv-pit-{0}', parameters('environmentName')))]"
+            },
+            "keyVaultUri": {
+              "type": "string",
+              "metadata": {
+                "description": "URI of the Key Vault"
+              },
+              "value": "[reference(resourceId('Microsoft.KeyVault/vaults', format('kv-pit-{0}', parameters('environmentName'))), '2023-07-01').vaultUri]"
+            },
+            "keyVaultName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Key Vault"
+              },
+              "value": "[format('kv-pit-{0}', parameters('environmentName'))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "storage",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "storageSku": {
+            "value": "[parameters('storageSku')]"
+          },
+          "blobSoftDeleteRetentionDays": {
+            "value": "[parameters('blobSoftDeleteRetentionDays')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "16784944149486221811"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "storageSku": {
+              "type": "string",
+              "metadata": {
+                "description": "Storage SKU (Standard_LRS dev / Standard_GRS prod)"
+              }
+            },
+            "blobSoftDeleteRetentionDays": {
+              "type": "int",
+              "metadata": {
+                "description": "Blob soft-delete retention in days (7 dev / 30 prod)"
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Storage/storageAccounts",
+              "apiVersion": "2023-05-01",
+              "name": "[format('stpit{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "kind": "StorageV2",
+              "sku": {
+                "name": "[parameters('storageSku')]"
+              },
+              "properties": {
+                "accessTier": "Hot",
+                "allowBlobPublicAccess": false,
+                "allowSharedKeyAccess": true,
+                "minimumTlsVersion": "TLS1_2",
+                "supportsHttpsTrafficOnly": true,
+                "networkAcls": {
+                  "bypass": "AzureServices",
+                  "defaultAction": "Allow"
+                }
+              }
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}', format('stpit{0}', parameters('environmentName')), 'default')]",
+              "properties": {
+                "deleteRetentionPolicy": {
+                  "enabled": true,
+                  "days": "[parameters('blobSoftDeleteRetentionDays')]"
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', format('stpit{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}/{2}', format('stpit{0}', parameters('environmentName')), 'default', 'attachments')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('stpit{0}', parameters('environmentName')), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('stpit{0}', parameters('environmentName')), 'default')]",
+              "name": "[format('stpit{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "category": "StorageRead",
+                    "enabled": true
+                  },
+                  {
+                    "category": "StorageWrite",
+                    "enabled": true
+                  },
+                  {
+                    "category": "StorageDelete",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "Transaction",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('stpit{0}', parameters('environmentName')), 'default')]"
+              ]
+            }
+          ],
+          "outputs": {
+            "storageAccountId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Storage Account"
+              },
+              "value": "[resourceId('Microsoft.Storage/storageAccounts', format('stpit{0}', parameters('environmentName')))]"
+            },
+            "storageAccountName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Storage Account"
+              },
+              "value": "[format('stpit{0}', parameters('environmentName'))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "openai",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "gpt4oCapacity": {
+            "value": "[parameters('gpt4oCapacity')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "9502600112147852134"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "gpt4oCapacity": {
+              "type": "int",
+              "metadata": {
+                "description": "GPT-4o capacity in thousands of tokens per minute (10 dev / 40 prod)"
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.CognitiveServices/accounts",
+              "apiVersion": "2024-04-01-preview",
+              "name": "[format('oai-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "kind": "OpenAI",
+              "sku": {
+                "name": "S0"
+              },
+              "properties": {
+                "customSubDomainName": "[format('oai-pit-{0}', parameters('environmentName'))]",
+                "publicNetworkAccess": "Enabled",
+                "networkAcls": {
+                  "defaultAction": "Allow"
+                },
+                "disableLocalAuth": false
+              }
+            },
+            {
+              "type": "Microsoft.CognitiveServices/accounts/deployments",
+              "apiVersion": "2024-04-01-preview",
+              "name": "[format('{0}/{1}', format('oai-pit-{0}', parameters('environmentName')), 'gpt-4o')]",
+              "sku": {
+                "name": "Standard",
+                "capacity": "[parameters('gpt4oCapacity')]"
+              },
+              "properties": {
+                "model": {
+                  "format": "OpenAI",
+                  "name": "gpt-4o",
+                  "version": "2024-11-20"
+                },
+                "versionUpgradeOption": "NoAutoUpgrade"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName')))]",
+              "name": "[format('oai-pit-{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "category": "RequestResponse",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "AllMetrics",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "openAiId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the OpenAI account"
+              },
+              "value": "[resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName')))]"
+            },
+            "openAiEndpoint": {
+              "type": "string",
+              "metadata": {
+                "description": "Endpoint URL of the OpenAI account"
+              },
+              "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', format('oai-pit-{0}', parameters('environmentName'))), '2024-04-01-preview').endpoint]"
+            },
+            "openAiName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the OpenAI account"
+              },
+              "value": "[format('oai-pit-{0}', parameters('environmentName'))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "sql",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "sqlAdminLogin": {
+            "value": "[parameters('sqlAdminLogin')]"
+          },
+          "sqlAdminObjectId": {
+            "value": "[parameters('sqlAdminObjectId')]"
+          },
+          "sqlDatabaseSku": {
+            "value": "[parameters('sqlDatabaseSku')]"
+          },
+          "zoneRedundant": {
+            "value": "[parameters('zoneRedundant')]"
+          },
+          "shortTermBackupRetentionDays": {
+            "value": "[parameters('shortTermBackupRetentionDays')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "7706675504964917941"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "sqlAdminLogin": {
+              "type": "string",
+              "metadata": {
+                "description": "Login name for the Entra SQL administrator (display name or UPN)"
+              }
+            },
+            "sqlAdminObjectId": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Object ID of the Entra user or group that will be the SQL Entra admin"
+              }
+            },
+            "sqlDatabaseSku": {
+              "type": "string",
+              "metadata": {
+                "description": "SQL Database SKU name (e.g. Standard S3 dev / GP_Gen5_2 prod)"
+              }
+            },
+            "zoneRedundant": {
+              "type": "bool",
+              "metadata": {
+                "description": "Enable zone redundancy on the SQL Database (false dev / true prod)"
+              }
+            },
+            "shortTermBackupRetentionDays": {
+              "type": "int",
+              "metadata": {
+                "description": "Short-term backup retention in days (7 dev / 35 prod)"
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Sql/servers",
+              "apiVersion": "2023-05-01-preview",
+              "name": "[format('sql-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "properties": {
+                "administrators": {
+                  "administratorType": "ActiveDirectory",
+                  "login": "[parameters('sqlAdminLogin')]",
+                  "sid": "[parameters('sqlAdminObjectId')]",
+                  "tenantId": "[tenant().tenantId]",
+                  "azureADOnlyAuthentication": true
+                },
+                "minimalTlsVersion": "1.2",
+                "publicNetworkAccess": "Enabled"
+              }
+            },
+            {
+              "type": "Microsoft.Sql/servers/firewallRules",
+              "apiVersion": "2023-05-01-preview",
+              "name": "[format('{0}/{1}', format('sql-pit-{0}', parameters('environmentName')), 'AllowAzureServices')]",
+              "properties": {
+                "startIpAddress": "0.0.0.0",
+                "endIpAddress": "0.0.0.0"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers', format('sql-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Sql/servers/databases",
+              "apiVersion": "2023-05-01-preview",
+              "name": "[format('{0}/{1}', format('sql-pit-{0}', parameters('environmentName')), format('sqldb-pit-{0}', parameters('environmentName')))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "sku": {
+                "name": "[parameters('sqlDatabaseSku')]"
+              },
+              "properties": {
+                "zoneRedundant": "[parameters('zoneRedundant')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers', format('sql-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies",
+              "apiVersion": "2023-05-01-preview",
+              "name": "[format('{0}/{1}/{2}', format('sql-pit-{0}', parameters('environmentName')), format('sqldb-pit-{0}', parameters('environmentName')), 'default')]",
+              "properties": {
+                "retentionDays": "[parameters('shortTermBackupRetentionDays')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers/databases', format('sql-pit-{0}', parameters('environmentName')), format('sqldb-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.Sql/servers/databases', format('sql-pit-{0}', parameters('environmentName')), format('sqldb-pit-{0}', parameters('environmentName')))]",
+              "name": "[format('sqldb-pit-{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "category": "SQLInsights",
+                    "enabled": true
+                  },
+                  {
+                    "category": "Errors",
+                    "enabled": true
+                  },
+                  {
+                    "category": "Timeouts",
+                    "enabled": true
+                  },
+                  {
+                    "category": "Blocks",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "Basic",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Sql/servers/databases', format('sql-pit-{0}', parameters('environmentName')), format('sqldb-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "sqlServerFqdn": {
+              "type": "string",
+              "metadata": {
+                "description": "Fully qualified domain name of the SQL Server"
+              },
+              "value": "[reference(resourceId('Microsoft.Sql/servers', format('sql-pit-{0}', parameters('environmentName'))), '2023-05-01-preview').fullyQualifiedDomainName]"
+            },
+            "sqlDatabaseName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the SQL Database"
+              },
+              "value": "[format('sqldb-pit-{0}', parameters('environmentName'))]"
+            },
+            "sqlServerId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the SQL Server"
+              },
+              "value": "[resourceId('Microsoft.Sql/servers', format('sql-pit-{0}', parameters('environmentName')))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "appService",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "appServicePlanSku": {
+            "value": "[parameters('appServicePlanSku')]"
+          },
+          "sqlConnectionString": {
+            "value": "[variables('sqlConnectionString')]"
+          },
+          "openAiEndpoint": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'openai'), '2025-04-01').outputs.openAiEndpoint.value]"
+          },
+          "openAiDeploymentName": {
+            "value": "gpt-4o"
+          },
+          "keyVaultName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2025-04-01').outputs.keyVaultName.value]"
+          },
+          "keyVaultUri": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2025-04-01').outputs.keyVaultUri.value]"
+          },
+          "blobAccountName": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'storage'), '2025-04-01').outputs.storageAccountName.value]"
+          },
+          "aspnetcoreEnvironment": {
+            "value": "[parameters('aspnetcoreEnvironment')]"
+          },
+          "corsOrigin": {
+            "value": "[parameters('corsOrigin')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "12410736532233680023"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "appServicePlanSku": {
+              "type": "string",
+              "metadata": {
+                "description": "App Service Plan SKU name (B2 dev / P1v3 prod)"
+              }
+            },
+            "sqlConnectionString": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Azure SQL connection string (managed-identity auth, no password)"
+              }
+            },
+            "openAiEndpoint": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure OpenAI endpoint URL"
+              }
+            },
+            "openAiDeploymentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure OpenAI deployment name"
+              }
+            },
+            "keyVaultName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Key Vault (used to construct Key Vault reference app settings)"
+              }
+            },
+            "keyVaultUri": {
+              "type": "string",
+              "metadata": {
+                "description": "URI of the Key Vault"
+              }
+            },
+            "blobAccountName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Storage Account for blob attachments"
+              }
+            },
+            "aspnetcoreEnvironment": {
+              "type": "string",
+              "metadata": {
+                "description": "ASP.NET Core environment name (Development / Production)"
+              }
+            },
+            "corsOrigin": {
+              "type": "string",
+              "metadata": {
+                "description": "Allowed CORS origin (SWA hostname). Pass empty string on initial provision."
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Web/serverfarms",
+              "apiVersion": "2023-01-01",
+              "name": "[format('asp-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "kind": "linux",
+              "sku": {
+                "name": "[parameters('appServicePlanSku')]"
+              },
+              "properties": {
+                "reserved": true
+              }
+            },
+            {
+              "type": "Microsoft.Web/sites",
+              "apiVersion": "2023-01-01",
+              "name": "[format('app-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "properties": {
+                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', format('asp-pit-{0}', parameters('environmentName')))]",
+                "httpsOnly": true,
+                "siteConfig": {
+                  "minTlsVersion": "1.2",
+                  "healthCheckPath": "/health",
+                  "netFrameworkVersion": "v8.0",
+                  "linuxFxVersion": "DOTNETCORE|8.0",
+                  "appSettings": [
+                    {
+                      "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+                      "value": "[format('@Microsoft.KeyVault(VaultName={0};SecretName=AppInsightsConnectionString)', parameters('keyVaultName'))]"
+                    },
+                    {
+                      "name": "ApplicationInsightsAgent_EXTENSION_VERSION",
+                      "value": "~3"
+                    },
+                    {
+                      "name": "AZURE_SQL_CONNECTION_STRING",
+                      "value": "[parameters('sqlConnectionString')]"
+                    },
+                    {
+                      "name": "AZURE_OPENAI_ENDPOINT",
+                      "value": "[parameters('openAiEndpoint')]"
+                    },
+                    {
+                      "name": "AZURE_OPENAI_DEPLOYMENT_NAME",
+                      "value": "[parameters('openAiDeploymentName')]"
+                    },
+                    {
+                      "name": "AZURE_OPENAI_API_KEY",
+                      "value": "[format('@Microsoft.KeyVault(VaultName={0};SecretName=AzureOpenAiApiKey)', parameters('keyVaultName'))]"
+                    },
+                    {
+                      "name": "KEY_VAULT_URI",
+                      "value": "[parameters('keyVaultUri')]"
+                    },
+                    {
+                      "name": "BLOB_ACCOUNT_NAME",
+                      "value": "[parameters('blobAccountName')]"
+                    },
+                    {
+                      "name": "BLOB_CONTAINER_NAME",
+                      "value": "attachments"
+                    },
+                    {
+                      "name": "ASPNETCORE_ENVIRONMENT",
+                      "value": "[parameters('aspnetcoreEnvironment')]"
+                    },
+                    {
+                      "name": "CORS_ORIGINS",
+                      "value": "[parameters('corsOrigin')]"
+                    }
+                  ],
+                  "cors": {
+                    "allowedOrigins": "[if(not(equals(parameters('corsOrigin'), '')), createArray(parameters('corsOrigin')), createArray())]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/serverfarms', format('asp-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.Web/sites', format('app-pit-{0}', parameters('environmentName')))]",
+              "name": "[format('app-pit-{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "category": "AppServiceHTTPLogs",
+                    "enabled": true
+                  },
+                  {
+                    "category": "AppServiceConsoleLogs",
+                    "enabled": true
+                  },
+                  {
+                    "category": "AppServiceAppLogs",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "AllMetrics",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', format('app-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "appServiceId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the App Service"
+              },
+              "value": "[resourceId('Microsoft.Web/sites', format('app-pit-{0}', parameters('environmentName')))]"
+            },
+            "appServiceName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the App Service"
+              },
+              "value": "[format('app-pit-{0}', parameters('environmentName'))]"
+            },
+            "appServicePrincipalId": {
+              "type": "string",
+              "metadata": {
+                "description": "Principal ID of the App Service system-assigned managed identity"
+              },
+              "value": "[reference(resourceId('Microsoft.Web/sites', format('app-pit-{0}', parameters('environmentName'))), '2023-01-01', 'full').identity.principalId]"
+            },
+            "appServiceDefaultHostname": {
+              "type": "string",
+              "metadata": {
+                "description": "Default hostname of the App Service"
+              },
+              "value": "[reference(resourceId('Microsoft.Web/sites', format('app-pit-{0}', parameters('environmentName'))), '2023-01-01').defaultHostName]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'keyVault')]",
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]",
+        "[resourceId('Microsoft.Resources/deployments', 'openai')]",
+        "[resourceId('Microsoft.Resources/deployments', 'storage')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "staticWebApp",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "logAnalyticsId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.logAnalyticsId.value]"
+          },
+          "appServiceId": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'appService'), '2025-04-01').outputs.appServiceId.value]"
+          },
+          "azureClientId": {
+            "value": "[parameters('azureClientId')]"
+          },
+          "azureClientSecret": {
+            "value": "[parameters('azureClientSecret')]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.42.1.51946",
+              "templateHash": "11296583296932526260"
+            }
+          },
+          "parameters": {
+            "environmentName": {
+              "type": "string",
+              "metadata": {
+                "description": "Short environment name (dev or prod)"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for all resources"
+              }
+            },
+            "logAnalyticsId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Log Analytics Workspace for diagnostics"
+              }
+            },
+            "appServiceId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the App Service to link as backend"
+              }
+            },
+            "azureClientId": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Application (client) ID of the Entra app registration for SWA authentication"
+              }
+            },
+            "azureClientSecret": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Client secret of the Entra app registration for SWA authentication"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to all resources"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Web/staticSites",
+              "apiVersion": "2023-01-01",
+              "name": "[format('swa-pit-{0}', parameters('environmentName'))]",
+              "location": "[parameters('location')]",
+              "tags": "[parameters('tags')]",
+              "sku": {
+                "name": "Standard",
+                "tier": "Standard"
+              },
+              "properties": {}
+            },
+            {
+              "type": "Microsoft.Web/staticSites/linkedBackends",
+              "apiVersion": "2023-01-01",
+              "name": "[format('{0}/{1}', format('swa-pit-{0}', parameters('environmentName')), 'backend')]",
+              "properties": {
+                "backendResourceId": "[parameters('appServiceId')]",
+                "region": "[parameters('location')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Web/staticSites/config",
+              "apiVersion": "2023-01-01",
+              "name": "[format('{0}/{1}', format('swa-pit-{0}', parameters('environmentName')), 'appsettings')]",
+              "properties": {
+                "AZURE_CLIENT_ID": "[parameters('azureClientId')]",
+                "AZURE_CLIENT_SECRET": "[parameters('azureClientSecret')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName')))]",
+              "name": "[format('swa-pit-{0}-diag', parameters('environmentName'))]",
+              "properties": {
+                "workspaceId": "[parameters('logAnalyticsId')]",
+                "logs": [
+                  {
+                    "categoryGroup": "allLogs",
+                    "enabled": true
+                  }
+                ],
+                "metrics": [
+                  {
+                    "category": "AllMetrics",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "swaId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the Static Web App"
+              },
+              "value": "[resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName')))]"
+            },
+            "swaName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the Static Web App"
+              },
+              "value": "[format('swa-pit-{0}', parameters('environmentName'))]"
+            },
+            "swaDefaultHostname": {
+              "type": "string",
+              "metadata": {
+                "description": "Default hostname of the Static Web App"
+              },
+              "value": "[reference(resourceId('Microsoft.Web/staticSites', format('swa-pit-{0}', parameters('environmentName'))), '2023-01-01').defaultHostname]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'appService')]",
+        "[resourceId('Microsoft.Resources/deployments', 'monitoring')]"
+      ]
+    }
+  ],
+  "outputs": {
+    "swaDefaultHostname": {
+      "type": "string",
+      "metadata": {
+        "description": "Default hostname of the Static Web App"
+      },
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'staticWebApp'), '2025-04-01').outputs.swaDefaultHostname.value]"
+    },
+    "appServiceDefaultHostname": {
+      "type": "string",
+      "metadata": {
+        "description": "Default hostname of the App Service"
+      },
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'appService'), '2025-04-01').outputs.appServiceDefaultHostname.value]"
+    },
+    "sqlServerFqdn": {
+      "type": "string",
+      "metadata": {
+        "description": "Fully qualified domain name of the SQL Server"
+      },
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'sql'), '2025-04-01').outputs.sqlServerFqdn.value]"
+    },
+    "appInsightsConnectionString": {
+      "type": "string",
+      "metadata": {
+        "description": "Application Insights connection string"
+      },
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring'), '2025-04-01').outputs.appInsightsConnectionString.value]"
+    },
+    "keyVaultUri": {
+      "type": "string",
+      "metadata": {
+        "description": "URI of the Key Vault"
+      },
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'keyVault'), '2025-04-01').outputs.keyVaultUri.value]"
+    }
+  }
+}

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly TAD</title>
+<style>
+  :root {
+    --bg-dark: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-row: #0f3460;
+    --bg-row-alt: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border: #2a2a4a;
+    --status-progress: #42A5F5;
+    --status-starting: #66BB6A;
+    --status-finishing: #FFA726;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ── Tab Navigation ── */
+  .tab-nav {
+    display: flex;
+    background: #0a0a1a;
+    border-bottom: 2px solid #2a2a4a;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #444 #0a0a1a;
+  }
+  .tab-nav::-webkit-scrollbar { height: 4px; }
+  .tab-nav::-webkit-scrollbar-track { background: #0a0a1a; }
+  .tab-nav::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .tab-link {
+    padding: 10px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .tab-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .tab-link.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+    padding: 16px 30px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ── Filters ── */
+  .filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .filter-group select {
+    background: #0a0a1a;
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 12px;
+    min-width: 140px;
+  }
+  .filter-group select:focus { outline: none; border-color: #64b5f6; }
+  .multi-select { position: relative; min-width: 140px; text-align: left; }
+  .multi-select .ms-btn { background: #0a0a1a; border: 1px solid var(--border); color: var(--text-primary); padding: 5px 28px 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; display: block; position: relative; text-align: left; width: 100%; }
+  .multi-select .ms-btn::after { content: '\25BC'; font-size: 9px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+  .multi-select .ms-btn:hover { border-color: #64b5f6; }
+  .multi-select .ms-dropdown { display: none; position: absolute; top: 100%; left: 0; z-index: 50; background: #0a0a1a; border: 1px solid var(--border); border-radius: 4px; max-height: 260px; overflow-y: auto; min-width: 100%; margin-top: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: left; }
+  .multi-select.open .ms-dropdown { display: block; }
+  .multi-select .ms-dropdown label { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; font-size: 12px; color: #e0e0e0; cursor: pointer; transition: background 0.1s; justify-content: flex-start; text-align: left; }
+  .multi-select .ms-dropdown label:hover { background: rgba(255,255,255,0.08); }
+  .multi-select .ms-dropdown input[type="checkbox"] { accent-color: #64b5f6; width: 14px; height: 14px; }
+  .ms-clear { font-size: 10px; color: var(--text-secondary); cursor: pointer; padding: 4px 12px; display: block; border-top: 1px solid var(--border); text-align: left; }
+  .ms-clear:hover { color: var(--text-primary); }
+
+  /* ── Summary Cards ── */
+  .summary-row {
+    display: flex;
+    gap: 16px;
+    padding: 12px 30px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-card {
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    min-width: 140px;
+  }
+  .summary-card .value {
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .summary-card .label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .summary-card.in-progress .value { color: var(--status-progress); }
+  .summary-card.starting .value { color: var(--status-starting); }
+  .summary-card.finishing .value { color: var(--status-finishing); }
+
+  /* ── Table ── */
+  .table-container {
+    overflow: auto;
+    max-height: calc(100vh - 220px);
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th {
+    background: #0a0a1a;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text-primary); }
+  th .sort-arrow { font-size: 9px; margin-left: 4px; }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 420px;
+  }
+  tr:nth-child(even) { background: var(--bg-row-alt); }
+  tr:hover { background: rgba(100, 181, 246, 0.08); }
+
+  /* Task name column is wider, allow wrapping */
+  td.task-name {
+    white-space: normal;
+    word-break: break-word;
+    max-width: 420px;
+    min-width: 200px;
+  }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-badge.in-progress { background: rgba(66,165,245,0.2); color: var(--status-progress); }
+  .status-badge.starting { background: rgba(102,187,106,0.2); color: var(--status-starting); }
+  .status-badge.finishing { background: rgba(255,167,38,0.2); color: var(--status-finishing); }
+
+  /* Progress bar */
+  .pct-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pct-bar-track {
+    width: 50px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .pct-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #64b5f6;
+    transition: width 0.3s;
+  }
+  .pct-bar-fill.done { background: #66bb6a; }
+  .pct-bar-fill.zero { background: #555; }
+
+  .empty-state {
+    padding: 60px 30px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav" id="tabNav">
+  <a class="tab-link" href="portfolio.html">Portfolio Overview</a>
+  <a class="tab-link" href="timeline.html">High Level Timeline</a>
+  <a class="tab-link active" href="weekly-tad.html">Weekly TAD</a>
+</nav>
+
+<div class="header">
+  <div>
+    <h1>Weekly Turnaround Document</h1>
+    <div class="subtitle" id="subtitleText">Loading&hellip;</div>
+  </div>
+  <div class="filters">
+    <div class="filter-group">
+      <label>Project</label>
+      <div class="multi-select" id="projectFilter" data-label="All Projects"></div>
+    </div>
+    <div class="filter-group">
+      <label>Resource</label>
+      <div class="multi-select" id="resourceFilter" data-label="All Resources"></div>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <div class="multi-select" id="statusFilter" data-label="All"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--status-progress)"></div>In Progress</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--status-starting)"></div>Starting</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--status-finishing)"></div>Finishing</div>
+    </div>
+  </div>
+</div>
+
+<div class="summary-row" id="summaryRow">
+  <div class="summary-card in-progress"><div class="value" id="countProgress">-</div><div class="label">In Progress</div></div>
+  <div class="summary-card starting"><div class="value" id="countStarting">-</div><div class="label">Starting This Week</div></div>
+  <div class="summary-card finishing"><div class="value" id="countFinishing">-</div><div class="label">Finishing This Week</div></div>
+  <div class="summary-card"><div class="value" id="countTotal">-</div><div class="label">Total Activities</div></div>
+</div>
+
+<div class="table-container" id="tableContainer">
+  <table>
+    <thead>
+      <tr>
+        <th data-col="scheduleStatus">Status <span class="sort-arrow"></span></th>
+        <th data-col="projectName">Project <span class="sort-arrow"></span></th>
+        <th data-col="name">Activity <span class="sort-arrow"></span></th>
+        <th data-col="resource">Resource <span class="sort-arrow"></span></th>
+        <th data-col="start">Start <span class="sort-arrow"></span></th>
+        <th data-col="end">Finish <span class="sort-arrow"></span></th>
+        <th data-col="pct">% Complete <span class="sort-arrow"></span></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+/* ── Multi-select component ── */
+function buildMultiSelect(container, options, onChange) {
+  const label = container.dataset.label || 'All';
+  let html = '<button class="ms-btn" type="button">' + label + '</button><div class="ms-dropdown">';
+  options.forEach(o => {
+    const val = typeof o === 'string' ? o : o.value;
+    const txt = typeof o === 'string' ? o : o.label;
+    html += '<label><input type="checkbox" value="' + val + '"> ' + txt + '</label>';
+  });
+  html += '<span class="ms-clear">Clear all</span></div>';
+  container.innerHTML = html;
+  const btn = container.querySelector('.ms-btn');
+  btn.addEventListener('click', function(e) { e.stopPropagation(); container.classList.toggle('open'); });
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', function() { updateMsLabel(container, label); if (onChange) onChange(); });
+  });
+  container.querySelector('.ms-clear').addEventListener('click', function() {
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateMsLabel(container, label); if (onChange) onChange();
+  });
+}
+function updateMsLabel(container, defaultLabel) {
+  const checked = [...container.querySelectorAll('input:checked')];
+  const btn = container.querySelector('.ms-btn');
+  if (checked.length === 0) btn.textContent = defaultLabel;
+  else if (checked.length === 1) btn.textContent = checked[0].parentElement.textContent.trim();
+  else btn.textContent = checked.length + ' selected';
+}
+function getSelectedValues(containerId) {
+  return [...document.getElementById(containerId).querySelectorAll('input:checked')].map(cb => cb.value);
+}
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.multi-select.open').forEach(ms => { if (!ms.contains(e.target)) ms.classList.remove('open'); });
+});
+
+/* ──────────── Date Helpers ──────────── */
+function parseDate(s) {
+  if (!s) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function fmtDate(s) {
+  if (!s) return '\u2014';
+  const d = parseDate(s);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+}
+
+// Current week: Monday through Friday
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const dow = today.getDay();
+const diffToMon = dow === 0 ? -6 : 1 - dow;
+const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diffToMon);
+const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 4); // Friday
+
+const weekLabel = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+  ' \u2013 ' + weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+/* ──────────── Schedule Status Logic ──────────── */
+function getScheduleStatus(task) {
+  const tStart = parseDate(task.start);
+  const tEnd = parseDate(task.end);
+  if (!tStart || !tEnd) return null;
+
+  const statuses = [];
+
+  // Starting this week: task start falls within Mon-Fri
+  if (tStart >= weekStart && tStart <= weekEnd) {
+    statuses.push('Starting');
+  }
+  // Finishing this week: task end falls within Mon-Fri
+  if (tEnd >= weekStart && tEnd <= weekEnd) {
+    statuses.push('Finishing');
+  }
+  // In Progress: started before or during this week, not yet finished, and not 100%
+  if (tStart <= weekEnd && tEnd >= weekStart && (task.pct || 0) < 100) {
+    if (!statuses.includes('Starting') && !statuses.includes('Finishing')) {
+      statuses.push('In Progress');
+    } else if (!statuses.includes('In Progress') && tStart < weekStart && tEnd > weekEnd) {
+      // Spans the entire week
+      statuses.push('In Progress');
+    }
+  }
+
+  return statuses.length > 0 ? statuses : null;
+}
+
+/* ──────────── Data Loading ──────────── */
+let ALL_ROWS = [];
+let PROJECT_PAGES = [];
+let PORTFOLIO_DATA = [];
+let sortCol = 'scheduleStatus';
+let sortAsc = true;
+
+async function loadData() {
+  const [pagesResp, portfolioResp] = await Promise.all([
+    fetch('/api/project-pages'),
+    fetch('portfolio-data.json')
+  ]);
+  PROJECT_PAGES = await pagesResp.json();
+  PORTFOLIO_DATA = await portfolioResp.json();
+
+  // Load all project JSONs in parallel
+  const fetches = PROJECT_PAGES.map(pid =>
+    fetch('projects/' + pid + '.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  );
+  const results = await Promise.all(fetches);
+
+  const allProjects = new Set();
+  const allResources = new Set();
+
+  results.forEach((data, i) => {
+    if (!data) return;
+    const pid = PROJECT_PAGES[i];
+    const projectName = data.projectName || ('Project ' + pid);
+    const tasks = data.tasks || [];
+
+    tasks.forEach(t => {
+      // Skip project-level, phase, summary, and milestone rows — only show actual tasks
+      if (t.type === 'project' || t.type === 'phase' || t.type === 'summary' || t.type === 'milestone') return;
+      // Skip 100% complete tasks that aren't finishing this week
+      const tEnd = parseDate(t.end);
+
+      const statuses = getScheduleStatus(t);
+      if (!statuses) return;
+
+      const resource = (t.resource || t.responsible || '').trim();
+      allProjects.add(projectName);
+      if (resource) resource.split(',').forEach(r => { const n = r.trim(); if (n) allResources.add(n); });
+
+      statuses.forEach(status => {
+        ALL_ROWS.push({
+          scheduleStatus: status,
+          projectId: pid,
+          projectName: projectName,
+          name: t.name,
+          resource: resource,
+          start: t.start,
+          end: t.end,
+          pct: t.pct || 0,
+          id: t.id
+        });
+      });
+    });
+  });
+
+  // Populate filter dropdowns
+  buildMultiSelect(document.getElementById('projectFilter'), [...allProjects].sort(), render);
+  buildMultiSelect(document.getElementById('resourceFilter'), [...allResources].sort(), render);
+  buildMultiSelect(document.getElementById('statusFilter'), [
+    {value: 'In Progress', label: 'In Progress'},
+    {value: 'Starting', label: 'Starting'},
+    {value: 'Finishing', label: 'Finishing'}
+  ], render);
+
+  document.getElementById('subtitleText').textContent =
+    'Week Ending: ' + weekLabel + ' \u2022 ' + ALL_ROWS.length + ' activities across ' + PROJECT_PAGES.length + ' projects';
+
+  render();
+}
+
+/* ──────────── Filtering & Rendering ──────────── */
+function getFilteredRows() {
+  const selProjects = getSelectedValues('projectFilter');
+  const selResources = getSelectedValues('resourceFilter');
+  const selStatuses = getSelectedValues('statusFilter');
+
+  return ALL_ROWS.filter(r => {
+    if (selProjects.length > 0 && !selProjects.includes(r.projectName)) return false;
+    if (selResources.length > 0) {
+      const names = r.resource.split(',').map(s => s.trim());
+      if (!selResources.some(sr => names.includes(sr))) return false;
+    }
+    if (selStatuses.length > 0 && !selStatuses.includes(r.scheduleStatus)) return false;
+    return true;
+  });
+}
+
+function sortRows(rows) {
+  const col = sortCol;
+  const dir = sortAsc ? 1 : -1;
+  return rows.sort((a, b) => {
+    let va = a[col], vb = b[col];
+    if (col === 'pct') return (va - vb) * dir;
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return 0;
+  });
+}
+
+function render() {
+  const filtered = sortRows(getFilteredRows());
+
+  // Update summary counts
+  const inProg = filtered.filter(r => r.scheduleStatus === 'In Progress').length;
+  const starting = filtered.filter(r => r.scheduleStatus === 'Starting').length;
+  const finishing = filtered.filter(r => r.scheduleStatus === 'Finishing').length;
+  document.getElementById('countProgress').textContent = inProg;
+  document.getElementById('countStarting').textContent = starting;
+  document.getElementById('countFinishing').textContent = finishing;
+  document.getElementById('countTotal').textContent = filtered.length;
+
+  // Render table
+  const tbody = document.getElementById('tableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-secondary);">No activities match the current filters.</td></tr>';
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(r => {
+    const statusCls = r.scheduleStatus === 'In Progress' ? 'in-progress' :
+                      r.scheduleStatus === 'Starting' ? 'starting' : 'finishing';
+    const pctCls = r.pct >= 100 ? 'done' : (r.pct === 0 ? 'zero' : '');
+    html += '<tr>' +
+      '<td><span class="status-badge ' + statusCls + '">' + r.scheduleStatus + '</span></td>' +
+      '<td title="' + escHtml(r.projectName) + '">' + escHtml(r.projectName.length > 35 ? r.projectName.substring(0, 33) + '\u2026' : r.projectName) + '</td>' +
+      '<td class="task-name" title="' + escHtml(r.name) + '">' + escHtml(r.name) + '</td>' +
+      '<td title="' + escHtml(r.resource) + '">' + escHtml(r.resource ? r.resource.split(',')[0] : '') + '</td>' +
+      '<td>' + fmtDate(r.start) + '</td>' +
+      '<td>' + fmtDate(r.end) + '</td>' +
+      '<td><div class="pct-bar"><div class="pct-bar-track"><div class="pct-bar-fill ' + pctCls + '" style="width:' + Math.min(r.pct, 100) + '%"></div></div><span style="font-size:11px;min-width:30px">' + r.pct + '%</span></div></td>' +
+      '</tr>';
+  });
+  tbody.innerHTML = html;
+
+  // Update sort arrows
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    const arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.col === sortCol) {
+      arrow.textContent = sortAsc ? '\u25B2' : '\u25BC';
+    } else {
+      arrow.textContent = '';
+    }
+  });
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+/* ──────────── Tab Building ──────────── */
+function buildTabs() {
+  const nav = document.getElementById('tabNav');
+  nav.innerHTML = '';
+
+  const portfolioTab = document.createElement('a');
+  portfolioTab.className = 'tab-link';
+  portfolioTab.href = 'portfolio.html';
+  portfolioTab.textContent = 'Portfolio Overview';
+  nav.appendChild(portfolioTab);
+
+  const timelineTab = document.createElement('a');
+  timelineTab.className = 'tab-link';
+  timelineTab.href = 'timeline.html';
+  timelineTab.textContent = 'High Level Timeline';
+  nav.appendChild(timelineTab);
+
+  const tadTab = document.createElement('a');
+  tadTab.className = 'tab-link active';
+  tadTab.href = 'weekly-tad.html';
+  tadTab.textContent = 'Weekly TAD';
+  nav.appendChild(tadTab);
+
+  const resourceTab = document.createElement('a');
+  resourceTab.className = 'tab-link';
+  resourceTab.href = 'resource.html';
+  resourceTab.textContent = 'Resource';
+  nav.appendChild(resourceTab);
+
+  PROJECT_PAGES.forEach(pid => {
+    const proj = PORTFOLIO_DATA.find(p => (p['Project Id'] || '').trim() === pid);
+    const label = proj ? proj['Project'] : 'Project ' + pid;
+    const shortLabel = label.length > 30 ? label.substring(0, 28) + '\u2026' : label;
+    const a = document.createElement('a');
+    a.className = 'tab-link';
+    a.href = 'project.html?id=' + encodeURIComponent(pid);
+    a.textContent = shortLabel;
+    a.title = label;
+    nav.appendChild(a);
+  });
+}
+
+/* ──────────── Events ──────────── */
+
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) {
+      sortAsc = !sortAsc;
+    } else {
+      sortCol = col;
+      sortAsc = true;
+    }
+    render();
+  });
+});
+
+/* ──────────── Init ──────────── */
+loadData().then(buildTabs);
+</script>
+</body>
+</html>

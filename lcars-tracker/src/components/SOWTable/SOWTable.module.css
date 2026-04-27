@@ -1,0 +1,228 @@
+/* ── Design tokens (Seaboard Foods) ─────────────────────────── */
+:root {
+  --color-primary: #02519b;
+  --color-accent: #f0682e;
+  --color-heading: #000000;
+  --color-body: #35353a;
+  --color-stroke: #e3e3e3;
+  --color-header-bg: #f7faff;
+  --color-page-bg: #f6f6f6;
+  --color-card-bg: #f3f9ff;
+  --color-info: #2196f3;
+  --color-success: #4caf50;
+  --color-error: #f44336;
+  --color-warning: #ff9800;
+}
+
+/* ── Root container ──────────────────────────────────────────── */
+.root {
+  font-family: 'Lato', sans-serif;
+  color: var(--color-body);
+  background-color: var(--color-page-bg);
+  padding: 24px;
+  border-radius: 8px;
+}
+
+/* ── Header row ──────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--color-heading) !important;
+  font-family: 'Lato', sans-serif !important;
+}
+
+.rowCount {
+  font-size: 13px !important;
+  color: #6b6b70 !important;
+}
+
+/* ── Filter chip bar ─────────────────────────────────────────── */
+.chipBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  font-family: 'Lato', sans-serif !important;
+  font-size: 13px !important;
+}
+
+.clearChip {
+  font-family: 'Lato', sans-serif !important;
+  font-size: 13px !important;
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent) !important;
+}
+
+/* ── Table container ─────────────────────────────────────────── */
+.tableContainer {
+  border: 1px solid var(--color-stroke);
+  border-radius: 6px;
+  background-color: #ffffff;
+  overflow-x: auto;
+}
+
+/* ── Head row ────────────────────────────────────────────────── */
+.headRow {
+  background-color: var(--color-header-bg) !important;
+}
+
+.th {
+  font-family: 'Lato', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--color-primary) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--color-stroke) !important;
+  padding: 10px 14px !important;
+}
+
+/* ── Body rows ───────────────────────────────────────────────── */
+.bodyRow:nth-child(even) {
+  background-color: var(--color-card-bg);
+}
+
+.bodyRow:hover {
+  background-color: #e8f1fc !important;
+}
+
+.td {
+  font-family: 'Lato', sans-serif !important;
+  font-size: 13px !important;
+  color: var(--color-body) !important;
+  border-bottom: 1px solid var(--color-stroke) !important;
+  padding: 9px 14px !important;
+  vertical-align: middle !important;
+}
+
+.primaryText {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.dimText {
+  color: #9e9e9e;
+}
+
+.emptyCell {
+  font-family: 'Lato', sans-serif !important;
+  font-size: 14px !important;
+  color: #6b6b70 !important;
+  text-align: center !important;
+  padding: 32px !important;
+}
+
+/* ── Amount columns ──────────────────────────────────────────── */
+.amountDefault {
+  color: var(--color-body) !important;
+}
+
+.amountError {
+  color: var(--color-error) !important;
+  font-weight: 700 !important;
+}
+
+.amountSuccess {
+  color: var(--color-success) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Boolean cell ────────────────────────────────────────────── */
+.boolTrue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-success);
+  font-size: 13px;
+}
+
+.boolFalse {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9e9e9e;
+  font-size: 13px;
+}
+
+.boolLabel {
+  font-size: 12px;
+}
+
+/* ── Status badges ───────────────────────────────────────────── */
+.statusBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: #e0e0e0;
+  color: #424242;
+}
+
+/* SOW status variants */
+.status_draft       { background-color: #eeeeee; color: #616161; }
+.status_pending_vendor { background-color: #fff3e0; color: #e65100; }
+.status_vendor_review  { background-color: #fff8e1; color: #f57f17; }
+.status_executed    { background-color: #e3f2fd; color: #0d47a1; }
+.status_active      { background-color: #e8f5e9; color: #1b5e20; }
+.status_completed   { background-color: #e8f5e9; color: #2e7d32; }
+.status_cancelled   { background-color: #fce4ec; color: #880e4f; }
+
+/* AR status variants */
+.ar_open             { background-color: #e3f2fd; color: #1565c0; }
+.ar_pending_approval { background-color: #fff3e0; color: #bf360c; }
+.ar_approved         { background-color: #e8f5e9; color: #1b5e20; }
+.ar_invoiced         { background-color: #e8eaf6; color: #283593; }
+.ar_partially_paid   { background-color: #f3e5f5; color: #4a148c; }
+.ar_paid             { background-color: #e8f5e9; color: #1b5e20; }
+.ar_disputed         { background-color: #fce4ec; color: #880e4f; }
+.ar_closed           { background-color: #eeeeee; color: #424242; }
+.ar_cancelled        { background-color: #fce4ec; color: #c62828; }
+
+/* ── Flags column ────────────────────────────────────────────── */
+.flagList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flagItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-body);
+}
+
+.noFlags {
+  color: #9e9e9e;
+  font-size: 13px;
+}
+
+.iconError {
+  color: var(--color-error) !important;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.iconWarning {
+  color: var(--color-warning) !important;
+  flex-shrink: 0;
+  margin-top: 1px;
+}

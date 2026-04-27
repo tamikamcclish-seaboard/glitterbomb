@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeLines-Estimates — AI-Assisted Project Estimator</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+/* === RESET & BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f4f6f9;
+  color: #333;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* === DESIGN TOKENS === */
+:root {
+  --primary: #02519B;
+  --primary-dark: #013d75;
+  --primary-light: #e8f0fa;
+  --accent: #F0682E;
+  --accent-dark: #d45520;
+  --accent-light: #fef0ea;
+  --text: #333333;
+  --text-light: #666666;
+  --text-muted: #999999;
+  --bg: #f4f6f9;
+  --white: #ffffff;
+  --border: #dde2e8;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --transition: 200ms ease;
+}
+
+/* === HEADER === */
+.header {
+  background: var(--primary);
+  color: var(--white);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.header .subtitle {
+  font-size: 0.85rem;
+  font-weight: 300;
+  opacity: 0.85;
+}
+.header-badge {
+  background: var(--accent);
+  color: var(--white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* === MAIN LAYOUT === */
+.main {
+  display: flex;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+  align-items: flex-start;
+}
+.form-panel {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+.estimate-panel {
+  flex: 0 0 420px;
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+
+/* === SECTION CARDS === */
+.section-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: box-shadow var(--transition);
+}
+.section-card:hover { box-shadow: var(--shadow-lg); }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  cursor: pointer;
+  background: var(--white);
+  border: none;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  transition: background var(--transition);
+  user-select: none;
+}
+.section-header:hover { background: var(--primary-light); }
+.section-header:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.section-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-icon {
+  font-size: 1.2rem;
+  width: 28px;
+  text-align: center;
+}
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.section-chevron {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+.section-card.expanded .section-chevron { transform: rotate(90deg); }
+
+.section-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 300ms ease, padding 200ms ease;
+  padding: 0 20px;
+}
+.section-card.expanded .section-body {
+  max-height: 2000px;
+  padding: 4px 20px 20px;
+}
+
+/* === FORM ELEMENTS === */
+.form-group {
+  margin-bottom: 16px;
+}
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.form-label .tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: help;
+  position: relative;
+  flex-shrink: 0;
+}
+.form-label .tooltip-icon:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+.tooltip-icon .tooltip-text {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--white);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  width: 240px;
+  z-index: 200;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+.tooltip-icon .tooltip-text::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+}
+.tooltip-icon:hover .tooltip-text,
+.tooltip-icon:focus .tooltip-text { display: block; }
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--white);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.15);
+}
+textarea { resize: vertical; min-height: 80px; }
+select { cursor: pointer; }
+
+/* Slider */
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slider-container input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  padding: 0;
+}
+.slider-container input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: 2px solid var(--white);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+.slider-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 42px;
+  text-align: right;
+}
+.slider-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Toggle switches */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.toggle-label .phase-icon { font-size: 1rem; }
+.toggle-label .phase-name { font-weight: 700; color: var(--text); }
+.toggle-label .phase-agent { font-weight: 400; color: var(--text-muted); font-size: 0.8rem; }
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #ccc;
+  border-radius: 24px;
+  transition: background var(--transition);
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--white);
+  border-radius: 50%;
+  transition: transform var(--transition);
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+.toggle-switch input:disabled + .toggle-slider {
+  background: var(--primary);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.toggle-switch input:focus-visible + .toggle-slider {
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.3);
+}
+
+/* === ESTIMATE PANEL === */
+.est-header {
+  background: var(--primary);
+  color: var(--white);
+  padding: 16px 20px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.est-header h2 {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.est-project-name {
+  font-size: 0.85rem;
+  font-weight: 300;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+.est-body { padding: 0; }
+
+.est-category {
+  border-bottom: 1px solid #f0f2f5;
+}
+.est-category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--primary-light);
+}
+.est-category-hours {
+  font-weight: 900;
+  color: var(--text);
+}
+.est-line-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 20px 6px 32px;
+  font-size: 0.82rem;
+}
+.est-line-name { color: var(--text-light); }
+.est-line-hours { font-weight: 700; color: var(--text); min-width: 50px; text-align: right; }
+
+/* Totals */
+.est-totals {
+  padding: 16px 20px;
+  border-top: 2px solid var(--border);
+}
+.est-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 0.88rem;
+}
+.est-total-row.subtotal { color: var(--text-light); }
+.est-total-row.rework { color: var(--text-muted); font-size: 0.82rem; }
+.est-total-row.grand {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--accent);
+  padding: 8px 0;
+  border-top: 2px solid var(--accent-light);
+  margin-top: 4px;
+}
+.est-total-row.calendar {
+  font-weight: 700;
+  color: var(--primary);
+}
+.est-total-row.dates {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.est-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.est-empty-icon { font-size: 2rem; margin-bottom: 8px; }
+
+/* Action buttons */
+.est-actions {
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition), transform 100ms ease;
+  flex: 1 1 calc(50% - 4px);
+  min-width: 140px;
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-accent {
+  background: var(--accent);
+  color: var(--white);
+}
+.btn-accent:hover { background: var(--accent-dark); }
+.btn-outline {
+  background: var(--white);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.btn-outline:hover { background: var(--primary-light); }
+.btn-danger {
+  background: var(--white);
+  color: #d32f2f;
+  border: 1px solid #d32f2f;
+}
+.btn-danger:hover { background: #fff5f5; }
+
+/* === TOAST === */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  transform: translateY(120%);
+  opacity: 0;
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* === CONFIRM DIALOG === */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.modal-box h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.modal-box p {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+.modal-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.modal-buttons .btn { flex: 0 1 auto; min-width: 100px; }
+
+/* === RESPONSIVE === */
+@media (max-width: 1199px) {
+  .main { gap: 16px; padding: 16px; }
+  .estimate-panel { flex: 0 0 360px; }
+}
+@media (max-width: 767px) {
+  .header { padding: 12px 16px; }
+  .header h1 { font-size: 1.15rem; }
+  .main {
+    flex-direction: column;
+    padding: 12px;
+    gap: 12px;
+  }
+  .estimate-panel {
+    position: static;
+    flex: none;
+    width: 100%;
+    max-height: none;
+    order: 2;
+  }
+  .form-panel { order: 1; }
+  .section-header { padding: 12px 16px; }
+  .section-card.expanded .section-body { padding: 4px 16px 16px; }
+  .est-actions { flex-direction: column; }
+  .btn { flex: none; width: 100%; }
+  .mobile-sticky-bar {
+    display: flex !important;
+  }
+}
+
+/* Mobile sticky bar */
+.mobile-sticky-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--primary);
+  color: var(--white);
+  padding: 12px 20px;
+  z-index: 90;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.15);
+  font-weight: 700;
+}
+.mobile-sticky-bar .sticky-total { font-size: 1.1rem; }
+.mobile-sticky-bar .sticky-days { font-size: 0.85rem; opacity: 0.85; }
+
+/* === UTILITY === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div>
+      <h1>⏱️ TimeLines-Estimates</h1>
+      <div class="subtitle">AI-Assisted Project Estimation Tool</div>
+    </div>
+  </div>
+  <span class="header-badge">Prototype</span>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+  <!-- FORM PANEL -->
+  <div class="form-panel" id="formPanel">
+
+    <!-- 1. PROJECT IDENTITY -->
+    <div class="section-card expanded" data-section="identity">
+      <button class="section-header" aria-expanded="true" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">📋</span>
+          <span class="section-title">Project Identity</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="projectName">
+            Project Name <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">A short, descriptive name for the project (e.g., "Customer Portal Redesign"). This appears in the estimate export.</span></span>
+          </label>
+          <input type="text" id="projectName" maxlength="100" placeholder="e.g., Customer Portal Redesign" oninput="calculate()" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="projectDesc">
+            Description <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Optional brief description of what the project delivers. Helps provide context when sharing the estimate.</span></span>
+          </label>
+          <textarea id="projectDesc" maxlength="500" placeholder="Brief description of the project..." oninput="calculate()"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="projectDate">
+            Estimate Date <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">The date this estimate is being created. Used as the start date for the timeline calculation.</span></span>
+          </label>
+          <input type="date" id="projectDate" oninput="calculate()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SCOPE -->
+    <div class="section-card" data-section="scope">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">📐</span>
+          <span class="section-title">Scope</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="screens">
+            How many distinct screens or views? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Count the number of unique pages or views users will see. Include dashboards, forms, lists, detail pages, settings screens, etc.</span></span>
+          </label>
+          <select id="screens" onchange="calculate()">
+            <option value="none">None (0)</option>
+            <option value="small" selected>1–3 (Small)</option>
+            <option value="medium">4–8 (Medium)</option>
+            <option value="large">9–15 (Large)</option>
+            <option value="enterprise">16+ (Enterprise)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="endpoints">
+            How many backend features or API endpoints? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Count distinct API endpoints or backend operations. Each CRUD operation counts separately (GET /users, POST /users, etc.).</span></span>
+          </label>
+          <select id="endpoints" onchange="calculate()">
+            <option value="none">None (0)</option>
+            <option value="small" selected>1–5 (Small)</option>
+            <option value="medium">6–15 (Medium)</option>
+            <option value="large">16–30 (Large)</option>
+            <option value="enterprise">31+ (Enterprise)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="complexity">
+            Overall scope complexity <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Simple = CRUD operations only, no business logic. Moderate = some business rules, validation. Complex = significant workflows. Very Complex = domain-driven design, multiple bounded contexts.</span></span>
+          </label>
+          <select id="complexity" onchange="calculate()">
+            <option value="simple" selected>Simple (CRUD-only, no business logic)</option>
+            <option value="moderate">Moderate (some business rules, validation)</option>
+            <option value="complex">Complex (significant business logic, workflows)</option>
+            <option value="verycomplex">Very Complex (domain-driven, multi-bounded-context)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ARCHITECTURE -->
+    <div class="section-card" data-section="architecture">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">🏗️</span>
+          <span class="section-title">Architecture</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="frontend">
+            Frontend needed? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Select the type of frontend. "React SPA" is a single-page application. "+ Design System" adds the Seaboard themed component library for consistent UI.</span></span>
+          </label>
+          <select id="frontend" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="static">Static HTML</option>
+            <option value="react">React SPA</option>
+            <option value="react-ds" selected>React SPA + Design System</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="backend">
+            Backend/API needed? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Choose the backend technology. .NET API for C# backends, Node.js API for JavaScript/TypeScript backends. "Both" if you need separate services in different stacks.</span></span>
+          </label>
+          <select id="backend" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="dotnet" selected>.NET API</option>
+            <option value="node">Node.js API</option>
+            <option value="both">Both (.NET + Node.js)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="database">
+            Database needed? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">SQL Server for relational data. Cosmos DB for document/NoSQL data. "Both" if your application needs both relational and document storage.</span></span>
+          </label>
+          <select id="database" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="sql" selected>SQL Server</option>
+            <option value="cosmos">Cosmos DB</option>
+            <option value="both">Both (SQL Server + Cosmos DB)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth">
+            Authentication required? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Entra ID (formerly Azure AD) is Microsoft SSO. OneLogin is the alternative SSO provider. Custom Auth is a bespoke authentication implementation.</span></span>
+          </label>
+          <select id="auth" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="entra" selected>Entra ID (SSO)</option>
+            <option value="onelogin">OneLogin</option>
+            <option value="custom">Custom Auth</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authorization">
+            Authorization model? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">None = no authorization. Stub = placeholder for future RBAC. Full RBAC = role-based access control with admin UI. ABAC = attribute-based access control (most complex).</span></span>
+          </label>
+          <select id="authorization" onchange="calculate()">
+            <option value="none">None</option>
+            <option value="stub" selected>Role-based (stub)</option>
+            <option value="rbac">Role-based (full RBAC)</option>
+            <option value="abac">Attribute-based (ABAC)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. INTEGRATION -->
+    <div class="section-card" data-section="integration">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">🔌</span>
+          <span class="section-title">Integration</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="thirdPartyApis">
+            Number of third-party API integrations <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Count external APIs your app needs to call (e.g., payment gateways, email services, mapping APIs). Each distinct API counts as one integration.</span></span>
+          </label>
+          <select id="thirdPartyApis" onchange="calculate()">
+            <option value="0" selected>0</option>
+            <option value="1-2">1–2</option>
+            <option value="3-5">3–5</option>
+            <option value="6+">6+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dataSources">
+            Data source integrations (Fabric, IBM i, SQL Server) <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Count data sources your app reads from or writes to beyond its own database. This includes Fabric lakehouses, IBM i mirrors, external SQL Server databases, etc.</span></span>
+          </label>
+          <select id="dataSources" onchange="calculate()">
+            <option value="0" selected>0</option>
+            <option value="1-2">1–2</option>
+            <option value="3-5">3–5</option>
+            <option value="6+">6+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="realtime">
+            Real-time / event-driven requirements? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Webhooks = your app receives event notifications from external systems. Full event-driven = real-time bidirectional communication using SignalR or WebSockets.</span></span>
+          </label>
+          <select id="realtime" onchange="calculate()">
+            <option value="no" selected>No</option>
+            <option value="webhooks">Webhooks only</option>
+            <option value="full">Full event-driven (SignalR/WebSockets)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. QUALITY -->
+    <div class="section-card" data-section="quality">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">✅</span>
+          <span class="section-title">Quality</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="testing">
+            Testing depth <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Unit = isolated function tests. Integration = tests that verify components work together. E2E = browser-based end-to-end tests. Performance = load and stress testing.</span></span>
+          </label>
+          <select id="testing" onchange="calculate()">
+            <option value="unit">Unit tests only</option>
+            <option value="unit-integration" selected>Unit + Integration</option>
+            <option value="unit-integration-e2e">Unit + Integration + E2E</option>
+            <option value="full">Full (Unit + Integration + E2E + Performance)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="security">
+            Security audit required? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">OWASP Top 10 covers the most common web vulnerabilities. "+ LLM" adds checks for AI/LLM-specific risks. Full audit adds automated scanning (Snyk) and penetration testing.</span></span>
+          </label>
+          <select id="security" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="owasp" selected>OWASP Top 10 (Web)</option>
+            <option value="owasp-llm">OWASP Top 10 (Web + LLM)</option>
+            <option value="full">Full audit (OWASP + Snyk + Penetration)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="accessibility">
+            Accessibility compliance? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Basic = semantic HTML structure. WCAG 2.1 AA = standard compliance (required for most business apps). AAA = highest level of accessibility compliance.</span></span>
+          </label>
+          <select id="accessibility" onchange="calculate()">
+            <option value="basic">Basic (semantic HTML)</option>
+            <option value="aa" selected>WCAG 2.1 AA</option>
+            <option value="aaa">WCAG 2.1 AAA</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. WORKFLOW PHASES -->
+    <div class="section-card" data-section="workflow">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">⚙️</span>
+          <span class="section-title">Workflow Phases</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Toggle spec-driven workflow phases. Each adds overhead hours. Implement is always required.</p>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">🔍</span>
+            <span><span class="phase-name">Specify</span> <span class="phase-agent">— Business Analyst</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phaseSpecify" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">🎨</span>
+            <span><span class="phase-name">Prototype</span> <span class="phase-agent">— Designer</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phasePrototype" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">🏛️</span>
+            <span><span class="phase-name">Classify</span> <span class="phase-agent">— Architect</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phaseClassify" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">📌</span>
+            <span><span class="phase-name">Plan</span> <span class="phase-agent">— Project Manager</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phasePlan" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">📌</span>
+            <span><span class="phase-name">Tasks</span> <span class="phase-agent">— Project Manager</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phaseTasks" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">⚡</span>
+            <span><span class="phase-name">Implement</span> <span class="phase-agent">— Developer (always on)</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phaseImplement" checked disabled><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="phase-icon">🚀</span>
+            <span><span class="phase-name">Release</span> <span class="phase-agent">— Release Manager</span></span>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="phaseRelease" checked onchange="calculate()"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. DEPLOYMENT -->
+    <div class="section-card" data-section="deployment">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">🚀</span>
+          <span class="section-title">Deployment</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="cicd">
+            CI/CD pipeline needed? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Basic = automated build and deploy only. Full = build + automated tests + security scanning + deploy with approval gates.</span></span>
+          </label>
+          <select id="cicd" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="basic" selected>Basic (build + deploy)</option>
+            <option value="full">Full (build + test + scan + deploy)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="iac">
+            Infrastructure-as-Code needed? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Bicep is Azure-native IaC. Terraform is cloud-agnostic IaC. These automate the provisioning of cloud resources (App Services, databases, etc.).</span></span>
+          </label>
+          <select id="iac" onchange="calculate()">
+            <option value="no">No</option>
+            <option value="bicep" selected>Bicep (Azure)</option>
+            <option value="terraform">Terraform</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="environments">
+            How many environments? <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Each environment (Dev, QA, Staging, Prod) needs its own configuration and deployment pipeline. More environments = more deployment overhead but safer releases.</span></span>
+          </label>
+          <select id="environments" onchange="calculate()">
+            <option value="1">1 (Dev only)</option>
+            <option value="2">2 (Dev + Prod)</option>
+            <option value="3" selected>3 (Dev + Staging + Prod)</option>
+            <option value="4">4+ (Dev + QA + Staging + Prod)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. DOCUMENTATION -->
+    <div class="section-card" data-section="documentation">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">📝</span>
+          <span class="section-title">Documentation</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="documentation">
+            Documentation level <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Minimal = README only. Standard = README + API docs. Comprehensive = adds wiki pages and data dictionary. Full = all of the above plus Architecture Decision Records (ADRs).</span></span>
+          </label>
+          <select id="documentation" onchange="calculate()">
+            <option value="minimal">Minimal (README only)</option>
+            <option value="standard" selected>Standard (README + API docs)</option>
+            <option value="comprehensive">Comprehensive (README + API docs + Wiki + Data dictionary)</option>
+            <option value="full">Full (all above + Architecture Decision Records)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. ASSUMPTIONS -->
+    <div class="section-card" data-section="assumptions">
+      <button class="section-header" aria-expanded="false" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="section-icon">⚖️</span>
+          <span class="section-title">Assumptions</span>
+        </div>
+        <span class="section-chevron">▶</span>
+      </button>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label" for="hoursPerDay">
+            Productive hours per day <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">How many productive coding/working hours per day, after accounting for meetings, breaks, and context switching. Default of 6 is a good blended rate.</span></span>
+          </label>
+          <input type="number" id="hoursPerDay" value="6" min="1" max="10" step="0.5" oninput="calculate()">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="aiFactor">
+            AI acceleration factor <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">How much AI reduces effort on applicable tasks. 0.6 means AI does the work in 60% of the time (40% reduction). Lower values = more AI acceleration. 1.0 = no AI benefit.</span></span>
+          </label>
+          <div class="slider-container">
+            <input type="range" id="aiFactor" min="0" max="1" step="0.05" value="0.6" oninput="updateAiLabel(); calculate()">
+            <span class="slider-value" id="aiFactorValue">0.60</span>
+          </div>
+          <div class="slider-desc" id="aiFactorDesc">AI reduces applicable effort by 40%</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reworkBuffer">
+            Rework buffer (%) <span class="tooltip-icon" tabindex="0">?<span class="tooltip-text">Extra percentage added to the total to account for rework, bug fixes, and iteration. 10% is typical for well-defined projects. Increase for uncertain scope.</span></span>
+          </label>
+          <input type="number" id="reworkBuffer" value="10" min="0" max="50" step="1" oninput="calculate()">
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ESTIMATE PANEL -->
+  <div class="estimate-panel" id="estimatePanel" role="region" aria-label="Estimate Summary" aria-live="polite">
+    <div class="est-header">
+      <h2>Estimate Summary</h2>
+      <div class="est-project-name" id="estProjectName">Untitled Project</div>
+    </div>
+    <div class="est-body" id="estBody">
+      <div class="est-empty" id="estEmpty">
+        <div class="est-empty-icon">📊</div>
+        Fill in the form to see your estimate
+      </div>
+      <div id="estBreakdown"></div>
+    </div>
+    <div class="est-totals" id="estTotals" style="display:none;">
+      <div class="est-total-row subtotal">
+        <span>Subtotal</span>
+        <span id="estSubtotal">0 hrs</span>
+      </div>
+      <div class="est-total-row rework">
+        <span>Rework buffer (<span id="estReworkPct">10</span>%)</span>
+        <span id="estReworkHours">0 hrs</span>
+      </div>
+      <div class="est-total-row grand">
+        <span>Grand Total</span>
+        <span id="estGrandTotal">0 hrs</span>
+      </div>
+      <div class="est-total-row calendar">
+        <span>📅 Calendar Days</span>
+        <span id="estCalendarDays">0 days</span>
+      </div>
+      <div class="est-total-row dates">
+        <span>Date Range</span>
+        <span id="estDateRange">—</span>
+      </div>
+    </div>
+    <div class="est-actions">
+      <button class="btn btn-primary" onclick="copyToClipboard()" title="Copy estimate to clipboard">📋 Copy to Clipboard</button>
+      <button class="btn btn-accent" onclick="exportMarkdown()" title="Download estimate as Markdown file">📥 Export Markdown</button>
+      <button class="btn btn-outline" onclick="loadExample()" title="Load a sample medium-complexity project">💡 Load Example</button>
+      <button class="btn btn-danger" onclick="confirmReset()" title="Clear all fields and reset estimate">🔄 Reset</button>
+    </div>
+  </div><!-- /estimate-panel -->
+</div><!-- /main -->
+
+<!-- MOBILE STICKY BAR -->
+<div class="mobile-sticky-bar" id="mobileStickyBar">
+  <span class="sticky-total" id="stickyTotal">0 hrs</span>
+  <span class="sticky-days" id="stickyDays">0 calendar days</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM DIALOG -->
+<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h3 id="modalTitle">Reset Estimate?</h3>
+    <p>Are you sure? This will clear all fields and reset the estimate to zero.</p>
+    <div class="modal-buttons">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="doReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================================
+// ESTIMATION ENGINE — matches SPEC.md FR-10
+// ========================================
+
+// Scope multipliers (FR-10B)
+const SCOPE_MULT = { none: 0, small: 1.0, medium: 1.5, large: 2.2, enterprise: 3.0 };
+
+// Complexity multipliers (FR-10C)
+const COMPLEXITY_MULT = { simple: 1.0, moderate: 1.3, complex: 1.7, verycomplex: 2.2 };
+
+// Integration count factors (representative counts for range selections)
+const COUNT_FACTOR = { '0': 0, '1-2': 1.5, '3-5': 4, '6+': 7 };
+
+// Environment additional count
+const ENV_ADDITIONAL = { '1': 0, '2': 1, '3': 2, '4': 3 };
+
+/**
+ * Apply AI acceleration per FR-10D
+ * @param {number} baseHours - Pre-AI hours
+ * @param {string|number} aiType - 'yes', 'no', or numeric blend factor (0.7, 0.8)
+ * @param {number} aiFactor - Global AI acceleration factor (default 0.6)
+ * @returns {number} Adjusted hours
+ */
+function applyAI(baseHours, aiType, aiFactor) {
+  if (aiType === 'yes') return baseHours * aiFactor;
+  if (aiType === 'no') return baseHours;
+  // Partial: blend factor (e.g., 0.8 means 80% AI-adjusted, 20% human-paced)
+  const blend = parseFloat(aiType);
+  return baseHours * (blend * aiFactor + (1 - blend) * 1.0);
+}
+
+/**
+ * Read all form values into a state object
+ */
+function readFormState() {
+  return {
+    projectName: document.getElementById('projectName').value || 'Untitled Project',
+    projectDesc: document.getElementById('projectDesc').value,
+    projectDate: document.getElementById('projectDate').value,
+    screens: document.getElementById('screens').value,
+    endpoints: document.getElementById('endpoints').value,
+    complexity: document.getElementById('complexity').value,
+    frontend: document.getElementById('frontend').value,
+    backend: document.getElementById('backend').value,
+    database: document.getElementById('database').value,
+    auth: document.getElementById('auth').value,
+    authorization: document.getElementById('authorization').value,
+    thirdPartyApis: document.getElementById('thirdPartyApis').value,
+    dataSources: document.getElementById('dataSources').value,
+    realtime: document.getElementById('realtime').value,
+    testing: document.getElementById('testing').value,
+    security: document.getElementById('security').value,
+    accessibility: document.getElementById('accessibility').value,
+    phaseSpecify: document.getElementById('phaseSpecify').checked,
+    phasePrototype: document.getElementById('phasePrototype').checked,
+    phaseClassify: document.getElementById('phaseClassify').checked,
+    phasePlan: document.getElementById('phasePlan').checked,
+    phaseTasks: document.getElementById('phaseTasks').checked,
+    phaseRelease: document.getElementById('phaseRelease').checked,
+    cicd: document.getElementById('cicd').value,
+    iac: document.getElementById('iac').value,
+    environments: document.getElementById('environments').value,
+    documentation: document.getElementById('documentation').value,
+    hoursPerDay: parseFloat(document.getElementById('hoursPerDay').value) || 6,
+    aiFactor: parseFloat(document.getElementById('aiFactor').value) || 0.6,
+    reworkBuffer: parseFloat(document.getElementById('reworkBuffer').value) || 10,
+  };
+}
+
+/**
+ * Main calculation function — called on every input change
+ */
+function calculate() {
+  const s = readFormState();
+  const ai = s.aiFactor;
+  const cx = COMPLEXITY_MULT[s.complexity] || 1.0;
+  const screenScope = SCOPE_MULT[s.screens] || 0;
+  const endpointScope = SCOPE_MULT[s.endpoints] || 0;
+  const generalScope = Math.max(screenScope, endpointScope, 1); // At least 1.0 for non-zero projects
+  const items = [];
+
+  // --- WORKFLOW PHASES (no scope multiplier, complexity only) ---
+  if (s.phaseSpecify) {
+    items.push({ category: 'Workflow', item: '🔍 Specify — Requirements + SPEC.md', hours: applyAI(4 * cx, 'no', ai) });
+  }
+  if (s.phasePrototype) {
+    items.push({ category: 'Workflow', item: '🎨 Prototype — PROTOTYPE.md + wireframe', hours: applyAI(6 * cx, 0.8, ai) });
+  }
+  if (s.phaseClassify) {
+    items.push({ category: 'Workflow', item: '🏛️ Classify — PLATFORM.md', hours: applyAI(2 * cx, 'no', ai) });
+  }
+  if (s.phasePlan) {
+    items.push({ category: 'Workflow', item: '📌 Plan — PLAN.md', hours: applyAI(4 * cx, 'no', ai) });
+  }
+  if (s.phaseTasks) {
+    items.push({ category: 'Workflow', item: '📌 Tasks — TASKS.md', hours: applyAI(2 * cx, 'no', ai) });
+  }
+  if (s.phaseRelease) {
+    items.push({ category: 'Workflow', item: '🚀 Release — Git ops + deployment', hours: applyAI(3 * cx, 0.8, ai) });
+  }
+
+  // --- FRONTEND ---
+  if (s.frontend !== 'no' && screenScope > 0) {
+    if (s.frontend === 'static') {
+      items.push({ category: 'Frontend', item: 'Static HTML scaffold', hours: applyAI(4 * cx, 'yes', ai) });
+      items.push({ category: 'Frontend', item: 'Per-screen implementation', hours: applyAI(2 * screenScope * cx, 'yes', ai) });
+    } else if (s.frontend === 'react') {
+      items.push({ category: 'Frontend', item: 'React SPA scaffold', hours: applyAI(8 * cx, 'yes', ai) });
+      items.push({ category: 'Frontend', item: 'Per-screen implementation', hours: applyAI(4 * screenScope * cx, 'yes', ai) });
+    } else if (s.frontend === 'react-ds') {
+      items.push({ category: 'Frontend', item: 'React SPA scaffold', hours: applyAI(8 * cx, 'yes', ai) });
+      items.push({ category: 'Frontend', item: 'Design system integration', hours: applyAI(6 * cx, 'yes', ai) });
+      items.push({ category: 'Frontend', item: 'Per-screen implementation', hours: applyAI(4 * screenScope * cx, 'yes', ai) });
+    }
+  } else if (s.frontend !== 'no' && screenScope === 0) {
+    // Frontend selected but no screens — just scaffold
+    if (s.frontend === 'static') {
+      items.push({ category: 'Frontend', item: 'Static HTML scaffold', hours: applyAI(4 * cx, 'yes', ai) });
+    } else if (s.frontend === 'react') {
+      items.push({ category: 'Frontend', item: 'React SPA scaffold', hours: applyAI(8 * cx, 'yes', ai) });
+    } else if (s.frontend === 'react-ds') {
+      items.push({ category: 'Frontend', item: 'React SPA scaffold', hours: applyAI(8 * cx, 'yes', ai) });
+      items.push({ category: 'Frontend', item: 'Design system integration', hours: applyAI(6 * cx, 'yes', ai) });
+    }
+  }
+
+  // --- BACKEND ---
+  if (s.backend !== 'no' && endpointScope > 0) {
+    const backendMult = s.backend === 'both' ? 2 : 1;
+    const backendLabel = s.backend === 'dotnet' ? '.NET' : s.backend === 'node' ? 'Node.js' : '.NET + Node.js';
+    items.push({ category: 'Backend', item: `${backendLabel} API scaffold`, hours: applyAI(6 * backendMult * cx, 'yes', ai) });
+    items.push({ category: 'Backend', item: 'Per-endpoint implementation', hours: applyAI(2 * endpointScope * cx, 'yes', ai) });
+  } else if (s.backend !== 'no' && endpointScope === 0) {
+    const backendMult = s.backend === 'both' ? 2 : 1;
+    const backendLabel = s.backend === 'dotnet' ? '.NET' : s.backend === 'node' ? 'Node.js' : '.NET + Node.js';
+    items.push({ category: 'Backend', item: `${backendLabel} API scaffold`, hours: applyAI(6 * backendMult * cx, 'yes', ai) });
+  }
+
+  // --- DATABASE ---
+  if (s.database !== 'no') {
+    const dbMult = s.database === 'both' ? 2 : 1;
+    const dbLabel = s.database === 'sql' ? 'SQL Server' : s.database === 'cosmos' ? 'Cosmos DB' : 'SQL Server + Cosmos DB';
+    items.push({ category: 'Database', item: `${dbLabel} — schema + migrations`, hours: applyAI(4 * dbMult * cx, 'yes', ai) });
+  }
+
+  // --- AUTH ---
+  if (s.auth !== 'no') {
+    const authLabel = s.auth === 'entra' ? 'Entra ID (SSO)' : s.auth === 'onelogin' ? 'OneLogin' : 'Custom Auth';
+    items.push({ category: 'Auth', item: `${authLabel} setup`, hours: applyAI(4 * cx, 'yes', ai) });
+    if (s.authorization === 'rbac') {
+      items.push({ category: 'Auth', item: 'Full RBAC implementation', hours: applyAI(8 * cx, 0.8, ai) });
+    } else if (s.authorization === 'abac') {
+      items.push({ category: 'Auth', item: 'ABAC implementation', hours: applyAI(12 * cx, 0.7, ai) });
+    }
+  }
+
+  // --- INTEGRATION ---
+  const apiCount = COUNT_FACTOR[s.thirdPartyApis] || 0;
+  const dsCount = COUNT_FACTOR[s.dataSources] || 0;
+  if (apiCount > 0) {
+    items.push({ category: 'Integration', item: `Third-party APIs (×${apiCount})`, hours: applyAI(6 * apiCount * cx, 0.8, ai) });
+  }
+  if (dsCount > 0) {
+    items.push({ category: 'Integration', item: `Data source integrations (×${dsCount})`, hours: applyAI(8 * dsCount * cx, 0.8, ai) });
+  }
+  if (s.realtime === 'webhooks') {
+    items.push({ category: 'Integration', item: 'Webhooks integration', hours: applyAI(5 * cx, 0.8, ai) });
+  } else if (s.realtime === 'full') {
+    items.push({ category: 'Integration', item: 'Event-driven (SignalR/WebSockets)', hours: applyAI(10 * cx, 0.7, ai) });
+  }
+
+  // --- TESTING (uses general scope multiplier) ---
+  if (s.testing === 'unit' || s.testing === 'unit-integration' || s.testing === 'unit-integration-e2e' || s.testing === 'full') {
+    items.push({ category: 'Testing', item: 'Unit tests', hours: applyAI(6 * generalScope * cx, 'yes', ai) });
+  }
+  if (s.testing === 'unit-integration' || s.testing === 'unit-integration-e2e' || s.testing === 'full') {
+    items.push({ category: 'Testing', item: 'Integration tests', hours: applyAI(8 * generalScope * cx, 'yes', ai) });
+  }
+  if (s.testing === 'unit-integration-e2e' || s.testing === 'full') {
+    items.push({ category: 'Testing', item: 'E2E tests', hours: applyAI(10 * generalScope * cx, 0.8, ai) });
+  }
+  if (s.testing === 'full') {
+    items.push({ category: 'Testing', item: 'Performance tests', hours: applyAI(8 * generalScope * cx, 'no', ai) });
+  }
+
+  // --- SECURITY ---
+  if (s.security === 'owasp') {
+    items.push({ category: 'Security', item: 'OWASP Top 10 audit', hours: applyAI(4 * cx, 0.8, ai) });
+  } else if (s.security === 'owasp-llm') {
+    items.push({ category: 'Security', item: 'OWASP Top 10 + LLM audit', hours: applyAI(6 * cx, 0.8, ai) });
+  } else if (s.security === 'full') {
+    items.push({ category: 'Security', item: 'Full audit (OWASP + Snyk + Pen)', hours: applyAI(12 * cx, 'no', ai) });
+  }
+
+  // Accessibility adds a small overhead to testing
+  if (s.accessibility === 'aa') {
+    items.push({ category: 'Security', item: 'WCAG 2.1 AA compliance testing', hours: applyAI(2 * cx, 0.8, ai) });
+  } else if (s.accessibility === 'aaa') {
+    items.push({ category: 'Security', item: 'WCAG 2.1 AAA compliance testing', hours: applyAI(4 * cx, 0.8, ai) });
+  }
+
+  // --- DEPLOYMENT ---
+  if (s.cicd === 'basic') {
+    items.push({ category: 'Deployment', item: 'Basic CI/CD pipeline', hours: applyAI(3 * cx, 'yes', ai) });
+  } else if (s.cicd === 'full') {
+    items.push({ category: 'Deployment', item: 'Full CI/CD pipeline', hours: applyAI(6 * cx, 'yes', ai) });
+  }
+  if (s.iac !== 'no') {
+    const iacLabel = s.iac === 'bicep' ? 'Bicep (Azure)' : s.iac === 'terraform' ? 'Terraform' : 'IaC (Other)';
+    items.push({ category: 'Deployment', item: `${iacLabel} templates`, hours: applyAI(6 * cx, 'yes', ai) });
+  }
+  const additionalEnvs = ENV_ADDITIONAL[s.environments] || 0;
+  if (additionalEnvs > 0) {
+    items.push({ category: 'Deployment', item: `Additional environments (×${additionalEnvs})`, hours: applyAI(2 * additionalEnvs * cx, 'yes', ai) });
+  }
+
+  // --- DOCUMENTATION (uses general scope multiplier) ---
+  if (s.documentation === 'minimal') {
+    items.push({ category: 'Documentation', item: 'Minimal (README)', hours: applyAI(1 * generalScope * cx, 'yes', ai) });
+  } else if (s.documentation === 'standard') {
+    items.push({ category: 'Documentation', item: 'Standard (README + API docs)', hours: applyAI(3 * generalScope * cx, 'yes', ai) });
+  } else if (s.documentation === 'comprehensive') {
+    items.push({ category: 'Documentation', item: 'Comprehensive (README + API + Wiki + DD)', hours: applyAI(6 * generalScope * cx, 'yes', ai) });
+  } else if (s.documentation === 'full') {
+    items.push({ category: 'Documentation', item: 'Full (all + ADRs)', hours: applyAI(10 * generalScope * cx, 'yes', ai) });
+  }
+
+  // --- ROUND each line item ---
+  items.forEach(i => { i.hours = Math.round(i.hours); });
+
+  // --- CALCULATE TOTALS ---
+  const subtotal = items.reduce((sum, i) => sum + i.hours, 0);
+  const reworkHours = Math.round(subtotal * (s.reworkBuffer / 100));
+  const grandTotal = subtotal + reworkHours;
+  const calendarDays = s.hoursPerDay > 0 ? Math.ceil(grandTotal / s.hoursPerDay) : 0;
+
+  // Date range
+  const startDate = s.projectDate ? new Date(s.projectDate + 'T00:00:00') : new Date();
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + calendarDays);
+
+  // --- RENDER ---
+  renderEstimate(items, subtotal, reworkHours, grandTotal, calendarDays, startDate, endDate, s);
+}
+
+/**
+ * Render the estimate panel
+ */
+function renderEstimate(items, subtotal, reworkHours, grandTotal, calendarDays, startDate, endDate, state) {
+  const estProjectName = document.getElementById('estProjectName');
+  const estBreakdown = document.getElementById('estBreakdown');
+  const estEmpty = document.getElementById('estEmpty');
+  const estTotals = document.getElementById('estTotals');
+
+  estProjectName.textContent = state.projectName;
+
+  if (items.length === 0) {
+    estEmpty.style.display = 'block';
+    estBreakdown.innerHTML = '';
+    estTotals.style.display = 'none';
+    updateMobileStickyBar(0, 0);
+    return;
+  }
+
+  estEmpty.style.display = 'none';
+  estTotals.style.display = 'block';
+
+  // Group by category
+  const categories = [];
+  const categoryMap = {};
+  items.forEach(item => {
+    if (!categoryMap[item.category]) {
+      categoryMap[item.category] = [];
+      categories.push(item.category);
+    }
+    categoryMap[item.category].push(item);
+  });
+
+  // Category icons
+  const catIcons = {
+    'Workflow': '⚙️', 'Frontend': '🖥️', 'Backend': '⚡', 'Database': '🗄️',
+    'Auth': '🔐', 'Integration': '🔌', 'Testing': '🧪', 'Security': '🛡️',
+    'Deployment': '🚀', 'Documentation': '📝'
+  };
+
+  let html = '';
+  categories.forEach(cat => {
+    const catItems = categoryMap[cat].filter(i => i.hours > 0);
+    if (catItems.length === 0) return;
+    const catTotal = catItems.reduce((sum, i) => sum + i.hours, 0);
+    html += `<div class="est-category">`;
+    html += `<div class="est-category-header"><span>${catIcons[cat] || '📦'} ${cat}</span><span class="est-category-hours">${catTotal} hrs</span></div>`;
+    catItems.forEach(i => {
+      html += `<div class="est-line-item"><span class="est-line-name">${i.item}</span><span class="est-line-hours">${i.hours} hrs</span></div>`;
+    });
+    html += `</div>`;
+  });
+  estBreakdown.innerHTML = html;
+
+  // Totals
+  document.getElementById('estSubtotal').textContent = subtotal + ' hrs';
+  document.getElementById('estReworkPct').textContent = state.reworkBuffer;
+  document.getElementById('estReworkHours').textContent = '+' + reworkHours + ' hrs';
+  document.getElementById('estGrandTotal').textContent = grandTotal + ' hrs';
+  document.getElementById('estCalendarDays').textContent = calendarDays + ' days';
+
+  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('estDateRange').textContent = fmt(startDate) + ' → ' + fmt(endDate);
+
+  updateMobileStickyBar(grandTotal, calendarDays);
+}
+
+function updateMobileStickyBar(total, days) {
+  document.getElementById('stickyTotal').textContent = total + ' hrs';
+  document.getElementById('stickyDays').textContent = days + ' calendar days';
+}
+
+// ========================================
+// UI INTERACTIONS
+// ========================================
+
+function toggleSection(btn) {
+  const card = btn.closest('.section-card');
+  const expanded = card.classList.toggle('expanded');
+  btn.setAttribute('aria-expanded', expanded);
+}
+
+function updateAiLabel() {
+  const val = parseFloat(document.getElementById('aiFactor').value);
+  document.getElementById('aiFactorValue').textContent = val.toFixed(2);
+  const reduction = Math.round((1 - val) * 100);
+  document.getElementById('aiFactorDesc').textContent = `AI reduces applicable effort by ${reduction}%`;
+}
+
+// ========================================
+// TOAST
+// ========================================
+
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ========================================
+// EXPORTS
+// ========================================
+
+function generateExportText() {
+  const s = readFormState();
+  const items = [];
+  // Re-run the calculation to get items (simplified — just re-read the DOM)
+  const breakdown = document.getElementById('estBreakdown');
+  const cats = breakdown.querySelectorAll('.est-category');
+
+  let lines = [];
+  lines.push(`# Project Estimate: ${s.projectName}`);
+  lines.push(`**Date:** ${s.projectDate || new Date().toISOString().split('T')[0]}`);
+  if (s.projectDesc) lines.push(`**Description:** ${s.projectDesc}`);
+  lines.push('');
+
+  // Form answers
+  lines.push('## Project Configuration');
+  lines.push('');
+  lines.push(`| Parameter | Value |`);
+  lines.push(`|-----------|-------|`);
+
+  const labels = {
+    screens: { none: 'None', small: '1–3 (Small)', medium: '4–8 (Medium)', large: '9–15 (Large)', enterprise: '16+ (Enterprise)' },
+    endpoints: { none: 'None', small: '1–5 (Small)', medium: '6–15 (Medium)', large: '16–30 (Large)', enterprise: '31+ (Enterprise)' },
+    complexity: { simple: 'Simple', moderate: 'Moderate', complex: 'Complex', verycomplex: 'Very Complex' },
+    frontend: { no: 'None', static: 'Static HTML', react: 'React SPA', 'react-ds': 'React SPA + Design System' },
+    backend: { no: 'None', dotnet: '.NET API', node: 'Node.js API', both: 'Both' },
+    database: { no: 'None', sql: 'SQL Server', cosmos: 'Cosmos DB', both: 'Both' },
+    auth: { no: 'None', entra: 'Entra ID (SSO)', onelogin: 'OneLogin', custom: 'Custom Auth' },
+    authorization: { none: 'None', stub: 'Role-based (stub)', rbac: 'Full RBAC', abac: 'ABAC' },
+    testing: { unit: 'Unit only', 'unit-integration': 'Unit + Integration', 'unit-integration-e2e': 'Unit + Integration + E2E', full: 'Full' },
+    security: { no: 'None', owasp: 'OWASP Top 10', 'owasp-llm': 'OWASP + LLM', full: 'Full Audit' },
+    accessibility: { basic: 'Basic', aa: 'WCAG 2.1 AA', aaa: 'WCAG 2.1 AAA' },
+    cicd: { no: 'None', basic: 'Basic', full: 'Full' },
+    iac: { no: 'None', bicep: 'Bicep', terraform: 'Terraform', other: 'Other' },
+    documentation: { minimal: 'Minimal', standard: 'Standard', comprehensive: 'Comprehensive', full: 'Full' },
+  };
+
+  lines.push(`| Screens | ${labels.screens[s.screens]} |`);
+  lines.push(`| API Endpoints | ${labels.endpoints[s.endpoints]} |`);
+  lines.push(`| Complexity | ${labels.complexity[s.complexity]} |`);
+  lines.push(`| Frontend | ${labels.frontend[s.frontend]} |`);
+  lines.push(`| Backend | ${labels.backend[s.backend]} |`);
+  lines.push(`| Database | ${labels.database[s.database]} |`);
+  lines.push(`| Authentication | ${labels.auth[s.auth]} |`);
+  lines.push(`| Authorization | ${labels.authorization[s.authorization]} |`);
+  lines.push(`| Third-party APIs | ${s.thirdPartyApis} |`);
+  lines.push(`| Data Sources | ${s.dataSources} |`);
+  lines.push(`| Real-time | ${s.realtime === 'no' ? 'No' : s.realtime === 'webhooks' ? 'Webhooks' : 'Full event-driven'} |`);
+  lines.push(`| Testing | ${labels.testing[s.testing]} |`);
+  lines.push(`| Security | ${labels.security[s.security]} |`);
+  lines.push(`| Accessibility | ${labels.accessibility[s.accessibility]} |`);
+  lines.push(`| CI/CD | ${labels.cicd[s.cicd]} |`);
+  lines.push(`| IaC | ${labels.iac[s.iac]} |`);
+  lines.push(`| Environments | ${s.environments} |`);
+  lines.push(`| Documentation | ${labels.documentation[s.documentation]} |`);
+
+  // Workflow phases
+  const phases = [
+    { name: 'Specify', on: s.phaseSpecify },
+    { name: 'Prototype', on: s.phasePrototype },
+    { name: 'Classify', on: s.phaseClassify },
+    { name: 'Plan', on: s.phasePlan },
+    { name: 'Tasks', on: s.phaseTasks },
+    { name: 'Implement', on: true },
+    { name: 'Release', on: s.phaseRelease },
+  ];
+  lines.push(`| Workflow Phases | ${phases.filter(p => p.on).map(p => p.name).join(', ')} |`);
+  lines.push('');
+
+  // Breakdown
+  lines.push('## Itemized Breakdown');
+  lines.push('');
+  lines.push('| Category | Item | Hours |');
+  lines.push('|----------|------|------:|');
+
+  cats.forEach(cat => {
+    const header = cat.querySelector('.est-category-header');
+    const catName = header ? header.querySelector('span').textContent.replace(/^[^\s]+ /, '') : '';
+    const lineItems = cat.querySelectorAll('.est-line-item');
+    lineItems.forEach(li => {
+      const name = li.querySelector('.est-line-name').textContent;
+      const hrs = li.querySelector('.est-line-hours').textContent;
+      lines.push(`| ${catName} | ${name} | ${hrs} |`);
+    });
+  });
+
+  lines.push('');
+  lines.push(`**Subtotal:** ${document.getElementById('estSubtotal').textContent}`);
+  lines.push(`**Rework Buffer (${s.reworkBuffer}%):** ${document.getElementById('estReworkHours').textContent}`);
+  lines.push(`**Grand Total: ${document.getElementById('estGrandTotal').textContent}**`);
+  lines.push(`**Calendar Days:** ${document.getElementById('estCalendarDays').textContent}`);
+  lines.push(`**Date Range:** ${document.getElementById('estDateRange').textContent}`);
+  lines.push('');
+
+  // Assumptions
+  lines.push('## Assumptions');
+  lines.push('');
+  lines.push(`| Parameter | Value |`);
+  lines.push(`|-----------|-------|`);
+  lines.push(`| Productive hours/day | ${s.hoursPerDay} |`);
+  lines.push(`| AI acceleration factor | ${s.aiFactor} (reduces applicable effort by ${Math.round((1 - s.aiFactor) * 100)}%) |`);
+  lines.push(`| Rework buffer | ${s.reworkBuffer}% |`);
+  lines.push('');
+
+  lines.push('---');
+  lines.push('');
+  lines.push('> ⚠️ **Disclaimer:** This estimate was generated by TimeLines-Estimates, an AI-assisted estimation tool. It should be reviewed by the project team and adjusted based on context, team experience, and project-specific factors.');
+
+  return lines.join('\n');
+}
+
+function copyToClipboard() {
+  const text = generateExportText();
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✅ Estimate copied to clipboard!');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ Estimate copied to clipboard!');
+  });
+}
+
+function exportMarkdown() {
+  const text = generateExportText();
+  const s = readFormState();
+  const filename = (s.projectName || 'estimate').replace(/[^a-zA-Z0-9-_ ]/g, '').replace(/\s+/g, '-').toLowerCase();
+  const blob = new Blob([text], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filename}-estimate.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 Estimate exported as Markdown!');
+}
+
+// ========================================
+// RESET & LOAD EXAMPLE
+// ========================================
+
+function confirmReset() {
+  document.getElementById('confirmModal').classList.add('show');
+  // Trap focus
+  document.getElementById('confirmModal').querySelector('button').focus();
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+
+function doReset() {
+  closeModal();
+  document.getElementById('projectName').value = '';
+  document.getElementById('projectDesc').value = '';
+  document.getElementById('projectDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('screens').value = 'small';
+  document.getElementById('endpoints').value = 'small';
+  document.getElementById('complexity').value = 'simple';
+  document.getElementById('frontend').value = 'no';
+  document.getElementById('backend').value = 'no';
+  document.getElementById('database').value = 'no';
+  document.getElementById('auth').value = 'no';
+  document.getElementById('authorization').value = 'none';
+  document.getElementById('thirdPartyApis').value = '0';
+  document.getElementById('dataSources').value = '0';
+  document.getElementById('realtime').value = 'no';
+  document.getElementById('testing').value = 'unit';
+  document.getElementById('security').value = 'no';
+  document.getElementById('accessibility').value = 'basic';
+  document.getElementById('phaseSpecify').checked = true;
+  document.getElementById('phasePrototype').checked = true;
+  document.getElementById('phaseClassify').checked = true;
+  document.getElementById('phasePlan').checked = true;
+  document.getElementById('phaseTasks').checked = true;
+  document.getElementById('phaseRelease').checked = true;
+  document.getElementById('cicd').value = 'no';
+  document.getElementById('iac').value = 'no';
+  document.getElementById('environments').value = '1';
+  document.getElementById('documentation').value = 'minimal';
+  document.getElementById('hoursPerDay').value = '6';
+  document.getElementById('aiFactor').value = '0.6';
+  document.getElementById('reworkBuffer').value = '10';
+  updateAiLabel();
+  calculate();
+  showToast('🔄 Estimate reset to defaults');
+}
+
+function loadExample() {
+  // Medium-complexity project: React SPA + Design System, .NET API, SQL Server,
+  // Entra ID + stub auth, 1-2 third-party APIs, 1-2 data sources, Unit+Integration testing,
+  // OWASP audit, WCAG AA, basic CI/CD, Bicep IaC, 3 environments, Standard docs
+  document.getElementById('projectName').value = 'Customer Portal Redesign';
+  document.getElementById('projectDesc').value = 'Modernize the customer-facing portal with a React SPA frontend, .NET API backend, and SQL Server database. Includes Entra ID SSO, role-based authorization, and integration with existing inventory and CRM APIs.';
+  document.getElementById('projectDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('screens').value = 'medium';
+  document.getElementById('endpoints').value = 'medium';
+  document.getElementById('complexity').value = 'moderate';
+  document.getElementById('frontend').value = 'react-ds';
+  document.getElementById('backend').value = 'dotnet';
+  document.getElementById('database').value = 'sql';
+  document.getElementById('auth').value = 'entra';
+  document.getElementById('authorization').value = 'stub';
+  document.getElementById('thirdPartyApis').value = '1-2';
+  document.getElementById('dataSources').value = '1-2';
+  document.getElementById('realtime').value = 'no';
+  document.getElementById('testing').value = 'unit-integration';
+  document.getElementById('security').value = 'owasp';
+  document.getElementById('accessibility').value = 'aa';
+  document.getElementById('phaseSpecify').checked = true;
+  document.getElementById('phasePrototype').checked = true;
+  document.getElementById('phaseClassify').checked = true;
+  document.getElementById('phasePlan').checked = true;
+  document.getElementById('phaseTasks').checked = true;
+  document.getElementById('phaseRelease').checked = true;
+  document.getElementById('cicd').value = 'basic';
+  document.getElementById('iac').value = 'bicep';
+  document.getElementById('environments').value = '3';
+  document.getElementById('documentation').value = 'standard';
+  document.getElementById('hoursPerDay').value = '6';
+  document.getElementById('aiFactor').value = '0.6';
+  document.getElementById('reworkBuffer').value = '10';
+  updateAiLabel();
+
+  // Expand all sections to show filled values
+  document.querySelectorAll('.section-card').forEach(card => {
+    card.classList.add('expanded');
+    const btn = card.querySelector('.section-header');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  });
+
+  calculate();
+  showToast('💡 Example project loaded!');
+}
+
+// ========================================
+// KEYBOARD: Close modal on Escape
+// ========================================
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+
+// Click outside modal to close
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ========================================
+// INIT
+// ========================================
+(function init() {
+  // Set today's date
+  document.getElementById('projectDate').value = new Date().toISOString().split('T')[0];
+  // Initial calculation
+  calculate();
+})();
+</script>
+</body>
+</html>

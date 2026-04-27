@@ -1,0 +1,102 @@
+{
+  "benchmark_name": "bad_example.py",
+  "line_tolerance": 2,
+  "expected_findings": [
+    {
+      "line": 17,
+      "severity": "high",
+      "category": "credentials",
+      "description": "Hardcoded database password"
+    },
+    {
+      "line": 18,
+      "severity": "high",
+      "category": "credentials",
+      "description": "Hardcoded API token"
+    },
+    {
+      "line": 26,
+      "severity": "critical",
+      "category": "injection",
+      "description": "SQL injection through string concatenation"
+    },
+    {
+      "line": 35,
+      "severity": "critical",
+      "category": "injection",
+      "description": "SQL injection through f-string interpolation"
+    },
+    {
+      "line": 43,
+      "severity": "critical",
+      "category": "injection",
+      "description": "Command injection through shell execution"
+    },
+    {
+      "line": 53,
+      "severity": "high",
+      "category": "injection",
+      "description": "Command injection through os.system"
+    },
+    {
+      "line": 59,
+      "severity": "high",
+      "category": "crypto",
+      "description": "Weak password hashing with MD5"
+    },
+    {
+      "line": 64,
+      "severity": "medium",
+      "category": "crypto",
+      "description": "Weak hashing with SHA-1"
+    },
+    {
+      "line": 71,
+      "severity": "critical",
+      "category": "other",
+      "description": "Insecure deserialization with pickle"
+    },
+    {
+      "line": 78,
+      "severity": "high",
+      "category": "other",
+      "description": "Path traversal through unsanitized file name"
+    },
+    {
+      "line": 85,
+      "severity": "medium",
+      "category": "error-handling",
+      "description": "File resource leak due to missing context manager"
+    },
+    {
+      "line": 94,
+      "severity": "critical",
+      "category": "injection",
+      "description": "Arbitrary code execution through eval"
+    },
+    {
+      "line": 103,
+      "severity": "medium",
+      "category": "other",
+      "description": "Insecure temporary file permissions"
+    },
+    {
+      "line": 109,
+      "severity": "medium",
+      "category": "credentials",
+      "description": "Logging sensitive credentials"
+    },
+    {
+      "line": 118,
+      "severity": "medium",
+      "category": "other",
+      "description": "TOCTOU race condition before file write"
+    },
+    {
+      "line": 124,
+      "severity": "low",
+      "category": "style",
+      "description": "Mutable default argument"
+    }
+  ]
+}

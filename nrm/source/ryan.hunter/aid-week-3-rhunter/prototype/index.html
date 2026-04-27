@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmSupply v2 — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ═══ RESET & BASE ═══ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --hdr:#1b3a4b;--subnav:#264653;--teal:#2a9d8f;--orange:#e8734a;
+  --bg:#f0f4f8;--card:#fff;--card-border:#ddd;--text:#1a2332;--text-muted:#565959;
+  --success:#2a9d8f;--warning:#e8734a;--danger:#c44536;
+  --shadow:0 2px 8px rgba(0,0,0,.08);--shadow-hover:0 6px 24px rgba(0,0,0,.15);
+  --radius:10px;--transition:all .3s ease;
+}
+.dark{
+  --hdr:#0d1f2d;--subnav:#162d3a;--teal:#34c7b5;--orange:#f0854e;
+  --bg:#0f1923;--card:#1a2d3d;--card-border:#2a4050;--text:#e8edf2;--text-muted:#8fa3b5;
+  --shadow:0 2px 8px rgba(0,0,0,.3);--shadow-hover:0 6px 24px rgba(0,0,0,.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Lato','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;transition:var(--transition);min-height:100vh}
+a{color:var(--teal);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--subnav);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--hdr)}
+
+/* ═══ ANNOUNCEMENT BANNER ═══ */
+.announcement{padding:10px 20px;text-align:center;font-size:13px;font-weight:600;position:relative;z-index:200;display:flex;align-items:center;justify-content:center;gap:8px;animation:slideDown .4s ease}
+.announcement.info{background:linear-gradient(135deg,#1b3a4b,#264653);color:#fff}
+.announcement.warning{background:linear-gradient(135deg,#e8734a,#d4613b);color:#fff}
+.announcement.alert{background:linear-gradient(135deg,#c44536,#a33527);color:#fff}
+.announcement .material-icons{font-size:18px}
+.announcement .close-btn{position:absolute;right:12px;background:none;border:none;color:#fff;cursor:pointer;font-size:18px;opacity:.7;transition:opacity .2s}
+.announcement .close-btn:hover{opacity:1}
+@keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ═══ HEADER ═══ */
+.header{background:var(--hdr);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.header-main{display:flex;align-items:center;padding:8px 16px;gap:12px;max-width:1500px;margin:0 auto}
+.logo{color:#fff;font-size:1.4rem;font-weight:900;white-space:nowrap;padding:4px 8px;border:1px solid transparent;border-radius:4px;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:6px;background:none;transition:var(--transition)}
+.logo:hover{border-color:rgba(255,255,255,.3)}
+.logo-icon{font-size:1.6rem}
+.logo-sub{color:var(--orange);font-size:.6rem;display:block;letter-spacing:.5px;font-weight:700}
+.deliver{color:#fff;font-size:.75rem;white-space:nowrap;padding:4px 8px;line-height:1.4}
+.deliver .sm{color:#aaa;font-size:11px}
+.deliver .bld{font-weight:700;font-size:.85rem}
+.search-bar{flex:1;display:flex;border-radius:6px;overflow:hidden;height:40px;background:#fff;box-shadow:0 0 0 2px var(--orange)}
+.search-cat{background:#e6e6e6;border:none;padding:0 10px;font-size:.8rem;color:#555;cursor:pointer}
+.search-input{flex:1;border:none;padding:0 14px;font-size:15px;outline:none;background:#fff;color:#333}
+.search-btn{background:var(--orange);border:none;padding:0 14px;cursor:pointer;display:flex;align-items:center;transition:var(--transition)}
+.search-btn:hover{background:#d4613b}
+.search-btn .material-icons{color:#fff;font-size:22px}
+.hdr-btn{background:none;border:1px solid transparent;color:#fff;padding:6px 10px;font-size:12px;cursor:pointer;border-radius:4px;white-space:nowrap;transition:var(--transition);display:flex;flex-direction:column;align-items:flex-start}
+.hdr-btn:hover{border-color:rgba(255,255,255,.4)}
+.hdr-btn .sm{color:#aaa;font-size:11px}
+.hdr-btn .bld{font-weight:700;font-size:13px}
+.hdr-icon-btn{background:none;border:1px solid transparent;color:#fff;padding:6px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.hdr-icon-btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+.hdr-icon-btn .material-icons{font-size:22px}
+.cart-btn{display:flex;align-items:center;gap:4px;position:relative;background:none;border:1px solid transparent;color:#fff;padding:6px 10px;cursor:pointer;border-radius:4px;transition:var(--transition)}
+.cart-btn:hover{border-color:rgba(255,255,255,.4)}
+.cart-badge{position:absolute;top:-2px;right:-4px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.cart-label{font-weight:700;font-size:13px}
+
+/* ═══ SUBNAV ═══ */
+.subnav{background:var(--subnav);display:flex;align-items:center;padding:0 16px;gap:0;overflow-x:auto}
+.subnav-link{background:none;border:1px solid transparent;color:#fff;padding:8px 12px;font-size:13px;cursor:pointer;white-space:nowrap;border-radius:3px 3px 0 0;transition:var(--transition);font-weight:400}
+.subnav-link:hover,.subnav-link.active{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);font-weight:600}
+.subnav-right{margin-left:auto;display:flex;gap:8px;align-items:center;padding:6px 0}
+.farm-select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:6px 10px;font-size:12px;border-radius:6px;max-width:240px;cursor:pointer}
+.farm-select option{background:var(--subnav);color:#fff}
+
+/* ═══ MAIN ═══ */
+.main{max-width:1500px;margin:0 auto;padding:16px}
+.page{display:none}.page.active{display:block}
+
+/* ═══ FARM DASHBOARD ═══ */
+.dashboard{background:linear-gradient(135deg,var(--hdr),var(--subnav));border-radius:var(--radius);padding:20px;margin-bottom:16px;color:#fff;box-shadow:var(--shadow)}
+.dashboard h3{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.dashboard h3 .material-icons{color:var(--orange);font-size:20px}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dash-card{background:rgba(255,255,255,.08);border-radius:8px;padding:14px;backdrop-filter:blur(4px)}
+.dash-card h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.7);margin-bottom:8px}
+.dash-card .item{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+.dash-card .item .val{font-weight:700}
+.dash-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 12px;border-radius:16px;font-size:12px;cursor:pointer;margin:3px 3px 0 0;transition:var(--transition)}
+.dash-btn:hover{background:rgba(255,255,255,.25)}
+.low-stock-alert{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:13px}
+.low-stock-alert .material-icons{color:var(--orange);font-size:16px}
+
+/* ═══ RESULTS BAR ═══ */
+.results-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:10px 16px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);font-size:13px;box-shadow:var(--shadow)}
+.results-bar .ct-ok{color:var(--teal);font-weight:700}
+.results-bar .ct-bad{color:var(--danger);font-weight:700}
+
+/* ═══ CATALOG LAYOUT ═══ */
+.catalog-wrap{display:flex;gap:16px}
+.sidebar{width:220px;flex-shrink:0}
+.filter-box{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.filter-box h4{font-size:13px;font-weight:700;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--card-border);display:flex;align-items:center;gap:6px}
+.filter-box h4 .material-icons{font-size:16px;color:var(--teal)}
+.filter-box label{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;cursor:pointer;transition:var(--transition)}
+.filter-box label:hover{color:var(--teal)}
+.filter-box input[type="radio"]{accent-color:var(--teal)}
+
+/* ═══ PRODUCT GRID ═══ */
+.grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:0;display:flex;flex-direction:column;transition:var(--transition);position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px)}
+.card-img{background:linear-gradient(135deg,rgba(42,157,143,.05),rgba(42,157,143,.12));height:160px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative}
+.card-fav{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);border:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:2}
+.card-fav:hover{transform:scale(1.15)}
+.card-fav .material-icons{font-size:20px;color:#ccc;transition:var(--transition)}
+.card-fav.active .material-icons{color:#e74c3c}
+.stock-badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:4px}
+.stock-badge .material-icons{font-size:12px}
+.stock-in{background:#d4edda;color:#155724}.stock-low{background:#fff3cd;color:#856404}.stock-out{background:#f8d7da;color:#721c24}
+.card-body{padding:14px;flex:1;display:flex;flex-direction:column}
+.card-title{font-size:14px;font-weight:700;margin-bottom:3px;line-height:1.35}
+.card-cat{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.card-price{margin-bottom:2px;font-size:13px}
+.price-big{font-size:26px;font-weight:900;color:var(--text)}
+.price-sm{font-size:12px;color:var(--text-muted)}
+.card-unit{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.card-desc{font-size:12px;color:var(--text-muted);margin-bottom:10px;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.presets{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.preset-btn{background:rgba(42,157,143,.08);border:1px solid var(--teal);color:var(--teal);padding:4px 10px;border-radius:16px;font-size:11px;cursor:pointer;font-weight:600;transition:var(--transition)}
+.preset-btn:hover{background:var(--teal);color:#fff}
+.card-actions{display:flex;gap:6px;align-items:center;margin-top:auto}
+.qty-input{width:52px;padding:7px;border:1px solid var(--card-border);border-radius:8px;text-align:center;background:var(--bg);font-size:13px;color:var(--text)}
+.btn-add{flex:1;background:linear-gradient(135deg,var(--teal),#238b7e);border:none;border-radius:20px;padding:9px;font-size:13px;cursor:pointer;color:#fff;font-weight:700;transition:var(--transition);box-shadow:0 2px 6px rgba(42,157,143,.3)}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(42,157,143,.4)}
+.btn-add:disabled{background:#ccc;box-shadow:none;cursor:not-allowed;transform:none}
+.btn-buy{flex:1;background:linear-gradient(135deg,var(--orange),#d4613b);border:none;border-radius:20px;padding:9px;font-size:13px;cursor:pointer;color:#fff;font-weight:700;transition:var(--transition);box-shadow:0 2px 6px rgba(232,115,74,.3)}
+.btn-buy:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,115,74,.4)}
+
+/* ═══ PRODUCT MODAL ═══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease;backdrop-filter:blur(3px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:16px;max-width:680px;width:95%;max-height:90vh;overflow-y:auto;transform:translateY(30px) scale(.95);transition:transform .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.05);border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);z-index:2}
+.modal-close:hover{background:rgba(0,0,0,.1)}
+.modal-close .material-icons{font-size:22px;color:var(--text-muted)}
+.modal-top{display:flex;gap:24px;padding:28px 28px 0}
+.modal-img{width:200px;height:200px;background:linear-gradient(135deg,rgba(42,157,143,.08),rgba(42,157,143,.15));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:5rem;flex-shrink:0}
+.modal-info{flex:1}
+.modal-title{font-size:22px;font-weight:900;margin-bottom:4px}
+.modal-cat{font-size:13px;color:var(--text-muted);margin-bottom:6px}
+.modal-reviews{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-muted);margin-bottom:12px}
+.modal-reviews .material-icons{font-size:16px;color:var(--orange)}
+.modal-price{font-size:32px;font-weight:900;margin-bottom:2px}
+.modal-unit{color:var(--text-muted);font-size:13px;margin-bottom:10px}
+.modal-stock{margin-bottom:16px}
+.modal-presets{margin-bottom:12px}
+.modal-presets label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.modal-qty-row{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.modal-qty-row .qty-input{width:70px;padding:10px;font-size:15px}
+.modal-btns{display:flex;gap:8px;margin-bottom:16px}
+.modal-btns .btn-add,.modal-btns .btn-buy{padding:12px 24px;font-size:14px}
+.modal-desc{padding:0 28px 20px;font-size:14px;line-height:1.6;color:var(--text-muted)}
+.modal-section{padding:0 28px 28px}
+.modal-section h4{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.modal-section h4 .material-icons{font-size:18px;color:var(--orange)}
+.rec-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.rec-card{background:var(--bg);border:1px solid var(--card-border);border-radius:10px;padding:12px;min-width:160px;flex-shrink:0;text-align:center;cursor:pointer;transition:var(--transition)}
+.rec-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.rec-card .icon{font-size:2rem;margin-bottom:6px}
+.rec-card .name{font-size:12px;font-weight:700;margin-bottom:3px}
+.rec-card .price{font-size:14px;font-weight:900;margin-bottom:8px}
+.rec-card .btn-sm{background:var(--teal);color:#fff;border:none;padding:5px 14px;border-radius:14px;font-size:11px;cursor:pointer;font-weight:700;transition:var(--transition)}
+.rec-card .btn-sm:hover{background:#238b7e}
+
+/* ═══ CART ═══ */
+.cart-wrap{display:flex;gap:16px;align-items:flex-start}
+.cart-main{flex:1}
+.cart-main h2{font-size:28px;font-weight:300;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.cart-main h2 .material-icons{color:var(--teal)}
+.farm-group{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
+.farm-group-hdr{background:linear-gradient(135deg,var(--hdr),var(--subnav));color:#fff;padding:12px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.farm-group-hdr .material-icons{font-size:18px;color:var(--orange)}
+.cart-row{display:flex;gap:14px;padding:16px 18px;border-bottom:1px solid var(--card-border);align-items:center}
+.cart-row:last-child{border-bottom:none}
+.cart-row-img{width:80px;height:80px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0}
+.cart-row-info{flex:1}
+.cart-row-title{font-size:15px;font-weight:700;margin-bottom:3px}
+.cart-row-meta{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.cart-row-actions{display:flex;gap:8px;align-items:center;font-size:12px}
+.cart-row-actions select{padding:4px 8px;border:1px solid var(--card-border);border-radius:6px;background:var(--bg);font-size:12px;color:var(--text)}
+.cart-row-actions .sep{color:var(--card-border)}
+.cart-row-actions button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px}
+.cart-row-actions button:hover{text-decoration:underline}
+.cart-row-price{font-size:20px;font-weight:900;white-space:nowrap;min-width:90px;text-align:right}
+.farm-group-foot{padding:10px 18px;text-align:right;font-size:14px;background:rgba(42,157,143,.04);border-top:1px solid var(--card-border)}
+.farm-group-foot strong{font-size:16px}
+.cart-sidebar{width:300px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;position:sticky;top:120px;box-shadow:var(--shadow)}
+.cart-sidebar h3{font-size:18px;font-weight:300;margin-bottom:14px}
+.cart-sidebar .summary-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.cart-sidebar .total{display:flex;justify-content:space-between;padding:10px 0;font-size:18px;font-weight:900;border-top:1px solid var(--card-border);margin-top:8px}
+.btn-checkout{width:100%;padding:12px;border:none;border-radius:20px;font-size:14px;cursor:pointer;font-weight:700;transition:var(--transition);margin-top:12px}
+.btn-checkout.primary{background:linear-gradient(135deg,var(--orange),#d4613b);color:#fff;box-shadow:0 2px 8px rgba(232,115,74,.3)}
+.btn-checkout.primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,115,74,.4)}
+
+/* ═══ ORDERS ═══ */
+.orders-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.orders-header h2{font-size:28px;font-weight:300;display:flex;align-items:center;gap:8px}
+.orders-header h2 .material-icons{color:var(--teal)}
+.order-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);transition:var(--transition)}
+.order-card:hover{box-shadow:var(--shadow-hover)}
+.order-head{background:var(--bg);padding:12px 18px;display:flex;gap:30px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--card-border);flex-wrap:wrap}
+.order-head .group .label{text-transform:uppercase;font-size:11px;letter-spacing:.5px}
+.order-head .group .val{color:var(--text);font-weight:700;font-size:13px}
+/* Status Progress Bar */
+.status-bar{padding:18px 18px 12px;display:flex;align-items:center;position:relative}
+.status-bar::before{content:'';position:absolute;top:28px;left:50px;right:50px;height:3px;background:var(--card-border);z-index:0}
+.status-step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.status-dot{width:28px;height:28px;border-radius:50%;border:3px solid var(--card-border);background:var(--card);display:flex;align-items:center;justify-content:center;margin-bottom:6px;transition:var(--transition)}
+.status-dot .material-icons{font-size:14px;color:#fff;display:none}
+.status-step.done .status-dot{background:var(--teal);border-color:var(--teal)}
+.status-step.done .status-dot .material-icons{display:block}
+.status-step.current .status-dot{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px rgba(232,115,74,.2)}
+.status-step.current .status-dot .material-icons{display:block}
+.status-label{font-size:11px;color:var(--text-muted);font-weight:600;text-align:center}
+.status-step.done .status-label,.status-step.current .status-label{color:var(--text)}
+.order-body{padding:14px 18px}
+.order-item{display:flex;gap:12px;padding:8px 0;align-items:center;border-bottom:1px solid rgba(0,0,0,.04)}
+.order-item:last-child{border-bottom:none}
+.order-item-icon{width:48px;height:48px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.order-item-info{flex:1}
+.order-item-name{font-size:14px;font-weight:700}
+.order-item-detail{font-size:12px;color:var(--text-muted)}
+.order-item-buy{background:var(--teal);color:#fff;border:none;padding:5px 14px;border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;transition:var(--transition)}
+.order-item-buy:hover{background:#238b7e}
+.order-foot{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--card-border)}
+.order-foot .total{font-size:16px;font-weight:900}
+.btn-reorder{background:linear-gradient(135deg,var(--orange),#d4613b);color:#fff;border:none;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:4px}
+.btn-reorder:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,115,74,.3)}
+.btn-reorder .material-icons{font-size:16px}
+
+/* ═══ FAVORITES ═══ */
+.fav-header{margin-bottom:16px}
+.fav-header h2{font-size:28px;font-weight:300;display:flex;align-items:center;gap:8px}
+.fav-header h2 .material-icons{color:#e74c3c}
+
+/* ═══ BULK ORDER ═══ */
+.bulk-box{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.bulk-box h2{font-size:28px;font-weight:300;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.bulk-box h2 .material-icons{color:var(--teal)}
+.bulk-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.04)}
+.bulk-row select{flex:1;padding:10px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg);font-size:13px;color:var(--text)}
+.bulk-row .qty-input{width:70px;padding:10px}
+.bulk-row .remove-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:20px;padding:4px}
+.bulk-actions{display:flex;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--card-border)}
+
+/* ═══ ADMIN ═══ */
+.admin-tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:3px solid var(--teal);overflow-x:auto}
+.admin-tab{background:var(--bg);border:1px solid var(--card-border);border-bottom:none;padding:10px 24px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;margin-bottom:-3px;transition:var(--transition);white-space:nowrap;color:var(--text)}
+.admin-tab.active{background:var(--card);border-bottom:3px solid var(--card);font-weight:700;color:var(--teal)}
+.admin-tab:hover:not(.active){background:rgba(42,157,143,.05)}
+.admin-panel{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.admin-toolbar{padding:14px 18px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--card-border);flex-wrap:wrap}
+.admin-toolbar select,.admin-toolbar input{padding:8px 12px;border:1px solid var(--card-border);border-radius:6px;font-size:13px;background:var(--bg);color:var(--text)}
+.admin-toolbar .btn-export{background:var(--teal);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:var(--transition)}
+.admin-toolbar .btn-export:hover{background:#238b7e}
+.admin-toolbar .btn-export .material-icons{font-size:16px}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th,.data-table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--card-border);font-size:13px}
+.data-table th{background:var(--bg);font-weight:700;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0}
+.data-table tr:hover td{background:rgba(42,157,143,.03)}
+.data-table .status-select{padding:4px 8px;border:1px solid var(--card-border);border-radius:4px;font-size:12px;background:var(--bg);color:var(--text)}
+.inline-edit{width:60px;padding:4px 6px;border:1px solid var(--card-border);border-radius:4px;text-align:center;font-size:13px;background:var(--bg);color:var(--text)}
+.admin-form{padding:20px 18px;border-top:1px solid var(--card-border)}
+.admin-form h3{font-size:18px;font-weight:400;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--card-border)}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;margin-bottom:4px;font-weight:700;font-size:13px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid var(--card-border);border-radius:6px;font-size:14px;background:var(--bg);color:var(--text);transition:var(--transition)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,.15);outline:none}
+.form-group textarea{min-height:60px;resize:vertical}
+.form-actions{display:flex;gap:8px;margin-top:14px}
+.btn{padding:8px 18px;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;transition:var(--transition)}
+.btn-primary{background:linear-gradient(135deg,var(--teal),#238b7e);color:#fff;box-shadow:0 2px 6px rgba(42,157,143,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(42,157,143,.4)}
+.btn-secondary{background:var(--bg);border:1px solid var(--card-border);color:var(--text)}
+.btn-secondary:hover{background:var(--card-border)}
+.btn-danger-solid{background:linear-gradient(135deg,var(--danger),#a33527);color:#fff}
+.btn-danger-solid:hover{opacity:.9}
+.announce-preview{margin-top:12px;border-radius:6px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state{padding:60px 20px;text-align:center;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);color:var(--text-muted);box-shadow:var(--shadow)}
+.empty-state .icon{font-size:4rem;margin-bottom:12px;opacity:.4}
+.empty-state h3{font-size:18px;margin-bottom:6px;color:var(--text)}
+.empty-state p{font-size:14px;margin-bottom:16px}
+.empty-state .btn{display:inline-flex;align-items:center;gap:4px}
+
+/* ═══ SCHEDULE ═══ */
+.schedule-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.schedule-header h2{font-size:28px;font-weight:300;display:flex;align-items:center;gap:8px}
+.schedule-header h2 .material-icons{color:var(--teal)}
+.schedule-table-wrap{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow)}
+.schedule-table{width:100%;border-collapse:collapse}
+.schedule-table th,.schedule-table td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--card-border);font-size:13px}
+.schedule-table th{background:var(--bg);font-weight:700;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.schedule-table tr:hover td{background:rgba(42,157,143,.03)}
+.schedule-table .product-cell{display:flex;align-items:center;gap:10px}
+.schedule-table .product-icon{width:40px;height:40px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.schedule-table .product-name{font-weight:700}
+.schedule-table .freq-badge{background:rgba(42,157,143,.1);color:var(--teal);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.schedule-table .actions-cell{display:flex;gap:6px}
+.schedule-table .btn-edit{background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:5px 12px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.schedule-table .btn-edit:hover{border-color:var(--teal);color:var(--teal)}
+.schedule-table .btn-cancel{background:none;border:1px solid var(--card-border);color:var(--danger);padding:5px 12px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.schedule-table .btn-cancel:hover{background:rgba(196,69,54,.05);border-color:var(--danger)}
+.btn-schedule{background:rgba(42,157,143,.08);border:1px solid var(--teal);color:var(--teal);padding:7px;border-radius:50%;font-size:13px;cursor:pointer;font-weight:600;transition:var(--transition);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0}
+.btn-schedule:hover{background:var(--teal);color:#fff}
+.scheduled-badge{position:absolute;top:36px;left:10px;background:#d4edda;color:#155724;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:3px;z-index:3}
+.sched-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease;backdrop-filter:blur(3px)}
+.sched-modal-overlay.open{opacity:1;pointer-events:all}
+.sched-modal{background:var(--card);border-radius:16px;max-width:440px;width:95%;padding:28px;transform:translateY(30px) scale(.95);transition:transform .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.sched-modal-overlay.open .sched-modal{transform:translateY(0) scale(1)}
+.sched-modal h3{font-size:20px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.sched-modal h3 .material-icons{color:var(--teal);font-size:24px}
+.sched-modal .sched-product{font-size:14px;color:var(--text-muted);margin-bottom:20px}
+.sched-modal .sched-form-group{margin-bottom:16px}
+.sched-modal .sched-form-group label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.sched-modal .sched-form-group select,.sched-modal .sched-form-group input{width:100%;padding:10px;border:1px solid var(--card-border);border-radius:8px;font-size:14px;background:var(--bg);color:var(--text);transition:var(--transition)}
+.sched-modal .sched-form-group select:focus,.sched-modal .sched-form-group input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,157,143,.15);outline:none}
+.sched-modal .sched-btns{display:flex;gap:10px;justify-content:flex-end}
+.sched-modal .sched-btns .btn-confirm{background:linear-gradient(135deg,var(--teal),#238b7e);color:#fff;border:none;padding:10px 24px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;transition:var(--transition);box-shadow:0 2px 6px rgba(42,157,143,.3)}
+.sched-modal .sched-btns .btn-confirm:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(42,157,143,.4)}
+.sched-modal .sched-btns .btn-cancel-sched{background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:10px 24px;border-radius:20px;font-size:14px;cursor:pointer;transition:var(--transition)}
+.sched-modal .sched-btns .btn-cancel-sched:hover{background:var(--card-border)}
+
+/* ═══ BULK DISCOUNT ═══ */
+.card-bulk-info{margin-top:4px;min-height:18px}
+.bulk-price-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bulk-original{text-decoration:line-through;color:var(--text-muted);font-size:12px}
+.bulk-discounted{color:#2a9d8f;font-weight:700;font-size:15px}
+.bulk-save-tag{display:inline-block;background:rgba(42,157,143,.12);color:#2a9d8f;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:700}
+
+/* ═══ RESERVE ═══ */
+.btn-reserve{flex:1;background:#fff;border:2px solid #e8734a;border-radius:20px;padding:9px;font-size:13px;cursor:pointer;color:#e8734a;font-weight:700;transition:var(--transition)}
+.dark .btn-reserve{background:var(--card)}
+.btn-reserve:hover{background:rgba(232,115,74,.08)}
+.reserved-badge{position:absolute;top:36px;left:10px;background:#fff;color:#e8734a;border:2px solid #e8734a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:3px;z-index:3}
+.dark .reserved-badge{background:var(--card)}
+.reserve-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease;backdrop-filter:blur(3px)}
+.reserve-modal-overlay.open{opacity:1;pointer-events:all}
+.reserve-modal{background:var(--card);border-radius:16px;max-width:400px;width:95%;padding:28px;transform:translateY(30px) scale(.95);transition:transform .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.reserve-modal-overlay.open .reserve-modal{transform:translateY(0) scale(1)}
+.reserve-modal h3{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.reserve-modal .reserve-product{display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:16px}
+.reserve-modal .reserve-product .r-icon{font-size:2rem}
+.reserve-modal .reserve-product .r-name{font-weight:700;font-size:14px}
+.reserve-modal .reserve-product .r-price{font-size:13px;color:var(--text-muted)}
+.reserve-modal .reserve-form-group{margin-bottom:16px}
+.reserve-modal .reserve-form-group label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.reserve-modal .reserve-form-group input{width:100%;padding:10px;border:1px solid var(--card-border);border-radius:8px;font-size:14px;background:var(--bg);color:var(--text)}
+.reserve-modal .reserve-btns{display:flex;gap:10px;justify-content:flex-end}
+.reserve-modal .btn-confirm-reserve{background:linear-gradient(135deg,#e8734a,#d4613b);color:#fff;border:none;padding:10px 24px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;transition:var(--transition);box-shadow:0 2px 6px rgba(232,115,74,.3)}
+.reserve-modal .btn-confirm-reserve:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(232,115,74,.4)}
+.reserve-modal .btn-cancel-reserve{background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:10px 24px;border-radius:20px;font-size:14px;cursor:pointer;transition:var(--transition)}
+.reservations-section{margin-top:24px}
+.reservations-section h3{font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--orange)}
+.reservations-section h3 .material-icons{font-size:20px}
+.reservation-status{background:rgba(232,115,74,.1);color:#e8734a;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+
+/* ═══ TOAST ═══ */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,.15);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;transform:translateX(110%);animation:toastIn .4s ease forwards;pointer-events:all;min-width:280px;max-width:380px}
+.toast.out{animation:toastOut .3s ease forwards}
+.toast .material-icons{font-size:20px}
+.toast.success .material-icons{color:var(--teal)}
+.toast.error .material-icons{color:var(--danger)}
+.toast.info .material-icons{color:#1b3a4b}
+.toast .msg{flex:1}
+.toast .timer{height:3px;background:var(--teal);border-radius:2px;margin-top:4px;animation:timerShrink 3s linear forwards}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{from{transform:translateX(0);opacity:1}to{transform:translateX(110%);opacity:0}}
+@keyframes timerShrink{from{width:100%}to{width:0}}
+
+/* ═══ TUTORIAL OVERLAY ═══ */
+.tutorial-overlay{position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.tutorial-overlay.open{opacity:1;pointer-events:all}
+.tutorial-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.tutorial-spotlight{position:absolute;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.7);transition:all .5s ease;z-index:1}
+.tutorial-tooltip{position:absolute;background:var(--card);border-radius:12px;padding:20px;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.3);z-index:2;animation:tooltipPop .3s ease;max-height:90vh;overflow-y:auto}
+.tutorial-tooltip h4{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.tutorial-tooltip h4 .material-icons{color:var(--orange);font-size:20px}
+.tutorial-tooltip .step-count{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.tut-screenshot{width:300px;height:180px;border:2px solid var(--card-border);border-radius:8px;margin:10px auto 12px;overflow:hidden;background:var(--bg);font-family:'Lato',sans-serif;position:relative;font-size:11px;line-height:1.3}
+.tut-screenshot *{box-sizing:border-box}
+.tutorial-tooltip p{font-size:14px;line-height:1.6;color:var(--text-muted);margin-bottom:14px}
+.tutorial-tooltip .tut-btns{display:flex;gap:8px;justify-content:flex-end}
+.tutorial-tooltip .tut-btn{padding:7px 16px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;transition:var(--transition);border:none}
+.tut-btn.skip{background:transparent;color:var(--text-muted);border:1px solid var(--card-border)}
+.tut-btn.prev{background:var(--bg);color:var(--text);border:1px solid var(--card-border)}
+.tut-btn.next{background:var(--teal);color:#fff}
+.tut-btn.next:hover{background:#238b7e}
+@keyframes tooltipPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ═══ HAMBURGER / MOBILE ═══ */
+.hamburger{display:none;background:none;border:none;color:#fff;padding:4px;cursor:pointer}
+.hamburger .material-icons{font-size:28px}
+.mobile-drawer{position:fixed;top:0;left:-280px;width:280px;height:100%;background:var(--hdr);z-index:600;transition:left .3s ease;padding:20px 0;overflow-y:auto}
+.mobile-drawer.open{left:0}
+.mobile-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:599;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.mobile-drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer-header{padding:0 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.drawer-header .logo{font-size:1.2rem}
+.drawer-close{background:none;border:none;color:#fff;cursor:pointer;padding:4px}
+.drawer-link{display:flex;align-items:center;gap:10px;padding:12px 20px;color:#fff;font-size:14px;cursor:pointer;transition:var(--transition);border:none;background:none;width:100%;text-align:left}
+.drawer-link:hover,.drawer-link.active{background:rgba(255,255,255,.1)}
+.drawer-link .material-icons{font-size:20px;color:var(--orange)}
+
+/* ═══ MOBILE RESPONSIVE ═══ */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .cart-wrap{flex-direction:column}
+  .cart-sidebar{width:100%;position:static}
+  .header-main{flex-wrap:wrap;gap:8px}
+  .deliver{display:none}
+  .search-bar{order:10;flex:1 1 100%}
+  .hdr-btn.hide-mobile{display:none}
+  .hamburger{display:flex}
+  .subnav{display:none}
+  .modal{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
+  .modal-top{flex-direction:column;align-items:center;gap:16px}
+  .modal-img{width:140px;height:140px}
+  .dash-grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .order-head{gap:12px}
+  .status-bar{flex-wrap:nowrap;overflow-x:auto;padding:14px 10px}
+  .bulk-row{flex-wrap:wrap}
+  .bulk-row select{min-width:0}
+  .admin-toolbar{flex-wrap:wrap}
+  .data-table{font-size:12px}
+  .data-table th,.data-table td{padding:6px 8px}
+}
+@media(max-width:480px){
+  .header-main{padding:6px 10px}
+  .main{padding:10px}
+  .toast-container{left:10px;right:10px;bottom:10px}
+  .toast{min-width:auto}
+  .grid{grid-template-columns:1fr}
+  .cart-row{flex-wrap:wrap}
+  .cart-row-price{width:100%;text-align:left;font-size:16px}
+  .order-head{gap:8px}
+  .order-head .group{flex:1;min-width:80px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ ANNOUNCEMENT BANNER ═══ -->
+<div class="announcement info" id="announcement-banner">
+  <span class="material-icons">campaign</span>
+  Welcome to FarmSupply v2! Check out the new features — click the <strong>?</strong> icon for a guided tour.
+  <button class="close-btn" onclick="dismissAnnouncement()"><span class="material-icons">close</span></button>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header" id="app-header">
+  <div class="header-main">
+    <button class="hamburger" onclick="toggleDrawer()"><span class="material-icons">menu</span></button>
+    <a class="logo" onclick="showPage('catalog')">
+      <span class="logo-icon">🐷</span>
+      <span>FarmSupply<span class="logo-sub">.seaboard</span></span>
+    </a>
+    <div class="deliver" id="deliver-info">
+      <span class="sm">Deliver to</span><br>
+      <span class="bld" id="deliver-farm">Kessenich Red</span>
+    </div>
+    <div class="search-bar">
+      <select class="search-cat" id="search-cat-select" onchange="filterCatalog()">
+        <option>All</option><option>Feed</option><option>Equipment</option><option>Health</option><option>Maintenance</option><option>Supplies</option><option>Feed Additive</option>
+      </select>
+      <input class="search-input" id="search-input" type="text" placeholder="Search farm supplies..." oninput="filterCatalog()">
+      <button class="search-btn" onclick="filterCatalog()"><span class="material-icons">search</span></button>
+    </div>
+    <button class="hdr-icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" aria-label="Toggle dark mode">
+      <span class="material-icons" id="dark-mode-icon">dark_mode</span>
+    </button>
+    <button class="hdr-icon-btn" onclick="startTutorial()" title="Help & Tutorial" aria-label="Help tutorial">
+      <span class="material-icons">help_outline</span>
+    </button>
+    <button class="hdr-btn hide-mobile" onclick="toggleRole()">
+      <span class="sm">Hello, Dustin</span>
+      <span class="bld">Account ▾</span>
+    </button>
+    <button class="hdr-btn hide-mobile" onclick="showPage('orders')">
+      <span class="sm">Returns</span>
+      <span class="bld">&amp; Orders</span>
+    </button>
+    <button class="cart-btn" onclick="showPage('cart')" aria-label="Shopping cart">
+      <span class="material-icons">shopping_cart</span>
+      <span class="cart-badge" id="cart-badge">3</span>
+      <span class="cart-label">Cart</span>
+    </button>
+  </div>
+  <nav class="subnav" id="subnav">
+    <button onclick="showPage('catalog')" class="subnav-link active" data-page="catalog"><span class="material-icons" style="font-size:16px;vertical-align:middle">storefront</span> All Supplies</button>
+    <button onclick="showPage('bulk')" class="subnav-link" data-page="bulk">Bulk Order</button>
+    <button onclick="showPage('orders')" class="subnav-link" data-page="orders">Your Orders</button>
+    <button onclick="showPage('favorites')" class="subnav-link" data-page="favorites">♥ Favorites</button>
+    <button onclick="showPage('schedule')" class="subnav-link" data-page="schedule">📅 Schedule</button>
+    <button onclick="showPage('admin')" class="subnav-link" data-page="admin" id="admin-nav-link">Admin Panel</button>
+    <div class="subnav-right">
+      <select class="farm-select" id="farm-select" onchange="onFarmChange(this.value)">
+        <option value="farm-643">Farm 643 — Kessenich Red</option>
+        <option value="farm-952">Farm 952 — ESL</option>
+        <option value="farm-104">Farm 104 — Liight Nursery</option>
+        <option value="farm-618">Farm 618 — Orange 2</option>
+        <option value="farm-840">Farm 840 — Perry</option>
+        <option value="farm-827">Farm 827 — Southfork</option>
+        <option value="farm-644">Farm 644 — Wasinger 1</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══ MOBILE DRAWER ═══ -->
+<div class="mobile-drawer-overlay" id="drawer-overlay" onclick="toggleDrawer()"></div>
+<div class="mobile-drawer" id="mobile-drawer">
+  <div class="drawer-header">
+    <span class="logo" style="font-size:1rem;padding:0">🐷 FarmSupply</span>
+    <button class="drawer-close" onclick="toggleDrawer()"><span class="material-icons">close</span></button>
+  </div>
+  <button class="drawer-link active" onclick="showPage('catalog');toggleDrawer()"><span class="material-icons">storefront</span> All Supplies</button>
+  <button class="drawer-link" onclick="showPage('bulk');toggleDrawer()"><span class="material-icons">inventory_2</span> Bulk Order</button>
+  <button class="drawer-link" onclick="showPage('orders');toggleDrawer()"><span class="material-icons">receipt_long</span> Your Orders</button>
+  <button class="drawer-link" onclick="showPage('favorites');toggleDrawer()"><span class="material-icons">favorite</span> Favorites</button>
+  <button class="drawer-link" onclick="showPage('schedule');toggleDrawer()"><span class="material-icons">event_repeat</span> Schedule</button>
+  <button class="drawer-link" onclick="showPage('cart');toggleDrawer()"><span class="material-icons">shopping_cart</span> Cart</button>
+  <button class="drawer-link" onclick="showPage('admin');toggleDrawer()"><span class="material-icons">admin_panel_settings</span> Admin Panel</button>
+  <div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,.1);margin-top:12px">
+    <label style="color:#aaa;font-size:11px;display:block;margin-bottom:6px">SELECT FARM</label>
+    <select class="farm-select" style="width:100%" onchange="onFarmChange(this.value)">
+      <option value="farm-643">Farm 643 — Kessenich Red</option>
+      <option value="farm-952">Farm 952 — ESL</option>
+      <option value="farm-104">Farm 104 — Liight Nursery</option>
+      <option value="farm-618">Farm 618 — Orange 2</option>
+      <option value="farm-840">Farm 840 — Perry</option>
+    </select>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="main">
+
+  <!-- CATALOG PAGE -->
+  <div class="page active" id="page-catalog">
+    <!-- Farm Dashboard (dynamically rendered) -->
+    <div class="dashboard" id="farm-dashboard"></div>
+
+    <!-- Results Bar -->
+    <div class="results-bar">
+      <span>Showing <span class="ct-ok">15</span> supplies</span>
+      <span>Sorted by: Relevance</span>
+    </div>
+
+    <!-- Catalog Layout -->
+    <div class="catalog-wrap">
+      <aside class="sidebar" id="catalog-sidebar">
+        <div class="filter-box">
+          <h4><span class="material-icons">filter_list</span> Category</h4>
+          <label><input type="radio" name="cat" value="All" checked> All Categories</label>
+          <label><input type="radio" name="cat" value="Feed"> 🌾 Feed</label>
+          <label><input type="radio" name="cat" value="Equipment"> 🔧 Equipment</label>
+          <label><input type="radio" name="cat" value="Health"> 💊 Health</label>
+          <label><input type="radio" name="cat" value="Maintenance"> 🧹 Maintenance</label>
+          <label><input type="radio" name="cat" value="Supplies"> 🧤 Supplies</label>
+          <label><input type="radio" name="cat" value="Feed Additive"> 🧪 Feed Additive</label>
+        </div>
+        <div class="filter-box">
+          <h4><span class="material-icons">sort</span> Sort By</h4>
+          <label><input type="radio" name="sort" value="relevance" checked> Relevance</label>
+          <label><input type="radio" name="sort" value="price-asc"> Price: Low→High</label>
+          <label><input type="radio" name="sort" value="price-desc"> Price: High→Low</label>
+          <label><input type="radio" name="sort" value="name-asc"> Name A→Z</label>
+        </div>
+        <button onclick="filterCatalog()" style="width:100%;padding:12px;background:var(--teal);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;transition:var(--transition)"
+          onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'"
+        ><span class="material-icons" style="font-size:16px;vertical-align:middle;margin-right:6px">check_circle</span>Apply Filters</button>
+      </aside>
+      <div class="grid" id="supply-grid"></div>
+    </div>
+  </div>
+
+  <!-- CART PAGE -->
+  <div class="page" id="page-cart">
+    <div class="cart-wrap">
+      <div class="cart-main">
+        <h2><span class="material-icons">shopping_cart</span> Shopping Cart <span style="font-size:14px;color:var(--text-muted);font-weight:400">(5 items across 2 farms)</span></h2>
+
+        <!-- Farm Group 1 -->
+        <div class="farm-group">
+          <div class="farm-group-hdr"><span class="material-icons">agriculture</span> Farm 643 — Kessenich Red</div>
+          <div class="cart-row">
+            <div class="cart-row-img">🌾</div>
+            <div class="cart-row-info">
+              <div class="cart-row-title">Premium Starter Feed</div>
+              <div class="cart-row-meta">Feed · $24.99/bag · <span style="color:var(--teal)">In Stock</span></div>
+              <div style="margin:4px 0"><span class="bulk-original">$1,199.52</span> <span class="bulk-discounted">$1,151.54</span> <span class="bulk-save-tag">1 Pallet — Save 4%</span></div>
+              <div class="cart-row-actions">
+                Qty: <select><option>48</option><option>1</option><option>10</option><option>24</option><option>96</option><option>960</option></select>
+                <span class="sep">|</span>
+                <button onclick="toast('info','Item removed from cart')">Delete</button>
+                <span class="sep">|</span>
+                <button onclick="toast('success','Saved to favorites')">Save for later</button>
+              </div>
+            </div>
+            <div class="cart-row-price">$1,151.54</div>
+          </div>
+          <div class="cart-row">
+            <div class="cart-row-img">🔧</div>
+            <div class="cart-row-info">
+              <div class="cart-row-title">Gate Latch Kit (Heavy Duty)</div>
+              <div class="cart-row-meta">Equipment · $89.99/unit · <span style="color:var(--warning)">Low Stock (8 left)</span></div>
+              <div class="cart-row-actions">
+                Qty: <select><option>2</option><option>1</option><option>5</option><option>10</option></select>
+                <span class="sep">|</span>
+                <button onclick="toast('info','Item removed from cart')">Delete</button>
+              </div>
+            </div>
+            <div class="cart-row-price">$179.98</div>
+          </div>
+          <div class="farm-group-foot">Subtotal (Farm 643): <strong>$1,331.52</strong></div>
+        </div>
+
+        <!-- Farm Group 2 -->
+        <div class="farm-group">
+          <div class="farm-group-hdr"><span class="material-icons">agriculture</span> Farm 952 — ESL</div>
+          <div class="cart-row">
+            <div class="cart-row-img">💊</div>
+            <div class="cart-row-info">
+              <div class="cart-row-title">PorcineGuard Vaccine A</div>
+              <div class="cart-row-meta">Health · $45.00/dose · <span style="color:var(--teal)">In Stock</span></div>
+              <div style="margin:4px 0"><span class="bulk-original">$450.00</span> <span class="bulk-discounted">$441.00</span> <span class="bulk-save-tag">Bulk Save 2%</span></div>
+              <div class="cart-row-actions">
+                Qty: <select><option>10</option><option>1</option><option>5</option><option>20</option><option>50</option></select>
+                <span class="sep">|</span>
+                <button onclick="toast('info','Item removed from cart')">Delete</button>
+              </div>
+            </div>
+            <div class="cart-row-price">$441.00</div>
+          </div>
+          <div class="cart-row">
+            <div class="cart-row-img">🧤</div>
+            <div class="cart-row-info">
+              <div class="cart-row-title">Disposable Boot Covers (100pk)</div>
+              <div class="cart-row-meta">Supplies · $32.50/box · <span style="color:var(--teal)">In Stock</span></div>
+              <div class="cart-row-actions">
+                Qty: <select><option>3</option><option>1</option><option>5</option><option>10</option></select>
+                <span class="sep">|</span>
+                <button onclick="toast('info','Item removed from cart')">Delete</button>
+              </div>
+            </div>
+            <div class="cart-row-price">$97.50</div>
+          </div>
+          <div class="cart-row">
+            <div class="cart-row-img">🧹</div>
+            <div class="cart-row-info">
+              <div class="cart-row-title">Premium Pine Bedding</div>
+              <div class="cart-row-meta">Maintenance · $12.99/bale · <span style="color:var(--warning)">Low Stock (5 left)</span></div>
+              <div class="cart-row-actions">
+                Qty: <select><option>5</option><option>1</option><option>3</option><option>10</option></select>
+                <span class="sep">|</span>
+                <button onclick="toast('info','Item removed from cart')">Delete</button>
+              </div>
+            </div>
+            <div class="cart-row-price">$64.95</div>
+          </div>
+          <div class="farm-group-foot">Subtotal (Farm 952): <strong>$603.45</strong></div>
+        </div>
+      </div>
+      <div class="cart-sidebar">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Farm 643 — Kessenich Red</span><span>$1,331.52</span></div>
+        <div class="summary-row"><span>Farm 952 — ESL</span><span>$603.45</span></div>
+        <div class="total"><span>Total (5 items)</span><span>$1,934.97</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Creates 2 separate orders (one per farm)</div>
+        <button class="btn-checkout primary" onclick="toast('success','✓ 2 orders submitted successfully!');setTimeout(()=>showPage('orders'),800)">Checkout All Farms</button>
+        <button class="btn-checkout" style="background:var(--bg);color:var(--text);border:1px solid var(--card-border)" onclick="showPage('catalog')">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS PAGE -->
+  <div class="page" id="page-orders">
+    <div class="orders-header">
+      <h2><span class="material-icons">receipt_long</span> Your Orders</h2>
+    </div>
+
+    <!-- Order 1 — Shipped -->
+    <div class="order-card">
+      <div class="order-head">
+        <div class="group"><div class="label">Order Placed</div><div class="val">March 15, 2026</div></div>
+        <div class="group"><div class="label">Total</div><div class="val">$2,340.00</div></div>
+        <div class="group"><div class="label">Farm</div><div class="val">Kessenich Red (#643)</div></div>
+        <div class="group"><div class="label">Order #</div><div class="val">1042</div></div>
+      </div>
+      <div class="status-bar">
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Submitted</div></div>
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Processing</div></div>
+        <div class="status-step current"><div class="status-dot"><span class="material-icons">local_shipping</span></div><div class="status-label">Shipped</div></div>
+        <div class="status-step"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Delivered</div></div>
+      </div>
+      <div class="order-body">
+        <div class="order-item">
+          <div class="order-item-icon">🌾</div>
+          <div class="order-item-info"><div class="order-item-name">Premium Starter Feed</div><div class="order-item-detail">Qty: 48 × $24.99 = $1,199.52</div></div>
+          <button class="order-item-buy" onclick="toast('success','Premium Starter Feed added to cart')">Buy Again</button>
+        </div>
+        <div class="order-item">
+          <div class="order-item-icon">🔧</div>
+          <div class="order-item-info"><div class="order-item-name">Gate Latch Kit (Heavy Duty)</div><div class="order-item-detail">Qty: 2 × $89.99 = $179.98</div></div>
+          <button class="order-item-buy" onclick="toast('success','Gate Latch Kit added to cart')">Buy Again</button>
+        </div>
+        <div class="order-item">
+          <div class="order-item-icon">💊</div>
+          <div class="order-item-info"><div class="order-item-name">PorcineGuard Vaccine A</div><div class="order-item-detail">Qty: 20 × $45.00 = $900.00</div></div>
+          <button class="order-item-buy" onclick="toast('success','PorcineGuard Vaccine A added to cart')">Buy Again</button>
+        </div>
+      </div>
+      <div class="order-foot">
+        <div class="total">Total: $2,340.00</div>
+        <button class="btn-reorder" onclick="toast('success','3 items added to cart from Order #1042')"><span class="material-icons">replay</span> Order Again</button>
+      </div>
+    </div>
+
+    <!-- Order 2 — Delivered -->
+    <div class="order-card">
+      <div class="order-head">
+        <div class="group"><div class="label">Order Placed</div><div class="val">March 8, 2026</div></div>
+        <div class="group"><div class="label">Total</div><div class="val">$899.52</div></div>
+        <div class="group"><div class="label">Farm</div><div class="val">ESL (#952)</div></div>
+        <div class="group"><div class="label">Order #</div><div class="val">1038</div></div>
+      </div>
+      <div class="status-bar">
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Submitted</div></div>
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Processing</div></div>
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Shipped</div></div>
+        <div class="status-step current"><div class="status-dot"><span class="material-icons">check_circle</span></div><div class="status-label">Delivered</div></div>
+      </div>
+      <div class="order-body">
+        <div class="order-item">
+          <div class="order-item-icon">🌾</div>
+          <div class="order-item-info"><div class="order-item-name">Grower Formula 200</div><div class="order-item-detail">Qty: 24 × $28.50 = $684.00</div></div>
+          <button class="order-item-buy" onclick="toast('success','Grower Formula 200 added to cart')">Buy Again</button>
+        </div>
+        <div class="order-item">
+          <div class="order-item-icon">🧪</div>
+          <div class="order-item-info"><div class="order-item-name">Feed Additive ProBio+</div><div class="order-item-detail">Qty: 12 × $18.96 = $215.52</div></div>
+          <button class="order-item-buy" onclick="toast('success','Feed Additive ProBio+ added to cart')">Buy Again</button>
+        </div>
+      </div>
+      <div class="order-foot">
+        <div class="total">Total: $899.52</div>
+        <button class="btn-reorder" onclick="toast('success','2 items added to cart from Order #1038')"><span class="material-icons">replay</span> Order Again</button>
+      </div>
+    </div>
+
+    <!-- Order 3 — Processing -->
+    <div class="order-card">
+      <div class="order-head">
+        <div class="group"><div class="label">Order Placed</div><div class="val">March 1, 2026</div></div>
+        <div class="group"><div class="label">Total</div><div class="val">$156.90</div></div>
+        <div class="group"><div class="label">Farm</div><div class="val">Orange 2 (#618)</div></div>
+        <div class="group"><div class="label">Order #</div><div class="val">1035</div></div>
+      </div>
+      <div class="status-bar">
+        <div class="status-step done"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Submitted</div></div>
+        <div class="status-step current"><div class="status-dot"><span class="material-icons">sync</span></div><div class="status-label">Processing</div></div>
+        <div class="status-step"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Shipped</div></div>
+        <div class="status-step"><div class="status-dot"><span class="material-icons">check</span></div><div class="status-label">Delivered</div></div>
+      </div>
+      <div class="order-body">
+        <div class="order-item">
+          <div class="order-item-icon">🧤</div>
+          <div class="order-item-info"><div class="order-item-name">Disposable Boot Covers (100pk)</div><div class="order-item-detail">Qty: 3 × $32.50 = $97.50</div></div>
+          <button class="order-item-buy" onclick="toast('success','Boot Covers added to cart')">Buy Again</button>
+        </div>
+        <div class="order-item">
+          <div class="order-item-icon">🧴</div>
+          <div class="order-item-info"><div class="order-item-name">Waterline Cleaner</div><div class="order-item-detail">Qty: 3 × $19.80 = $59.40</div></div>
+          <button class="order-item-buy" onclick="toast('success','Waterline Cleaner added to cart')">Buy Again</button>
+        </div>
+      </div>
+      <div class="order-foot">
+        <div class="total">Total: $156.90</div>
+        <button class="btn-reorder" onclick="toast('success','2 items added to cart from Order #1035')"><span class="material-icons">replay</span> Order Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAVORITES PAGE -->
+  <div class="page" id="page-favorites">
+    <div class="fav-header">
+      <h2><span class="material-icons">favorite</span> Your Favorites — Kessenich Red (#643)</h2>
+    </div>
+    <div class="grid" id="fav-grid"></div>
+  </div>
+
+  <!-- SCHEDULE PAGE -->
+  <div class="page" id="page-schedule">
+    <div class="schedule-header">
+      <h2><span class="material-icons">event_repeat</span> My Schedule</h2>
+    </div>
+
+    <div id="schedule-content"></div>
+  </div>
+
+  <!-- BULK ORDER PAGE -->
+  <div class="page" id="page-bulk">
+    <div class="bulk-box">
+      <h2><span class="material-icons">inventory_2</span> Bulk Order</h2>
+      <div id="bulk-rows">
+        <div class="bulk-row">
+          <select><option>Select supply...</option><option>Premium Starter Feed ($24.99)</option><option>Grower Formula 200 ($28.50)</option><option>Finisher Ration 300 ($26.75)</option><option>Gate Latch Kit ($89.99)</option><option>Heat Lamp Assembly ($54.99)</option></select>
+          <input class="qty-input" type="number" value="1" min="1">
+          <button class="remove-btn" title="Remove row"><span class="material-icons">close</span></button>
+        </div>
+        <div class="bulk-row">
+          <select><option>Select supply...</option><option selected>Premium Starter Feed ($24.99)</option><option>Grower Formula 200 ($28.50)</option><option>Finisher Ration 300 ($26.75)</option><option>Gate Latch Kit ($89.99)</option><option>Heat Lamp Assembly ($54.99)</option></select>
+          <input class="qty-input" type="number" value="48" min="1">
+          <button class="remove-btn" title="Remove row"><span class="material-icons">close</span></button>
+        </div>
+        <div class="bulk-row">
+          <select><option>Select supply...</option><option>Premium Starter Feed ($24.99)</option><option selected>Gate Latch Kit ($89.99)</option><option>Grower Formula 200 ($28.50)</option><option>Finisher Ration 300 ($26.75)</option><option>Heat Lamp Assembly ($54.99)</option></select>
+          <input class="qty-input" type="number" value="5" min="1">
+          <button class="remove-btn" title="Remove row"><span class="material-icons">close</span></button>
+        </div>
+      </div>
+      <div class="bulk-actions">
+        <button class="btn btn-secondary" onclick="addBulkRow()"><span class="material-icons" style="font-size:16px;vertical-align:middle">add</span> Add Item</button>
+        <button class="btn btn-primary" onclick="toast('success','Bulk order added to cart')"><span class="material-icons" style="font-size:16px;vertical-align:middle">shopping_cart</span> Add All to Cart</button>
+        <button class="btn btn-secondary" onclick="toast('success','Bulk order submitted!')">Submit Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div class="page" id="page-admin">
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="showAdminTab('farms',this)">Farms</button>
+      <button class="admin-tab" onclick="showAdminTab('supplies',this)">Supplies</button>
+      <button class="admin-tab" onclick="showAdminTab('orders',this)">Orders</button>
+      <button class="admin-tab" onclick="showAdminTab('announce',this)">Announcements</button>
+    </div>
+
+    <!-- Admin: Farms -->
+    <div class="admin-panel" id="admin-farms">
+      <div class="admin-toolbar">
+        <input placeholder="Search farms..." style="flex:1;max-width:300px">
+        <button class="btn btn-primary"><span class="material-icons" style="font-size:16px;vertical-align:middle">add</span> Add Farm</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Region</th><th>Manager</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>643</td><td>Kessenich Red</td><td>Grow-to-Finish</td><td>Iowa</td><td>Dustin Miller</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>952</td><td>ESL</td><td>Grow-to-Finish</td><td>Iowa</td><td>Craig Guffey</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>104</td><td>Liight Nursery</td><td>Nursery</td><td>Region 5</td><td>Amelia Lopez</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>618</td><td>Orange 2</td><td>Grow-to-Finish</td><td>Iowa</td><td>Sara Swafford</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>840</td><td>Perry</td><td>Grow-to-Finish</td><td>Iowa</td><td>Jason Reiher</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>827</td><td>Southfork</td><td>Grow-to-Finish</td><td>Iowa</td><td>Jason Reiher</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Admin: Supplies -->
+    <div class="admin-panel hidden" id="admin-supplies">
+      <div class="admin-toolbar">
+        <input placeholder="Search supplies..." style="flex:1;max-width:300px">
+        <button class="btn btn-primary"><span class="material-icons" style="font-size:16px;vertical-align:middle">add</span> Add Supply</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Unit</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>S001</td><td>Premium Starter Feed</td><td>Feed</td><td>$24.99</td><td>bag</td><td><input class="inline-edit" type="number" value="245"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S002</td><td>Grower Formula 200</td><td>Feed</td><td>$28.50</td><td>bag</td><td><input class="inline-edit" type="number" value="180"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S003</td><td>Finisher Ration 300</td><td>Feed</td><td>$26.75</td><td>bag</td><td><input class="inline-edit" type="number" value="320"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S004</td><td>Gate Latch Kit</td><td>Equipment</td><td>$89.99</td><td>unit</td><td><input class="inline-edit" type="number" value="8"></td><td><span class="stock-badge stock-low" style="position:static">Low Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S005</td><td>Heat Lamp Assembly</td><td>Equipment</td><td>$54.99</td><td>unit</td><td><input class="inline-edit" type="number" value="42"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S006</td><td>PorcineGuard Vaccine A</td><td>Health</td><td>$45.00</td><td>dose</td><td><input class="inline-edit" type="number" value="8"></td><td><span class="stock-badge stock-low" style="position:static">Low Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S007</td><td>Premium Pine Bedding</td><td>Maintenance</td><td>$12.99</td><td>bale</td><td><input class="inline-edit" type="number" value="5"></td><td><span class="stock-badge stock-low" style="position:static">Low Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S008</td><td>Pressure Washer Nozzle</td><td>Maintenance</td><td>$34.50</td><td>unit</td><td><input class="inline-edit" type="number" value="0"></td><td><span class="stock-badge stock-out" style="position:static">Out of Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S009</td><td>Boot Covers (100pk)</td><td>Supplies</td><td>$32.50</td><td>box</td><td><input class="inline-edit" type="number" value="150"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S010</td><td>Waterline Cleaner</td><td>Maintenance</td><td>$19.80</td><td>gallon</td><td><input class="inline-edit" type="number" value="3"></td><td><span class="stock-badge stock-low" style="position:static">Low Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S011</td><td>Feed Additive ProBio+</td><td>Feed Additive</td><td>$18.96</td><td>bag</td><td><input class="inline-edit" type="number" value="95"></td><td><span class="stock-badge stock-in" style="position:static">In Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+          <tr><td>S012</td><td>Sorting Panel 36"</td><td>Equipment</td><td>$72.00</td><td>unit</td><td><input class="inline-edit" type="number" value="0"></td><td><span class="stock-badge stock-out" style="position:static">Out of Stock</span></td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Admin: Orders -->
+    <div class="admin-panel hidden" id="admin-orders">
+      <div class="admin-toolbar">
+        <select><option>All Farms</option><option>Kessenich Red</option><option>ESL</option><option>Orange 2</option></select>
+        <select><option>All Statuses</option><option>Submitted</option><option>Processing</option><option>Shipped</option><option>Delivered</option></select>
+        <input placeholder="Search orders..." style="flex:1;max-width:200px">
+        <button class="btn-export" onclick="toast('success','Orders exported to CSV')"><span class="material-icons">download</span> Export CSV</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Order #</th><th>Farm</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>#1042</td><td>Kessenich Red (#643)</td><td>Mar 15, 2026</td><td>3</td><td>$2,340.00</td>
+            <td><select class="status-select" onchange="toast('success','Order #1042 status updated')"><option>Submitted</option><option>Processing</option><option selected>Shipped</option><option>Delivered</option></select></td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">View</button></td>
+          </tr>
+          <tr>
+            <td>#1038</td><td>ESL (#952)</td><td>Mar 8, 2026</td><td>2</td><td>$899.52</td>
+            <td><select class="status-select" onchange="toast('success','Order #1038 status updated')"><option>Submitted</option><option>Processing</option><option>Shipped</option><option selected>Delivered</option></select></td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">View</button></td>
+          </tr>
+          <tr>
+            <td>#1035</td><td>Orange 2 (#618)</td><td>Mar 1, 2026</td><td>2</td><td>$156.90</td>
+            <td><select class="status-select" onchange="toast('success','Order #1035 status updated')"><option>Submitted</option><option selected>Processing</option><option>Shipped</option><option>Delivered</option></select></td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">View</button></td>
+          </tr>
+          <tr>
+            <td>#1030</td><td>Kessenich Red (#643)</td><td>Feb 20, 2026</td><td>5</td><td>$3,420.00</td>
+            <td><select class="status-select" onchange="toast('success','Order #1030 status updated')"><option>Submitted</option><option>Processing</option><option>Shipped</option><option selected>Delivered</option></select></td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">View</button></td>
+          </tr>
+          <tr>
+            <td>#1026</td><td>Perry (#840)</td><td>Feb 14, 2026</td><td>1</td><td>$449.95</td>
+            <td><select class="status-select" onchange="toast('success','Order #1026 status updated')"><option selected>Submitted</option><option>Processing</option><option>Shipped</option><option>Delivered</option></select></td>
+            <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px">View</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Admin: Announcements -->
+    <div class="admin-panel hidden" id="admin-announce">
+      <div class="admin-form">
+        <h3>Manage Announcement</h3>
+        <div class="form-group">
+          <label>Severity</label>
+          <select id="announce-type" onchange="updateAnnouncePreview()">
+            <option value="info">Info (Blue)</option>
+            <option value="warning">Warning (Orange)</option>
+            <option value="alert">Alert (Red)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="announce-msg" oninput="updateAnnouncePreview()">Welcome to FarmSupply v2! Check out the new features — click the ? icon for a guided tour.</textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="toast('success','Announcement saved!')">Save Announcement</button>
+          <button class="btn btn-danger-solid" onclick="toast('info','Announcement deleted')">Delete</button>
+        </div>
+        <div class="announce-preview info" id="announce-preview" style="background:linear-gradient(135deg,#1b3a4b,#264653);color:#fff">
+          <span class="material-icons" style="font-size:16px">campaign</span>
+          <span id="announce-preview-text">Welcome to FarmSupply v2! Check out the new features — click the ? icon for a guided tour.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ PRODUCT DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="product-modal" onclick="if(event.target===this)closeModal()" role="dialog" aria-modal="true" aria-label="Product detail">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close modal"><span class="material-icons">close</span></button>
+    <div class="modal-top">
+      <div class="modal-img" id="modal-icon">🌾</div>
+      <div class="modal-info">
+        <div class="modal-title" id="modal-title">Premium Starter Feed</div>
+        <div class="modal-cat" id="modal-cat">Feed</div>
+        <div class="modal-reviews"><span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star_half</span> (24 orders)</div>
+        <div class="modal-price" id="modal-price">$24.99</div>
+        <div class="modal-unit" id="modal-unit">per bag</div>
+        <div class="modal-stock"><span class="stock-badge stock-in" style="position:static" id="modal-stock"><span class="material-icons">check_circle</span> In Stock (245 available)</span></div>
+        <div class="modal-presets" id="modal-presets">
+          <label>Quantity Presets</label>
+          <div class="presets" style="margin-top:6px">
+            <button class="preset-btn" onclick="document.getElementById('modal-qty').value=1">1 bag</button>
+            <button class="preset-btn" onclick="document.getElementById('modal-qty').value=48">1 pallet (48)</button>
+            <button class="preset-btn" onclick="document.getElementById('modal-qty').value=960">1 truck (960)</button>
+          </div>
+        </div>
+        <div class="modal-qty-row">
+          <span style="font-size:13px;font-weight:700">Qty:</span>
+          <input class="qty-input" id="modal-qty" type="number" value="1" min="1">
+        </div>
+        <div id="modal-bulk-info" style="margin-bottom:12px"></div>
+        <div class="modal-btns" id="modal-action-btns">
+          <button class="btn-add" onclick="toast('success',document.getElementById('modal-title').innerText+' added to cart');closeModal()"><span class="material-icons" style="font-size:16px;vertical-align:middle">add_shopping_cart</span> Add to Cart</button>
+          <button class="btn-buy" onclick="toast('success','Order placed!');closeModal()">Buy Now</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-desc" id="modal-desc">
+      Premium hog starter feed formulated for optimal early growth. Contains balanced protein, vitamins, and minerals to support healthy piglet development. Recommended for piglets from weaning to 50 lbs body weight. Made with non-GMO corn and soybean meal.
+    </div>
+    <div class="modal-section">
+      <h4><span class="material-icons">shopping_basket</span> Frequently Ordered Together</h4>
+      <div class="rec-row">
+        <div class="rec-card" onclick="openModal('additive')">
+          <div class="icon">🧪</div>
+          <div class="name">Feed Additive ProBio+</div>
+          <div class="price">$18.96</div>
+          <button class="btn-sm" onclick="event.stopPropagation();toast('success','Feed Additive ProBio+ added to cart')">+ Add to Cart</button>
+        </div>
+        <div class="rec-card" onclick="openModal('vaccine')">
+          <div class="icon">💊</div>
+          <div class="name">PorcineGuard Vaccine A</div>
+          <div class="price">$45.00</div>
+          <button class="btn-sm" onclick="event.stopPropagation();toast('success','PorcineGuard Vaccine A added to cart')">+ Add to Cart</button>
+        </div>
+        <div class="rec-card" onclick="openModal('bedding')">
+          <div class="icon">🧹</div>
+          <div class="name">Premium Pine Bedding</div>
+          <div class="price">$12.99</div>
+          <button class="btn-sm" onclick="event.stopPropagation();toast('success','Premium Pine Bedding added to cart')">+ Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULE DIALOG MODAL ═══ -->
+<div class="sched-modal-overlay" id="schedule-modal" onclick="if(event.target===this)closeScheduleDialog()" role="dialog" aria-modal="true" aria-label="Schedule delivery">
+  <div class="sched-modal">
+    <h3><span class="material-icons">event_repeat</span> Schedule Delivery</h3>
+    <div class="sched-product"><span id="sched-product-icon">🌾</span> <strong id="sched-product-name">Product</strong></div>
+    <input type="hidden" id="sched-supply-id">
+    <div class="sched-form-group">
+      <label>Frequency</label>
+      <select id="sched-frequency">
+        <option value="Weekly">Weekly</option>
+        <option value="Bi-Weekly">Bi-Weekly</option>
+        <option value="Monthly" selected>Monthly</option>
+      </select>
+    </div>
+    <div class="sched-form-group">
+      <label>Quantity</label>
+      <input type="number" id="sched-qty" value="1" min="1" oninput="updateSchedPricing()">
+    </div>
+    <div class="sched-form-group">
+      <label>Start Date</label>
+      <input type="date" id="sched-start-date">
+    </div>
+
+    <div class="sched-btns">
+      <button class="btn-cancel-sched" onclick="closeScheduleDialog()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmSchedule()"><span class="material-icons" style="font-size:16px;vertical-align:middle">check_circle</span> Confirm Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESERVE DIALOG MODAL ═══ -->
+<div class="reserve-modal-overlay" id="reserve-modal" onclick="if(event.target===this)closeReserveDialog()" role="dialog" aria-modal="true" aria-label="Reserve item">
+  <div class="reserve-modal">
+    <h3><span class="material-icons" style="color:#e8734a">lock</span> Reserve Item</h3>
+    <div class="reserve-product">
+      <span class="r-icon" id="reserve-icon">🔧</span>
+      <div>
+        <div class="r-name" id="reserve-name">Product</div>
+        <div class="r-price" id="reserve-price">$0.00 / unit</div>
+      </div>
+    </div>
+    <input type="hidden" id="reserve-supply-id">
+    <div class="reserve-form-group">
+      <label>Quantity to Reserve</label>
+      <input type="number" id="reserve-qty" value="1" min="1">
+    </div>
+    <div class="reserve-btns">
+      <button class="btn-cancel-reserve" onclick="closeReserveDialog()">Cancel</button>
+      <button class="btn-confirm-reserve" onclick="confirmReservation()"><span class="material-icons" style="font-size:16px;vertical-align:middle">check_circle</span> Confirm Reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<!-- ═══ TUTORIAL OVERLAY ═══ -->
+<div class="tutorial-overlay" id="tutorial-overlay">
+  <div class="tutorial-backdrop"></div>
+  <div class="tutorial-tooltip" id="tutorial-tooltip">
+    <h4><span class="material-icons">school</span> <span id="tut-title">Welcome to FarmSupply!</span></h4>
+    <div class="step-count" id="tut-step">Step 1 of 8</div>
+    <div id="tut-screenshot"></div>
+    <p id="tut-text">Let's take a quick tour of the new features. This will only take a minute!</p>
+    <div class="tut-btns">
+      <button class="tut-btn skip" onclick="endTutorial()">Skip Tour</button>
+      <button class="tut-btn prev" id="tut-prev" onclick="prevTutStep()" style="display:none">← Previous</button>
+      <button class="tut-btn next" id="tut-next" onclick="nextTutStep()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   SAMPLE DATA
+   ═══════════════════════════════════════════ */
+const SUPPLIES = [
+  { id:'S001', name:'Premium Starter Feed', cat:'Feed', icon:'🌾', price:24.99, unit:'bag', stock:245, desc:'Premium hog starter feed for optimal early growth. Non-GMO corn and soybean meal.', presets:['1 bag','1 pallet (48)','1 truck (960)'], presetVals:[1,48,960] },
+  { id:'S002', name:'Grower Formula 200', cat:'Feed', icon:'🌾', price:28.50, unit:'bag', stock:180, desc:'Mid-stage grower feed with 18% protein. Supports rapid weight gain from 50-150 lbs.', presets:['1 bag','1 pallet (48)','1 truck (960)'], presetVals:[1,48,960] },
+  { id:'S003', name:'Finisher Ration 300', cat:'Feed', icon:'🌾', price:26.75, unit:'bag', stock:320, desc:'Market-weight finisher feed. Optimized lysine-to-energy ratio for lean muscle development.', presets:['1 bag','1 pallet (48)','1 truck (960)'], presetVals:[1,48,960] },
+  { id:'S004', name:'Gate Latch Kit (Heavy Duty)', cat:'Equipment', icon:'🔧', price:89.99, unit:'unit', stock:8, desc:'Stainless steel gate latch with self-closing mechanism. Fits standard 2-3 inch pipe gates.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S005', name:'Heat Lamp Assembly', cat:'Equipment', icon:'💡', price:54.99, unit:'unit', stock:42, desc:'Infrared heat lamp with adjustable height chain. 250W ceramic bulb included. For nurseries.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S006', name:'PorcineGuard Vaccine A', cat:'Health', icon:'💊', price:45.00, unit:'dose', stock:8, desc:'Modified live virus vaccine for porcine circovirus type 2. Single-dose intramuscular injection.', presets:['1','10','50'], presetVals:[1,10,50] },
+  { id:'S007', name:'Dewormer Solution', cat:'Health', icon:'💊', price:62.00, unit:'liter', stock:35, desc:'Broad-spectrum anthelmintic for oral or water administration. Effective against roundworms and nodular worms.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S008', name:'Premium Pine Bedding', cat:'Maintenance', icon:'🧹', price:12.99, unit:'bale', stock:5, desc:'Kiln-dried pine shavings. Low dust, high absorbency. Compressed bale expands to 8 cubic feet.', presets:['1','10','50'], presetVals:[1,10,50] },
+  { id:'S009', name:'Pressure Washer Nozzle', cat:'Maintenance', icon:'🔧', price:34.50, unit:'unit', stock:0, desc:'Replacement nozzle for high-pressure barn washers. 25-degree spray pattern, 4000 PSI rated.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S010', name:'Waterline Cleaner', cat:'Maintenance', icon:'🧴', price:19.80, unit:'gallon', stock:3, desc:'Hydrogen peroxide-based cleaner for nipple drinker lines. Removes biofilm and mineral buildup.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S011', name:'Disposable Boot Covers (100pk)', cat:'Supplies', icon:'🧤', price:32.50, unit:'box', stock:150, desc:'Polyethylene boot covers with elastic tops. Disposable, waterproof. 100 covers per box.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S012', name:'Coveralls (Tyvek)', cat:'Supplies', icon:'🥼', price:8.50, unit:'each', stock:200, desc:'Disposable Tyvek coveralls with elastic wrists and ankles. Hooded. Available in M/L/XL.', presets:['1','10','50'], presetVals:[1,10,50] },
+  { id:'S013', name:'Feed Additive ProBio+', cat:'Feed Additive', icon:'🧪', price:18.96, unit:'bag', stock:95, desc:'Probiotic feed supplement containing Bacillus subtilis. Improves gut health and feed conversion.', presets:['1','10','50'], presetVals:[1,10,50] },
+  { id:'S014', name:'Sorting Panel 36"', cat:'Equipment', icon:'🔧', price:72.00, unit:'unit', stock:0, desc:'Solid polypropylene sorting panel with hand holes. 36" wide x 30" tall. Lightweight and durable.', presets:['1','5','10'], presetVals:[1,5,10] },
+  { id:'S015', name:'Electrolyte Powder', cat:'Health', icon:'💊', price:22.75, unit:'packet', stock:60, desc:'Water-soluble electrolyte supplement for stress periods. Contains essential vitamins and dextrose.', presets:['1','10','50'], presetVals:[1,10,50] },
+];
+
+const FAVORITES = ['S001','S006','S004'];
+
+const SCHEDULES = [
+  { supplyId:'S001', qty:48, frequency:'Monthly', startDate:'2026-04-22', nextDelivery:'2026-04-22' },
+  { supplyId:'S006', qty:10, frequency:'Bi-Weekly', startDate:'2026-04-18', nextDelivery:'2026-04-18' },
+  { supplyId:'S013', qty:12, frequency:'Weekly', startDate:'2026-04-17', nextDelivery:'2026-04-17' },
+];
+
+const RESERVATIONS = [
+  { supplyId:'S009', qty:2, dateReserved:'2026-04-12', status:'Pending Restock' },
+];
+
+/* ═══════════════════════════════════════════
+   BULK DISCOUNT HELPER (Tiered)
+   ═══════════════════════════════════════════ */
+function getBulkTier(qty) {
+  if (qty >= 960) return { pct: 10, label: 'Full Truck — Save 10%' };
+  if (qty >= 480) return { pct: 8, label: '10+ Pallets — Save 8%' };
+  if (qty >= 96)  return { pct: 6, label: '2+ Pallets — Save 6%' };
+  if (qty >= 48)  return { pct: 4, label: '1 Pallet — Save 4%' };
+  if (qty >= 25)  return { pct: 3, label: 'Bulk Save 3%' };
+  if (qty >= 10)  return { pct: 2, label: 'Bulk Save 2%' };
+  return null;
+}
+
+function getBulkPriceHTML(price, qty) {
+  const tier = getBulkTier(qty);
+  if (tier) {
+    const total = price * qty;
+    const discounted = total * (1 - tier.pct / 100);
+    return '<div class="bulk-price-wrap"><span class="bulk-original">$' + total.toFixed(2) + '</span> <span class="bulk-discounted">$' + discounted.toFixed(2) + '</span> <span class="bulk-save-tag">' + tier.label + '</span></div>';
+  }
+  return '';
+}
+
+/* ═══════════════════════════════════════════
+   RENDER CATALOG
+   ═══════════════════════════════════════════ */
+function renderCatalog(items) {
+  const grid = document.getElementById('supply-grid');
+  grid.innerHTML = '';
+  (items || SUPPLIES).forEach(s => {
+    const stockClass = s.stock === 0 ? 'stock-out' : s.stock <= 10 ? 'stock-low' : 'stock-in';
+    const stockText = s.stock === 0 ? 'Out of Stock' : s.stock <= 10 ? 'Low Stock ('+s.stock+')' : 'In Stock';
+    const stockIcon = s.stock === 0 ? 'cancel' : s.stock <= 10 ? 'warning' : 'check_circle';
+    const isFav = FAVORITES.includes(s.id);
+    const card = document.createElement('div');
+    card.className = 'card';
+    const isScheduled = SCHEDULES.some(sc => sc.supplyId === s.id);
+    const isReserved = RESERVATIONS.some(r => r.supplyId === s.id);
+    card.onclick = function(e) { if(!e.target.closest('.card-fav') && !e.target.closest('.preset-btn') && !e.target.closest('.btn-add') && !e.target.closest('.btn-buy') && !e.target.closest('.btn-schedule') && !e.target.closest('.btn-reserve') && !e.target.closest('.qty-input')) openModal(s.id); };
+    card.innerHTML = `
+      <div class="card-img">
+        <span class="stock-badge ${stockClass}"><span class="material-icons">${stockIcon}</span> ${stockText}</span>
+        ${isScheduled ? '<div class="scheduled-badge">📅 Scheduled</div>' : ''}
+        ${isReserved ? '<div class="reserved-badge">🔒 Reserved</div>' : ''}
+        <button class="card-fav ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav(this,'${s.name}')" aria-label="Toggle favorite">
+          <span class="material-icons">${isFav?'favorite':'favorite_border'}</span>
+        </button>
+        ${s.icon}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(s.name)}</div>
+        <div class="card-cat">${esc(s.cat)}</div>
+        <div class="card-price" id="card-price-${s.id}"><span class="price-big">$${Math.floor(s.price)}</span><span class="price-sm">.${String(s.price.toFixed(2)).split('.')[1]}</span></div>
+        <div class="card-unit">per ${esc(s.unit)}</div>
+        <div class="card-bulk-info" id="bulk-${s.id}"></div>
+        <div class="card-desc">${esc(s.desc)}</div>
+        <div class="presets">${s.presets.map((p,i) => `<button class="preset-btn" onclick="event.stopPropagation();var inp=this.closest('.card').querySelector('.qty-input');inp.value=${s.presetVals[i]};inp.dispatchEvent(new Event('input'))">${esc(p)}</button>`).join('')}</div>
+        <div class="card-actions">
+          <input class="qty-input" type="number" value="1" min="1" onclick="event.stopPropagation()" oninput="event.stopPropagation();updateCardBulkPrice('${s.id}',this.value,${s.price})">
+          ${s.stock === 0
+            ? `<button class="btn-reserve" onclick="event.stopPropagation();openReserveDialog('${s.id}')">🔒 Reserve</button>`
+            : `<button class="btn-add" onclick="event.stopPropagation();toast('success','${esc(s.name)} added to cart')"><span class="material-icons" style="font-size:14px;vertical-align:middle">add_shopping_cart</span> Add</button>`
+          }
+          ${s.stock > 0 ? `<button class="btn-schedule" onclick="event.stopPropagation();openScheduleDialog('${s.id}')" title="${isScheduled ? 'Edit Schedule' : 'Schedule Delivery'}">📅</button>` : ''}
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderFavorites() {
+  const grid = document.getElementById('fav-grid');
+  const favItems = SUPPLIES.filter(s => FAVORITES.includes(s.id));
+  if (favItems.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">♡</div><h3>No Favorites Yet</h3><p>Click the heart icon on any supply card to save it here.</p><button class="btn btn-primary" onclick="showPage('catalog')">Browse Catalog</button></div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  favItems.forEach(s => {
+    const stockClass = s.stock === 0 ? 'stock-out' : s.stock <= 10 ? 'stock-low' : 'stock-in';
+    const stockText = s.stock === 0 ? 'Out of Stock' : s.stock <= 10 ? 'Low Stock ('+s.stock+')' : 'In Stock';
+    const stockIcon = s.stock === 0 ? 'cancel' : s.stock <= 10 ? 'warning' : 'check_circle';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = function(e) { if(!e.target.closest('.card-fav') && !e.target.closest('.btn-add')) openModal(s.id); };
+    card.innerHTML = `
+      <div class="card-img">
+        <span class="stock-badge ${stockClass}"><span class="material-icons">${stockIcon}</span> ${stockText}</span>
+        <button class="card-fav active" onclick="event.stopPropagation();toggleFav(this,'${esc(s.name)}')" aria-label="Remove favorite">
+          <span class="material-icons">favorite</span>
+        </button>
+        ${s.icon}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(s.name)}</div>
+        <div class="card-cat">${esc(s.cat)}</div>
+        <div class="card-price"><span class="price-big">$${Math.floor(s.price)}</span><span class="price-sm">.${String(s.price.toFixed(2)).split('.')[1]}</span></div>
+        <div class="card-unit">per ${esc(s.unit)}</div>
+        <div class="card-actions">
+          <input class="qty-input" type="number" value="1" min="1" onclick="event.stopPropagation()">
+          ${s.stock===0?`<button class="btn-reserve" onclick="event.stopPropagation();openReserveDialog('${s.id}')">🔒 Reserve</button>`:`<button class="btn-add" onclick="event.stopPropagation();toast('success','${esc(s.name)} added to cart')">Add to Cart</button>`}
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   XSS PROTECTION
+   ═══════════════════════════════════════════ */
+function esc(str) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(str));
+  return d.innerHTML;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.subnav-link').forEach(l => l.classList.remove('active'));
+  const nav = document.querySelector(`.subnav-link[data-page="${page}"]`);
+  if (nav) nav.classList.add('active');
+  if (page === 'favorites') renderFavorites();
+  if (page === 'schedule') renderSchedulePage();
+  window.scrollTo(0, 0);
+}
+
+/* ═══════════════════════════════════════════
+   PRODUCT MODAL
+   ═══════════════════════════════════════════ */
+function openModal(id) {
+  const s = SUPPLIES.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('modal-icon').textContent = s.icon;
+  document.getElementById('modal-title').textContent = s.name;
+  document.getElementById('modal-cat').textContent = s.cat;
+  document.getElementById('modal-price').textContent = '$' + s.price.toFixed(2);
+  document.getElementById('modal-unit').textContent = 'per ' + s.unit;
+  document.getElementById('modal-desc').textContent = s.desc;
+  document.getElementById('modal-qty').value = 1;
+  // Bulk discount display in modal
+  var modalBulkEl = document.getElementById('modal-bulk-info');
+  if (modalBulkEl) modalBulkEl.innerHTML = '';
+  document.getElementById('modal-qty').oninput = function() {
+    var q = parseInt(this.value) || 1;
+    var el = document.getElementById('modal-bulk-info');
+    if (el) el.innerHTML = getBulkPriceHTML(s.price, q);
+  };
+  const stockEl = document.getElementById('modal-stock');
+  if (s.stock === 0) {
+    stockEl.className = 'stock-badge stock-out';
+    stockEl.style.position = 'static';
+    stockEl.innerHTML = '<span class="material-icons">cancel</span> Out of Stock';
+  } else if (s.stock <= 10) {
+    stockEl.className = 'stock-badge stock-low';
+    stockEl.style.position = 'static';
+    stockEl.innerHTML = '<span class="material-icons">warning</span> Low Stock (' + s.stock + ' available)';
+  } else {
+    stockEl.className = 'stock-badge stock-in';
+    stockEl.style.position = 'static';
+    stockEl.innerHTML = '<span class="material-icons">check_circle</span> In Stock (' + s.stock + ' available)';
+  }
+  const presetsEl = document.getElementById('modal-presets');
+  presetsEl.innerHTML = `<label>Quantity Presets</label><div class="presets" style="margin-top:6px">${s.presets.map((p,i) => `<button class="preset-btn" onclick="var inp=document.getElementById('modal-qty');inp.value=${s.presetVals[i]};inp.dispatchEvent(new Event('input'))">${esc(p)}</button>`).join('')}</div>`;
+  // Show/hide Add to Cart vs Reserve based on stock
+  var modalBtnsEl = document.getElementById('modal-action-btns');
+  if (modalBtnsEl) {
+    if (s.stock === 0) {
+      modalBtnsEl.innerHTML = '<button class="btn-reserve" style="padding:12px 24px;font-size:14px" onclick="closeModal();openReserveDialog(\'' + s.id + '\')">🔒 Reserve</button>';
+    } else {
+      modalBtnsEl.innerHTML = '<button class="btn-add" onclick="toast(\'success\',document.getElementById(\'modal-title\').innerText+\' added to cart\');closeModal()"><span class="material-icons" style="font-size:16px;vertical-align:middle">add_shopping_cart</span> Add to Cart</button><button class="btn-buy" onclick="toast(\'success\',\'Order placed!\');closeModal()">Buy Now</button>';
+    }
+  }
+  document.getElementById('product-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('product-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeScheduleDialog();
+    closeReserveDialog();
+    endTutorial();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   FAVORITES
+   ═══════════════════════════════════════════ */
+function toggleFav(btn, name) {
+  btn.classList.toggle('active');
+  const icon = btn.querySelector('.material-icons');
+  if (btn.classList.contains('active')) {
+    icon.textContent = 'favorite';
+    toast('success', '♥ ' + name + ' added to favorites');
+  } else {
+    icon.textContent = 'favorite_border';
+    toast('info', name + ' removed from favorites');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   DARK MODE
+   ═══════════════════════════════════════════ */
+function toggleDarkMode() {
+  document.body.classList.toggle('dark');
+  const icon = document.getElementById('dark-mode-icon');
+  icon.textContent = document.body.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+  toast('info', document.body.classList.contains('dark') ? '🌙 Dark mode enabled' : '☀️ Light mode enabled');
+}
+
+/* ═══════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ═══════════════════════════════════════════ */
+function toast(type, msg) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info';
+  t.innerHTML = `<span class="material-icons">${icon}</span><div><div class="msg">${esc(msg)}</div><div class="timer"></div></div>`;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+/* ═══════════════════════════════════════════
+   ANNOUNCEMENT
+   ═══════════════════════════════════════════ */
+function dismissAnnouncement() {
+  const el = document.getElementById('announcement-banner');
+  el.style.animation = 'slideDown .3s ease reverse forwards';
+  setTimeout(() => el.style.display = 'none', 300);
+}
+
+function updateAnnouncePreview() {
+  const type = document.getElementById('announce-type').value;
+  const msg = document.getElementById('announce-msg').value;
+  const preview = document.getElementById('announce-preview');
+  const previewText = document.getElementById('announce-preview-text');
+  previewText.textContent = msg;
+  preview.className = 'announce-preview ' + type;
+  const colors = { info: 'linear-gradient(135deg,#1b3a4b,#264653)', warning: 'linear-gradient(135deg,#e8734a,#d4613b)', alert: 'linear-gradient(135deg,#c44536,#a33527)' };
+  preview.style.background = colors[type];
+  preview.style.color = '#fff';
+}
+
+/* ═══════════════════════════════════════════
+   ADMIN TABS
+   ═══════════════════════════════════════════ */
+function showAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['farms','supplies','orders','announce'].forEach(t => {
+    const el = document.getElementById('admin-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   FARM DATA
+   ═══════════════════════════════════════════ */
+const FARMS = {
+  'farm-643': { num: 643, name: 'Kessenich Red', type: 'grow-to-finish', region: 'Iowa', manager: 'Dustin Miller',
+    orders: [
+      { id: '#1042', date: 'Mar 15', total: '$2,340.00' },
+      { id: '#1038', date: 'Mar 8', total: '$899.52' },
+      { id: '#1035', date: 'Mar 1', total: '$156.90' }
+    ],
+    reorders: [
+      { icon: '🌾', label: 'Premium Feed' },
+      { icon: '🔧', label: 'Gate Latch' },
+      { icon: '💊', label: 'Vaccine A' },
+      { icon: '🥾', label: 'Boot Covers' }
+    ]
+  },
+  'farm-952': { num: 952, name: 'ESL', type: 'sow', region: 'Oklahoma', manager: 'Maria Gonzalez',
+    orders: [
+      { id: '#1050', date: 'Mar 20', total: '$4,120.00' },
+      { id: '#1044', date: 'Mar 12', total: '$1,560.00' }
+    ],
+    reorders: [
+      { icon: '🌾', label: 'Grower Formula' },
+      { icon: '💊', label: 'Dewormer' },
+      { icon: '🧪', label: 'ProBio+' }
+    ]
+  },
+  'farm-104': { num: 104, name: 'Liight Nursery', type: 'nursery', region: 'Kansas', manager: 'Tom Blanchard',
+    orders: [
+      { id: '#1048', date: 'Mar 18', total: '$780.00' }
+    ],
+    reorders: [
+      { icon: '💡', label: 'Heat Lamp' },
+      { icon: '💊', label: 'Electrolyte Powder' }
+    ]
+  },
+  'farm-618': { num: 618, name: 'Orange 2', type: 'finisher', region: 'Texas', manager: 'Jake Reeves',
+    orders: [],
+    reorders: [
+      { icon: '🌾', label: 'Finisher Ration' }
+    ]
+  },
+  'farm-840': { num: 840, name: 'Perry', type: 'grow-to-finish', region: 'Iowa', manager: 'Linda Chen',
+    orders: [
+      { id: '#1051', date: 'Mar 22', total: '$3,200.00' },
+      { id: '#1046', date: 'Mar 14', total: '$1,100.00' },
+      { id: '#1039', date: 'Mar 6', total: '$450.00' }
+    ],
+    reorders: [
+      { icon: '🌾', label: 'Premium Feed' },
+      { icon: '🔧', label: 'Sorting Panel' },
+      { icon: '🧤', label: 'Boot Covers' },
+      { icon: '🧴', label: 'Waterline Cleaner' }
+    ]
+  },
+  'farm-827': { num: 827, name: 'Southfork', type: 'sow', region: 'Oklahoma', manager: 'Kevin Brooks',
+    orders: [
+      { id: '#1047', date: 'Mar 16', total: '$2,890.00' }
+    ],
+    reorders: [
+      { icon: '💊', label: 'Vaccine A' },
+      { icon: '🧹', label: 'Pine Bedding' }
+    ]
+  },
+  'farm-644': { num: 644, name: 'Wasinger 1', type: 'nursery', region: 'Kansas', manager: 'Sarah Kim',
+    orders: [],
+    reorders: [
+      { icon: '💡', label: 'Heat Lamp' }
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════
+   RENDER DASHBOARD
+   ═══════════════════════════════════════════ */
+function renderDashboard(farmId) {
+  var farm = FARMS[farmId];
+  if (!farm) return;
+  var el = document.getElementById('farm-dashboard');
+
+  // Orders section
+  var ordersHtml;
+  if (farm.orders.length === 0) {
+    ordersHtml = '<div style="color:rgba(255,255,255,.6);font-size:13px;padding:6px 0">No orders yet for this farm</div>';
+  } else {
+    ordersHtml = farm.orders.map(function(o) {
+      return '<div class="item"><span>Order ' + o.id + ' — ' + o.date + '</span><span class="val">' + o.total + '</span></div>';
+    }).join('');
+  }
+
+  // Reorder buttons — only show if this farm has order history
+  var reorderHtml;
+  if (farm.orders.length === 0) {
+    reorderHtml = '<div style="color:rgba(255,255,255,.6);font-size:13px;padding:6px 0">No previous orders — browse the catalog to get started</div>';
+  } else {
+    reorderHtml = farm.reorders.map(function(r) {
+      return '<button class="dash-btn" onclick="toast(\'success\',\'' + r.label + ' added to cart\')">' + r.icon + ' ' + r.label + ' → Cart</button>';
+    }).join('');
+  }
+
+  // Low stock alerts (from SUPPLIES data)
+  var lowStockItems = SUPPLIES.filter(function(s) { return s.stock > 0 && s.stock <= 10; });
+  var lowStockHtml = lowStockItems.length > 0
+    ? lowStockItems.map(function(s) {
+        return '<div class="low-stock-alert"><span class="material-icons">warning</span> ' + s.name + ' — only ' + s.stock + ' left</div>';
+      }).join('')
+    : '<div style="color:rgba(255,255,255,.6);font-size:13px;padding:6px 0">No low-stock items</div>';
+
+  el.innerHTML =
+    '<h3><span class="material-icons">dashboard</span> \uD83D\uDC37 #' + farm.num + ' — ' + farm.name + '</h3>' +
+    '<div style="font-size:13px;color:rgba(255,255,255,.7);margin:-8px 0 14px 28px">' + farm.type + ' · ' + farm.region + ' · Manager: ' + farm.manager + '</div>' +
+    '<div class="dash-grid">' +
+      '<div class="dash-card"><h4>Recent Orders</h4>' + ordersHtml + '</div>' +
+      '<div class="dash-card"><h4>Quick Reorder</h4>' + reorderHtml + '</div>' +
+      '<div class="dash-card"><h4>⚠ Low Stock Alerts</h4>' + lowStockHtml + '</div>' +
+    '</div>';
+}
+
+/* ═══════════════════════════════════════════
+   FARM CHANGE
+   ═══════════════════════════════════════════ */
+function onFarmChange(val) {
+  var farm = FARMS[val];
+  document.getElementById('deliver-farm').textContent = farm ? farm.name : 'Select Farm';
+  renderDashboard(val);
+  toast('info', 'Switched to ' + (farm ? farm.name : 'farm'));
+}
+
+function toggleRole() {
+  toast('info', 'Account menu toggled (prototype)');
+}
+
+/* ═══════════════════════════════════════════
+   MOBILE DRAWER
+   ═══════════════════════════════════════════ */
+function toggleDrawer() {
+  document.getElementById('mobile-drawer').classList.toggle('open');
+  document.getElementById('drawer-overlay').classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════════
+   FILTER (stub for prototype)
+   ═══════════════════════════════════════════ */
+function filterCatalog() {
+  const searchText = document.getElementById('search-input').value.toLowerCase();
+  const catRadio = document.querySelector('input[name="cat"]:checked');
+  const sortRadio = document.querySelector('input[name="sort"]:checked');
+  const selectedCat = catRadio ? catRadio.value : 'All';
+  const selectedSort = sortRadio ? sortRadio.value : 'relevance';
+
+  let filtered = SUPPLIES.filter(function(s) {
+    var matchesSearch = !searchText || s.name.toLowerCase().includes(searchText) || s.cat.toLowerCase().includes(searchText) || s.desc.toLowerCase().includes(searchText);
+    var matchesCat = selectedCat === 'All' || s.cat === selectedCat;
+    return matchesSearch && matchesCat;
+  });
+
+  if (selectedSort === 'price-asc') filtered.sort(function(a, b) { return a.price - b.price; });
+  else if (selectedSort === 'price-desc') filtered.sort(function(a, b) { return b.price - a.price; });
+  else if (selectedSort === 'name-asc') filtered.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
+  renderCatalog(filtered);
+
+  var sortLabels = { 'relevance': 'Relevance', 'price-asc': 'Price: Low→High', 'price-desc': 'Price: High→Low', 'name-asc': 'Name A→Z' };
+  var bar = document.querySelector('.results-bar');
+  if (bar) bar.innerHTML = '<span>Showing <span class="ct-ok">' + filtered.length + '</span> supplies</span><span>Sorted by: ' + (sortLabels[selectedSort] || 'Relevance') + '</span>';
+}
+
+/* ═══════════════════════════════════════════
+   BULK ORDER
+   ═══════════════════════════════════════════ */
+function addBulkRow() {
+  const container = document.getElementById('bulk-rows');
+  const row = document.createElement('div');
+  row.className = 'bulk-row';
+  row.innerHTML = `<select><option>Select supply...</option><option>Premium Starter Feed ($24.99)</option><option>Grower Formula 200 ($28.50)</option><option>Finisher Ration 300 ($26.75)</option><option>Gate Latch Kit ($89.99)</option><option>Heat Lamp Assembly ($54.99)</option></select><input class="qty-input" type="number" value="1" min="1"><button class="remove-btn" onclick="this.closest('.bulk-row').remove()" title="Remove row"><span class="material-icons">close</span></button>`;
+  container.appendChild(row);
+}
+
+/* ═══════════════════════════════════════════
+   TUTORIAL
+   ═══════════════════════════════════════════ */
+const TUTORIAL_STEPS = [
+  { title:'Select Your Farm', text:'Use the farm dropdown in the sub-navigation bar to choose which farm you\'re ordering for. Your cart and pricing are saved per farm!',
+    screenshot:'<div style="width:300px;height:180px;display:flex;flex-direction:column"><div style="background:#1b3a4b;padding:6px 10px;display:flex;align-items:center;gap:8px"><span style="color:#fff;font-weight:900;font-size:13px">🐖 FarmSupply</span><div style="flex:1;height:22px;background:#fff;border-radius:4px;border:2px solid #e8734a;display:flex;align-items:center;padding:0 6px"><span style="color:#999;font-size:10px">Search supplies...</span></div><span style="color:#fff;font-size:10px">🛒 3</span></div><div style="background:#264653;padding:6px 10px;display:flex;align-items:center;gap:10px"><span style="color:rgba(255,255,255,.6);font-size:10px">Catalog</span><span style="color:rgba(255,255,255,.6);font-size:10px">Orders</span><div style="margin-left:auto;display:flex;align-items:center;gap:4px"><div style="background:rgba(255,255,255,.15);border:2px solid #e8734a;border-radius:6px;padding:3px 10px;box-shadow:0 0 8px rgba(232,115,74,.4)"><span style="color:#fff;font-size:10px;font-weight:700">📍 Farm: </span><span style="color:#2a9d8f;font-size:10px;font-weight:700">Seaboard Farm #12 ▾</span></div></div></div><div style="flex:1;background:#f0f4f8;display:flex;align-items:center;justify-content:center"><div style="text-align:center"><div style="font-size:24px;margin-bottom:4px">👆</div><div style="color:#e8734a;font-size:11px;font-weight:700">Select your farm here</div></div></div></div>' },
+
+  { title:'Browse the Catalog', text:'The catalog displays all available supplies in a responsive grid. Each card shows the product name, price, stock status, and quick-add presets. Use category tabs to filter.',
+    screenshot:'<div style="width:300px;height:180px;display:flex;flex-direction:column"><div style="background:#264653;padding:5px 10px;display:flex;gap:8px"><span style="background:rgba(255,255,255,.15);color:#fff;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700">All</span><span style="background:#2a9d8f;color:#fff;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700">Feed</span><span style="background:rgba(255,255,255,.15);color:#fff;padding:2px 8px;border-radius:10px;font-size:9px">Equipment</span><span style="background:rgba(255,255,255,.15);color:#fff;padding:2px 8px;border-radius:10px;font-size:9px">Health</span></div><div style="flex:1;background:#f0f4f8;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">🌾</div><div style="font-size:8px;font-weight:700;margin:2px 0">Starter Feed</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$24.99</div><div style="font-size:7px;color:#2a9d8f;margin-top:2px">● In Stock</div></div><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">🔧</div><div style="font-size:8px;font-weight:700;margin:2px 0">Gate Latch Kit</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$89.99</div><div style="font-size:7px;color:#e8734a;margin-top:2px">⚠ Low Stock</div></div><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">💊</div><div style="font-size:8px;font-weight:700;margin:2px 0">Vaccine A</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$45.00</div><div style="font-size:7px;color:#2a9d8f;margin-top:2px">● In Stock</div></div><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">🧹</div><div style="font-size:8px;font-weight:700;margin:2px 0">Pine Bedding</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$12.99</div><div style="font-size:7px;color:#c44536;margin-top:2px">✕ Out of Stock</div></div><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">🧤</div><div style="font-size:8px;font-weight:700;margin:2px 0">Boot Covers</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$32.50</div><div style="font-size:7px;color:#2a9d8f;margin-top:2px">● In Stock</div></div><div style="background:#fff;border-radius:6px;padding:6px;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center"><div style="font-size:18px">🧪</div><div style="font-size:8px;font-weight:700;margin:2px 0">ProBio+</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$18.96</div><div style="font-size:7px;color:#2a9d8f;margin-top:2px">● In Stock</div></div></div></div>' },
+
+  { title:'Add to Cart', text:'Click quantity presets or type a custom amount, then hit the "Add to Cart" button. A green toast confirms the item was added.',
+    screenshot:'<div style="width:300px;height:180px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;padding:10px"><div style="background:#fff;border-radius:8px;padding:10px;border:1px solid #ddd;width:200px;box-shadow:0 2px 8px rgba(0,0,0,.08)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="font-size:22px">🌾</span><div><div style="font-size:11px;font-weight:700">Premium Starter Feed</div><div style="font-size:10px;color:#565959">Non-GMO corn & soybean</div></div></div><div style="font-size:13px;color:#2a9d8f;font-weight:700;margin-bottom:6px">$24.99 <span style="font-size:9px;color:#999;font-weight:400">/ bag</span></div><div style="display:flex;gap:4px;margin-bottom:8px"><span style="background:#f0f4f8;border:1px solid #ddd;padding:2px 6px;border-radius:4px;font-size:8px">1 bag</span><span style="background:#f0f4f8;border:1px solid #ddd;padding:2px 6px;border-radius:4px;font-size:8px">1 pallet</span><span style="background:#264653;color:#fff;padding:2px 6px;border-radius:4px;font-size:8px">1 truck</span></div><div style="background:#e8734a;color:#fff;text-align:center;padding:6px;border-radius:6px;font-size:11px;font-weight:700;border:2px solid #d4613b;box-shadow:0 0 10px rgba(232,115,74,.4);cursor:pointer">🛒 Add to Cart</div><div style="text-align:center;margin-top:4px"><span style="font-size:16px">👆</span></div></div></div>' },
+
+  { title:'View Cart & Checkout', text:'Click the cart icon in the header to review your items. Adjust quantities, remove items, then click "Proceed to Checkout" to place your order.',
+    screenshot:'<div style="width:300px;height:180px;display:flex;flex-direction:column"><div style="background:#1b3a4b;padding:5px 10px;display:flex;align-items:center"><span style="color:#fff;font-weight:900;font-size:11px">🐖 FarmSupply</span><span style="margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);padding:2px 8px;border-radius:4px;color:#fff;font-size:10px">🛒 Cart (3)</span></div><div style="flex:1;background:#f0f4f8;padding:8px"><div style="background:#fff;border-radius:6px;padding:6px;margin-bottom:4px;border:1px solid #ddd;display:flex;align-items:center;gap:6px"><span style="font-size:14px">🌾</span><div style="flex:1"><div style="font-size:9px;font-weight:700">Premium Starter Feed</div><div style="font-size:8px;color:#565959">Qty: 48 (1 pallet)</div></div><div style="font-size:10px;font-weight:700;color:#2a9d8f">$1,199.52</div></div><div style="background:#fff;border-radius:6px;padding:6px;margin-bottom:4px;border:1px solid #ddd;display:flex;align-items:center;gap:6px"><span style="font-size:14px">💊</span><div style="flex:1"><div style="font-size:9px;font-weight:700">PorcineGuard Vaccine</div><div style="font-size:8px;color:#565959">Qty: 10</div></div><div style="font-size:10px;font-weight:700;color:#2a9d8f">$450.00</div></div><div style="background:#fff;border-radius:6px;padding:6px;margin-bottom:6px;border:1px solid #ddd;display:flex;align-items:center;gap:6px"><span style="font-size:14px">🔧</span><div style="flex:1"><div style="font-size:9px;font-weight:700">Gate Latch Kit</div><div style="font-size:8px;color:#565959">Qty: 1</div></div><div style="font-size:10px;font-weight:700;color:#2a9d8f">$89.99</div></div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:10px;font-weight:700">Total: <span style="color:#2a9d8f">$1,739.51</span></div><div style="background:#2a9d8f;color:#fff;padding:5px 14px;border-radius:6px;font-size:10px;font-weight:700;border:2px solid #238b7e;box-shadow:0 0 8px rgba(42,157,143,.4)">Proceed to Checkout →</div></div></div></div>' },
+
+  { title:'Track Your Orders', text:'Navigate to "Orders" to see all past and pending orders. Each order shows a status progress bar tracking it from Submitted to Delivered.',
+    screenshot:'<div style="width:300px;height:180px;display:flex;flex-direction:column"><div style="background:#264653;padding:5px 10px"><span style="color:#fff;font-size:11px;font-weight:700">📋 Order History</span></div><div style="flex:1;background:#f0f4f8;padding:8px"><div style="background:#fff;border-radius:6px;padding:8px;border:1px solid #ddd;margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:9px;font-weight:700">#ORD-2024-001</span><span style="background:#fff3e0;color:#e8734a;padding:1px 6px;border-radius:8px;font-size:8px;font-weight:700">In Transit</span></div><div style="display:flex;align-items:center;gap:2px;margin-bottom:6px"><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#ddd;border-radius:2px"></div></div><div style="display:flex;justify-content:space-between;font-size:7px;color:#565959;margin-bottom:4px"><span>Submitted</span><span>Approved</span><span>In Transit</span><span>Delivered</span></div><div style="font-size:8px;color:#565959">3 items · $1,739.51 · Apr 10, 2026</div></div><div style="background:#fff;border-radius:6px;padding:8px;border:1px solid #ddd"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:9px;font-weight:700">#ORD-2024-002</span><span style="background:#e8f5e9;color:#2a9d8f;padding:1px 6px;border-radius:8px;font-size:8px;font-weight:700">Delivered</span></div><div style="display:flex;align-items:center;gap:2px"><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div><div style="width:22%;height:4px;background:#2a9d8f;border-radius:2px"></div></div></div></div></div>' },
+
+  { title:'Favorites', text:'Click the heart icon on any product card to save it as a favorite. Favorited items appear in the Favorites tab for one-click reordering.',
+    screenshot:'<div style="width:300px;height:180px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;padding:10px;gap:10px"><div style="background:#fff;border-radius:8px;padding:8px;border:1px solid #ddd;width:120px;text-align:center;position:relative"><div style="position:absolute;top:4px;right:6px;color:#ccc;font-size:14px">♡</div><div style="font-size:20px;margin-bottom:2px">🌾</div><div style="font-size:8px;font-weight:700">Starter Feed</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$24.99</div></div><div style="background:#fff;border-radius:8px;padding:8px;border:2px solid #e8734a;width:120px;text-align:center;position:relative;box-shadow:0 0 10px rgba(232,115,74,.3)"><div style="position:absolute;top:4px;right:6px;color:#e8734a;font-size:14px;text-shadow:0 0 6px rgba(232,115,74,.5)">❤️</div><div style="font-size:20px;margin-bottom:2px">💊</div><div style="font-size:8px;font-weight:700">Vaccine A</div><div style="font-size:9px;color:#2a9d8f;font-weight:700">$45.00</div><div style="text-align:center;margin-top:4px"><span style="font-size:14px">👆</span><div style="font-size:7px;color:#e8734a;font-weight:700">Click to favorite!</div></div></div></div>' },
+
+  { title:'Dark Mode', text:'Toggle the moon/sun icon in the header to switch between light and dark themes. Your preference is saved automatically.',
+    screenshot:'<div style="width:300px;height:180px;display:flex;gap:0"><div style="flex:1;display:flex;flex-direction:column"><div style="background:#ebebeb;padding:3px 6px;text-align:center;font-size:8px;font-weight:700;color:#264653">☀️ LIGHT MODE</div><div style="background:#1b3a4b;padding:4px 8px;display:flex;align-items:center"><span style="color:#fff;font-size:9px;font-weight:900">🐖 FS</span><div style="flex:1;height:14px;margin:0 4px;background:#fff;border-radius:3px"></div><span style="color:#fff;font-size:12px">🌙</span></div><div style="background:#264653;padding:3px 8px;display:flex;gap:6px"><span style="color:rgba(255,255,255,.7);font-size:8px">Catalog</span><span style="color:rgba(255,255,255,.7);font-size:8px">Orders</span></div><div style="flex:1;background:#f0f4f8;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="background:#fff;border-radius:4px;padding:4px;border:1px solid #ddd;text-align:center"><div style="font-size:12px">🌾</div><div style="font-size:7px;font-weight:700;color:#1a2332">Feed</div></div><div style="background:#fff;border-radius:4px;padding:4px;border:1px solid #ddd;text-align:center"><div style="font-size:12px">🔧</div><div style="font-size:7px;font-weight:700;color:#1a2332">Tools</div></div></div></div><div style="width:2px;background:#999"></div><div style="flex:1;display:flex;flex-direction:column"><div style="background:#333;padding:3px 6px;text-align:center;font-size:8px;font-weight:700;color:#34c7b5">🌙 DARK MODE</div><div style="background:#0d1f2d;padding:4px 8px;display:flex;align-items:center"><span style="color:#fff;font-size:9px;font-weight:900">🐖 FS</span><div style="flex:1;height:14px;margin:0 4px;background:#1a2d3d;border-radius:3px"></div><span style="color:#f0854e;font-size:12px">☀️</span></div><div style="background:#162d3a;padding:3px 8px;display:flex;gap:6px"><span style="color:rgba(255,255,255,.7);font-size:8px">Catalog</span><span style="color:rgba(255,255,255,.7);font-size:8px">Orders</span></div><div style="flex:1;background:#0f1923;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="background:#1a2d3d;border-radius:4px;padding:4px;border:1px solid #2a4050;text-align:center"><div style="font-size:12px">🌾</div><div style="font-size:7px;font-weight:700;color:#e8edf2">Feed</div></div><div style="background:#1a2d3d;border-radius:4px;padding:4px;border:1px solid #2a4050;text-align:center"><div style="font-size:12px">🔧</div><div style="font-size:7px;font-weight:700;color:#e8edf2">Tools</div></div></div></div></div>' },
+
+  { title:'Admin Features', text:'Admins can access the Admin panel to view all orders, manage supplies inventory, update eligibility rules, and approve or reject pending orders.',
+    screenshot:'<div style="width:300px;height:180px;display:flex;flex-direction:column"><div style="background:#1b3a4b;padding:5px 10px;display:flex;align-items:center;gap:6px"><span style="color:#fff;font-weight:900;font-size:11px">🐖 FarmSupply</span><span style="margin-left:auto;background:#e8734a;color:#fff;padding:2px 8px;border-radius:4px;font-size:8px;font-weight:700">⚙ Admin</span></div><div style="flex:1;background:#f0f4f8;display:flex"><div style="width:70px;background:#264653;padding:8px 6px;display:flex;flex-direction:column;gap:6px"><div style="background:rgba(255,255,255,.15);border-radius:4px;padding:4px;text-align:center"><span style="color:#fff;font-size:8px;display:block">📊</span><span style="color:#fff;font-size:7px">Dashboard</span></div><div style="background:#2a9d8f;border-radius:4px;padding:4px;text-align:center"><span style="color:#fff;font-size:8px;display:block">📋</span><span style="color:#fff;font-size:7px">Orders</span></div><div style="background:rgba(255,255,255,.15);border-radius:4px;padding:4px;text-align:center"><span style="color:#fff;font-size:8px;display:block">📦</span><span style="color:#fff;font-size:7px">Inventory</span></div><div style="background:rgba(255,255,255,.15);border-radius:4px;padding:4px;text-align:center"><span style="color:#fff;font-size:8px;display:block">📏</span><span style="color:#fff;font-size:7px">Rules</span></div></div><div style="flex:1;padding:8px"><div style="font-size:9px;font-weight:700;margin-bottom:6px;color:#1b3a4b">Recent Orders</div><div style="background:#fff;border-radius:4px;padding:4px 6px;border:1px solid #ddd;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:8px;font-weight:700">#ORD-001</div><div style="font-size:7px;color:#565959">Farm #12 · 3 items</div></div><div style="display:flex;gap:3px"><span style="background:#2a9d8f;color:#fff;padding:1px 5px;border-radius:3px;font-size:7px;cursor:pointer">✓</span><span style="background:#c44536;color:#fff;padding:1px 5px;border-radius:3px;font-size:7px;cursor:pointer">✕</span></div></div><div style="background:#fff;border-radius:4px;padding:4px 6px;border:1px solid #ddd;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:8px;font-weight:700">#ORD-002</div><div style="font-size:7px;color:#565959">Farm #7 · 5 items</div></div><div style="display:flex;gap:3px"><span style="background:#2a9d8f;color:#fff;padding:1px 5px;border-radius:3px;font-size:7px;cursor:pointer">✓</span><span style="background:#c44536;color:#fff;padding:1px 5px;border-radius:3px;font-size:7px;cursor:pointer">✕</span></div></div></div></div></div>' },
+];
+let tutStep = 0;
+
+function startTutorial() {
+  tutStep = 0;
+  document.getElementById('tutorial-overlay').classList.add('open');
+  showTutStep();
+}
+
+function endTutorial() {
+  document.getElementById('tutorial-overlay').classList.remove('open');
+}
+
+function showTutStep() {
+  const step = TUTORIAL_STEPS[tutStep];
+  document.getElementById('tut-title').textContent = step.title;
+  document.getElementById('tut-text').textContent = step.text;
+  document.getElementById('tut-step').textContent = 'Step ' + (tutStep + 1) + ' of ' + TUTORIAL_STEPS.length;
+  const screenshotEl = document.getElementById('tut-screenshot');
+  if (step.screenshot) {
+    screenshotEl.className = 'tut-screenshot';
+    screenshotEl.innerHTML = step.screenshot;
+    screenshotEl.style.display = '';
+  } else {
+    screenshotEl.style.display = 'none';
+    screenshotEl.innerHTML = '';
+  }
+  document.getElementById('tut-prev').style.display = tutStep === 0 ? 'none' : '';
+  document.getElementById('tut-next').textContent = tutStep === TUTORIAL_STEPS.length - 1 ? 'Finish' : 'Next →';
+  const tooltip = document.getElementById('tutorial-tooltip');
+  tooltip.style.top = '50%';
+  tooltip.style.left = '50%';
+  tooltip.style.transform = 'translate(-50%, -50%)';
+}
+
+function nextTutStep() {
+  if (tutStep >= TUTORIAL_STEPS.length - 1) { endTutorial(); toast('success','Tutorial complete! Enjoy FarmSupply v2.'); return; }
+  tutStep++;
+  showTutStep();
+}
+
+function prevTutStep() {
+  if (tutStep > 0) { tutStep--; showTutStep(); }
+}
+
+/* ═══════════════════════════════════════════
+   SCHEDULING (Subscribe & Save)
+   ═══════════════════════════════════════════ */
+let schedEditIndex = -1;
+
+function openScheduleDialog(id) {
+  const s = SUPPLIES.find(x => x.id === id);
+  if (!s) return;
+  schedEditIndex = -1;
+  document.getElementById('sched-product-name').textContent = s.name;
+  document.getElementById('sched-product-icon').textContent = s.icon;
+  document.getElementById('sched-supply-id').value = s.id;
+  const existing = SCHEDULES.findIndex(sc => sc.supplyId === id);
+  if (existing >= 0) {
+    schedEditIndex = existing;
+    const sc = SCHEDULES[existing];
+    document.getElementById('sched-frequency').value = sc.frequency;
+    document.getElementById('sched-qty').value = sc.qty;
+    document.getElementById('sched-start-date').value = sc.startDate;
+  } else {
+    document.getElementById('sched-frequency').value = 'Monthly';
+    document.getElementById('sched-qty').value = 1;
+    const d = new Date(); d.setDate(d.getDate() + 7);
+    document.getElementById('sched-start-date').value = d.toISOString().slice(0,10);
+  }
+  updateSchedPricing();
+  document.getElementById('schedule-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeScheduleDialog() {
+  document.getElementById('schedule-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function updateSchedPricing() {
+  // Schedule shows regular price only — no discount
+}
+
+function confirmSchedule() {
+  const id = document.getElementById('sched-supply-id').value;
+  const freq = document.getElementById('sched-frequency').value;
+  const qty = parseInt(document.getElementById('sched-qty').value) || 1;
+  const startDate = document.getElementById('sched-start-date').value;
+  const s = SUPPLIES.find(x => x.id === id);
+  if (!s) return;
+  const entry = { supplyId: id, qty: qty, frequency: freq, startDate: startDate, nextDelivery: startDate };
+  if (schedEditIndex >= 0) {
+    SCHEDULES[schedEditIndex] = entry;
+    toast('success', '📅 Schedule updated for ' + s.name);
+  } else {
+    const existing = SCHEDULES.findIndex(sc => sc.supplyId === id);
+    if (existing >= 0) {
+      SCHEDULES[existing] = entry;
+      toast('success', '📅 Schedule updated for ' + s.name);
+    } else {
+      SCHEDULES.push(entry);
+      toast('success', '📅 ' + s.name + ' scheduled successfully!');
+    }
+  }
+  closeScheduleDialog();
+  renderCatalog();
+  if (document.getElementById('page-schedule').classList.contains('active')) renderSchedulePage();
+}
+
+function editScheduleItem(index) {
+  const sc = SCHEDULES[index];
+  if (!sc) return;
+  openScheduleDialog(sc.supplyId);
+  schedEditIndex = index;
+}
+
+function cancelScheduleItem(index) {
+  const sc = SCHEDULES[index];
+  if (!sc) return;
+  const s = SUPPLIES.find(x => x.id === sc.supplyId);
+  SCHEDULES.splice(index, 1);
+  toast('info', (s ? s.name : 'Item') + ' removed from schedule');
+  renderSchedulePage();
+  renderCatalog();
+}
+
+function renderSchedulePage() {
+  const container = document.getElementById('schedule-content');
+  let scheduleHTML = '';
+  if (SCHEDULES.length === 0) {
+    scheduleHTML = '<div class="empty-state"><div class="icon">📅</div><h3>No Scheduled Deliveries</h3><p>Schedule recurring deliveries from the catalog for convenient automatic ordering.</p><button class="btn btn-primary" onclick="showPage(\'catalog\')"><span class="material-icons" style="font-size:16px;vertical-align:middle">storefront</span> Browse Catalog</button></div>';
+  } else {
+    let rows = '';
+    SCHEDULES.forEach((sc, i) => {
+      const s = SUPPLIES.find(x => x.id === sc.supplyId);
+      if (!s) return;
+      const total = s.price * sc.qty;
+      let priceCell;
+      const tier = getBulkTier(sc.qty);
+      if (tier) {
+        const discounted = total * (1 - tier.pct / 100);
+        priceCell = '<span class="bulk-original">$' + total.toFixed(2) + '</span> <span class="bulk-discounted">$' + discounted.toFixed(2) + '</span> <span class="bulk-save-tag">' + tier.label + '</span>';
+      } else {
+        priceCell = '<span style="font-weight:700;font-size:15px">$' + total.toFixed(2) + '</span>';
+      }
+      rows += '<tr>'
+        + '<td><div class="product-cell"><div class="product-icon">' + s.icon + '</div><div><div class="product-name">' + esc(s.name) + '</div><div style="font-size:11px;color:var(--text-muted)">' + esc(s.cat) + ' · per ' + esc(s.unit) + '</div></div></div></td>'
+        + '<td>' + sc.qty + '</td>'
+        + '<td><span class="freq-badge">' + esc(sc.frequency) + '</span></td>'
+        + '<td>' + esc(sc.nextDelivery) + '</td>'
+        + '<td>' + priceCell + '</td>'
+        + '<td><div class="actions-cell">'
+        + '<button class="btn-edit" onclick="editScheduleItem(' + i + ')"><span class="material-icons" style="font-size:14px;vertical-align:middle">edit</span> Edit</button>'
+        + '<button class="btn-cancel" onclick="cancelScheduleItem(' + i + ')"><span class="material-icons" style="font-size:14px;vertical-align:middle">cancel</span> Cancel</button>'
+        + '</div></td></tr>';
+    });
+    scheduleHTML = '<div class="schedule-table-wrap"><table class="schedule-table"><thead><tr><th>Product</th><th>Qty</th><th>Frequency</th><th>Next Delivery</th><th>Price</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  // Reservations section
+  let reservationsHTML = '';
+  if (RESERVATIONS.length > 0) {
+    let rRows = '';
+    RESERVATIONS.forEach(r => {
+      const s = SUPPLIES.find(x => x.id === r.supplyId);
+      if (!s) return;
+      rRows += '<tr>'
+        + '<td><div class="product-cell"><div class="product-icon">' + s.icon + '</div><div><div class="product-name">' + esc(s.name) + '</div><div style="font-size:11px;color:var(--text-muted)">' + esc(s.cat) + ' · per ' + esc(s.unit) + '</div></div></div></td>'
+        + '<td>' + r.qty + '</td>'
+        + '<td>' + esc(r.dateReserved) + '</td>'
+        + '<td><span class="reservation-status">' + esc(r.status) + '</span></td>'
+        + '</tr>';
+    });
+    reservationsHTML = '<div class="reservations-section"><h3><span class="material-icons">lock</span> Reservations</h3>'
+      + '<div class="schedule-table-wrap"><table class="schedule-table"><thead><tr><th>Item</th><th>Qty</th><th>Date Reserved</th><th>Status</th></tr></thead><tbody>'
+      + rRows + '</tbody></table></div></div>';
+  }
+  container.innerHTML = scheduleHTML + reservationsHTML;
+}
+
+/* ═══════════════════════════════════════════
+   CARD BULK PRICE UPDATE
+   ═══════════════════════════════════════════ */
+function updateCardBulkPrice(id, qty, price) {
+  var el = document.getElementById('bulk-' + id);
+  if (!el) return;
+  var q = parseInt(qty) || 1;
+  el.innerHTML = getBulkPriceHTML(price, q);
+}
+
+/* ═══════════════════════════════════════════
+   RESERVE DIALOG
+   ═══════════════════════════════════════════ */
+function openReserveDialog(id) {
+  const s = SUPPLIES.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('reserve-icon').textContent = s.icon;
+  document.getElementById('reserve-name').textContent = s.name;
+  document.getElementById('reserve-price').textContent = '$' + s.price.toFixed(2) + ' / ' + s.unit;
+  document.getElementById('reserve-supply-id').value = s.id;
+  document.getElementById('reserve-qty').value = 1;
+  document.getElementById('reserve-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReserveDialog() {
+  document.getElementById('reserve-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function confirmReservation() {
+  const id = document.getElementById('reserve-supply-id').value;
+  const qty = parseInt(document.getElementById('reserve-qty').value) || 1;
+  const s = SUPPLIES.find(x => x.id === id);
+  if (!s) return;
+  const existing = RESERVATIONS.findIndex(r => r.supplyId === id);
+  const today = new Date().toISOString().slice(0, 10);
+  if (existing >= 0) {
+    RESERVATIONS[existing].qty = qty;
+    RESERVATIONS[existing].dateReserved = today;
+  } else {
+    RESERVATIONS.push({ supplyId: id, qty: qty, dateReserved: today, status: 'Pending Restock' });
+  }
+  closeReserveDialog();
+  toast('success', '✓ Reserved — we\'ll notify when back in stock');
+  renderCatalog();
+  if (document.getElementById('page-schedule').classList.contains('active')) renderSchedulePage();
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+renderDashboard(document.getElementById('farm-select').value);
+renderCatalog();
+</script>
+</body>
+</html>

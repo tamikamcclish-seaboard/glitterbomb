@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/api/">
+    <Project Path="api/UsdaReportManagement.Api.csproj" />
+  </Folder>
+  <Folder Name="/api/Tests/">
+    <Project Path="api/Tests/UsdaReportManagement.Tests.csproj" />
+  </Folder>
+</Solution>

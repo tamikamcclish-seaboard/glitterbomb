@@ -1,0 +1,42 @@
+[
+  {
+    "id": "farm-1",
+    "name": "Green Valley Farrow-to-Finish",
+    "farmType": "farrow-to-finish",
+    "location": "midwest",
+    "equipment": ["farrowing-crates", "nursery-pens", "finishing-barns", "climate-control", "feeding-system"],
+    "certifications": ["pork-quality-assurance", "transport-quality-assurance"]
+  },
+  {
+    "id": "farm-2",
+    "name": "Sunrise Sow Farm",
+    "farmType": "sow",
+    "location": "southeast",
+    "equipment": ["farrowing-crates", "gestation-stalls", "climate-control", "feeding-system"],
+    "certifications": ["pork-quality-assurance"]
+  },
+  {
+    "id": "farm-3",
+    "name": "Heartland Nursery",
+    "farmType": "nursery",
+    "location": "midwest",
+    "equipment": ["nursery-pens", "heat-lamps", "feeding-system"],
+    "certifications": ["pork-quality-assurance"]
+  },
+  {
+    "id": "farm-4",
+    "name": "Prairie Finishing Farm",
+    "farmType": "finishing",
+    "location": "northwest",
+    "equipment": ["finishing-barns", "feeding-system", "manure-lagoon"],
+    "certifications": ["pork-quality-assurance", "antibiotic-free"]
+  },
+  {
+    "id": "farm-5",
+    "name": "Oak Ridge Wean-to-Finish",
+    "farmType": "wean-to-finish",
+    "location": "midwest",
+    "equipment": ["nursery-pens", "finishing-barns", "climate-control", "feeding-system"],
+    "certifications": ["pork-quality-assurance", "transport-quality-assurance"]
+  }
+]

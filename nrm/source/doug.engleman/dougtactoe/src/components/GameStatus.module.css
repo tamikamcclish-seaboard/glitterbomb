@@ -1,0 +1,120 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-stroke);
+  border-radius: 10px;
+  padding: 0.75rem 2rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 90px;
+  border-radius: 8px;
+  padding: 0.5rem;
+  transition: background 0.2s ease;
+}
+
+.scoreX.active {
+  background: rgba(233, 30, 99, 0.08);
+}
+
+.scoreO.active {
+  background: rgba(123, 31, 162, 0.08);
+}
+
+.marker {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.scoreValue {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scoreX .scoreValue {
+  color: var(--player-x);
+}
+
+.scoreO .scoreValue {
+  color: var(--player-o);
+}
+
+.divider {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-stroke);
+  text-transform: uppercase;
+}
+
+.message {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-body);
+  margin: 0;
+  min-height: 1.75rem;
+}
+
+.message.win {
+  color: var(--color-success);
+}
+
+.message.draw {
+  color: var(--color-warning);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btnPrimary {
+  padding: 0.5rem 1.5rem;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btnPrimary:hover {
+  background: #c2185b;
+}
+
+.btnSecondary {
+  padding: 0.5rem 1.5rem;
+  background: transparent;
+  color: var(--color-body);
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btnSecondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

@@ -1,0 +1,94 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                  LegalLens v1.0 — Install Guide              ║
+║         AI-Powered Contract Review for Microsoft Word         ║
+╚═══════════════════════════════════════════════════════════════╝
+
+PREREQUISITES
+─────────────
+  1. Windows 10/11 with Microsoft Word (Microsoft 365 / Office 2021+)
+  2. An Anthropic API key    →  https://console.anthropic.com
+
+  Node.js is bundled — no separate install needed.
+
+QUICK INSTALL (Recommended)
+───────────────────────────
+  1. Double-click "setup.bat"
+
+  2. When prompted, paste your Anthropic API key
+
+  3. Setup will:
+     • Generate HTTPS certificates for Office (click Yes if prompted)
+     • Create your .env file with the API key
+     • Register the add-in in Word
+
+  4. Double-click "Start-LegalLens.bat" to launch the server
+     (or "Start-LegalLens-Background.vbs" to launch minimized)
+
+  5. Open Microsoft Word — you'll see a "LegalLens" group in the
+     Home ribbon with an "Analyze" button
+
+MANUAL INSTALL
+──────────────
+  If the automated setup doesn't work, follow these steps:
+
+  1. Create a .env file in this folder with:
+       ANTHROPIC_API_KEY=sk-ant-your-key-here
+
+  2. Install HTTPS certificates (required by Office):
+       node.exe node_modules\office-addin-dev-certs\cli.js install --days 365
+
+  3. Register the add-in manifest in Word:
+     • Open Registry Editor (regedit)
+     • Navigate to:
+       HKEY_CURRENT_USER\SOFTWARE\Microsoft\Office\16.0\Wef\Developer
+     • Create the key if it doesn't exist
+     • Add a new String value:
+       Name:  a1b2c3d4-e5f6-7890-abcd-ef1234567890
+       Value: <full path to manifest.xml in this folder>
+
+  4. Start the server:
+       node.exe server.js
+
+  5. Restart Word — you should see LegalLens in the Home ribbon
+
+DAILY USAGE
+───────────
+  • Double-click "Start-LegalLens.bat" (or "Start-LegalLens-Background.vbs"
+    to start minimized) to start the server
+  • Open Word and click "Analyze" in the LegalLens ribbon group
+  • The task pane opens on the right — click the analyze button
+    to review the current document
+  • Close the server terminal window to stop (or run Uninstall-LegalLens.bat)
+
+UNINSTALL
+─────────
+  Double-click "Uninstall-LegalLens.bat" to remove the registry
+  entry and stop the server. The folder can then be deleted.
+
+TROUBLESHOOTING
+───────────────
+  "Cannot connect to server"
+    → Make sure Start-LegalLens.bat is running (check for the
+      terminal window with the LegalLens banner)
+
+  "ANTHROPIC_API_KEY is not set"
+    → Check that .env exists in this folder with your key
+
+  "SSL certificate error" / "NET::ERR_CERT_AUTHORITY_INVALID"
+    → Re-run: npx office-addin-dev-certs install --days 365
+    → Restart Word
+
+  LegalLens doesn't appear in Word ribbon
+    → Re-run setup.ps1 or check the registry entry (see Manual Install step 4)
+    → Make sure Word is fully closed and reopened after setup
+
+  Debug Event-based handler popup
+    → This can appear with sideloaded add-ins. Click Cancel to dismiss.
+    → To suppress permanently, run in PowerShell (as admin):
+      New-ItemProperty -Path "HKCU:\SOFTWARE\Microsoft\Office\16.0\Wef\Developer" `
+        -Name "UseDirectDebugger" -Value 0 -PropertyType DWord -Force
+
+SUPPORT
+───────
+  Contact: ryan.mitchell@seaboardfoods.com
+  Project: Seaboard Foods Innovation — LegalLens

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "rule-1",
+    "supplyItemId": "supply-1",
+    "ruleType": "farmType",
+    "allowedValues": ["sow", "farrow-to-finish"],
+    "explanation": "Sow Gestation Feed is formulated for farms with breeding sows (sow and farrow-to-finish operations only)."
+  },
+  {
+    "id": "rule-2",
+    "supplyItemId": "supply-2",
+    "ruleType": "farmType",
+    "allowedValues": ["nursery", "farrow-to-finish", "wean-to-finish"],
+    "explanation": "Nursery Pig Starter is designed for operations that house recently weaned piglets."
+  },
+  {
+    "id": "rule-3",
+    "supplyItemId": "supply-2",
+    "ruleType": "equipment",
+    "requiredValues": ["nursery-pens"],
+    "explanation": "Nursery Pig Starter requires nursery pen equipment to properly feed young piglets."
+  },
+  {
+    "id": "rule-4",
+    "supplyItemId": "supply-3",
+    "ruleType": "farmType",
+    "allowedValues": ["finishing", "farrow-to-finish", "wean-to-finish"],
+    "explanation": "Finishing Feed is intended for operations that raise pigs to market weight."
+  },
+  {
+    "id": "rule-5",
+    "supplyItemId": "supply-3",
+    "ruleType": "equipment",
+    "requiredValues": ["finishing-barns"],
+    "explanation": "Finishing Feed requires finishing barn facilities."
+  },
+  {
+    "id": "rule-6",
+    "supplyItemId": "supply-4",
+    "ruleType": "farmType",
+    "allowedValues": ["sow", "farrow-to-finish"],
+    "explanation": "Farrowing Crate Pads are only used on farms with farrowing operations."
+  },
+  {
+    "id": "rule-7",
+    "supplyItemId": "supply-4",
+    "ruleType": "equipment",
+    "requiredValues": ["farrowing-crates"],
+    "explanation": "Farrowing Crate Pads require farrowing crate equipment."
+  },
+  {
+    "id": "rule-8",
+    "supplyItemId": "supply-5",
+    "ruleType": "equipment",
+    "requiredValues": ["heat-lamps"],
+    "explanation": "Heat Lamp Bulbs require heat lamp fixtures installed in nursery pens."
+  },
+  {
+    "id": "rule-9",
+    "supplyItemId": "supply-6",
+    "ruleType": "equipment",
+    "requiredValues": ["climate-control"],
+    "explanation": "Climate Control Module requires an existing climate-control system installed on the farm."
+  },
+  {
+    "id": "rule-10",
+    "supplyItemId": "supply-7",
+    "ruleType": "farmType",
+    "allowedValues": ["finishing", "farrow-to-finish", "wean-to-finish"],
+    "explanation": "Sorting Panels are used in finishing operations to move market-weight pigs."
+  },
+  {
+    "id": "rule-11",
+    "supplyItemId": "supply-7",
+    "ruleType": "equipment",
+    "requiredValues": ["finishing-barns"],
+    "explanation": "Sorting Panels require finishing barn facilities."
+  },
+  {
+    "id": "rule-12",
+    "supplyItemId": "supply-8",
+    "ruleType": "certification",
+    "requiredValues": ["pork-quality-assurance"],
+    "explanation": "Swine Respiratory Vaccine requires Pork Quality Assurance (PQA) certification."
+  },
+  {
+    "id": "rule-13",
+    "supplyItemId": "supply-9",
+    "ruleType": "farmType",
+    "allowedValues": ["sow", "farrow-to-finish"],
+    "explanation": "Injectable Iron Supplement is for newborn piglets and only used on farms with farrowing operations."
+  },
+  {
+    "id": "rule-14",
+    "supplyItemId": "supply-9",
+    "ruleType": "equipment",
+    "requiredValues": ["farrowing-crates"],
+    "explanation": "Injectable Iron requires farrowing crate equipment (where piglets are born)."
+  },
+  {
+    "id": "rule-15",
+    "supplyItemId": "supply-11",
+    "ruleType": "certification",
+    "requiredValues": ["antibiotic-free"],
+    "explanation": "Antibiotic-Free Growth Promoter requires verified antibiotic-free program certification."
+  },
+  {
+    "id": "rule-16",
+    "supplyItemId": "supply-13",
+    "ruleType": "equipment",
+    "requiredValues": ["manure-lagoon"],
+    "explanation": "Manure Lagoon Treatment requires a manure lagoon system on the farm."
+  },
+  {
+    "id": "rule-17",
+    "supplyItemId": "supply-14",
+    "ruleType": "certification",
+    "requiredValues": ["transport-quality-assurance"],
+    "explanation": "Transport Loading Chute requires Transport Quality Assurance (TQA) certification."
+  },
+  {
+    "id": "rule-18",
+    "supplyItemId": "supply-14",
+    "ruleType": "farmType",
+    "allowedValues": ["finishing", "farrow-to-finish", "wean-to-finish"],
+    "explanation": "Transport Loading Chutes are only needed by operations that ship market-weight pigs."
+  }
+]

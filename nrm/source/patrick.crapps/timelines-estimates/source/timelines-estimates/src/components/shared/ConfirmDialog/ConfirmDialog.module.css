@@ -1,0 +1,67 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-surface-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-8);
+  max-width: 400px;
+  width: 90%;
+}
+
+.message {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-6) 0;
+  line-height: var(--line-height-base);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.cancelButton,
+.confirmButton {
+  padding: var(--space-2) var(--space-5);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.cancelButton {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.cancelButton:hover {
+  background: var(--color-border-light);
+}
+
+.confirmButton {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.confirmButton:hover {
+  background: var(--color-accent-dark);
+}
+
+.cancelButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

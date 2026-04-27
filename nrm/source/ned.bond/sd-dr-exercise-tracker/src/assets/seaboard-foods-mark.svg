@@ -1,0 +1,16 @@
+<svg width="320" height="72" viewBox="0 0 320 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Seaboard Foods</title>
+  <desc id="desc">Stylized Seaboard Foods wordmark with a grain-inspired emblem.</desc>
+  <rect x="2" y="2" width="68" height="68" rx="20" fill="url(#panel)"/>
+  <path d="M18 47C24 34 34 24 48 18C43 29 34 42 18 47Z" fill="#F0682E"/>
+  <path d="M24 54C31 39 43 28 58 22C53 35 43 49 24 54Z" fill="#FFD7C4"/>
+  <path d="M21 38C30 43 38 51 43 59C33 57 23 49 21 38Z" fill="#9FD0FF"/>
+  <text x="88" y="31" fill="#FFFFFF" font-family="Lato, Arial, sans-serif" font-size="26" font-weight="900" letter-spacing="0.2">SEABOARD</text>
+  <text x="89" y="55" fill="#D6E9FF" font-family="Lato, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.2">FOODS</text>
+  <defs>
+    <linearGradient id="panel" x1="8" y1="6" x2="61" y2="67" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A66B7"/>
+      <stop offset="1" stop-color="#02519B"/>
+    </linearGradient>
+  </defs>
+</svg>

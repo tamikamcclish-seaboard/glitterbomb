@@ -1,0 +1,8 @@
+﻿node_modules/
+coverage/
+test-results/
+.venv/
+__pycache__/
+bin/
+obj/
+*.pyc

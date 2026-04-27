@@ -1,0 +1,15 @@
+.header {
+  background: linear-gradient(135deg, #013d73, #02519B);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.title {
+  color: #ffffff;
+  font-family: 'Lato', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  letter-spacing: -0.5px;
+  margin: 0;
+}

@@ -1,0 +1,11 @@
+Employee Expense Reimbursement Process
+
+An Employee submits an expense report with receipts to their Department Head.
+The Department Head reviews the report for completeness.
+If receipts are missing, the report is returned to the Employee for correction.
+If complete, the Department Head approves and forwards to Finance Manager.
+The Finance Manager checks if the amount exceeds $500.
+If the amount exceeds $500, additional Director approval is required.
+The Director reviews and approves or rejects the request.
+If under $500 or Director-approved, Payroll processes the reimbursement within 5 business days.
+The Employee receives payment confirmation via email.

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+src/data/vpgLayout.json
+~$VPG_Layout.xlsx
+data/*.db

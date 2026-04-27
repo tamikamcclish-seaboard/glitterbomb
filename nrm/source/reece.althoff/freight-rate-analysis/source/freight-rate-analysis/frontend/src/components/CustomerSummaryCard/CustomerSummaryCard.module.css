@@ -1,0 +1,119 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border: 1px solid #d1d5db;
+  padding: 0 20px;
+  min-height: 64px;
+  width: 100%;
+}
+
+/* Left block — icon + name */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.icon {
+  font-size: 22px;
+  line-height: 1;
+  color: #02519B;
+}
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-weight: 700;
+  font-size: 15px;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+.number {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1;
+}
+
+/* Stat chips */
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.statChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: #F3F9FF;
+  border-radius: 6px;
+  padding: 6px 14px;
+  border: 1px solid #d1d5db;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.statValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+/* No-history banner */
+.noHistory {
+  flex: 1;
+  font-size: 13px;
+  font-style: italic;
+  color: #92400e;
+  background: #fef9c3;
+  border: 1px solid #fbbf24;
+  border-radius: 6px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+/* Right — button */
+.actions {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.lookupBtn {
+  background: #02519B;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lookupBtn:hover {
+  background: #023f7a;
+}
+
+.lookupBtn:focus-visible {
+  outline: 2px solid #02519B;
+  outline-offset: 2px;
+}

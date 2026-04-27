@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Tracker — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ===== CSS RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  color: #35353A;
+  background: #F6F6F6;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== CUSTOM SCROLLBARS ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9098a6; }
+
+/* ===== CSS CUSTOM PROPERTIES (Design Tokens) ===== */
+:root {
+  --color-primary: #02519B;
+  --color-primary-dark: #013b72;
+  --color-primary-light: #e8f0fb;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 50px;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.92) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* ===== SCREEN VISIBILITY ===== */
+.screen:not(.active) { display: none !important; }
+.screen.active { animation: fadeUp 0.5s var(--ease-spring); }
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #013b72 0%, #02519B 50%, #0369c4 100%);
+  position: relative;
+}
+#login-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.08) 0%, transparent 60%);
+}
+.login-card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl), 0 0 80px rgba(2,81,155,0.2);
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: modalIn 0.7s var(--ease-spring);
+}
+.login-logo {
+  width: 200px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.login-logo .logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 28px;
+}
+.login-logo .logo-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--color-primary);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  text-align: left;
+}
+.login-logo .logo-text span { display: block; color: var(--color-accent); font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+.login-tagline {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--color-heading);
+  margin: 20px 0 6px;
+  letter-spacing: -0.5px;
+}
+.login-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 14px 32px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  justify-content: center;
+}
+.login-btn:hover { background: var(--color-accent); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+.login-btn:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.login-btn .material-icons { font-size: 20px; }
+
+/* ===== APP HEADER ===== */
+.app-header {
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  color: #fff;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-lg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-logo {
+  width: 36px;
+  height: 36px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.header-logo .material-icons { font-size: 22px; }
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+}
+.logout-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-smooth);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.logout-btn:hover { background: rgba(255,255,255,0.22); }
+.logout-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+.hamburger-btn:hover { background: rgba(255,255,255,0.15); }
+
+/* ===== DASHBOARD ===== */
+.dashboard-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* Summary Cards */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.summary-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s var(--ease-smooth);
+  cursor: default;
+}
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 4px;
+}
+.summary-card.total::before { background: var(--color-primary); }
+.summary-card.todo::before { background: var(--color-info); }
+.summary-card.inprogress::before { background: var(--color-warning); }
+.summary-card.done::before { background: var(--color-success); }
+.summary-card.overdue::before { background: var(--color-error); }
+.summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #8b95a5;
+  margin-bottom: 4px;
+}
+.summary-count {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--color-heading);
+  letter-spacing: -1px;
+}
+.summary-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.summary-card.total .summary-icon { background: var(--color-primary-light); color: var(--color-primary); }
+.summary-card.todo .summary-icon { background: #e3f2fd; color: var(--color-info); }
+.summary-card.inprogress .summary-icon { background: #fff3e0; color: var(--color-warning); }
+.summary-card.done .summary-icon { background: #e8f5e9; color: var(--color-success); }
+.summary-card.overdue .summary-icon { background: #fce4ec; color: var(--color-error); }
+
+/* Filter Bar */
+.filter-bar {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.search-box .material-icons {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9098a6;
+  font-size: 20px;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-family: 'Lato', sans-serif;
+  color: var(--color-body);
+  background: var(--color-page-bg);
+  transition: all 0.2s var(--ease-smooth);
+}
+.search-box input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+.search-box input::placeholder { color: #9098a6; }
+.filter-select {
+  position: relative;
+}
+.filter-select select {
+  appearance: none;
+  padding: 10px 32px 10px 12px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'Lato', sans-serif;
+  color: var(--color-body);
+  background: var(--color-page-bg);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-smooth);
+  min-width: 130px;
+}
+.filter-select select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+.filter-select::after {
+  content: 'expand_more';
+  font-family: 'Material Icons';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #9098a6;
+  font-size: 18px;
+}
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.btn-clear-filters {
+  background: none;
+  border: 1.5px solid var(--color-stroke);
+  color: #6b7280;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-smooth);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-clear-filters:hover { border-color: var(--color-body); color: var(--color-body); }
+
+/* Primary Button */
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary:hover { background: var(--color-accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-primary:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+}
+.btn-secondary:hover { background: var(--color-primary-light); }
+.btn-secondary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.btn-danger {
+  background: transparent;
+  color: var(--color-error);
+  border: 1.5px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-danger:hover { background: #fce4ec; }
+.btn-danger:focus-visible { outline: 3px solid var(--color-error); outline-offset: 2px; }
+.btn-danger-fill {
+  background: var(--color-error);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-danger-fill:hover { background: #d32f2f; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-danger-fill:focus-visible { outline: 3px solid var(--color-error); outline-offset: 2px; }
+
+/* New Task Button */
+.new-task-btn {
+  white-space: nowrap;
+}
+.new-task-btn .material-icons { font-size: 18px; }
+
+/* Task List */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.task-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+  border-left: 4px solid transparent;
+}
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.task-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.task-card.status-todo { border-left-color: var(--color-info); }
+.task-card.status-inprogress { border-left-color: var(--color-warning); }
+.task-card.status-done { border-left-color: var(--color-success); }
+.task-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.task-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-heading);
+  flex: 1;
+  margin-right: 12px;
+}
+.task-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.task-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #8b95a5;
+}
+.task-assignee {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.task-assignee .material-icons { font-size: 16px; }
+.task-due {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.task-due .material-icons { font-size: 16px; }
+.task-due.overdue {
+  color: var(--color-error);
+  font-weight: 700;
+}
+.task-updated { color: #b0b8c4; }
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.pill-todo { background: #e3f2fd; color: #1565c0; border-color: #bbdefb; }
+.pill-inprogress { background: #fff3e0; color: #e65100; border-color: #ffe0b2; }
+.pill-done { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
+.pill-high { background: #fce4ec; color: #c62828; border-color: #f8bbd0; }
+.pill-medium { background: #fff3e0; color: #e65100; border-color: #ffe0b2; }
+.pill-low { background: #e8eaf6; color: #37474f; border-color: #c5cae9; }
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9098a6;
+}
+.empty-state .material-icons { font-size: 64px; margin-bottom: 12px; opacity: 0.3; }
+.empty-state h3 { font-size: 18px; font-weight: 700; color: #6b7280; margin-bottom: 6px; }
+.empty-state p { font-size: 14px; margin-bottom: 20px; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.active {
+  display: flex;
+  animation: backdropIn 0.25s var(--ease-smooth);
+}
+.modal-overlay.active .modal {
+  animation: modalIn 0.4s var(--ease-spring);
+}
+.modal {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.modal-header {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.modal-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.modal-close {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.3); }
+.modal-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.modal-body {
+  padding: 24px;
+  flex: 1;
+}
+.modal-footer {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-stroke);
+  gap: 12px;
+}
+.modal-footer-right {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Form Fields */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+.form-group label .req { color: var(--color-error); }
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'Lato', sans-serif;
+  color: var(--color-body);
+  background: #fff;
+  transition: all 0.2s var(--ease-smooth);
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-group select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239098a6' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Status Section in Detail Modal */
+.status-section {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.status-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7280;
+}
+.transition-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid;
+}
+.transition-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.transition-btn.to-inprogress { border-color: var(--color-warning); color: #e65100; background: #fff3e0; }
+.transition-btn.to-inprogress:hover { background: #ffe0b2; }
+.transition-btn.to-done { border-color: var(--color-success); color: #2e7d32; background: #e8f5e9; }
+.transition-btn.to-done:hover { background: #c8e6c9; }
+.transition-btn.to-todo { border-color: var(--color-info); color: #1565c0; background: #e3f2fd; }
+.transition-btn.to-todo:hover { background: #bbdefb; }
+
+/* Metadata */
+.metadata-section {
+  background: var(--color-page-bg);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  margin-top: 8px;
+}
+.metadata-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #8b95a5;
+  padding: 3px 0;
+}
+.metadata-row span:first-child { font-weight: 600; color: #6b7280; }
+
+/* ===== DELETE CONFIRM ===== */
+.delete-modal .modal { max-width: 420px; }
+.delete-modal .modal-body {
+  text-align: center;
+  padding: 32px 24px;
+}
+.delete-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fce4ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.delete-icon .material-icons { font-size: 28px; color: var(--color-error); }
+.delete-modal h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin-bottom: 8px;
+}
+.delete-task-name {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.delete-warning {
+  font-size: 13px;
+  color: #8b95a5;
+  margin-top: 4px;
+}
+.delete-modal .modal-footer {
+  justify-content: center;
+  border: none;
+  padding-top: 0;
+}
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed;
+  top: 76px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-lg);
+  animation: slideIn 0.4s var(--ease-spring);
+  min-width: 300px;
+  max-width: 420px;
+  border-left: 4px solid;
+}
+.toast.success { border-left-color: var(--color-success); }
+.toast.error { border-left-color: var(--color-error); }
+.toast.info { border-left-color: var(--color-info); }
+.toast .toast-icon { font-size: 22px; flex-shrink: 0; }
+.toast.success .toast-icon { color: var(--color-success); }
+.toast.error .toast-icon { color: var(--color-error); }
+.toast.info .toast-icon { color: var(--color-info); }
+.toast .toast-msg { flex: 1; font-size: 13px; font-weight: 600; color: var(--color-body); }
+.toast .toast-close {
+  background: none;
+  border: none;
+  color: #9098a6;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+.toast .toast-close:hover { color: var(--color-body); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .summary-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-box { min-width: 0; }
+  .filter-actions { margin-left: 0; justify-content: space-between; }
+}
+@media (max-width: 600px) {
+  .hamburger-btn { display: flex; }
+  .header-user span { display: none; }
+  .logout-btn span { display: none; }
+  .dashboard-content { padding: 16px; }
+  .summary-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .summary-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .filter-bar {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-select select { width: 100%; }
+  .filter-actions {
+    flex-direction: column;
+  }
+  .new-task-btn { width: 100%; justify-content: center; }
+  .task-card-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .task-card-badges { align-self: flex-start; }
+  .task-card-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .modal { max-width: 100%; margin: 10px; border-radius: var(--radius-md); }
+  .modal-header { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .form-row { grid-template-columns: 1fr; }
+  .modal-footer { flex-direction: column; }
+  .modal-footer-right { width: 100%; }
+  .modal-footer-right button { flex: 1; justify-content: center; }
+  .toast-container { right: 12px; left: 12px; }
+  .toast { min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><span class="material-icons">task_alt</span></div>
+      <div class="logo-text">Seaboard Foods<span>Enterprise Applications</span></div>
+    </div>
+    <h1 class="login-tagline">Task Tracker</h1>
+    <p class="login-subtitle">Manage your team's work in one place.<br>Sign in with your Seaboard Foods account to continue.</p>
+    <button class="login-btn" onclick="doLogin()" aria-label="Sign in with Microsoft Entra ID">
+      <span class="material-icons">login</span>
+      Sign in with Microsoft
+    </button>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD SCREEN ===== -->
+<div id="dashboard-screen" class="screen">
+  <!-- Header -->
+  <header class="app-header" role="banner">
+    <div class="header-left">
+      <button class="hamburger-btn" aria-label="Toggle menu"><span class="material-icons">menu</span></button>
+      <div class="header-logo"><span class="material-icons">task_alt</span></div>
+      <span class="header-title">Task Tracker</span>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="user-avatar" aria-hidden="true">AJ</div>
+        <span>Alice Johnson</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" aria-label="Sign out">
+        <span class="material-icons" style="font-size:16px">logout</span>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-content" role="main">
+    <!-- Summary Cards -->
+    <div class="summary-row" id="summary-row" aria-label="Task summary statistics">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" role="search" aria-label="Filter and search tasks">
+      <div class="search-box">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input type="text" id="search-input" placeholder="Search tasks..." aria-label="Search tasks by title or description" oninput="renderTasks()">
+      </div>
+      <div class="filter-select">
+        <select id="filter-status" aria-label="Filter by status" onchange="renderTasks()">
+          <option value="">All Statuses</option>
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+      <div class="filter-select">
+        <select id="filter-assignee" aria-label="Filter by assignee" onchange="renderTasks()">
+          <option value="">All Assignees</option>
+          <option value="Alice Johnson">Alice Johnson</option>
+          <option value="Bob Martinez">Bob Martinez</option>
+          <option value="Carol Chen">Carol Chen</option>
+          <option value="Unassigned">Unassigned</option>
+        </select>
+      </div>
+      <div class="filter-select">
+        <select id="filter-priority" aria-label="Filter by priority" onchange="renderTasks()">
+          <option value="">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="filter-select">
+        <select id="sort-by" aria-label="Sort tasks" onchange="renderTasks()">
+          <option value="created_desc">Newest First</option>
+          <option value="created_asc">Oldest First</option>
+          <option value="due_asc">Due Date (Soonest)</option>
+          <option value="due_desc">Due Date (Latest)</option>
+          <option value="priority_desc">Priority (High → Low)</option>
+          <option value="priority_asc">Priority (Low → High)</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn-clear-filters" onclick="clearFilters()" aria-label="Clear all filters">
+          <span class="material-icons" style="font-size:16px">filter_list_off</span> Clear
+        </button>
+        <button class="btn-primary new-task-btn" onclick="openCreateModal()" aria-label="Create a new task">
+          <span class="material-icons">add</span> New Task
+        </button>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list" id="task-list" role="list" aria-label="Task list">
+      <!-- Populated by JS -->
+    </div>
+  </main>
+</div>
+
+<!-- ===== CREATE TASK MODAL ===== -->
+<div class="modal-overlay" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="create-modal-title">New Task</h2>
+      <button class="modal-close" onclick="closeModal('create-modal')" aria-label="Close"><span class="material-icons">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="create-title">Title <span class="req">*</span></label>
+        <input type="text" id="create-title" maxlength="200" placeholder="Enter task title" required>
+      </div>
+      <div class="form-group">
+        <label for="create-desc">Description</label>
+        <textarea id="create-desc" maxlength="2000" placeholder="Enter task description (optional)"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-priority">Priority</label>
+          <select id="create-priority">
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="create-assignee">Assignee</label>
+          <select id="create-assignee">
+            <option value="Unassigned">Unassigned</option>
+            <option value="Alice Johnson">Alice Johnson</option>
+            <option value="Bob Martinez">Bob Martinez</option>
+            <option value="Carol Chen">Carol Chen</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="create-due">Due Date</label>
+        <input type="date" id="create-due">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div></div>
+      <div class="modal-footer-right">
+        <button class="btn-secondary" onclick="closeModal('create-modal')">Cancel</button>
+        <button class="btn-primary" onclick="createTask()"><span class="material-icons" style="font-size:18px">add_task</span> Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TASK DETAIL / EDIT MODAL ===== -->
+<div class="modal-overlay" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detail-modal-title">Task Detail</h2>
+      <button class="modal-close" onclick="closeModal('detail-modal')" aria-label="Close"><span class="material-icons">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="detail-title">Title <span class="req">*</span></label>
+        <input type="text" id="detail-title" maxlength="200">
+      </div>
+      <div class="form-group">
+        <label for="detail-desc">Description</label>
+        <textarea id="detail-desc" maxlength="2000"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="detail-priority">Priority</label>
+          <select id="detail-priority">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="detail-assignee">Assignee</label>
+          <select id="detail-assignee">
+            <option value="Unassigned">Unassigned</option>
+            <option value="Alice Johnson">Alice Johnson</option>
+            <option value="Bob Martinez">Bob Martinez</option>
+            <option value="Carol Chen">Carol Chen</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="detail-due">Due Date</label>
+        <input type="date" id="detail-due">
+      </div>
+
+      <!-- Status & Transitions -->
+      <div class="status-section">
+        <span class="status-section-label">Status:</span>
+        <span id="detail-status-pill" class="pill"></span>
+        <div id="detail-transitions"></div>
+      </div>
+
+      <!-- Metadata -->
+      <div class="metadata-section">
+        <div class="metadata-row"><span>Created by</span><span id="detail-created-by"></span></div>
+        <div class="metadata-row"><span>Created</span><span id="detail-created-at"></span></div>
+        <div class="metadata-row"><span>Updated</span><span id="detail-updated-at"></span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger" onclick="openDeleteConfirm()" aria-label="Delete this task">
+        <span class="material-icons" style="font-size:18px">delete_outline</span> Delete
+      </button>
+      <div class="modal-footer-right">
+        <button class="btn-secondary" onclick="closeModal('detail-modal')">Cancel</button>
+        <button class="btn-primary" onclick="saveTask()"><span class="material-icons" style="font-size:18px">save</span> Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE CONFIRMATION MODAL ===== -->
+<div class="modal-overlay delete-modal" id="delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal">
+    <div class="modal-body">
+      <div class="delete-icon"><span class="material-icons">warning</span></div>
+      <h3 id="delete-modal-title">Delete Task?</h3>
+      <p>Are you sure you want to delete:<br><span class="delete-task-name" id="delete-task-name"></span></p>
+      <p class="delete-warning">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer" style="border:none; justify-content:center; padding-top:0;">
+      <button class="btn-secondary" onclick="closeModal('delete-modal')">Cancel</button>
+      <button class="btn-danger-fill" onclick="deleteTask()"><span class="material-icons" style="font-size:18px">delete</span> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+// ===== SAMPLE DATA =====
+const USERS = ['Alice Johnson', 'Bob Martinez', 'Carol Chen'];
+let nextId = 11;
+let currentTaskId = null;
+let tasks = [
+  { id:1, title:'Setup CI/CD pipeline', description:'Configure GitHub Actions for auto-deploy to Azure on push to main branch. Include staging and production environments.', priority:'High', status:'In Progress', assignee:'Alice Johnson', due:'2026-03-20', created_by:'Alice Johnson', created_at:'2026-03-10T09:30:00', updated_at:'2026-03-25T14:15:00' },
+  { id:2, title:'Design landing page', description:'Create wireframes and visual mockups for the public landing page. Follow Seaboard brand guidelines.', priority:'Medium', status:'To Do', assignee:'Bob Martinez', due:'2026-04-05', created_by:'Carol Chen', created_at:'2026-03-12T10:00:00', updated_at:'2026-03-24T11:30:00' },
+  { id:3, title:'Write API documentation', description:'Document all REST endpoints in Swagger/OpenAPI format. Include request/response examples.', priority:'Low', status:'Done', assignee:'Carol Chen', due:'2026-03-22', created_by:'Alice Johnson', created_at:'2026-03-08T08:00:00', updated_at:'2026-03-22T16:45:00' },
+  { id:4, title:'Fix login redirect bug', description:'Users are sometimes redirected to the wrong page after Entra ID authentication completes.', priority:'High', status:'In Progress', assignee:'Alice Johnson', due:'2026-03-25', created_by:'Bob Martinez', created_at:'2026-03-18T13:00:00', updated_at:'2026-03-26T09:00:00' },
+  { id:5, title:'Database schema review', description:'Review the SQLite schema for the tasks table. Verify indexes and constraints.', priority:'Medium', status:'To Do', assignee:'Carol Chen', due:'2026-04-01', created_by:'Alice Johnson', created_at:'2026-03-15T11:00:00', updated_at:'2026-03-20T10:00:00' },
+  { id:6, title:'User acceptance testing', description:'Run UAT with all three team members. Document any issues found.', priority:'Medium', status:'To Do', assignee:'Bob Martinez', due:'2026-04-10', created_by:'Bob Martinez', created_at:'2026-03-20T14:00:00', updated_at:'2026-03-20T14:00:00' },
+  { id:7, title:'Implement task filters', description:'Build UI components for status, assignee, and priority multi-select filters with AND logic.', priority:'High', status:'Done', assignee:'Bob Martinez', due:'2026-03-18', created_by:'Alice Johnson', created_at:'2026-03-05T09:00:00', updated_at:'2026-03-18T17:30:00' },
+  { id:8, title:'Security audit checklist', description:'Prepare OWASP Top 10 checklist for the task tracker app. Review auth flow and input validation.', priority:'Medium', status:'In Progress', assignee:'Carol Chen', due:'2026-03-24', created_by:'Carol Chen', created_at:'2026-03-14T15:30:00', updated_at:'2026-03-25T08:45:00' },
+  { id:9, title:'Onboard team to Azure SWA', description:'Grant team access to the Azure Static Web App resource and configure deployment slots.', priority:'Low', status:'To Do', assignee:'Unassigned', due:null, created_by:'Alice Johnson', created_at:'2026-03-22T10:00:00', updated_at:'2026-03-22T10:00:00' },
+  { id:10, title:'Performance baseline tests', description:'Establish performance baselines for dashboard load (target <2s) and API responses (target <500ms).', priority:'Low', status:'Done', assignee:'Alice Johnson', due:'2026-03-15', created_by:'Bob Martinez', created_at:'2026-03-02T08:00:00', updated_at:'2026-03-15T12:00:00' }
+];
+
+const TODAY = '2026-03-26';
+
+// ===== UTILITY FUNCTIONS =====
+function isOverdue(task) {
+  return task.due && task.status !== 'Done' && task.due < TODAY;
+}
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr + (dateStr.includes('T') ? '' : 'T00:00:00'));
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function formatDateTime(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+function statusClass(s) { return s === 'To Do' ? 'todo' : s === 'In Progress' ? 'inprogress' : 'done'; }
+function priorityClass(p) { return p.toLowerCase(); }
+function priorityOrder(p) { return p === 'High' ? 3 : p === 'Medium' ? 2 : 1; }
+function statusOrder(s) { return s === 'To Do' ? 1 : s === 'In Progress' ? 2 : 3; }
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function doLogin() {
+  showScreen('dashboard-screen');
+  renderDashboard();
+  showToast('success', 'Signed in as Alice Johnson');
+}
+function doLogout() {
+  showScreen('login-screen');
+  showToast('info', 'You have been signed out');
+}
+
+// ===== SUMMARY CARDS =====
+function renderSummary() {
+  const total = tasks.length;
+  const todo = tasks.filter(t => t.status === 'To Do').length;
+  const inprog = tasks.filter(t => t.status === 'In Progress').length;
+  const done = tasks.filter(t => t.status === 'Done').length;
+  const overdue = tasks.filter(t => isOverdue(t)).length;
+  document.getElementById('summary-row').innerHTML = `
+    <div class="summary-card total" role="status" aria-label="${total} total tasks">
+      <div class="summary-label">Total Tasks</div>
+      <div class="summary-count">${total}</div>
+      <div class="summary-icon"><span class="material-icons">assignment</span></div>
+    </div>
+    <div class="summary-card todo" role="status" aria-label="${todo} tasks to do">
+      <div class="summary-label">To Do</div>
+      <div class="summary-count">${todo}</div>
+      <div class="summary-icon"><span class="material-icons">radio_button_unchecked</span></div>
+    </div>
+    <div class="summary-card inprogress" role="status" aria-label="${inprog} tasks in progress">
+      <div class="summary-label">In Progress</div>
+      <div class="summary-count">${inprog}</div>
+      <div class="summary-icon"><span class="material-icons">timelapse</span></div>
+    </div>
+    <div class="summary-card done" role="status" aria-label="${done} tasks done">
+      <div class="summary-label">Done</div>
+      <div class="summary-count">${done}</div>
+      <div class="summary-icon"><span class="material-icons">check_circle</span></div>
+    </div>
+    <div class="summary-card overdue" role="status" aria-label="${overdue} overdue tasks">
+      <div class="summary-label">Overdue</div>
+      <div class="summary-count">${overdue}</div>
+      <div class="summary-icon"><span class="material-icons">warning</span></div>
+    </div>`;
+}
+
+// ===== TASK LIST =====
+function getFilteredTasks() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const status = document.getElementById('filter-status').value;
+  const assignee = document.getElementById('filter-assignee').value;
+  const priority = document.getElementById('filter-priority').value;
+  const sortBy = document.getElementById('sort-by').value;
+
+  let filtered = tasks.filter(t => {
+    if (status && t.status !== status) return false;
+    if (assignee && t.assignee !== assignee) return false;
+    if (priority && t.priority !== priority) return false;
+    if (search && !t.title.toLowerCase().includes(search) && !t.description.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    switch (sortBy) {
+      case 'created_desc': return new Date(b.created_at) - new Date(a.created_at);
+      case 'created_asc': return new Date(a.created_at) - new Date(b.created_at);
+      case 'due_asc': return (a.due || '9999') < (b.due || '9999') ? -1 : 1;
+      case 'due_desc': return (b.due || '0000') < (a.due || '0000') ? -1 : 1;
+      case 'priority_desc': return priorityOrder(b.priority) - priorityOrder(a.priority);
+      case 'priority_asc': return priorityOrder(a.priority) - priorityOrder(b.priority);
+      default: return 0;
+    }
+  });
+  return filtered;
+}
+
+function renderTasks() {
+  renderSummary();
+  const filtered = getFilteredTasks();
+  const list = document.getElementById('task-list');
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <span class="material-icons">inbox</span>
+        <h3>No tasks found</h3>
+        <p>${tasks.length === 0 ? 'Create your first task to get started.' : 'Try adjusting your filters or search.'}</p>
+        ${tasks.length === 0 ? '<button class="btn-primary" onclick="openCreateModal()"><span class="material-icons" style="font-size:18px">add</span> Create Your First Task</button>' : ''}
+      </div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(t => `
+    <div class="task-card status-${statusClass(t.status)}" role="listitem" tabindex="0"
+         onclick="openDetailModal(${t.id})" onkeydown="if(event.key==='Enter')openDetailModal(${t.id})"
+         aria-label="${t.title}, ${t.status}, ${t.priority} priority${isOverdue(t) ? ', overdue' : ''}">
+      <div class="task-card-top">
+        <span class="task-title">${escHtml(t.title)}</span>
+        <div class="task-card-badges">
+          <span class="pill pill-${priorityClass(t.priority)}">${t.priority}</span>
+          <span class="pill pill-${statusClass(t.status)}">${t.status}</span>
+        </div>
+      </div>
+      <div class="task-card-bottom">
+        <span class="task-assignee"><span class="material-icons">person</span> ${t.assignee}</span>
+        <span class="task-due ${isOverdue(t) ? 'overdue' : ''}">
+          <span class="material-icons">${isOverdue(t) ? 'warning' : 'event'}</span>
+          ${t.due ? formatDate(t.due) : 'No due date'}
+          ${isOverdue(t) ? ' <strong>OVERDUE</strong>' : ''}
+        </span>
+        <span class="task-updated">Updated ${formatDate(t.updated_at)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderDashboard() { renderTasks(); }
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-assignee').value = '';
+  document.getElementById('filter-priority').value = '';
+  document.getElementById('sort-by').value = 'created_desc';
+  renderTasks();
+}
+
+// ===== CREATE TASK =====
+function openCreateModal() {
+  document.getElementById('create-title').value = '';
+  document.getElementById('create-desc').value = '';
+  document.getElementById('create-priority').value = 'Medium';
+  document.getElementById('create-assignee').value = 'Unassigned';
+  document.getElementById('create-due').value = '';
+  openModal('create-modal');
+  document.getElementById('create-title').focus();
+}
+function createTask() {
+  const title = document.getElementById('create-title').value.trim();
+  if (!title) {
+    showToast('error', 'Title is required.');
+    document.getElementById('create-title').focus();
+    return;
+  }
+  const now = new Date().toISOString();
+  tasks.push({
+    id: nextId++,
+    title: title,
+    description: document.getElementById('create-desc').value.trim(),
+    priority: document.getElementById('create-priority').value,
+    status: 'To Do',
+    assignee: document.getElementById('create-assignee').value,
+    due: document.getElementById('create-due').value || null,
+    created_by: 'Alice Johnson',
+    created_at: now,
+    updated_at: now
+  });
+  closeModal('create-modal');
+  renderTasks();
+  showToast('success', `Task "${title}" created.`);
+}
+
+// ===== TASK DETAIL =====
+function openDetailModal(id) {
+  currentTaskId = id;
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('detail-title').value = t.title;
+  document.getElementById('detail-desc').value = t.description;
+  document.getElementById('detail-priority').value = t.priority;
+  document.getElementById('detail-assignee').value = t.assignee;
+  document.getElementById('detail-due').value = t.due || '';
+  // Status pill
+  const pill = document.getElementById('detail-status-pill');
+  pill.className = 'pill pill-' + statusClass(t.status);
+  pill.textContent = t.status;
+  // Transitions
+  const trans = document.getElementById('detail-transitions');
+  let btns = '';
+  if (t.status === 'To Do') {
+    btns = '<button class="transition-btn to-inprogress" onclick="transitionStatus(\'In Progress\')"><span class="material-icons" style="font-size:16px">arrow_forward</span> Start</button>';
+  } else if (t.status === 'In Progress') {
+    btns = '<button class="transition-btn to-todo" onclick="transitionStatus(\'To Do\')"><span class="material-icons" style="font-size:16px">arrow_back</span> Revert</button>';
+    btns += '<button class="transition-btn to-done" onclick="transitionStatus(\'Done\')"><span class="material-icons" style="font-size:16px">check</span> Complete</button>';
+  } else if (t.status === 'Done') {
+    btns = '<button class="transition-btn to-inprogress" onclick="transitionStatus(\'In Progress\')"><span class="material-icons" style="font-size:16px">replay</span> Reopen</button>';
+  }
+  trans.innerHTML = btns;
+  // Metadata
+  document.getElementById('detail-created-by').textContent = t.created_by;
+  document.getElementById('detail-created-at').textContent = formatDateTime(t.created_at);
+  document.getElementById('detail-updated-at').textContent = formatDateTime(t.updated_at);
+  openModal('detail-modal');
+}
+function transitionStatus(newStatus) {
+  const t = tasks.find(x => x.id === currentTaskId);
+  if (!t) return;
+  t.status = newStatus;
+  t.updated_at = new Date().toISOString();
+  showToast('success', `Status changed to "${newStatus}".`);
+  openDetailModal(currentTaskId);
+  renderTasks();
+}
+function saveTask() {
+  const t = tasks.find(x => x.id === currentTaskId);
+  if (!t) return;
+  const title = document.getElementById('detail-title').value.trim();
+  if (!title) {
+    showToast('error', 'Title is required.');
+    document.getElementById('detail-title').focus();
+    return;
+  }
+  t.title = title;
+  t.description = document.getElementById('detail-desc').value.trim();
+  t.priority = document.getElementById('detail-priority').value;
+  t.assignee = document.getElementById('detail-assignee').value;
+  t.due = document.getElementById('detail-due').value || null;
+  t.updated_at = new Date().toISOString();
+  closeModal('detail-modal');
+  renderTasks();
+  showToast('success', `Task "${title}" updated.`);
+}
+
+// ===== DELETE =====
+function openDeleteConfirm() {
+  const t = tasks.find(x => x.id === currentTaskId);
+  if (!t) return;
+  document.getElementById('delete-task-name').textContent = '"' + t.title + '"';
+  openModal('delete-modal');
+}
+function deleteTask() {
+  const t = tasks.find(x => x.id === currentTaskId);
+  const title = t ? t.title : '';
+  tasks = tasks.filter(x => x.id !== currentTaskId);
+  closeModal('delete-modal');
+  closeModal('detail-modal');
+  renderTasks();
+  showToast('success', `Task "${title}" deleted.`);
+  currentTaskId = null;
+}
+
+// ===== MODAL UTILITIES =====
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+  // Focus trap
+  const modal = document.getElementById(id);
+  const focusable = modal.querySelectorAll('button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
+  if (focusable.length) focusable[0].focus();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  // Only re-enable scroll if no other modals are open
+  if (!document.querySelector('.modal-overlay.active')) {
+    document.body.style.overflow = '';
+  }
+}
+// Close on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const active = document.querySelector('.modal-overlay.active');
+    if (active) closeModal(active.id);
+  }
+});
+
+// ===== TOAST =====
+function showToast(type, message) {
+  const container = document.getElementById('toast-container');
+  const iconMap = { success: 'check_circle', error: 'error', info: 'info' };
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `
+    <span class="material-icons toast-icon">${iconMap[type] || 'info'}</span>
+    <span class="toast-msg">${escHtml(message)}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Dismiss notification"><span class="material-icons" style="font-size:18px">close</span></button>`;
+  container.appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+}
+
+// ===== HTML ESCAPE =====
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "roles": [
+    {
+      "name": "document-manager",
+      "members": ["manager@seaboardfoods.com", "dev@localhost"],
+      "permissions": ["read", "create", "update-status", "comment"]
+    },
+    {
+      "name": "team-viewer",
+      "groups": [],
+      "permissions": ["read", "comment"]
+    }
+  ],
+  "defaultPermissions": ["read", "comment"]
+}

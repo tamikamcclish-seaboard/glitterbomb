@@ -1,0 +1,68 @@
+# Credentials & Environment
+# Contains sensitive API tokens, keys, and local overrides
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python & Virtual Environment
+# Virtual environment folders
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and caches
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.egg-info/
+*.egg
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Data & Temporary Files
+# Generated on runtime and test execution
+/data/
+/data_expanded_test/
+/data_expanded_test_with_responses/
+/data_expanded_test_with_responses_retry/
+/data_resume_test/
+/checkpoint/
+/logs/
+
+# Temporary data files
+*.csv
+*.json
+!source/**/*.json
+*.parquet
+
+# IDE & System Files
+# VS Code workspace settings (project-specific)
+.vscode/
+*.code-workspace
+
+# Visual Studio
+.vs/
+*.sln.DotSettings
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# OS-specific
+.env.swp
+*~

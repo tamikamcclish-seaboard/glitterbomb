@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linker — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Lato', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #35353A;
+  background: #F6F6F6;
+}
+
+/* ===== CUSTOM SCROLLBARS ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #999; }
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary: #02519B;
+  --primary-dark: #01406e;
+  --accent: #F0682E;
+  --body: #35353A;
+  --heading: #000000;
+  --page-bg: #F6F6F6;
+  --card-bg: #F3F9FF;
+  --header-bg: #F7FAFF;
+  --stroke: #E3E3E3;
+  --info: #2196F3;
+  --success: #4CAF50;
+  --error: #F44336;
+  --warning: #FF9800;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.04);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,0.1), 0 8px 10px rgba(0,0,0,0.04);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --tree-width: 300px;
+}
+
+/* ===== LAYOUT ===== */
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+}
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.header-title .material-icons { font-size: 28px; opacity: 0.9; }
+.header-actions { display: flex; gap: 8px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.btn:active::after { opacity: 1; }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-secondary:hover {
+  background: rgba(2,81,155,0.06);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-danger {
+  background: var(--error);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btn-danger:hover {
+  background: #d32f2f;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.btn-header {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  backdrop-filter: blur(4px);
+  font-size: 12px;
+  padding: 6px 14px;
+}
+.btn-header:hover {
+  background: rgba(255,255,255,0.28);
+  transform: translateY(-1px);
+}
+.btn .material-icons { font-size: 18px; }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ===== TREE PANEL ===== */
+.tree-panel {
+  width: var(--tree-width);
+  min-width: 240px;
+  max-width: 450px;
+  background: #fff;
+  border-right: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.03);
+  flex-shrink: 0;
+}
+
+/* ===== SEARCH ===== */
+.search-container {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--header-bg);
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1.5px solid var(--stroke);
+  border-radius: 8px;
+  padding: 0 10px;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.search-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+.search-box .material-icons { color: #999; font-size: 20px; }
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  padding: 8px;
+  background: transparent;
+  color: var(--body);
+}
+.search-input::placeholder { color: #b0b0b0; }
+.search-clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  padding: 2px;
+  border-radius: 50%;
+  display: none;
+  transition: color 0.15s, background 0.15s;
+}
+.search-clear:hover { color: var(--error); background: rgba(244,67,54,0.08); }
+.search-clear.visible { display: flex; }
+.search-count {
+  font-size: 11px;
+  color: #888;
+  padding: 4px 0 0 2px;
+  min-height: 18px;
+}
+
+/* ===== TREE ===== */
+.tree-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.tree-list { list-style: none; }
+.tree-item { user-select: none; }
+.tree-row {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 0;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 1px 8px;
+  transition: background 0.15s var(--ease), transform 0.1s;
+  position: relative;
+}
+.tree-row:hover { background: rgba(2,81,155,0.05); }
+.tree-row.selected {
+  background: rgba(2,81,155,0.1);
+  border-left: 3px solid var(--primary);
+}
+.tree-row.drag-over {
+  background: rgba(2,81,155,0.12);
+  box-shadow: inset 0 0 0 2px var(--primary);
+  border-radius: 6px;
+}
+.tree-row.dragging { opacity: 0.4; }
+.tree-chevron {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 4px;
+  transition: transform 0.2s var(--ease), background 0.15s;
+}
+.tree-chevron:hover { background: rgba(0,0,0,0.06); }
+.tree-chevron .material-icons {
+  font-size: 18px;
+  color: #888;
+  transition: transform 0.25s var(--ease);
+}
+.tree-chevron.expanded .material-icons { transform: rotate(90deg); }
+.tree-chevron.hidden { visibility: hidden; }
+.tree-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.tree-icon.folder { background: transparent; color: var(--primary); }
+.tree-icon.web { background: transparent; color: #388e3c; }
+.tree-icon.onedrive { background: transparent; color: #1976d2; }
+.tree-icon.local { background: transparent; color: var(--accent); }
+.tree-label {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-type-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+.tree-type-badge.web { background: rgba(76,175,80,0.12); color: #2e7d32; }
+.tree-type-badge.onedrive { background: rgba(33,150,243,0.12); color: #1565c0; }
+.tree-type-badge.local { background: rgba(240,104,46,0.12); color: #c75020; }
+.tree-children { overflow: hidden; }
+.tree-children.collapsed { display: none; }
+.tree-drop-hint {
+  padding: 20px 16px;
+  text-align: center;
+  color: #b0b0b0;
+  font-size: 12px;
+  border-top: 1px dashed var(--stroke);
+  margin-top: 8px;
+}
+.tree-drop-hint .material-icons { font-size: 28px; display: block; margin-bottom: 4px; opacity: 0.4; }
+
+/* External drag-over state */
+.tree-scroll.external-drag-over {
+  border: 2px dashed var(--primary);
+  background: rgba(2,81,155,0.04);
+}
+.tree-scroll.external-drag-over .tree-drop-hint {
+  color: var(--primary);
+  font-weight: 700;
+  border-top-color: var(--primary);
+}
+.tree-scroll.external-drag-over .tree-drop-hint .material-icons {
+  opacity: 1;
+  color: var(--primary);
+}
+
+/* Inline edit */
+.tree-rename-input {
+  border: 1.5px solid var(--primary);
+  border-radius: 4px;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 6px;
+  outline: none;
+  flex: 1;
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+}
+
+/* ===== DETAIL PANEL ===== */
+.detail-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 40px;
+  background: var(--page-bg);
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #b0b0b0;
+  animation: fadeUp 0.4s var(--ease);
+}
+.empty-state .material-icons { font-size: 64px; margin-bottom: 16px; opacity: 0.3; }
+.empty-state h2 { font-size: 18px; font-weight: 700; color: #888; margin-bottom: 8px; }
+.empty-state p { font-size: 13px; max-width: 260px; }
+
+/* Detail Card */
+.detail-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  animation: fadeUp 0.35s var(--ease);
+  max-width: 640px;
+}
+.detail-header {
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--stroke);
+  position: relative;
+}
+.detail-close-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  transition: background 0.15s var(--ease), color 0.15s;
+}
+.detail-close-btn:hover {
+  background: rgba(0,0,0,0.06);
+  color: var(--body);
+}
+.detail-close-btn .material-icons { font-size: 20px; }
+.detail-type-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+.detail-type-icon.web { background: transparent; color: #388e3c; }
+.detail-type-icon.onedrive { background: transparent; color: #1976d2; }
+.detail-type-icon.local { background: transparent; color: var(--accent); }
+.detail-type-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+}
+.detail-body { padding: 24px 28px; }
+.field { margin-bottom: 20px; }
+.field-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #888;
+  margin-bottom: 6px;
+}
+.field-input {
+  width: 100%;
+  font-family: 'Lato', sans-serif;
+  font-size: 14px;
+  color: var(--body);
+  padding: 10px 12px;
+  border: 1.5px solid var(--stroke);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  background: #fafbfc;
+}
+.field-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+  background: #fff;
+}
+textarea.field-input { resize: vertical; min-height: 80px; line-height: 1.6; }
+.field-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border: 1.5px solid var(--stroke);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--primary);
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+  cursor: pointer;
+  word-break: break-all;
+}
+.field-url:hover {
+  background: rgba(2,81,155,0.06);
+  border-color: var(--primary);
+}
+.field-url .material-icons { font-size: 16px; flex-shrink: 0; }
+.tags-display { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(2,81,155,0.08);
+  color: var(--primary);
+  letter-spacing: 0.3px;
+}
+.detail-footer {
+  padding: 16px 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auto-save-indicator {
+  font-size: 12px;
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.auto-save-indicator.visible { opacity: 1; }
+.auto-save-indicator .material-icons { font-size: 16px; }
+
+/* ===== CONTEXT MENU ===== */
+.context-menu {
+  position: fixed;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--stroke);
+  min-width: 180px;
+  padding: 6px 0;
+  z-index: 1000;
+  display: none;
+  animation: dropIn 0.2s var(--spring);
+}
+.context-menu.visible { display: block; }
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.12s, color 0.12s;
+  color: var(--body);
+}
+.context-menu-item:hover {
+  background: rgba(2,81,155,0.06);
+  color: var(--primary);
+}
+.context-menu-item.danger:hover {
+  background: rgba(244,67,54,0.06);
+  color: var(--error);
+}
+.context-menu-item .material-icons { font-size: 18px; opacity: 0.7; }
+.context-menu-divider { height: 1px; background: var(--stroke); margin: 4px 0; }
+
+/* ===== MODAL OVERLAY ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s var(--ease), visibility 0.25s;
+}
+.modal-overlay.visible { opacity: 1; visibility: visible; }
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow-xl);
+  width: 440px;
+  max-width: 92vw;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.35s var(--spring), opacity 0.25s;
+  opacity: 0;
+}
+.modal-overlay.visible .modal { transform: scale(1) translateY(0); opacity: 1; }
+.modal-header {
+  padding: 20px 24px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--stroke);
+}
+.modal-header .material-icons { font-size: 26px; }
+.modal-header h3 { font-size: 17px; font-weight: 700; }
+.modal-body { padding: 20px 24px; }
+.modal-footer {
+  padding: 16px 24px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--stroke);
+}
+
+/* Radio group */
+.radio-group { margin: 16px 0; }
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-weight: 600;
+}
+.radio-option:hover { background: rgba(2,81,155,0.04); }
+.radio-option input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; }
+.radio-desc { font-size: 12px; color: #888; font-weight: 400; margin-left: 26px; margin-top: -4px; }
+
+/* Validation warning */
+.validation-box {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255,152,0,0.08);
+  border: 1px solid rgba(255,152,0,0.25);
+  border-radius: 8px;
+  font-size: 12px;
+  margin-top: 12px;
+  color: #7a5a00;
+}
+.validation-box .material-icons { font-size: 18px; color: var(--warning); flex-shrink: 0; }
+
+/* Delete modal specifics */
+.delete-warning {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--body);
+}
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed;
+  top: 68px;
+  right: 20px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--success);
+  font-size: 13px;
+  font-weight: 600;
+  animation: slideIn 0.35s var(--spring);
+  min-width: 280px;
+}
+.toast .material-icons { font-size: 20px; }
+.toast.success { border-left-color: var(--success); }
+.toast.success .material-icons { color: var(--success); }
+.toast.info { border-left-color: var(--info); }
+.toast.info .material-icons { color: var(--info); }
+.toast.error { border-left-color: var(--error); }
+.toast.error .material-icons { color: var(--error); }
+.toast-dismiss {
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #ccc;
+  padding: 2px;
+  border-radius: 50%;
+  transition: color 0.15s, background 0.15s;
+}
+.toast-dismiss:hover { color: #666; background: rgba(0,0,0,0.05); }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  :root { --tree-width: 240px; }
+  .detail-panel { padding: 20px; }
+  .detail-body { padding: 16px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app">
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="header-title">
+      <span class="material-icons">link</span>
+      Linker
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-header" id="btn-import" aria-label="Import links">
+        <span class="material-icons">file_upload</span> Import
+      </button>
+      <button class="btn btn-header" id="btn-export" aria-label="Export links">
+        <span class="material-icons">file_download</span> Export
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Tree Panel -->
+    <nav class="tree-panel" role="navigation" aria-label="Link tree">
+      <!-- Search -->
+      <div class="search-container">
+        <div class="search-box">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <input type="text" class="search-input" id="search-input" placeholder="Search links..." aria-label="Search links">
+          <button class="search-clear" id="search-clear" aria-label="Clear search">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+        <div class="search-count" id="search-count" aria-live="polite"></div>
+      </div>
+      <!-- Tree -->
+      <div class="tree-scroll" id="tree-scroll">
+        <ul class="tree-list" id="tree-root" role="tree" aria-label="Links and groups"></ul>
+        <div class="tree-drop-hint">
+          <span class="material-icons">add_link</span>
+          Drag a file or URL here to add a link
+        </div>
+      </div>
+    </nav>
+
+    <!-- Detail Panel -->
+    <main class="detail-panel" id="detail-panel" role="main">
+      <!-- Empty state (default) -->
+      <div class="empty-state" id="empty-state">
+        <span class="material-icons">touch_app</span>
+        <h2>No link selected</h2>
+        <p>Select a link from the tree to view and edit its details</p>
+      </div>
+      <!-- Detail card (hidden by default) -->
+      <div class="detail-card" id="detail-card" style="display:none;">
+        <div class="detail-header" id="detail-header-section">
+          <div class="detail-type-icon" id="detail-type-icon"><span class="material-icons">link</span></div>
+          <div>
+            <div class="detail-type-label" id="detail-type-label">WEB LINK</div>
+          </div>
+          <button class="detail-close-btn" id="btn-detail-close" aria-label="Close detail panel">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+        <div class="detail-body">
+          <div class="field">
+            <label class="field-label" for="detail-name">Name</label>
+            <input class="field-input" type="text" id="detail-name" value="">
+          </div>
+          <div class="field">
+            <label class="field-label">URL / Path</label>
+            <a class="field-url" id="detail-url" href="#" target="_blank" rel="noopener noreferrer">
+              <span class="material-icons">open_in_new</span>
+              <span id="detail-url-text"></span>
+            </a>
+          </div>
+          <div class="field">
+            <label class="field-label" for="detail-tags">Tags</label>
+            <input class="field-input" type="text" id="detail-tags" placeholder="e.g. finance, quarterly">
+            <div class="tags-display" id="tags-display"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="detail-notes">Notes</label>
+            <textarea class="field-input" id="detail-notes" placeholder="Add notes about this link..." rows="3"></textarea>
+          </div>
+        </div>
+        <div class="detail-footer">
+          <div class="auto-save-indicator" id="auto-save">
+            <span class="material-icons">check_circle</span> Auto-saved
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== CONTEXT MENU ===== -->
+<div class="context-menu" id="context-menu" role="menu" aria-label="Tree node actions">
+  <div class="context-menu-item" id="ctx-new-group" role="menuitem" tabindex="-1">
+    <span class="material-icons">create_new_folder</span> New Group
+  </div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" id="ctx-rename" role="menuitem" tabindex="-1">
+    <span class="material-icons">edit</span> Rename
+  </div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item danger" id="ctx-delete" role="menuitem" tabindex="-1">
+    <span class="material-icons">delete</span> Delete
+  </div>
+</div>
+
+<!-- ===== IMPORT MODAL ===== -->
+<div class="modal-overlay" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons" style="color:var(--primary)">file_upload</span>
+      <h3 id="import-modal-title">Import Links</h3>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">File</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="field-input" type="text" value="linker-export.json" readonly style="flex:1;cursor:default;background:#f5f7fa;">
+          <button class="btn btn-secondary" style="white-space:nowrap;">Browse…</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label class="field-label">Import Mode</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="import-mode" value="replace"> Replace
+          </label>
+          <div class="radio-desc">Overwrite the current tree with imported data</div>
+          <label class="radio-option">
+            <input type="radio" name="import-mode" value="merge" checked> Merge
+          </label>
+          <div class="radio-desc">Add imported links into the current tree</div>
+        </div>
+      </div>
+      <div class="validation-box">
+        <span class="material-icons">warning</span>
+        <span>3 groups with duplicate names will be merged automatically.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="import-cancel">Cancel</button>
+      <button class="btn btn-primary" id="import-confirm">
+        <span class="material-icons">file_upload</span> Import
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE MODAL ===== -->
+<div class="modal-overlay" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons" style="color:var(--error)">delete</span>
+      <h3 id="delete-modal-title">Delete "<span id="delete-node-name">Current Projects</span>"?</h3>
+    </div>
+    <div class="modal-body">
+      <p class="delete-warning" id="delete-warning">
+        This group contains <strong>2 links</strong> and <strong>0 sub-groups</strong>.
+        All contents will be permanently removed.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="delete-cancel">Cancel</button>
+      <button class="btn btn-danger" id="delete-confirm">
+        <span class="material-icons">delete</span> Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script>
+// ===== SEED DATA =====
+const seedData = [
+  {
+    id: 'g1', type: 'group', name: 'Work', expanded: true, children: [
+      {
+        id: 'g2', type: 'group', name: 'Current Projects', expanded: true, children: [
+          { id: 'l1', type: 'link', linkType: 'onedrive', name: 'Project Plan', url: 'C:\\Users\\user\\OneDrive\\Projects\\project-plan.docx', tags: 'project, planning', notes: 'Main project plan document' },
+          { id: 'l2', type: 'link', linkType: 'web', name: 'Sprint Board', url: 'https://dev.azure.com/org/project/_boards', tags: 'agile, tracking', notes: '' }
+        ]
+      },
+      {
+        id: 'g3', type: 'group', name: 'Reference', expanded: false, children: [
+          { id: 'l3', type: 'link', linkType: 'web', name: 'Company Wiki', url: 'https://wiki.example.com', tags: 'documentation', notes: '' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'g4', type: 'group', name: 'Personal', expanded: true, children: [
+      {
+        id: 'g5', type: 'group', name: 'Learning', expanded: true, children: [
+          { id: 'l4', type: 'link', linkType: 'web', name: 'TypeScript Handbook', url: 'https://www.typescriptlang.org/docs/handbook/', tags: 'typescript, learning', notes: 'Good reference for generics and utility types' },
+          { id: 'l5', type: 'link', linkType: 'web', name: 'React Docs', url: 'https://react.dev', tags: 'react, learning', notes: '' }
+        ]
+      },
+      { id: 'l6', type: 'link', linkType: 'onedrive', name: 'Personal Budget', url: 'C:\\Users\\user\\OneDrive\\Finance\\budget.xlsx', tags: 'finance, personal', notes: '' }
+    ]
+  },
+  {
+    id: 'g6', type: 'group', name: 'Quick Links', expanded: true, children: [
+      { id: 'l7', type: 'link', linkType: 'web', name: 'Google', url: 'https://www.google.com', tags: '', notes: '' },
+      { id: 'l8', type: 'link', linkType: 'web', name: 'ChatGPT', url: 'https://chat.openai.com', tags: '', notes: '' }
+    ]
+  }
+];
+
+// ===== STATE =====
+let selectedNodeId = null;
+let contextMenuTarget = null;
+let renamingNodeId = null;
+let externalDragCounter = 0;
+
+// ===== ICON HELPERS =====
+function linkTypeIcon(linkType) {
+  switch (linkType) {
+    case 'web': return 'language';
+    case 'onedrive': return 'cloud';
+    case 'local': return 'insert_drive_file';
+    default: return 'link';
+  }
+}
+function linkTypeClass(linkType) {
+  switch (linkType) {
+    case 'web': return 'web';
+    case 'onedrive': return 'onedrive';
+    case 'local': return 'local';
+    default: return 'web';
+  }
+}
+function linkTypeBadge(linkType) {
+  switch (linkType) {
+    case 'web': return 'Web';
+    case 'onedrive': return 'OneDrive';
+    case 'local': return 'Local';
+    default: return '';
+  }
+}
+
+// ===== FIND NODE =====
+function findNode(nodes, id) {
+  for (const n of nodes) {
+    if (n.id === id) return n;
+    if (n.children) {
+      const found = findNode(n.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function findParent(nodes, id, parent) {
+  for (const n of nodes) {
+    if (n.id === id) return parent;
+    if (n.children) {
+      const found = findParent(n.children, id, n);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function removeNode(nodes, id) {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].id === id) { nodes.splice(i, 1); return true; }
+    if (nodes[i].children && removeNode(nodes[i].children, id)) return true;
+  }
+  return false;
+}
+
+function countChildren(node) {
+  if (!node.children) return { links: 0, groups: 0 };
+  let links = 0, groups = 0;
+  for (const c of node.children) {
+    if (c.type === 'group') { groups++; const sub = countChildren(c); links += sub.links; groups += sub.groups; }
+    else links++;
+  }
+  return { links, groups };
+}
+
+// ===== SEARCH =====
+function matchesSearch(node, query) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  if (node.name.toLowerCase().includes(q)) return true;
+  if (node.url && node.url.toLowerCase().includes(q)) return true;
+  if (node.tags && node.tags.toLowerCase().includes(q)) return true;
+  if (node.notes && node.notes.toLowerCase().includes(q)) return true;
+  return false;
+}
+
+function hasMatchingDescendant(node, query) {
+  if (matchesSearch(node, query)) return true;
+  if (node.children) {
+    for (const c of node.children) {
+      if (hasMatchingDescendant(c, query)) return true;
+    }
+  }
+  return false;
+}
+
+function countMatches(nodes, query) {
+  let count = 0;
+  for (const n of nodes) {
+    if (n.type === 'link' && matchesSearch(n, query)) count++;
+    if (n.children) count += countMatches(n.children, query);
+  }
+  return count;
+}
+
+// ===== RENDER TREE =====
+function renderTree(nodes, container, level, query) {
+  container.innerHTML = '';
+  for (const node of nodes) {
+    if (query && !hasMatchingDescendant(node, query)) continue;
+
+    const li = document.createElement('li');
+    li.className = 'tree-item';
+    li.dataset.id = node.id;
+    li.setAttribute('role', 'treeitem');
+    li.setAttribute('aria-level', level);
+
+    const row = document.createElement('div');
+    row.className = 'tree-row' + (selectedNodeId === node.id ? ' selected' : '');
+    row.style.paddingLeft = (12 + (level - 1) * 20) + 'px';
+    row.draggable = true;
+    row.dataset.id = node.id;
+
+    // Chevron
+    const chevron = document.createElement('div');
+    chevron.className = 'tree-chevron' + (node.type === 'group' ? (node.expanded ? ' expanded' : '') : ' hidden');
+    chevron.innerHTML = '<span class="material-icons">chevron_right</span>';
+
+    // Icon
+    const icon = document.createElement('div');
+    if (node.type === 'group') {
+      icon.className = 'tree-icon folder';
+      icon.innerHTML = '<span class="material-icons">' + (node.expanded ? 'folder_open' : 'folder') + '</span>';
+    } else {
+      icon.className = 'tree-icon ' + linkTypeClass(node.linkType);
+      icon.innerHTML = '<span class="material-icons">' + linkTypeIcon(node.linkType) + '</span>';
+    }
+
+    // Label
+    const label = document.createElement('span');
+    label.className = 'tree-label';
+
+    if (renamingNodeId === node.id) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'tree-rename-input';
+      input.value = node.name;
+      input.setAttribute('aria-label', 'Rename ' + node.name);
+      label.appendChild(input);
+      setTimeout(() => { input.focus(); input.select(); }, 0);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          node.name = input.value.trim() || node.name;
+          renamingNodeId = null;
+          refreshTree();
+          showToast('Renamed to "' + node.name + '"', 'success');
+        } else if (e.key === 'Escape') {
+          renamingNodeId = null;
+          refreshTree();
+        }
+      });
+      input.addEventListener('blur', () => {
+        if (renamingNodeId === node.id) {
+          node.name = input.value.trim() || node.name;
+          renamingNodeId = null;
+          refreshTree();
+        }
+      });
+    } else {
+      label.textContent = node.name;
+    }
+
+    // Badge
+    row.appendChild(chevron);
+    row.appendChild(icon);
+    row.appendChild(label);
+
+    if (node.type === 'link') {
+      const badge = document.createElement('span');
+      badge.className = 'tree-type-badge ' + linkTypeClass(node.linkType);
+      badge.textContent = linkTypeBadge(node.linkType);
+      row.appendChild(badge);
+    }
+
+    li.appendChild(row);
+
+    // Events
+    if (node.type === 'group') {
+      chevron.addEventListener('click', (e) => {
+        e.stopPropagation();
+        node.expanded = !node.expanded;
+        refreshTree();
+      });
+      row.addEventListener('click', () => {
+        node.expanded = !node.expanded;
+        refreshTree();
+      });
+    } else {
+      row.addEventListener('click', () => selectLink(node.id));
+    }
+
+    // Right click
+    row.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY, node.id);
+    });
+
+    // Drag
+    row.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', node.id);
+      row.classList.add('dragging');
+    });
+    row.addEventListener('dragend', () => { row.classList.remove('dragging'); });
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      row.classList.add('drag-over');
+    });
+    row.addEventListener('dragleave', () => { row.classList.remove('drag-over'); });
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      row.classList.remove('drag-over');
+      externalDragCounter = 0;
+      document.getElementById('tree-scroll').classList.remove('external-drag-over');
+
+      // External file drop
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleExternalFileDrop(e.dataTransfer.files, node);
+        return;
+      }
+
+      // External URL drop
+      const uriList = e.dataTransfer.getData('text/uri-list');
+      const plainText = e.dataTransfer.getData('text/plain');
+      const url = uriList || plainText;
+      if (url && url.match(/^https?:\/\//)) {
+        handleExternalUrlDrop(url.split('\n')[0].trim(), node);
+        return;
+      }
+
+      // Internal node reorder
+      const draggedId = plainText;
+      if (draggedId && draggedId !== node.id) {
+        const draggedNode = findNode(seedData, draggedId);
+        if (draggedNode) {
+          removeNode(seedData, draggedId);
+          if (node.type === 'group') {
+            if (!node.children) node.children = [];
+            node.children.push(draggedNode);
+            node.expanded = true;
+          } else {
+            const parent = findParent(seedData, node.id, null);
+            if (parent && parent.children) {
+              const idx = parent.children.indexOf(node);
+              parent.children.splice(idx + 1, 0, draggedNode);
+            } else {
+              const idx = seedData.indexOf(node);
+              seedData.splice(idx + 1, 0, draggedNode);
+            }
+          }
+          refreshTree();
+          showToast('Moved "' + draggedNode.name + '"', 'info');
+        }
+      }
+    });
+
+    // Children
+    if (node.children) {
+      const childUl = document.createElement('ul');
+      childUl.className = 'tree-list tree-children' + (node.expanded ? '' : ' collapsed');
+      childUl.setAttribute('role', 'group');
+      renderTree(node.children, childUl, level + 1, query);
+      li.appendChild(childUl);
+    }
+
+    container.appendChild(li);
+  }
+}
+
+function refreshTree() {
+  const query = document.getElementById('search-input').value.trim();
+  const root = document.getElementById('tree-root');
+  renderTree(seedData, root, 1, query);
+
+  // Update search count
+  const countEl = document.getElementById('search-count');
+  const clearBtn = document.getElementById('search-clear');
+  if (query) {
+    const count = countMatches(seedData, query);
+    countEl.textContent = count + ' result' + (count !== 1 ? 's' : '');
+    clearBtn.classList.add('visible');
+  } else {
+    countEl.textContent = '';
+    clearBtn.classList.remove('visible');
+  }
+
+  // Re-select if applicable
+  if (selectedNodeId) {
+    const node = findNode(seedData, selectedNodeId);
+    if (node && node.type === 'link') updateDetailPanel(node);
+  }
+}
+
+// ===== SELECT LINK =====
+function selectLink(id) {
+  selectedNodeId = id;
+  const node = findNode(seedData, id);
+  if (node && node.type === 'link') {
+    updateDetailPanel(node);
+  }
+  refreshTree();
+}
+
+function updateDetailPanel(node) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('detail-card').style.display = '';
+  // Re-apply animation
+  const card = document.getElementById('detail-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // trigger reflow
+  card.style.animation = 'fadeUp 0.35s var(--ease)';
+
+  const cls = linkTypeClass(node.linkType);
+  const iconEl = document.getElementById('detail-type-icon');
+  iconEl.className = 'detail-type-icon ' + cls;
+  iconEl.innerHTML = '<span class="material-icons">' + linkTypeIcon(node.linkType) + '</span>';
+  document.getElementById('detail-type-label').textContent = linkTypeBadge(node.linkType).toUpperCase() + ' LINK';
+
+  document.getElementById('detail-name').value = node.name;
+  document.getElementById('detail-url-text').textContent = node.url;
+  document.getElementById('detail-url').href = node.url.startsWith('http') ? node.url : '#';
+  document.getElementById('detail-tags').value = node.tags || '';
+  document.getElementById('detail-notes').value = node.notes || '';
+
+  renderTags(node.tags || '');
+}
+
+function renderTags(tagsStr) {
+  const container = document.getElementById('tags-display');
+  container.innerHTML = '';
+  if (!tagsStr.trim()) return;
+  const tags = tagsStr.split(',').map(t => t.trim()).filter(Boolean);
+  for (const t of tags) {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.textContent = t;
+    container.appendChild(chip);
+  }
+}
+
+// ===== AUTO-SAVE SIM =====
+let saveTimeout = null;
+function triggerAutoSave() {
+  if (saveTimeout) clearTimeout(saveTimeout);
+  const indicator = document.getElementById('auto-save');
+  indicator.classList.remove('visible');
+  saveTimeout = setTimeout(() => {
+    // "Save" to data
+    if (selectedNodeId) {
+      const node = findNode(seedData, selectedNodeId);
+      if (node) {
+        node.name = document.getElementById('detail-name').value;
+        node.tags = document.getElementById('detail-tags').value;
+        node.notes = document.getElementById('detail-notes').value;
+        renderTags(node.tags);
+        refreshTree();
+      }
+    }
+    indicator.classList.add('visible');
+    setTimeout(() => indicator.classList.remove('visible'), 2000);
+  }, 500);
+}
+
+document.getElementById('detail-name').addEventListener('input', triggerAutoSave);
+document.getElementById('detail-tags').addEventListener('input', triggerAutoSave);
+document.getElementById('detail-notes').addEventListener('input', triggerAutoSave);
+
+// ===== SEARCH =====
+document.getElementById('search-input').addEventListener('input', refreshTree);
+document.getElementById('search-clear').addEventListener('click', () => {
+  document.getElementById('search-input').value = '';
+  refreshTree();
+  document.getElementById('search-input').focus();
+});
+
+// ===== CONTEXT MENU =====
+function showContextMenu(x, y, nodeId) {
+  contextMenuTarget = nodeId;
+  const menu = document.getElementById('context-menu');
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+  menu.classList.add('visible');
+  // Ensure menu doesn't go off-screen
+  const rect = menu.getBoundingClientRect();
+  if (rect.right > window.innerWidth) menu.style.left = (x - rect.width) + 'px';
+  if (rect.bottom > window.innerHeight) menu.style.top = (y - rect.height) + 'px';
+}
+
+function hideContextMenu() {
+  document.getElementById('context-menu').classList.remove('visible');
+  contextMenuTarget = null;
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.context-menu')) hideContextMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideContextMenu();
+});
+
+// New Group
+document.getElementById('ctx-new-group').addEventListener('click', () => {
+  if (!contextMenuTarget) return;
+  const target = findNode(seedData, contextMenuTarget);
+  hideContextMenu();
+  if (target && target.type === 'group') {
+    const newG = { id: 'g' + Date.now(), type: 'group', name: 'New Group', expanded: false, children: [] };
+    if (!target.children) target.children = [];
+    target.children.push(newG);
+    target.expanded = true;
+    renamingNodeId = newG.id;
+    refreshTree();
+  } else {
+    // Add at root
+    const newG = { id: 'g' + Date.now(), type: 'group', name: 'New Group', expanded: false, children: [] };
+    seedData.push(newG);
+    renamingNodeId = newG.id;
+    refreshTree();
+  }
+});
+
+// Rename
+document.getElementById('ctx-rename').addEventListener('click', () => {
+  if (!contextMenuTarget) return;
+  renamingNodeId = contextMenuTarget;
+  hideContextMenu();
+  refreshTree();
+});
+
+// Delete
+document.getElementById('ctx-delete').addEventListener('click', () => {
+  if (!contextMenuTarget) return;
+  const node = findNode(seedData, contextMenuTarget);
+  hideContextMenu();
+  if (node) {
+    document.getElementById('delete-node-name').textContent = node.name;
+    if (node.type === 'group') {
+      const { links, groups } = countChildren(node);
+      document.getElementById('delete-warning').innerHTML =
+        'This group contains <strong>' + links + ' link' + (links !== 1 ? 's' : '') + '</strong> and <strong>' +
+        groups + ' sub-group' + (groups !== 1 ? 's' : '') + '</strong>. All contents will be permanently removed.';
+    } else {
+      document.getElementById('delete-warning').innerHTML = 'This link will be permanently removed.';
+    }
+    document.getElementById('delete-modal').classList.add('visible');
+  }
+});
+
+// Delete confirm
+document.getElementById('delete-confirm').addEventListener('click', () => {
+  if (contextMenuTarget) {
+    const name = findNode(seedData, contextMenuTarget)?.name || '';
+    removeNode(seedData, contextMenuTarget);
+    if (selectedNodeId === contextMenuTarget) {
+      selectedNodeId = null;
+      document.getElementById('empty-state').style.display = '';
+      document.getElementById('detail-card').style.display = 'none';
+    }
+    contextMenuTarget = null;
+    refreshTree();
+    showToast('Deleted "' + name + '"', 'success');
+  }
+  document.getElementById('delete-modal').classList.remove('visible');
+});
+document.getElementById('delete-cancel').addEventListener('click', () => {
+  document.getElementById('delete-modal').classList.remove('visible');
+});
+
+// ===== IMPORT/EXPORT =====
+document.getElementById('btn-import').addEventListener('click', () => {
+  document.getElementById('import-modal').classList.add('visible');
+});
+document.getElementById('import-cancel').addEventListener('click', () => {
+  document.getElementById('import-modal').classList.remove('visible');
+});
+document.getElementById('import-confirm').addEventListener('click', () => {
+  document.getElementById('import-modal').classList.remove('visible');
+  showToast('Import complete — 8 links loaded', 'success');
+});
+document.getElementById('btn-export').addEventListener('click', () => {
+  showToast('Export complete — linker-export.json saved', 'success');
+});
+
+// Close detail panel
+document.getElementById('btn-detail-close').addEventListener('click', () => {
+  selectedNodeId = null;
+  document.getElementById('detail-card').style.display = 'none';
+  document.getElementById('empty-state').style.display = '';
+  refreshTree();
+});
+
+// ===== TOAST =====
+function showToast(message, type) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  const icons = { success: 'check_circle', info: 'info', error: 'error' };
+  toast.innerHTML = '<span class="material-icons">' + (icons[type] || 'info') + '</span>' +
+    '<span>' + message + '</span>' +
+    '<button class="toast-dismiss" aria-label="Dismiss"><span class="material-icons">close</span></button>';
+  container.appendChild(toast);
+  toast.querySelector('.toast-dismiss').addEventListener('click', () => toast.remove());
+  setTimeout(() => {
+    toast.style.transition = 'opacity 0.3s, transform 0.3s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(40px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// ===== CLOSE MODALS ON OVERLAY CLICK =====
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('visible');
+  });
+});
+
+// ===== CLOSE MODALS ON ESCAPE =====
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.visible').forEach(m => m.classList.remove('visible'));
+  }
+});
+
+// ===== EXTERNAL DROP HELPERS =====
+function isExternalDrag(e) {
+  return e.dataTransfer.types.includes('Files') || e.dataTransfer.types.includes('text/uri-list');
+}
+
+function extractNameFromUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, '');
+  } catch { return url.slice(0, 60); }
+}
+
+function extractNameFromFile(filename) {
+  return filename.replace(/\.[^/.]+$/, '');
+}
+
+function handleExternalFileDrop(files, targetNode) {
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const newLink = {
+      id: 'l' + Date.now() + '' + i,
+      type: 'link',
+      linkType: 'local',
+      name: extractNameFromFile(file.name),
+      url: 'C:\\Users\\Desktop\\' + file.name,
+      tags: '',
+      notes: ''
+    };
+    addLinkToTarget(newLink, targetNode);
+    showToast('Added link: ' + newLink.name, 'success');
+  }
+}
+
+function handleExternalUrlDrop(url, targetNode) {
+  const newLink = {
+    id: 'l' + Date.now(),
+    type: 'link',
+    linkType: 'web',
+    name: extractNameFromUrl(url),
+    url: url,
+    tags: '',
+    notes: ''
+  };
+  addLinkToTarget(newLink, targetNode);
+  showToast('Added link: ' + newLink.name, 'success');
+}
+
+function addLinkToTarget(newLink, targetNode) {
+  if (targetNode && targetNode.type === 'group') {
+    if (!targetNode.children) targetNode.children = [];
+    targetNode.children.push(newLink);
+    targetNode.expanded = true;
+  } else if (targetNode) {
+    const parent = findParent(seedData, targetNode.id, null);
+    if (parent && parent.children) {
+      const idx = parent.children.indexOf(targetNode);
+      parent.children.splice(idx + 1, 0, newLink);
+    } else {
+      const idx = seedData.indexOf(targetNode);
+      seedData.splice(idx + 1, 0, newLink);
+    }
+  } else {
+    seedData.push(newLink);
+  }
+  refreshTree();
+  selectLink(newLink.id);
+}
+
+// ===== INIT =====
+refreshTree();
+
+// ===== EXTERNAL DRAG & DROP =====
+// Prevent browser from opening dropped files
+document.body.addEventListener('dragover', (e) => { e.preventDefault(); });
+document.body.addEventListener('drop', (e) => { e.preventDefault(); });
+
+// Tree scroll external drag visual feedback
+const treeScrollEl = document.getElementById('tree-scroll');
+treeScrollEl.addEventListener('dragenter', (e) => {
+  if (isExternalDrag(e)) {
+    externalDragCounter++;
+    treeScrollEl.classList.add('external-drag-over');
+  }
+});
+treeScrollEl.addEventListener('dragover', (e) => {
+  if (isExternalDrag(e)) {
+    e.preventDefault();
+  }
+});
+treeScrollEl.addEventListener('dragleave', () => {
+  externalDragCounter--;
+  if (externalDragCounter <= 0) {
+    externalDragCounter = 0;
+    treeScrollEl.classList.remove('external-drag-over');
+  }
+});
+treeScrollEl.addEventListener('drop', (e) => {
+  e.preventDefault();
+  externalDragCounter = 0;
+  treeScrollEl.classList.remove('external-drag-over');
+
+  // Handle file drops to root
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    handleExternalFileDrop(e.dataTransfer.files, null);
+    return;
+  }
+
+  // Handle URL drops to root
+  const uriList = e.dataTransfer.getData('text/uri-list');
+  const plainText = e.dataTransfer.getData('text/plain');
+  const url = uriList || plainText;
+  if (url && url.match(/^https?:\/\//)) {
+    handleExternalUrlDrop(url.split('\n')[0].trim(), null);
+    return;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Development appsettings — contains secrets; never commit
+src/FreightRateAnalysis.Api/appsettings.Development.json
+
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user

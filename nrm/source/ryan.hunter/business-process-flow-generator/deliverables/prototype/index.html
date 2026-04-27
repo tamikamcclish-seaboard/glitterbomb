@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Process Flow Generator — Interactive Prototype</title>
+    
+    <!-- Google Fonts: Lato -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #02519B;
+            --color-accent: #F0682E;
+            --color-heading: #000000;
+            --color-body: #35353A;
+            --color-stroke: #E3E3E3;
+            --color-header-bg: #F7FAFF;
+            --color-page-bg: #F6F6F6;
+            --color-card-bg: #F3F9FF;
+            --color-success: #4CAF50;
+            --color-error: #F44336;
+            --color-warning: #FF9800;
+            --color-info: #2196F3;
+            --color-white: #FFFFFF;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        body {
+            font-family: Lato, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-page-bg);
+            color: var(--color-body);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--color-header-bg);
+            border-bottom: 1px solid var(--color-stroke);
+            padding: var(--spacing-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-heading);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .header-user {
+            font-size: 14px;
+            color: var(--color-body);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-white);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--color-stroke);
+        }
+
+        .nav-tab {
+            padding: var(--spacing-md);
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-body);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .nav-tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .nav-tab:hover {
+            color: var(--color-primary);
+        }
+
+        .nav-tab .material-icons {
+            font-size: 20px;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-white);
+            border: 1px solid var(--color-stroke);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-stroke);
+        }
+
+        .card-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-heading);
+            flex: 1;
+        }
+
+        .card-header .material-icons {
+            font-size: 24px;
+            color: var(--color-primary);
+        }
+
+        .card-content {
+            font-size: 14px;
+            color: var(--color-body);
+            line-height: 1.6;
+        }
+
+        /* Buttons */
+        button, .button {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-family: Lato, sans-serif;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-accent);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .btn-back {
+            background-color: transparent;
+            color: var(--color-primary);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-body);
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: var(--spacing-md);
+            font-size: 14px;
+            font-family: Lato, sans-serif;
+            border: 1px solid var(--color-stroke);
+            border-radius: 4px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(2, 81, 155, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: Lato, sans-serif;
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: var(--color-body);
+            margin-top: var(--spacing-sm);
+        }
+
+        .char-counter.warning {
+            color: var(--color-warning);
+        }
+
+        /* File Upload */
+        .file-upload-zone {
+            border: 2px dashed var(--color-stroke);
+            border-radius: 8px;
+            padding: var(--spacing-xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: var(--color-card-bg);
+        }
+
+        .file-upload-zone:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(2, 81, 155, 0.05);
+        }
+
+        .file-upload-zone.dragging {
+            border-color: var(--color-primary);
+            background-color: rgba(2, 81, 155, 0.1);
+        }
+
+        .file-upload-zone input {
+            display: none;
+        }
+
+        .file-upload-preview {
+            background-color: var(--color-card-bg);
+            border: 1px solid var(--color-stroke);
+            border-radius: 4px;
+            padding: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .file-upload-preview .material-icons {
+            color: var(--color-success);
+            font-size: 24px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: var(--spacing-xl) 0;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--color-stroke);
+            border-top: 4px solid var(--color-primary);
+            border-radius: 50%;
+            margin: 0 auto var(--spacing-lg);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--color-stroke);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: var(--spacing-md) 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            width: 0%;
+            animation: fillProgress 2s ease-in-out forwards;
+        }
+
+        @keyframes fillProgress {
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Alerts */
+        .alert {
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: flex-start;
+        }
+
+        .alert.success {
+            background-color: #E8F5E9;
+            border: 1px solid var(--color-success);
+            color: #1B5E20;
+        }
+
+        .alert.error {
+            background-color: #FFEBEE;
+            border: 1px solid var(--color-error);
+            color: #B71C1C;
+        }
+
+        .alert.warning {
+            background-color: #FFF3E0;
+            border: 1px solid var(--color-warning);
+            color: #E65100;
+        }
+
+        .alert .material-icons {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* Diagram Preview */
+        .diagram-preview-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .diagram-canvas {
+            background: var(--color-white);
+            border: 1px solid var(--color-stroke);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        .diagram-box {
+            background-color: var(--color-card-bg);
+            border: 2px solid var(--color-primary);
+            border-radius: 4px;
+            padding: var(--spacing-md);
+            margin: var(--spacing-md);
+            min-width: 100px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .diagram-arrow {
+            text-align: center;
+            font-size: 20px;
+            color: var(--color-primary);
+            margin: var(--spacing-md) 0;
+        }
+
+        .diagram-diamond {
+            background-color: var(--color-accent);
+            color: var(--color-white);
+            border-radius: 4px;
+            padding: var(--spacing-md);
+            margin: var(--spacing-md);
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            transform: rotate(45deg);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .diagram-legend {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-stroke);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+        }
+
+        .legend-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .legend-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--color-heading);
+            margin-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--color-stroke);
+            padding-bottom: var(--spacing-sm);
+        }
+
+        .legend-item {
+            font-size: 12px;
+            color: var(--color-body);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .legend-item .material-icons {
+            font-size: 16px;
+            color: var(--color-primary);
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--color-stroke);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: var(--spacing-sm);
+        }
+
+        .confidence-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-success), var(--color-primary));
+            width: 92%;
+        }
+
+        /* Action Buttons Container */
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Grid Layout for Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        /* Tips Section */
+        .tips {
+            background-color: #FFFACD;
+            border-left: 4px solid var(--color-warning);
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .tips-title {
+            font-weight: 700;
+            color: #E65100;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .tips-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .tips-list li {
+            margin-bottom: var(--spacing-sm);
+            padding-left: var(--spacing-lg);
+            position: relative;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .tips-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--color-warning);
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                padding: var(--spacing-md);
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .diagram-preview-container {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons button {
+                width: 100%;
+            }
+
+            header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Intro section */
+        .intro {
+            background-color: var(--color-card-bg);
+            border: 1px solid var(--color-stroke);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .intro h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-heading);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .intro p {
+            font-size: 14px;
+            color: var(--color-body);
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background-color: #E8F5E9;
+            color: var(--color-success);
+        }
+
+        .status-badge.error {
+            background-color: #FFEBEE;
+            color: var(--color-error);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1 class="header-title">
+            <span>📊</span>
+            <span>Business Process Flow Generator</span>
+        </h1>
+        <div class="header-user">
+            <span>Welcome, Business Analyst</span>
+            <div class="avatar">BA</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- S1: Dashboard / Entry Point -->
+        <div id="screen-dashboard" class="screen active">
+            <div class="intro">
+                <p>Generate a Process Flow Diagram from your business documents, meeting notes, or natural language description. Choose your input method below:</p>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="selectTab('upload')">
+                    <span class="material-icons">description</span> Upload
+                </button>
+                <button class="nav-tab" onclick="selectTab('paste')">
+                    <span class="material-icons">content_paste</span> Paste
+                </button>
+                <button class="nav-tab" onclick="selectTab('chat')">
+                    <span class="material-icons">chat</span> Chat
+                </button>
+            </div>
+
+            <!-- Upload Card -->
+            <div id="tab-upload" class="section" style="display: block;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="material-icons">cloud_upload</span>
+                        <h2>Upload a Document</h2>
+                    </div>
+                    <div class="card-content">
+                        <p style="margin-bottom: var(--spacing-lg);">Supported: DOCX, XLSX, TXT, PDF (max 10 MB)</p>
+                        
+                        <div class="file-upload-zone" onclick="document.getElementById('file-input').click()" onDragOver="handleDragOver(event)" onDragLeave="handleDragLeave(event)" onDrop="handleDrop(event)" id="upload-zone">
+                            <div style="font-size: 24px; margin-bottom: var(--spacing-md);">📥</div>
+                            <p style="font-weight: 600; margin-bottom: var(--spacing-sm);">Drag & drop a file here, or click to browse</p>
+                            <p style="font-size: 12px; color: var(--color-body);">Choose File</p>
+                            <input type="file" id="file-input" onChange="handleFileSelect(event)">
+                        </div>
+
+                        <div id="file-preview" style="display: none; margin-top: var(--spacing-lg);">
+                            <div class="file-upload-preview">
+                                <span class="material-icons">check_circle</span>
+                                <div>
+                                    <p id="file-name" style="font-weight: 600;"></p>
+                                    <p style="font-size: 12px; color: var(--color-body);" id="file-size"></p>
+                                </div>
+                            </div>
+                            <button class="btn-primary" style="width: 100%;" onclick="startProcessing('upload')">
+                                <span class="material-icons">play_arrow</span> Generate Diagram
+                            </button>
+                        </div>
+
+                        <div class="tips">
+                            <div class="tips-title">
+                                <span class="material-icons" style="font-size: 16px;">info</span>
+                                Common formats:
+                            </div>
+                            <ul class="tips-list">
+                                <li>Project Charter (DOCX)</li>
+                                <li>Meeting Notes (TXT / DOCX)</li>
+                                <li>Requirements Document (XLSX)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paste Card -->
+            <div id="tab-paste" class="section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="material-icons">content_paste</span>
+                        <h2>Paste Text</h2>
+                    </div>
+                    <div class="card-content">
+                        <p style="margin-bottom: var(--spacing-md);">Copy-paste meeting notes, requirements, or process description directly below. Max 5,000 characters.</p>
+                        
+                        <div class="form-group">
+                            <label for="paste-text">Paste your text below:</label>
+                            <textarea id="paste-text" placeholder="Example: HR reviews contractor applications, then IT provisions access for approved applicants..." onInput="updateCharCounter()"></textarea>
+                            <div class="char-counter" id="char-counter">0 / 5,000</div>
+                        </div>
+
+                        <button class="btn-primary" style="width: 100%; margin-bottom: var(--spacing-md);" onclick="startProcessing('paste')">
+                            <span class="material-icons">play_arrow</span> Generate Diagram
+                        </button>
+                        <button class="btn-secondary" style="width: 100%;" onclick="document.getElementById('paste-text').value = ''; updateCharCounter();">Clear</button>
+
+                        <div class="tips">
+                            <div class="tips-title">
+                                <span class="material-icons" style="font-size: 16px;">info</span>
+                                Quick Tips:
+                            </div>
+                            <ul class="tips-list">
+                                <li>Include role names (HR, Manager, Finance)</li>
+                                <li>Mention actions (approve, review, reject, forward)</li>
+                                <li>Describe decision points ("if approved, then...")</li>
+                                <li>Use clear, step-by-step language</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Card -->
+            <div id="tab-chat" class="section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="material-icons">chat</span>
+                        <h2>Describe Your Process</h2>
+                    </div>
+                    <div class="card-content">
+                        <p style="margin-bottom: var(--spacing-lg);">Tell us about your workflow in natural language. Describe actors, steps, and decision points.</p>
+
+                        <div class="form-group">
+                            <label for="chat-input">Tell me about your process:</label>
+                            <textarea id="chat-input" placeholder="Example: A vendor sends a purchase request to our Procurement team. They check budget availability. If approved, Finance processes the PO. If rejected, Vendor is notified." style="min-height: 100px;"></textarea>
+                        </div>
+
+                        <button class="btn-primary" style="width: 100%; margin-bottom: var(--spacing-md);" onclick="startProcessing('chat')">
+                            <span class="material-icons">send</span> Send
+                        </button>
+
+                        <div class="tips">
+                            <div class="tips-title">
+                                <span class="material-icons" style="font-size: 16px;">lightbulb</span>
+                                How it works:
+                            </div>
+                            <ul class="tips-list">
+                                <li>Describe your workflow using natural language</li>
+                                <li>Include role names and action verbs</li>
+                                <li>Mention decision points or branches</li>
+                                <li>We'll generate a diagram instantly</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- S5: Processing State -->
+        <div id="screen-processing" class="screen">
+            <div style="text-align: center; padding: var(--spacing-xl);">
+                <div class="spinner"></div>
+                <h2 style="font-size: 20px; color: var(--color-heading); margin-bottom: var(--spacing-md);">⏳ Analyzing Your Process Document...</h2>
+                
+                <div class="progress-bar">
+                    <div class="progress-bar-fill"></div>
+                </div>
+                
+                <p style="font-size: 14px; color: var(--color-body); margin-bottom: var(--spacing-md);" id="step-text">Step 1 of 4: Extracting document structure...</p>
+                <p style="font-size: 12px; color: var(--color-body); margin-bottom: var(--spacing-lg);">Estimated time: 15-20 seconds</p>
+
+                <div style="text-align: left; background-color: var(--color-card-bg); border: 1px solid var(--color-stroke); border-radius: 4px; padding: var(--spacing-md); margin-bottom: var(--spacing-lg); font-size: 12px;">
+                    <p style="margin-bottom: var(--spacing-sm);"><span class="material-icons" style="font-size: 16px; vertical-align: middle; color: var(--color-success);">check_circle</span> Document loaded</p>
+                    <p style="margin-bottom: var(--spacing-sm);"><span class="material-icons" style="font-size: 16px; vertical-align: middle; color: var(--color-warning);">schedule</span> Identifying actors and roles...</p>
+                    <p style="margin-bottom: var(--spacing-sm);">• Parsing text...</p>
+                    <p style="margin-bottom: var(--spacing-sm);">• Recognizing process steps...</p>
+                    <p>• Detecting decision points...</p>
+                </div>
+
+                <p style="font-size: 12px; color: var(--color-body); margin-bottom: var(--spacing-lg);">Do not close this window.</p>
+
+                <button class="btn-secondary" onclick="goToDashboard()">
+                    <span class="material-icons">close</span> Cancel Operation
+                </button>
+            </div>
+        </div>
+
+        <!-- S6: Diagram Preview -->
+        <div id="screen-diagram" class="screen">
+            <button class="btn-back" onclick="goToDashboard()">
+                <span class="material-icons">arrow_back</span> Back to Dashboard
+            </button>
+
+            <div class="status-badge success" style="margin-bottom: var(--spacing-lg);">
+                <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                Diagram generated successfully!
+            </div>
+
+            <p style="font-size: 13px; color: var(--color-body); margin-bottom: var(--spacing-lg);">
+                Generated from: <strong>ProjectCharter.docx</strong> | 
+                <strong>3 actors</strong>, 
+                <strong>5 steps</strong>, 
+                <strong>1 decision point</strong>
+            </p>
+
+            <div class="diagram-preview-container">
+                <div class="diagram-canvas">
+                    <div style="text-align: center;">
+                        <div class="diagram-box">Submission</div>
+                        <div class="diagram-arrow">↓</div>
+                        <div class="diagram-box">Dept Review</div>
+                        <div class="diagram-arrow">↓</div>
+                        <div class="diagram-box">Director Check?</div>
+                        <div style="display: flex; justify-content: center; gap: var(--spacing-lg); margin: var(--spacing-lg) 0;">
+                            <div style="text-align: center;">
+                                <p style="font-size: 12px; margin-bottom: var(--spacing-sm);">Approved</p>
+                                <div class="diagram-arrow">↓</div>
+                                <div class="diagram-box">Notify Winner</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <p style="font-size: 12px; margin-bottom: var(--spacing-sm);">Rejected</p>
+                                <div class="diagram-arrow">↓</div>
+                                <div class="diagram-box">Notify Pending</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="diagram-legend">
+                    <div class="legend-section">
+                        <div class="legend-title">Detected Actors</div>
+                        <div class="legend-item"><span class="material-icons">person</span> Submission Clerk</div>
+                        <div class="legend-item"><span class="material-icons">person</span> Manager</div>
+                        <div class="legend-item"><span class="material-icons">person</span> Director</div>
+                    </div>
+                    <div class="legend-section">
+                        <div class="legend-title">Process Metrics</div>
+                        <div class="legend-item"><span class="material-icons">linear_scale</span> 5 Steps</div>
+                        <div class="legend-item"><span class="material-icons">code</span> 1 Decision Point</div>
+                        <div class="legend-item"><span class="material-icons">trending_up</span> 2 Branches</div>
+                    </div>
+                    <div class="legend-section">
+                        <div class="legend-title">Confidence</div>
+                        <div class="legend-item">92% Match</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-bar-fill"></div>
+                        </div>
+                        <p style="font-size: 11px; color: var(--color-body); margin-top: var(--spacing-sm);">✓ Good match to original document</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="alert('View Details modal would open here')">
+                    <span class="material-icons">info</span> View Details
+                </button>
+                <button class="btn-secondary" onclick="alert('Inline refinement coming in Phase 2')">
+                    <span class="material-icons">edit</span> Refine Steps
+                </button>
+                <button class="btn-primary" onclick="goToExport()">
+                    <span class="material-icons">download</span> Export to Visio
+                </button>
+                <button class="btn-secondary" onclick="goToDashboard()">
+                    <span class="material-icons">add</span> Start New Diagram
+                </button>
+            </div>
+        </div>
+
+        <!-- S7: Visio Export -->
+        <div id="screen-export" class="screen">
+            <button class="btn-back" onclick="goToDiagram()">
+                <span class="material-icons">arrow_back</span> Back to Preview
+            </button>
+
+            <div class="status-badge success" style="margin-bottom: var(--spacing-lg);">
+                <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                Ready to Export
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="material-icons">download</span>
+                    <h2>Export Options</h2>
+                </div>
+                <div class="card-content">
+                    <div style="background-color: var(--color-card-bg); border: 1px solid var(--color-stroke); border-radius: 4px; padding: var(--spacing-lg); margin-bottom: var(--spacing-lg);">
+                        <p style="font-weight: 600; color: var(--color-heading); margin-bottom: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-md);">
+                            <span class="material-icons" style="color: var(--color-success);">download</span>
+                            Download as .vdx File
+                        </p>
+                        <p style="font-size: 13px; color: var(--color-body);">
+                            <strong>File:</strong> ProjectCharter_ProcessFlow_2026-04-07.vdx<br>
+                            <strong>Size:</strong> ~45 KB<br>
+                            <strong>Format:</strong> Visio XML (fully editable)
+                        </p>
+                        <button class="btn-primary" style="width: 100%; margin-top: var(--spacing-lg);" onclick="downloadFile()">
+                            <span class="material-icons">cloud_download</span> Download .vdx File
+                        </button>
+                    </div>
+
+                    <p style="font-size: 12px; color: var(--color-body);">
+                        Other export options (Email, OneDrive) coming soon...
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="material-icons">help</span>
+                    <h2>Next Steps</h2>
+                </div>
+                <div class="card-content">
+                    <ol style="font-size: 13px; line-height: 1.8; margin-left: var(--spacing-lg);">
+                        <li>Download the .vdx file (click "Download .vdx File")</li>
+                        <li>Open the file in Microsoft Visio</li>
+                        <li>Edit and refine as needed</li>
+                        <li>Add swimlanes, colors, annotations</li>
+                        <li>Save and share with stakeholders</li>
+                    </ol>
+
+                    <div class="tips" style="margin-top: var(--spacing-lg);">
+                        <div class="tips-title">
+                            <span class="material-icons" style="font-size: 16px;">verified</span>
+                            What to Expect:
+                        </div>
+                        <ul class="tips-list">
+                            <li>✓ The diagram is fully editable in Visio</li>
+                            <li>✓ All shapes, connectors, and text are customizable</li>
+                            <li>✓ No data loss — the original structure is preserved</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="goToDiagram()">
+                    <span class="material-icons">arrow_back</span> Back to Preview
+                </button>
+                <button class="btn-primary" onclick="downloadFile()">
+                    <span class="material-icons">cloud_download</span> Download as .vdx File
+                </button>
+                <button class="btn-secondary" onclick="goToDashboard()">
+                    <span class="material-icons">add</span> Start New Diagram
+                </button>
+            </div>
+        </div>
+
+        <!-- S8: Error State -->
+        <div id="screen-error" class="screen">
+            <button class="btn-back" onclick="goToDashboard()">
+                <span class="material-icons">arrow_back</span> Back to Dashboard
+            </button>
+
+            <div class="alert error" style="margin-bottom: var(--spacing-lg);">
+                <span class="material-icons">error</span>
+                <div class="alert-content">
+                    <div class="alert-title">Unable to Generate Diagram</div>
+                    <p>The system could not extract a process flow from your input. This usually happens when:</p>
+                    <ul style="margin-left: var(--spacing-lg); margin-top: var(--spacing-sm);">
+                        <li>The document doesn't contain clear process steps</li>
+                        <li>Actor/role names are not mentioned</li>
+                        <li>The text is too unstructured or has too many blanks</li>
+                        <li>File is corrupted or not readable</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="material-icons" style="color: var(--color-success);">check_circle</span>
+                    <h2>What You Can Do</h2>
+                </div>
+                <div class="card-content">
+                    <ol style="font-size: 13px; line-height: 1.8; margin-left: var(--spacing-lg);">
+                        <li>Add actor names explicitly (HR, Manager, Finance, etc.)</li>
+                        <li>Include action verbs (approve, review, submit, reject)</li>
+                        <li>Describe decision points ("If X, then Y; else Z")</li>
+                        <li>Use clear numbered or bullet-point steps</li>
+                        <li>Keep text between 100-5,000 characters</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="material-icons" style="color: var(--color-info);">info</span>
+                    <h2>Example of Good Input</h2>
+                </div>
+                <div class="card-content" style="background-color: var(--color-card-bg); padding: var(--spacing-md); border-radius: 4px; font-family: monospace; font-size: 12px;">
+                    <p>"1. VP submits request to Finance<br>
+                    2. Finance reviews budget<br>
+                    3. If approved: Ship to department<br>
+                    4. If rejected: Notify VP with reason"</p>
+                </div>
+            </div>
+
+            <div class="action-buttons" style="margin-top: var(--spacing-lg);">
+                <button class="btn-secondary" onclick="goToDashboard()">
+                    <span class="material-icons">arrow_back</span> Back
+                </button>
+                <button class="btn-primary" onclick="goToDashboard()">
+                    <span class="material-icons">refresh</span> Try Again
+                </button>
+            </div>
+
+            <p style="text-align: center; font-size: 12px; color: var(--color-body); margin-top: var(--spacing-lg);">
+                Questions? Contact support@example.com
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // Screen Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function goToDashboard() {
+            showScreen('screen-dashboard');
+        }
+
+        function goToProcessing() {
+            showScreen('screen-processing');
+        }
+
+        function goToDiagram() {
+            showScreen('screen-diagram');
+        }
+
+        function goToExport() {
+            showScreen('screen-export');
+        }
+
+        function goToError() {
+            showScreen('screen-error');
+        }
+
+        // Tab Selection
+        function selectTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+            
+            event.target.closest('.nav-tab').classList.add('active');
+            document.getElementById('tab-' + tabName).style.display = 'block';
+        }
+
+        // File Upload
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.add('dragging');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragging');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragging');
+            handleFileSelect(e);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files || e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                document.getElementById('file-name').textContent = file.name;
+                document.getElementById('file-size').textContent = (file.size / 1024).toFixed(1) + ' KB';
+                document.getElementById('file-preview').style.display = 'block';
+            }
+        }
+
+        // Character Counter
+        function updateCharCounter() {
+            const textarea = document.getElementById('paste-text');
+            const counter = document.getElementById('char-counter');
+            const count = textarea.value.length;
+            counter.textContent = count + ' / 5,000';
+            
+            if (count > 4500) {
+                counter.classList.add('warning');
+            } else {
+                counter.classList.remove('warning');
+            }
+        }
+
+        // Processing Simulation
+        function startProcessing(method) {
+            goToProcessing();
+            
+            // Simulate processing steps
+            const steps = [
+                'Step 1 of 4: Extracting document structure...',
+                'Step 2 of 4: Identifying actors and roles...',
+                'Step 3 of 4: Parsing steps and decision points...',
+                'Step 4 of 4: Generating diagram...'
+            ];
+            
+            let currentStep = 0;
+            const interval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    document.getElementById('step-text').textContent = steps[currentStep];
+                    currentStep++;
+                } else {
+                    clearInterval(interval);
+                    // Random success or error (90% success)
+                    if (Math.random() > 0.1) {
+                        goToDiagram();
+                    } else {
+                        goToError();
+                    }
+                }
+            }, 800);
+        }
+
+        // Download File (mock)
+        function downloadFile() {
+            alert('✓ File downloaded: ProjectCharter_ProcessFlow_2026-04-07.vdx\n\nIn production, this would trigger a real download.\n\nYou can now open this file in Microsoft Visio and edit the diagram!');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCharCounter();
+        });
+    </script>
+
+</body>
+</html>

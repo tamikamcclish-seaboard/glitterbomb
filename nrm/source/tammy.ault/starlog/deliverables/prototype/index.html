@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarLog — Time Tracking | Seaboard Foods</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   STARLOG PROTOTYPE — Seaboard Foods Design System
+   Single self-contained HTML file for UX validation
+   ═══════════════════════════════════════════════════════════════ */
+
+/* === CSS RESET & VARIABLES === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Core palette */
+  --color-primary: #02519B;
+  --color-primary-dark: #013a6e;
+  --color-primary-light: #0369c7;
+  --color-accent: #F0682E;
+  --color-accent-hover: #d85a25;
+
+  /* Neutral palette */
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+
+  /* Alert colors */
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+
+  /* Status semantic */
+  --status-draft-bg: #E3F2FD;
+  --status-draft-text: #1565C0;
+  --status-draft-border: #90CAF9;
+  --status-submitted-bg: #FFF3E0;
+  --status-submitted-text: #E65100;
+  --status-submitted-border: #FFCC80;
+  --status-approved-bg: #E8F5E9;
+  --status-approved-text: #2E7D32;
+  --status-approved-border: #A5D6A7;
+  --status-inactive-bg: #F5F5F5;
+  --status-inactive-text: #757575;
+  --status-inactive-border: #BDBDBD;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.05);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,0.10), 0 8px 10px rgba(0,0,0,0.06);
+
+  /* Typography */
+  --font-family: 'Lato', sans-serif;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 60px;
+  --header-height: 60px;
+
+  /* Transitions */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html { font-size: 14px; }
+body {
+  font-family: var(--font-family);
+  color: var(--color-body);
+  background: var(--color-page-bg);
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a0a0a0; }
+
+/* === ANIMATIONS === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes progressFill {
+  from { width: 0; }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2,81,155,0.3); }
+  50% { box-shadow: 0 0 0 8px rgba(2,81,155,0); }
+}
+
+/* === LOGIN SCREEN === */
+#login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #013a6e 0%, #02519B 40%, #0369c7 100%);
+  position: relative;
+  overflow: hidden;
+}
+#login-screen::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(240,104,46,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+.login-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 48px 40px;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-xl), 0 0 80px rgba(2,81,155,0.15);
+  text-align: center;
+  animation: fadeUp 0.6s var(--ease-spring);
+  position: relative;
+  z-index: 1;
+}
+.login-logo {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--color-primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.login-logo .star { color: var(--color-accent); }
+.login-subtitle {
+  font-size: 13px;
+  color: #7a7a7a;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 32px;
+}
+.login-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-heading);
+  margin-bottom: 8px;
+}
+.login-desc {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 32px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  box-shadow: var(--shadow-md);
+}
+.login-btn:hover {
+  background: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.login-btn:active { transform: translateY(0); }
+.login-footer {
+  margin-top: 24px;
+  font-size: 12px;
+  color: #999;
+}
+
+/* === APP SHELL === */
+#app-shell { display: none; height: 100vh; }
+#app-shell.active { display: flex; flex-direction: column; }
+
+/* === HEADER === */
+.app-header {
+  height: var(--header-height);
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 60%, var(--color-primary-light) 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  z-index: 100;
+  flex-shrink: 0;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: var(--sidebar-width);
+}
+.header-logo-text {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+.header-logo-text .star { color: var(--color-accent); }
+.header-logo-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header-search {
+  flex: 1;
+  max-width: 400px;
+  margin-left: 32px;
+}
+.header-search input {
+  width: 100%;
+  padding: 8px 16px 8px 38px;
+  border: none;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 13px;
+  outline: none;
+  transition: background 0.2s;
+}
+.header-search input::placeholder { color: rgba(255,255,255,0.5); }
+.header-search input:focus { background: rgba(255,255,255,0.25); }
+.header-search { position: relative; }
+.header-search .material-icons {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.5);
+  font-size: 18px;
+}
+.header-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.header-user:hover { background: rgba(255,255,255,0.1); }
+.header-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.header-user-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.header-user-role {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* === LAYOUT === */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* === SIDEBAR === */
+.sidebar {
+  width: var(--sidebar-width);
+  background: #fff;
+  border-right: 1px solid var(--color-stroke);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+  z-index: 50;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sidebar-nav { padding: 12px 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  cursor: pointer;
+  color: var(--color-body);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s var(--ease-smooth);
+  border-left: 3px solid transparent;
+  position: relative;
+}
+.nav-item:hover {
+  background: var(--color-card-bg);
+  color: var(--color-primary);
+}
+.nav-item.active {
+  background: var(--color-card-bg);
+  color: var(--color-primary);
+  border-left-color: var(--color-primary);
+  font-weight: 700;
+}
+.nav-item .material-icons {
+  font-size: 20px;
+  width: 20px;
+  text-align: center;
+}
+.nav-divider {
+  height: 1px;
+  background: var(--color-stroke);
+  margin: 8px 16px;
+}
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #999;
+  padding: 16px 20px 6px;
+}
+
+/* === MAIN CONTENT === */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  animation: fadeUp 0.4s var(--ease-smooth);
+}
+
+/* === PAGE HEADER === */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--color-heading);
+  letter-spacing: -0.3px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-top: 2px;
+}
+
+/* === CARDS === */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s var(--ease-smooth);
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.card-accent {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+}
+.card-accent.orange { background: linear-gradient(90deg, var(--color-accent), #ff8a50); }
+.card-accent.green { background: linear-gradient(90deg, var(--color-success), #66BB6A); }
+.card-accent.red { background: linear-gradient(90deg, var(--color-error), #EF5350); }
+.card-body { padding: 20px 24px; }
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+/* === STATUS CHIPS === */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.chip-draft {
+  background: var(--status-draft-bg);
+  color: var(--status-draft-text);
+  border: 1px solid var(--status-draft-border);
+}
+.chip-submitted {
+  background: var(--status-submitted-bg);
+  color: var(--status-submitted-text);
+  border: 1px solid var(--status-submitted-border);
+}
+.chip-approved {
+  background: var(--status-approved-bg);
+  color: var(--status-approved-text);
+  border: 1px solid var(--status-approved-border);
+}
+.chip-inactive {
+  background: var(--status-inactive-bg);
+  color: var(--status-inactive-text);
+  border: 1px solid var(--status-inactive-border);
+}
+.chip-missing {
+  background: #FFF3E0;
+  color: #E65100;
+  border: 1px solid #FFCC80;
+}
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  border: none;
+  outline: none;
+}
+.btn:focus-visible { box-shadow: 0 0 0 2px var(--color-primary); }
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover {
+  background: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+.btn-secondary:hover {
+  background: var(--color-card-bg);
+}
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-body);
+  transition: all 0.2s;
+}
+.btn-icon:hover {
+  background: var(--color-card-bg);
+  color: var(--color-primary);
+}
+.btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* === DATA TABLE === */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table thead th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #888;
+  border-bottom: 2px solid var(--color-stroke);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.data-table thead th:hover { color: var(--color-primary); }
+.data-table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+.data-table tbody tr {
+  transition: background 0.15s;
+}
+.data-table tbody tr:hover { background: #fafcff; }
+.hours-red { color: var(--color-error); font-weight: 700; }
+.row-missing { background: #FFF8E1 !important; }
+
+/* === FILTER BAR === */
+.filter-bar {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 1px solid var(--color-stroke);
+}
+.filter-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+}
+.filter-bar .material-icons { font-size: 18px; color: var(--color-primary); }
+.filter-select {
+  padding: 7px 12px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  background: #fff;
+  color: var(--color-body);
+  cursor: pointer;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.filter-select:focus { border-color: var(--color-primary); }
+
+/* === METRIC CARDS ROW === */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.metric-number {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--color-primary);
+  letter-spacing: -1px;
+}
+.metric-number .unit {
+  font-size: 16px;
+  font-weight: 600;
+  color: #999;
+  margin-left: 2px;
+}
+.metric-label {
+  font-size: 13px;
+  color: #666;
+  margin-top: 2px;
+}
+.progress-bar {
+  height: 8px;
+  background: #eef2f7;
+  border-radius: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+  animation: progressFill 1s var(--ease-smooth);
+}
+.progress-fill.orange { background: linear-gradient(90deg, var(--color-accent), #ff8a50); }
+.progress-fill.green { background: linear-gradient(90deg, var(--color-success), #66BB6A); }
+
+/* === WEEKLY GRID === */
+.weekly-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.weekly-grid thead th {
+  padding: 10px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  text-align: center;
+  border-bottom: 2px solid var(--color-stroke);
+  background: #fafcff;
+}
+.weekly-grid thead th:first-child,
+.weekly-grid thead th:nth-child(2) { text-align: left; }
+.weekly-grid tbody td {
+  padding: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: center;
+  vertical-align: middle;
+}
+.weekly-grid tbody td:first-child,
+.weekly-grid tbody td:nth-child(2) { text-align: left; }
+.weekly-grid input[type="number"] {
+  width: 52px;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.weekly-grid input[type="number"]:focus { border-color: var(--color-primary); }
+.weekly-grid .row-total {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.weekly-grid tfoot td {
+  padding: 10px 8px;
+  font-weight: 700;
+  text-align: center;
+  border-top: 2px solid var(--color-stroke);
+  background: #fafcff;
+}
+.weekly-grid tfoot td:first-child,
+.weekly-grid tfoot td:nth-child(2) { text-align: left; }
+.grid-select {
+  padding: 6px 10px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  min-width: 130px;
+  transition: border-color 0.2s;
+}
+.grid-select:focus { border-color: var(--color-primary); }
+
+/* === WEEK NAVIGATOR === */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.week-nav-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-stroke);
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--color-body);
+}
+.week-nav-btn:hover {
+  background: var(--color-card-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.week-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+/* === CHARTS (CSS only) === */
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-label { width: 100px; font-size: 12px; font-weight: 600; color: #666; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 24px; background: #eef2f7; border-radius: 6px; overflow: hidden; position: relative; }
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  animation: progressFill 0.8s var(--ease-smooth);
+  min-width: 30px;
+}
+.bar-fill.blue { background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light)); }
+.bar-fill.orange { background: linear-gradient(90deg, var(--color-accent), #ff8a50); }
+.bar-fill.green { background: linear-gradient(90deg, var(--color-success), #66BB6A); }
+.bar-fill.purple { background: linear-gradient(90deg, #7B1FA2, #AB47BC); }
+.bar-fill.teal { background: linear-gradient(90deg, #00796B, #26A69A); }
+
+.trend-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px 0 0;
+  height: 180px;
+  position: relative;
+}
+.trend-bar-group { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.trend-bar {
+  width: 40px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+  transition: all 0.3s;
+  min-height: 4px;
+}
+.trend-bar.red { background: linear-gradient(180deg, var(--color-error), #EF5350); }
+.trend-bar:hover { opacity: 0.85; }
+.trend-label { font-size: 11px; color: #888; font-weight: 600; }
+.trend-value { font-size: 11px; font-weight: 700; color: var(--color-heading); }
+.threshold-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--color-error);
+  opacity: 0.5;
+}
+.threshold-label {
+  position: absolute;
+  right: 0;
+  font-size: 10px;
+  color: var(--color-error);
+  font-weight: 700;
+  transform: translateY(-14px);
+}
+
+/* === TABS === */
+.tabs {
+  display: flex;
+  border-bottom: 2px solid var(--color-stroke);
+  margin-bottom: 24px;
+  gap: 0;
+}
+.tab {
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #888;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--color-primary); }
+.tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* === TOGGLE BUTTONS === */
+.toggle-group {
+  display: inline-flex;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.toggle-btn {
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-family);
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  color: #888;
+  transition: all 0.2s;
+}
+.toggle-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+.toggle-btn:not(.active):hover { background: var(--color-card-bg); }
+
+/* === MODAL === */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  width: 440px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-xl);
+  animation: modalIn 0.35s var(--ease-spring);
+  overflow: hidden;
+}
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-stroke);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+.modal-body { padding: 24px; }
+.modal-body p { font-size: 14px; line-height: 1.6; color: #555; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-stroke);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* === TOAST === */
+.toast-container {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  font-weight: 600;
+  animation: toastSlide 0.4s var(--ease-spring);
+  min-width: 300px;
+  border-left: 4px solid;
+}
+.toast-success { border-left-color: var(--color-success); }
+.toast-success .material-icons { color: var(--color-success); }
+.toast-error { border-left-color: var(--color-error); }
+.toast-error .material-icons { color: var(--color-error); }
+.toast-info { border-left-color: var(--color-info); }
+.toast-info .material-icons { color: var(--color-info); }
+.toast-dismiss {
+  margin-left: auto;
+  cursor: pointer;
+  color: #bbb;
+  transition: color 0.2s;
+}
+.toast-dismiss:hover { color: #666; }
+
+/* === EXPORT DROPDOWN === */
+.dropdown-wrap { position: relative; display: inline-block; }
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  min-width: 160px;
+  z-index: 500;
+  padding: 6px 0;
+  animation: dropIn 0.25s var(--ease-spring);
+  border: 1px solid var(--color-stroke);
+}
+.dropdown-menu.open { display: block; }
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+  color: var(--color-body);
+}
+.dropdown-item:hover { background: var(--color-card-bg); color: var(--color-primary); }
+.dropdown-item .material-icons { font-size: 18px; }
+
+/* === EMAIL PREVIEW === */
+.email-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.email-card-header {
+  background: var(--color-card-bg);
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-stroke);
+}
+.email-card-header .to { font-size: 12px; color: #888; }
+.email-card-header .to strong { color: var(--color-body); }
+.email-card-header .subject { font-size: 14px; font-weight: 700; color: var(--color-heading); margin-top: 4px; }
+.email-body {
+  padding: 32px;
+}
+.email-body .brand-bar {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 16px 24px;
+  border-radius: 8px 8px 0 0;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.email-body .brand-bar .star { color: var(--color-accent); }
+.email-body .email-content {
+  background: #fff;
+  border: 1px solid var(--color-stroke);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-body);
+}
+.email-body .email-cta {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 24px;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* === EMPTY STATE === */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #bbb;
+}
+.empty-state .material-icons { font-size: 48px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 16px; font-weight: 700; color: #999; margin-bottom: 4px; }
+.empty-state p { font-size: 13px; }
+
+/* === GRID LAYOUTS === */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main-content { padding: 20px 16px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .metrics-row { grid-template-columns: 1fr; }
+  .header-search { display: none; }
+  .header-logo { min-width: auto; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .tabs { overflow-x: auto; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .weekly-grid { display: block; overflow-x: auto; }
+}
+
+/* === SCREEN CONTAINERS === */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.35s var(--ease-smooth); }
+
+/* === GREETING === */
+.greeting {
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--color-body);
+  margin-bottom: 4px;
+}
+.greeting strong { font-weight: 700; }
+
+/* === INLINE EDIT === */
+.inline-edit {
+  padding: 4px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.inline-edit:hover { border-color: var(--color-stroke); background: #fafcff; }
+
+/* === NOTES ROW === */
+.notes-row { display: none; }
+.notes-row.open { display: table-row; }
+.notes-row td {
+  padding: 6px 16px 14px !important;
+  background: #fafcff;
+}
+.notes-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1.5px solid var(--color-stroke);
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+  min-height: 36px;
+  transition: border-color 0.2s;
+}
+.notes-input:focus { border-color: var(--color-primary); }
+
+/* === TOGGLE SWITCH === */
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  display: inline-block;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #ccc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.3s;
+  box-shadow: var(--shadow-xs);
+}
+.switch input:checked + .switch-slider { background: var(--color-success); }
+.switch input:checked + .switch-slider::before { transform: translateX(20px); }
+
+/* === MISC === */
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.text-center { text-align: center; }
+.text-sm { font-size: 12px; }
+.text-muted { color: #999; }
+.fw-700 { font-weight: 700; }
+.w-full { width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- LOGIN SCREEN                                    -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo"><span class="star">★</span> SEABOARD FOODS</div>
+    <div class="login-subtitle">IT Resource Management</div>
+    <div class="login-title">Welcome to StarLog</div>
+    <div class="login-desc">Time Tracking System for IT Resources.<br>Log your project and non-project hours weekly.</div>
+    <button class="login-btn" onclick="doLogin()" aria-label="Sign in with Microsoft">
+      <span class="material-icons">lock</span>
+      Sign in with Microsoft
+    </button>
+    <div class="login-footer">Powered by Microsoft Entra ID · Single Sign-On</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- APP SHELL                                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div>
+        <div class="header-logo-text"><span class="star">★</span> STARLOG</div>
+        <div class="header-logo-sub">Seaboard Foods</div>
+      </div>
+    </div>
+    <div class="header-search">
+      <span class="material-icons">search</span>
+      <input type="text" placeholder="Search modules, reports, resources..." aria-label="Global search">
+    </div>
+    <div class="header-user" tabindex="0" aria-label="User menu">
+      <div>
+        <div class="header-user-name">Tammy Ault</div>
+        <div class="header-user-role">Admin</div>
+      </div>
+      <div class="header-user-avatar">TA</div>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <div class="nav-item active" data-screen="dashboard" onclick="showScreen('dashboard')">
+          <span class="material-icons">dashboard</span> Dashboard
+        </div>
+        <div class="nav-item" data-screen="timeentry" onclick="showScreen('timeentry')">
+          <span class="material-icons">edit_calendar</span> Time Entry
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Management</div>
+        <div class="nav-item" data-screen="manager" onclick="showScreen('manager')">
+          <span class="material-icons">groups</span> Team Dashboard
+        </div>
+        <div class="nav-item" data-screen="reports" onclick="showScreen('reports')">
+          <span class="material-icons">assessment</span> Reports
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">System</div>
+        <div class="nav-item" data-screen="admin" onclick="showScreen('admin')">
+          <span class="material-icons">settings</span> Administration
+        </div>
+        <div class="nav-item" data-screen="email" onclick="showScreen('email')">
+          <span class="material-icons">email</span> Email Preview
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content" id="main-content" role="main">
+
+      <!-- ═══════ SCREEN: DASHBOARD ═══════ -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="greeting">Good morning, <strong>Tammy</strong>!</div>
+            <div class="page-subtitle">Week 13 · Mar 23–27, 2026</div>
+          </div>
+          <button class="btn btn-primary" onclick="showScreen('timeentry')">
+            <span class="material-icons" style="font-size:18px">flash_on</span> Enter Time
+          </button>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="metrics-row">
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-title">Hours This Week</div>
+              <div class="metric-number">32<span class="unit"> / 40 hrs</span></div>
+              <div class="metric-label">80% of target</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-accent green"></div>
+            <div class="card-body">
+              <div class="card-title">Status</div>
+              <div style="margin-bottom:8px"><span class="chip chip-draft"><span class="material-icons" style="font-size:14px">edit</span> Draft</span></div>
+              <div class="metric-label">Not yet submitted for Week 13</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-title">Projects Active</div>
+              <div class="metric-number">3</div>
+              <div class="metric-label">ERP, CRM, Data Migration</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid-2 mb-24">
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="flex-between mb-16">
+                <div class="card-title" style="margin-bottom:0">Weekly Breakdown</div>
+                <div class="toggle-group">
+                  <button class="toggle-btn active">Weekly</button>
+                  <button class="toggle-btn">Monthly</button>
+                </div>
+              </div>
+              <div class="bar-chart">
+                <div class="bar-row">
+                  <div class="bar-label">ERP Modern.</div>
+                  <div class="bar-track"><div class="bar-fill blue" style="width:50%">16h</div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">CRM Phase 2</div>
+                  <div class="bar-track"><div class="bar-fill orange" style="width:37.5%">12h</div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">PTO</div>
+                  <div class="bar-track"><div class="bar-fill green" style="width:12.5%">4h</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-title">Monthly Trend</div>
+              <div style="position:relative; height:180px;">
+                <div class="threshold-line" style="bottom:128px;"></div>
+                <div class="threshold-label" style="bottom:128px;">45h limit</div>
+                <div class="trend-chart" style="position:absolute;bottom:0;left:0;right:0;">
+                  <div class="trend-bar-group">
+                    <div class="trend-value">40</div>
+                    <div class="trend-bar" style="height:114px;"></div>
+                    <div class="trend-label">Wk 9</div>
+                  </div>
+                  <div class="trend-bar-group">
+                    <div class="trend-value">38</div>
+                    <div class="trend-bar" style="height:108px;"></div>
+                    <div class="trend-label">Wk 10</div>
+                  </div>
+                  <div class="trend-bar-group">
+                    <div class="trend-value" style="color:var(--color-error)">46</div>
+                    <div class="trend-bar red" style="height:131px;"></div>
+                    <div class="trend-label">Wk 11</div>
+                  </div>
+                  <div class="trend-bar-group">
+                    <div class="trend-value">42</div>
+                    <div class="trend-bar" style="height:120px;"></div>
+                    <div class="trend-label">Wk 12</div>
+                  </div>
+                  <div class="trend-bar-group">
+                    <div class="trend-value">32</div>
+                    <div class="trend-bar" style="height:91px;"></div>
+                    <div class="trend-label">Wk 13</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ SCREEN: TIME ENTRY ═══════ -->
+      <div class="screen" id="screen-timeentry">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Time Entry</div>
+            <div class="page-subtitle flex-center gap-8">
+              <span>Tammy Ault · FTE · Developer · Mgr: Jane Smith</span>
+              <span class="chip chip-draft" style="margin-left:8px"><span class="material-icons" style="font-size:14px">edit</span> Draft</span>
+            </div>
+          </div>
+          <div class="week-nav">
+            <button class="week-nav-btn" onclick="changeWeek(-1)" aria-label="Previous week"><span class="material-icons" style="font-size:18px">chevron_left</span></button>
+            <div class="week-label" id="week-label">Week 13 · Mar 23–27</div>
+            <button class="week-nav-btn" onclick="changeWeek(1)" aria-label="Next week"><span class="material-icons" style="font-size:18px">chevron_right</span></button>
+          </div>
+        </div>
+
+        <div class="card mb-20">
+          <div class="card-accent"></div>
+          <div class="card-body" style="padding:0; overflow-x:auto;">
+            <table class="weekly-grid" id="weekly-grid">
+              <thead>
+                <tr>
+                  <th style="width:170px">Project / Category</th>
+                  <th style="width:150px">Task</th>
+                  <th>Mon</th>
+                  <th>Tue</th>
+                  <th>Wed</th>
+                  <th>Thu</th>
+                  <th>Fri</th>
+                  <th>Total</th>
+                  <th style="width:60px"></th>
+                </tr>
+              </thead>
+              <tbody id="time-rows">
+                <!-- Rows injected by JS -->
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" style="font-weight:700">Daily Totals</td>
+                  <td id="total-mon">0</td>
+                  <td id="total-tue">0</td>
+                  <td id="total-wed">0</td>
+                  <td id="total-thu">0</td>
+                  <td id="total-fri">0</td>
+                  <td id="total-week" style="font-size:16px; color:var(--color-primary)">0 hrs</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex-between">
+          <button class="btn btn-secondary btn-sm" onclick="addTimeRow()">
+            <span class="material-icons" style="font-size:16px">add</span> Add Row
+          </button>
+          <button class="btn btn-primary" onclick="submitTime()">
+            <span class="material-icons" style="font-size:18px">send</span> Submit Week
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══════ SCREEN: MANAGER DASHBOARD ═══════ -->
+      <div class="screen" id="screen-manager">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Dashboard</div>
+            <div class="page-subtitle">Week 13 · Mar 23–27, 2026 · 6 Direct Reports</div>
+          </div>
+          <div class="flex gap-12">
+            <div class="dropdown-wrap">
+              <button class="btn btn-secondary btn-sm" onclick="toggleDropdown('mgr-export')">
+                <span class="material-icons" style="font-size:16px">download</span> Export
+              </button>
+              <div class="dropdown-menu" id="mgr-export">
+                <div class="dropdown-item" onclick="doExport('CSV')"><span class="material-icons">description</span> Export CSV</div>
+                <div class="dropdown-item" onclick="doExport('Excel')"><span class="material-icons">table_chart</span> Export Excel</div>
+                <div class="dropdown-item" onclick="doExport('PDF')"><span class="material-icons">picture_as_pdf</span> Export PDF</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="approveSelected()">
+              <span class="material-icons" style="font-size:16px">check_circle</span> Approve Selected
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <span class="material-icons">filter_list</span>
+          <label>Filters:</label>
+          <select class="filter-select" aria-label="Resource filter">
+            <option>All Resources</option>
+            <option>Tammy Ault</option>
+            <option>John Davis</option>
+            <option>Lisa Chen</option>
+            <option>Mike Brown</option>
+            <option>Sarah Wilson</option>
+            <option>Derek Patel</option>
+          </select>
+          <select class="filter-select" aria-label="Project filter">
+            <option>All Projects</option>
+            <option>ERP Modernization</option>
+            <option>CRM Phase 2</option>
+            <option>Data Migration</option>
+            <option>StarLog</option>
+          </select>
+          <select class="filter-select" aria-label="Status filter">
+            <option>All Status</option>
+            <option>Draft</option>
+            <option>Submitted</option>
+            <option>Approved</option>
+          </select>
+          <select class="filter-select" aria-label="Type filter">
+            <option>All Types</option>
+            <option>FTE</option>
+            <option>CNTR</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" style="margin-left:auto">Clear All</button>
+        </div>
+
+        <!-- Team Table -->
+        <div class="card">
+          <div class="card-body" style="padding:0; overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:30px"><input type="checkbox" aria-label="Select all" onclick="toggleAllCheckboxes(this)"></th>
+                  <th>Resource</th>
+                  <th>Project</th>
+                  <th>Hours</th>
+                  <th>Est.</th>
+                  <th>Type</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th style="width:40px"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox" class="row-check" aria-label="Select Tammy Ault"></td>
+                  <td style="font-weight:600">Tammy Ault</td>
+                  <td>ERP Modernization</td>
+                  <td>40</td>
+                  <td>40</td>
+                  <td>FTE</td>
+                  <td>Developer</td>
+                  <td><span class="chip chip-submitted">Submitted</span></td>
+                  <td><button class="btn-icon" title="View detail" onclick="showScreen('timeentry')"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="row-check" aria-label="Select John Davis"></td>
+                  <td style="font-weight:600">John Davis</td>
+                  <td>CRM Phase 2</td>
+                  <td class="hours-red">46</td>
+                  <td>40</td>
+                  <td>FTE</td>
+                  <td>QA Lead</td>
+                  <td><span class="chip chip-submitted">Submitted</span></td>
+                  <td><button class="btn-icon" title="View detail"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="row-check" aria-label="Select Lisa Chen"></td>
+                  <td style="font-weight:600">Lisa Chen</td>
+                  <td>Data Migration</td>
+                  <td>38</td>
+                  <td>40</td>
+                  <td>CNTR</td>
+                  <td>Developer</td>
+                  <td><span class="chip chip-draft">Draft</span></td>
+                  <td><button class="btn-icon" title="View detail"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+                <tr class="row-missing">
+                  <td><input type="checkbox" class="row-check" disabled aria-label="Select Mike Brown"></td>
+                  <td style="font-weight:600">Mike Brown <span class="material-icons" style="font-size:16px; color:var(--color-warning); vertical-align:middle">warning</span></td>
+                  <td style="color:#999">—</td>
+                  <td style="font-weight:700; color:var(--color-warning)">0</td>
+                  <td>40</td>
+                  <td>FTE</td>
+                  <td>Architect</td>
+                  <td><span class="chip chip-missing"><span class="material-icons" style="font-size:14px">warning</span> Missing</span></td>
+                  <td><button class="btn-icon" title="View detail"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="row-check" aria-label="Select Sarah Wilson"></td>
+                  <td style="font-weight:600">Sarah Wilson</td>
+                  <td>StarLog</td>
+                  <td>40</td>
+                  <td>40</td>
+                  <td>FTE</td>
+                  <td>PM</td>
+                  <td><span class="chip chip-approved">Approved</span></td>
+                  <td><button class="btn-icon" title="View detail"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="row-check" aria-label="Select Derek Patel"></td>
+                  <td style="font-weight:600">Derek Patel</td>
+                  <td>ERP Modernization</td>
+                  <td class="hours-red">48</td>
+                  <td>40</td>
+                  <td>CNTR</td>
+                  <td>Developer</td>
+                  <td><span class="chip chip-submitted">Submitted</span></td>
+                  <td><button class="btn-icon" title="View detail"><span class="material-icons" style="font-size:18px">visibility</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ SCREEN: REPORTS ═══════ -->
+      <div class="screen" id="screen-reports">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Reports</div>
+            <div class="page-subtitle">Generate, filter, and export time data</div>
+          </div>
+          <div class="dropdown-wrap">
+            <button class="btn btn-secondary btn-sm" onclick="toggleDropdown('rpt-export')">
+              <span class="material-icons" style="font-size:16px">download</span> Export
+            </button>
+            <div class="dropdown-menu" id="rpt-export">
+              <div class="dropdown-item" onclick="doExport('CSV')"><span class="material-icons">description</span> Export CSV</div>
+              <div class="dropdown-item" onclick="doExport('Excel')"><span class="material-icons">table_chart</span> Export Excel</div>
+              <div class="dropdown-item" onclick="doExport('PDF')"><span class="material-icons">picture_as_pdf</span> Export PDF</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Type Tabs -->
+        <div class="tabs mb-20">
+          <div class="tab active">Time by Resource</div>
+          <div class="tab">Time by Project</div>
+          <div class="tab">Utilization Summary</div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <span class="material-icons">filter_list</span>
+          <select class="filter-select" aria-label="Resource filter"><option>All Resources</option><option>Tammy Ault</option><option>John Davis</option><option>Lisa Chen</option></select>
+          <select class="filter-select" aria-label="Project filter"><option>All Projects</option><option>ERP Modernization</option><option>CRM Phase 2</option><option>Data Migration</option></select>
+          <select class="filter-select" aria-label="Task filter"><option>All Tasks</option><option>API Dev</option><option>UI Design</option><option>Testing</option></select>
+          <select class="filter-select" aria-label="Week filter"><option>All Weeks</option><option>Week 13</option><option>Week 12</option><option>Week 11</option></select>
+          <select class="filter-select" aria-label="Type filter"><option>All Types</option><option>FTE</option><option>CNTR</option></select>
+          <select class="filter-select" aria-label="Role filter"><option>All Roles</option><option>Developer</option><option>QA Lead</option><option>PM</option><option>Architect</option></select>
+          <select class="filter-select" aria-label="Manager filter"><option>All Managers</option><option>Jane Smith</option><option>Bob Torres</option></select>
+          <button class="btn btn-primary btn-sm">Generate</button>
+        </div>
+
+        <!-- Report Table -->
+        <div class="card">
+          <div class="card-body" style="padding:0; overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Resource</th>
+                  <th>Project</th>
+                  <th>Task</th>
+                  <th>Week</th>
+                  <th>Hours</th>
+                  <th>Type</th>
+                  <th>Role</th>
+                  <th>Manager</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:600">Tammy Ault</td><td>ERP Modernization</td><td>API Development</td><td>Wk 13</td><td>24</td><td>FTE</td><td>Developer</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">Tammy Ault</td><td>CRM Phase 2</td><td>UI Design</td><td>Wk 13</td><td>12</td><td>FTE</td><td>Developer</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">Tammy Ault</td><td>—</td><td>PTO (EMPL)</td><td>Wk 13</td><td>4</td><td>FTE</td><td>Developer</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">John Davis</td><td>CRM Phase 2</td><td>Integration Testing</td><td>Wk 13</td><td class="hours-red">46</td><td>FTE</td><td>QA Lead</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">Lisa Chen</td><td>Data Migration</td><td>ETL Build</td><td>Wk 13</td><td>38</td><td>CNTR</td><td>Developer</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">Sarah Wilson</td><td>StarLog</td><td>Project Mgmt</td><td>Wk 13</td><td>40</td><td>FTE</td><td>PM</td><td>Bob Torres</td></tr>
+                <tr><td style="font-weight:600">Derek Patel</td><td>ERP Modernization</td><td>Backend Services</td><td>Wk 13</td><td class="hours-red">48</td><td>CNTR</td><td>Developer</td><td>Jane Smith</td></tr>
+                <tr><td style="font-weight:600">Mike Brown</td><td>ERP Modernization</td><td>Architecture Review</td><td>Wk 12</td><td>40</td><td>FTE</td><td>Architect</td><td>Bob Torres</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="flex-between mt-16">
+          <div class="text-sm text-muted">Showing 8 of 120 results</div>
+        </div>
+      </div>
+
+      <!-- ═══════ SCREEN: ADMIN ═══════ -->
+      <div class="screen" id="screen-admin">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Administration</div>
+            <div class="page-subtitle">Manage projects, tasks, users, and system configuration</div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="tabs" id="admin-tabs">
+          <div class="tab active" onclick="showAdminTab(0)">Projects</div>
+          <div class="tab" onclick="showAdminTab(1)">Tasks</div>
+          <div class="tab" onclick="showAdminTab(2)">Users</div>
+          <div class="tab" onclick="showAdminTab(3)">Manager Assign.</div>
+          <div class="tab" onclick="showAdminTab(4)">Email Settings</div>
+          <div class="tab" onclick="showAdminTab(5)">System</div>
+        </div>
+
+        <!-- Tab: Projects -->
+        <div class="admin-tab active" id="admin-tab-0">
+          <div class="flex-between mb-16">
+            <div class="text-sm text-muted">4 projects configured</div>
+            <button class="btn btn-primary btn-sm"><span class="material-icons" style="font-size:16px">add</span> Add Project</button>
+          </div>
+          <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>Project Name</th><th>Status</th><th>Created</th><th style="width:140px">Actions</th></tr></thead>
+                <tbody>
+                  <tr><td class="inline-edit" style="font-weight:600">ERP Modernization</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td>2026-01-15</td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button> <button class="btn btn-secondary btn-sm" style="font-size:11px;color:var(--color-error);border-color:var(--color-error)">Deactivate</button></td></tr>
+                  <tr><td class="inline-edit" style="font-weight:600">CRM Phase 2</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td>2026-02-01</td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button> <button class="btn btn-secondary btn-sm" style="font-size:11px;color:var(--color-error);border-color:var(--color-error)">Deactivate</button></td></tr>
+                  <tr><td class="inline-edit" style="font-weight:600">Data Migration</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td>2026-03-01</td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button> <button class="btn btn-secondary btn-sm" style="font-size:11px;color:var(--color-error);border-color:var(--color-error)">Deactivate</button></td></tr>
+                  <tr><td class="inline-edit" style="font-weight:600; color:#999">Legacy Reporting</td><td><span class="chip chip-inactive" style="font-size:11px">Inactive</span></td><td>2025-06-01</td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button> <button class="btn btn-secondary btn-sm" style="font-size:11px;color:var(--color-success);border-color:var(--color-success)">Activate</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Tasks -->
+        <div class="admin-tab" id="admin-tab-1" style="display:none">
+          <div class="flex-between mb-16">
+            <div class="text-sm text-muted">Project tasks and non-project categories</div>
+            <button class="btn btn-primary btn-sm"><span class="material-icons" style="font-size:16px">add</span> Add Task</button>
+          </div>
+          <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>Task Name</th><th>Type</th><th>Linked Project</th><th>Status</th><th style="width:120px">Actions</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-weight:600">API Development</td><td>Project</td><td>ERP Modernization</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                  <tr><td style="font-weight:600">UI Design</td><td>Project</td><td>CRM Phase 2</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                  <tr><td style="font-weight:600">PTO (EMPL)</td><td>Non-Project</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                  <tr><td style="font-weight:600">INC</td><td>Non-Project</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                  <tr><td style="font-weight:600">Training/Conference</td><td>Non-Project</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                  <tr><td style="font-weight:600">AI/Automation</td><td>Non-Project</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">Active</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Users -->
+        <div class="admin-tab" id="admin-tab-2" style="display:none">
+          <div class="flex-between mb-16">
+            <div class="text-sm text-muted">Users synced from Active Directory · Role assignment managed here</div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Type</th><th>Role</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-weight:600">Tammy Ault</td><td>tammy.ault@seaboardfoods.com</td><td>IT Development</td><td>FTE</td><td><select class="filter-select" style="padding:4px 8px"><option selected>Admin</option><option>Manager</option><option>Resource</option></select></td></tr>
+                  <tr><td style="font-weight:600">Jane Smith</td><td>jane.smith@seaboardfoods.com</td><td>IT Management</td><td>FTE</td><td><select class="filter-select" style="padding:4px 8px"><option>Admin</option><option selected>Manager</option><option>Resource</option></select></td></tr>
+                  <tr><td style="font-weight:600">John Davis</td><td>john.davis@seaboardfoods.com</td><td>IT QA</td><td>FTE</td><td><select class="filter-select" style="padding:4px 8px"><option>Admin</option><option>Manager</option><option selected>Resource</option></select></td></tr>
+                  <tr><td style="font-weight:600">Lisa Chen</td><td>lisa.chen@seaboardfoods.com</td><td>IT Development</td><td>CNTR</td><td><select class="filter-select" style="padding:4px 8px"><option>Admin</option><option>Manager</option><option selected>Resource</option></select></td></tr>
+                  <tr><td style="font-weight:600">Mike Brown</td><td>mike.brown@seaboardfoods.com</td><td>IT Architecture</td><td>FTE</td><td><select class="filter-select" style="padding:4px 8px"><option>Admin</option><option>Manager</option><option selected>Resource</option></select></td></tr>
+                  <tr><td style="font-weight:600">Derek Patel</td><td>derek.patel@seaboardfoods.com</td><td>IT Development</td><td>CNTR</td><td><select class="filter-select" style="padding:4px 8px"><option>Admin</option><option>Manager</option><option selected>Resource</option></select></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Manager Assignments -->
+        <div class="admin-tab" id="admin-tab-3" style="display:none">
+          <div class="flex-between mb-16">
+            <div class="text-sm text-muted">Primary: pulled from AD · Override assignments below</div>
+            <button class="btn btn-primary btn-sm"><span class="material-icons" style="font-size:16px">add</span> Add Override</button>
+          </div>
+          <div class="card">
+            <div class="card-body" style="padding:0; overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>Resource</th><th>AD Manager</th><th>Override Manager</th><th>Source</th><th style="width:80px">Actions</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-weight:600">Tammy Ault</td><td>Jane Smith</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">AD</span></td><td></td></tr>
+                  <tr><td style="font-weight:600">John Davis</td><td>Jane Smith</td><td>—</td><td><span class="chip chip-approved" style="font-size:11px">AD</span></td><td></td></tr>
+                  <tr><td style="font-weight:600">Lisa Chen</td><td>Bob Torres</td><td>Jane Smith</td><td><span class="chip chip-submitted" style="font-size:11px">Override</span></td><td><button class="btn btn-secondary btn-sm" style="font-size:11px">Remove</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Email Settings -->
+        <div class="admin-tab" id="admin-tab-4" style="display:none">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-accent"></div>
+              <div class="card-body">
+                <div class="card-title">Reminder Email Configuration</div>
+                <div class="mb-16 flex-between">
+                  <div>
+                    <div style="font-weight:700; margin-bottom:4px">Enable Reminders</div>
+                    <div class="text-sm text-muted">Send Monday noon reminders for missing submissions</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" checked><span class="switch-slider"></span></label>
+                </div>
+                <div class="mb-16">
+                  <div style="font-weight:700; margin-bottom:4px">Schedule</div>
+                  <div class="text-sm text-muted mb-8">Day of week and time</div>
+                  <div class="flex gap-8">
+                    <select class="filter-select"><option selected>Monday</option><option>Tuesday</option><option>Wednesday</option></select>
+                    <select class="filter-select"><option selected>12:00 PM CST</option><option>8:00 AM CST</option><option>5:00 PM CST</option></select>
+                  </div>
+                </div>
+                <div class="mb-16">
+                  <div style="font-weight:700; margin-bottom:4px">Delivery Method</div>
+                  <select class="filter-select w-full"><option selected>Microsoft Graph API</option><option>SMTP (Fallback)</option></select>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="showScreen('email')">
+                  <span class="material-icons" style="font-size:16px">preview</span> Preview Email
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-accent orange"></div>
+              <div class="card-body">
+                <div class="card-title">Email Template</div>
+                <div class="mb-8">
+                  <div style="font-weight:700; margin-bottom:4px">Subject Line</div>
+                  <input class="notes-input" value="⏰ StarLog Reminder — Time Not Submitted" style="min-height:auto">
+                </div>
+                <div class="mb-8">
+                  <div style="font-weight:700; margin-bottom:4px">Body Template</div>
+                  <textarea class="notes-input" rows="5">Hi {ResourceName},
+
+Your time entry for {WeekLabel} ({DateRange}) has not been submitted.
+
+Please submit your hours before end of day.</textarea>
+                </div>
+                <div class="text-sm text-muted">Variables: {ResourceName}, {WeekLabel}, {DateRange}, {SubmitLink}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: System Settings -->
+        <div class="admin-tab" id="admin-tab-5" style="display:none">
+          <div class="card" style="max-width:600px">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-title">System Configuration</div>
+              <div class="mb-16">
+                <div style="font-weight:700; margin-bottom:4px">Default Work Week Hours</div>
+                <div class="text-sm text-muted mb-8">Standard hours for 100% utilization reporting</div>
+                <input class="notes-input" type="number" value="40" style="width:120px; min-height:auto; text-align:center; font-weight:700; font-size:16px">
+              </div>
+              <div class="mb-16">
+                <div style="font-weight:700; margin-bottom:4px">Overtime Warning Threshold</div>
+                <div class="text-sm text-muted mb-8">Hours highlighted in red on dashboards and reports</div>
+                <input class="notes-input" type="number" value="45" style="width:120px; min-height:auto; text-align:center; font-weight:700; font-size:16px">
+              </div>
+              <div class="mb-16">
+                <div style="font-weight:700; margin-bottom:4px">Data Retention Period</div>
+                <div class="text-sm text-muted mb-8">Minimum retention required: 3 years</div>
+                <select class="filter-select"><option>3 Years</option><option selected>5 Years</option><option>7 Years</option></select>
+              </div>
+              <button class="btn btn-primary btn-sm"><span class="material-icons" style="font-size:16px">save</span> Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ SCREEN: EMAIL PREVIEW ═══════ -->
+      <div class="screen" id="screen-email">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Email Preview</div>
+            <div class="page-subtitle">Monday noon reminder — resource and manager versions</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showScreen('admin'); showAdminTab(4)">
+            <span class="material-icons" style="font-size:16px">arrow_back</span> Back to Email Settings
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <!-- Resource Email -->
+          <div class="email-card">
+            <div class="email-card-header">
+              <div class="to">To: <strong>tammy.ault@seaboardfoods.com</strong></div>
+              <div class="subject">⏰ StarLog Reminder — Time Not Submitted</div>
+            </div>
+            <div class="email-body">
+              <div class="brand-bar"><span class="star">★</span> SEABOARD FOODS</div>
+              <div class="email-content">
+                <p>Hi <strong>Tammy</strong>,</p>
+                <br>
+                <p>Your time entry for <strong>Week 12</strong> (Mar 16–20, 2026) has not been submitted.</p>
+                <br>
+                <p>Please submit your hours before end of day.</p>
+                <a class="email-cta" href="#">Submit My Time →</a>
+                <br><br>
+                <p style="color:#999; font-size:12px">— StarLog Time Tracking System<br>Seaboard Foods</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manager Email -->
+          <div class="email-card">
+            <div class="email-card-header">
+              <div class="to">To: <strong>jane.smith@seaboardfoods.com</strong></div>
+              <div class="subject">⏰ StarLog Alert — Direct Report Missing Time</div>
+            </div>
+            <div class="email-body">
+              <div class="brand-bar"><span class="star">★</span> SEABOARD FOODS</div>
+              <div class="email-content">
+                <p>Hi <strong>Jane</strong>,</p>
+                <br>
+                <p>The following direct reports have not submitted time for <strong>Week 12</strong> (Mar 16–20, 2026):</p>
+                <br>
+                <ul style="padding-left:20px; line-height:2">
+                  <li><strong>Tammy Ault</strong> — No submission</li>
+                  <li><strong>Mike Brown</strong> — No submission</li>
+                </ul>
+                <br>
+                <a class="email-cta" href="#">View Team Dashboard →</a>
+                <br><br>
+                <p style="color:#999; font-size:12px">— StarLog Time Tracking System<br>Seaboard Foods</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: Approve Confirmation                     -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-approve" role="dialog" aria-modal="true" aria-label="Approve time entries">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Approve Time Entries</h3>
+      <button class="btn-icon" onclick="closeModal('modal-approve')" aria-label="Close modal"><span class="material-icons">close</span></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to approve the selected time entries? Approved entries will be <strong>locked and read-only</strong> for the resource.</p>
+      <div style="margin-top:16px; padding:12px; background:var(--status-approved-bg); border-radius:8px; border:1px solid var(--status-approved-border)">
+        <div style="font-size:12px; font-weight:700; color:var(--status-approved-text)" id="approve-count">2 entries selected</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-approve')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmApprove()"><span class="material-icons" style="font-size:16px">check_circle</span> Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   STARLOG PROTOTYPE — Interactive JS (UX Validation Only)
+   ═══════════════════════════════════════════════════════════════ */
+
+// === SAMPLE DATA ===
+const timeRows = [
+  { project: 'ERP Modernization', task: 'API Development', type: 'project', mon: 8, tue: 8, wed: 4, thu: 0, fri: 0, notes: 'Completed user endpoints' },
+  { project: 'CRM Phase 2', task: 'UI Design', type: 'project', mon: 0, tue: 0, wed: 4, thu: 8, fri: 0, notes: '' },
+  { project: '', task: 'PTO (EMPL)', type: 'nonproject', mon: 0, tue: 0, wed: 0, thu: 0, fri: 8, notes: 'Planned vacation day' }
+];
+
+const projects = ['ERP Modernization', 'CRM Phase 2', 'Data Migration', 'StarLog'];
+const nonProjectCats = ['PTO (EMPL)', 'INC', 'SR', 'ME', 'Audit/SOX', 'Training/Conference', 'AI/Automation', 'Business Vertical Research', 'Other'];
+
+let currentWeek = 13;
+const weekLabels = {
+  11: 'Week 11 · Mar 9–13',
+  12: 'Week 12 · Mar 16–20',
+  13: 'Week 13 · Mar 23–27',
+  14: 'Week 14 · Mar 30–Apr 3'
+};
+
+// === LOGIN ===
+function doLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+  showToast('success', 'Welcome back, Tammy!', 'Signed in via Microsoft Entra ID');
+  renderTimeRows();
+}
+
+// === NAVIGATION ===
+function showScreen(screenId) {
+  // Close any open dropdowns
+  document.querySelectorAll('.dropdown-menu').forEach(function(d) { d.classList.remove('open'); });
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  var navItem = document.querySelector('.nav-item[data-screen="' + screenId + '"]');
+  if (navItem) navItem.classList.add('active');
+
+  // Show screen
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  var screen = document.getElementById('screen-' + screenId);
+  if (screen) {
+    screen.classList.remove('active');
+    // Force re-animation
+    void screen.offsetWidth;
+    screen.classList.add('active');
+  }
+}
+
+// === ADMIN TABS ===
+function showAdminTab(idx) {
+  var tabs = document.querySelectorAll('#admin-tabs .tab');
+  var panels = document.querySelectorAll('.admin-tab');
+  tabs.forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+  panels.forEach(function(p, i) { p.style.display = i === idx ? 'block' : 'none'; });
+}
+
+// === WEEK NAVIGATION ===
+function changeWeek(delta) {
+  currentWeek += delta;
+  if (currentWeek < 1) currentWeek = 1;
+  if (currentWeek > 52) currentWeek = 52;
+  var label = weekLabels[currentWeek] || ('Week ' + currentWeek);
+  document.getElementById('week-label').textContent = label;
+}
+
+// === TIME ENTRY GRID ===
+function renderTimeRows() {
+  var tbody = document.getElementById('time-rows');
+  tbody.innerHTML = '';
+  timeRows.forEach(function(row, idx) {
+    var tr = document.createElement('tr');
+    var isNP = row.type === 'nonproject';
+
+    var projectOpts = projects.map(function(p) {
+      return '<option' + (p === row.project ? ' selected' : '') + '>' + p + '</option>';
+    }).join('');
+
+    var taskCell = '';
+    if (isNP) {
+      var npOpts = nonProjectCats.map(function(c) {
+        return '<option' + (c === row.task ? ' selected' : '') + '>' + c + '</option>';
+      }).join('');
+      taskCell = '<select class="grid-select" style="min-width:140px" aria-label="Non-project category">' + npOpts + '</select>';
+    } else {
+      taskCell = '<input type="text" value="' + escapeHtml(row.task) + '" class="notes-input" style="min-height:auto; padding:6px 10px; min-width:130px" aria-label="Task name">';
+    }
+
+    tr.innerHTML =
+      '<td>' +
+        '<select class="grid-select" onchange="toggleRowType(' + idx + ', this)" aria-label="Project or category">' +
+          '<option value="">Non-Project ▼</option>' +
+          projectOpts +
+        '</select>' +
+      '</td>' +
+      '<td>' + taskCell + '</td>' +
+      '<td><input type="number" min="0" max="24" value="' + row.mon + '" onchange="updateTotals()" aria-label="Monday hours"></td>' +
+      '<td><input type="number" min="0" max="24" value="' + row.tue + '" onchange="updateTotals()" aria-label="Tuesday hours"></td>' +
+      '<td><input type="number" min="0" max="24" value="' + row.wed + '" onchange="updateTotals()" aria-label="Wednesday hours"></td>' +
+      '<td><input type="number" min="0" max="24" value="' + row.thu + '" onchange="updateTotals()" aria-label="Thursday hours"></td>' +
+      '<td><input type="number" min="0" max="24" value="' + row.fri + '" onchange="updateTotals()" aria-label="Friday hours"></td>' +
+      '<td class="row-total" id="row-total-' + idx + '">0</td>' +
+      '<td class="flex gap-8">' +
+        '<button class="btn-icon" title="Notes" onclick="toggleNotes(' + idx + ')" aria-label="Toggle notes"><span class="material-icons" style="font-size:18px">edit_note</span></button>' +
+        '<button class="btn-icon" title="Remove" onclick="removeRow(' + idx + ')" aria-label="Remove row" style="color:var(--color-error)"><span class="material-icons" style="font-size:18px">delete_outline</span></button>' +
+      '</td>';
+
+    tbody.appendChild(tr);
+
+    // Notes row
+    var notesTr = document.createElement('tr');
+    notesTr.className = 'notes-row';
+    notesTr.id = 'notes-row-' + idx;
+    notesTr.innerHTML = '<td colspan="9"><textarea class="notes-input" placeholder="Add notes for this entry..." aria-label="Notes for row ' + (idx + 1) + '">' + escapeHtml(row.notes) + '</textarea></td>';
+    tbody.appendChild(notesTr);
+
+    // Set project select
+    if (!isNP) {
+      tr.querySelector('select').value = row.project;
+    } else {
+      tr.querySelector('select').value = '';
+    }
+  });
+
+  updateTotals();
+}
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function toggleRowType(idx, sel) {
+  timeRows[idx].project = sel.value;
+  timeRows[idx].type = sel.value === '' ? 'nonproject' : 'project';
+  if (timeRows[idx].type === 'nonproject') {
+    timeRows[idx].task = 'PTO (EMPL)';
+  }
+  renderTimeRows();
+}
+
+function toggleNotes(idx) {
+  var nr = document.getElementById('notes-row-' + idx);
+  if (nr) nr.classList.toggle('open');
+}
+
+function addTimeRow() {
+  timeRows.push({ project: '', task: 'PTO (EMPL)', type: 'nonproject', mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, notes: '' });
+  renderTimeRows();
+  showToast('info', 'Row added', 'New line item added to your time entry');
+}
+
+function removeRow(idx) {
+  if (timeRows.length <= 1) {
+    showToast('error', 'Cannot remove', 'At least one row is required');
+    return;
+  }
+  timeRows.splice(idx, 1);
+  renderTimeRows();
+}
+
+function updateTotals() {
+  var tbody = document.getElementById('time-rows');
+  var trs = tbody.querySelectorAll('tr:not(.notes-row)');
+  var dayTotals = [0, 0, 0, 0, 0];
+  var weekTotal = 0;
+
+  trs.forEach(function(tr, idx) {
+    var inputs = tr.querySelectorAll('input[type="number"]');
+    var rowTotal = 0;
+    inputs.forEach(function(inp, dayIdx) {
+      var v = parseInt(inp.value) || 0;
+      rowTotal += v;
+      dayTotals[dayIdx] += v;
+    });
+    weekTotal += rowTotal;
+    var rtEl = document.getElementById('row-total-' + idx);
+    if (rtEl) {
+      rtEl.textContent = rowTotal;
+      rtEl.style.color = rowTotal > 12 ? 'var(--color-error)' : 'var(--color-primary)';
+    }
+  });
+
+  var days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+  days.forEach(function(d, i) {
+    var el = document.getElementById('total-' + d);
+    if (el) {
+      el.textContent = dayTotals[i];
+      el.style.color = dayTotals[i] > 10 ? 'var(--color-error)' : '';
+      el.style.fontWeight = '700';
+    }
+  });
+
+  var weekEl = document.getElementById('total-week');
+  if (weekEl) {
+    weekEl.textContent = weekTotal + ' hrs';
+    if (weekTotal >= 45) {
+      weekEl.style.color = 'var(--color-error)';
+    } else {
+      weekEl.style.color = 'var(--color-primary)';
+    }
+  }
+}
+
+// === TIME SUBMIT ===
+function submitTime() {
+  showToast('success', 'Time Submitted!', 'Week ' + currentWeek + ' submitted successfully. Status: Submitted');
+}
+
+// === MANAGER: APPROVE ===
+function approveSelected() {
+  var checks = document.querySelectorAll('.row-check:checked');
+  if (checks.length === 0) {
+    showToast('error', 'No entries selected', 'Please select one or more entries to approve');
+    return;
+  }
+  document.getElementById('approve-count').textContent = checks.length + ' entr' + (checks.length === 1 ? 'y' : 'ies') + ' selected';
+  openModal('modal-approve');
+}
+
+function confirmApprove() {
+  closeModal('modal-approve');
+  showToast('success', 'Entries Approved', 'Selected entries are now locked and read-only');
+  // Uncheck all
+  document.querySelectorAll('.row-check').forEach(function(c) { c.checked = false; });
+}
+
+function toggleAllCheckboxes(master) {
+  document.querySelectorAll('.row-check:not(:disabled)').forEach(function(c) {
+    c.checked = master.checked;
+  });
+}
+
+// === EXPORT ===
+function doExport(format) {
+  document.querySelectorAll('.dropdown-menu').forEach(function(d) { d.classList.remove('open'); });
+  showToast('success', 'Export Started', format + ' file is being generated for download');
+}
+
+// === DROPDOWN ===
+function toggleDropdown(id) {
+  var el = document.getElementById(id);
+  var isOpen = el.classList.contains('open');
+  // Close all first
+  document.querySelectorAll('.dropdown-menu').forEach(function(d) { d.classList.remove('open'); });
+  if (!isOpen) el.classList.add('open');
+}
+
+// Close dropdowns on outside click
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-wrap')) {
+    document.querySelectorAll('.dropdown-menu').forEach(function(d) { d.classList.remove('open'); });
+  }
+});
+
+// === MODAL ===
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) {
+      overlay.classList.remove('active');
+    }
+  });
+});
+// Close modal on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(function(m) { m.classList.remove('active'); });
+  }
+});
+
+// === TOASTS ===
+function showToast(type, title, message) {
+  var container = document.getElementById('toast-container');
+  var icon = type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info';
+  var toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  toast.innerHTML =
+    '<span class="material-icons">' + icon + '</span>' +
+    '<div><div style="font-weight:700">' + escapeHtml(title) + '</div><div style="font-weight:400;color:#888;font-size:12px">' + escapeHtml(message) + '</div></div>' +
+    '<span class="material-icons toast-dismiss" onclick="this.parentElement.remove()" tabindex="0" role="button" aria-label="Dismiss notification">close</span>';
+  container.appendChild(toast);
+  // Auto-dismiss
+  setTimeout(function() {
+    if (toast.parentElement) {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(100%)';
+      toast.style.transition = 'all 0.3s var(--ease-smooth)';
+      setTimeout(function() { toast.remove(); }, 300);
+    }
+  }, 4000);
+}
+
+// === REPORT TABS ===
+document.querySelectorAll('#screen-reports .tabs .tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    tab.parentElement.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+  });
+});
+
+// === TOGGLE BUTTONS (Dashboard weekly/monthly) ===
+document.querySelectorAll('.toggle-group').forEach(function(group) {
+  group.querySelectorAll('.toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      group.querySelectorAll('.toggle-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  });
+});
+
+</script>
+</body>
+</html>

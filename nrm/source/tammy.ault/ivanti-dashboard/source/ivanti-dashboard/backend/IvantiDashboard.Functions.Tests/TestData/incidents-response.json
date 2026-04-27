@@ -1,0 +1,34 @@
+{
+  "value": [
+    {
+      "RecId": "10001",
+      "Subject": "Server outage in datacenter A",
+      "Symptom": "Multiple servers unresponsive after power fluctuation",
+      "Status": "Active",
+      "Owner": "John Smith",
+      "Priority": "1",
+      "CreatedDateTime": "2026-04-10T08:30:00Z",
+      "LastModDateTime": "2026-04-15T14:22:00Z"
+    },
+    {
+      "RecId": "10002",
+      "Subject": "Email service degradation",
+      "Symptom": "Exchange Online intermittent delivery failures",
+      "Status": "In Progress",
+      "Owner": "Sarah Johnson",
+      "Priority": "1",
+      "CreatedDateTime": "2026-04-12T11:15:00Z",
+      "LastModDateTime": "2026-04-16T09:45:00Z"
+    },
+    {
+      "RecId": "INC-10003",
+      "Subject": "VPN connectivity loss",
+      "Symptom": "Remote users unable to establish VPN connections",
+      "Status": "Resolved",
+      "Owner": "Mike Davis",
+      "Priority": "1",
+      "CreatedDateTime": "2026-04-14T06:00:00Z",
+      "LastModDateTime": "2026-04-14T18:30:00Z"
+    }
+  ]
+}

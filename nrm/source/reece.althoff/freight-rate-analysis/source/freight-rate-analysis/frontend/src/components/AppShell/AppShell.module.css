@@ -1,0 +1,209 @@
+/* AppShell layout — Seaboard Foods design tokens */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: #02519B;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 200;
+  color: white;
+}
+
+.hamburger {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.hamburger:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.hamburger:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
+.headerTitle {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  flex: 1;
+}
+
+.headerUser {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+/* ── Body (sidebar + main) ───────────────────────────────────── */
+.body {
+  display: flex;
+  margin-top: 56px;
+  flex: 1;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+  width: 240px;
+  background: white;
+  border-right: 1px solid #E3E3E3;
+  position: fixed;
+  top: 56px;
+  left: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.sidebarOpen {
+  transform: translateX(0);
+}
+
+/* ── Nav list ────────────────────────────────────────────────── */
+.nav {
+  padding: 12px 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #35353A;
+  transition: background 0.15s, color 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.navIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.navLink:hover {
+  background: #F3F9FF;
+  color: #02519B;
+}
+
+.navLink:focus-visible {
+  outline: 2px solid #02519B;
+  outline-offset: -2px;
+  background: #F3F9FF;
+  color: #02519B;
+}
+
+.navLinkActive {
+  background: #F3F9FF;
+  color: #02519B;
+  font-weight: 700;
+  border-left: 3px solid #02519B;
+}
+
+.adminDivider {
+  padding: 16px 20px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adminDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E3E3E3;
+}
+
+/* ── Main content ────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  background: #F6F6F6;
+  min-height: calc(100vh - 56px);
+}
+
+/* ── Mobile overlay ──────────────────────────────────────────── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 99;
+}
+
+.overlayVisible {
+  display: block;
+}
+
+/* ── Desktop: sidebar always visible ────────────────────────── */
+@media (min-width: 769px) {
+  .sidebar {
+    transform: none !important;
+  }
+
+  .main {
+    margin-left: 240px;
+  }
+
+  .overlay {
+    display: none !important;
+  }
+}
+
+/* ── Locked / Coming Soon nav item ──────────────────────────── */
+.navLinkLocked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #b0b7c3;
+  border-left: 3px solid transparent;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.comingSoonBadge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 1px 7px;
+}

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grateful Dead 3D Tic Tac Toe</title>
+  <style>
+    :root {
+      --bg: #1a0a2e;
+      --surface: #2d1b4e;
+      --accent-x: #ff6b35;
+      --accent-o: #00d4aa;
+      --text: #39ff14;
+      --muted: #66cc44;
+      --cell-bg: rgba(255,255,255,0.08);
+      --cell-hover: rgba(255,200,50,0.2);
+      --cell-size: 72px;
+      --gap: 6px;
+      --win-glow-x: rgba(255, 107, 53, 0.7);
+      --win-glow-o: rgba(0, 212, 170, 0.7);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: -1;
+      background:
+        conic-gradient(from 0deg at 50% 50%,
+          #ff006e, #fb5607, #ffbe0b, #06d6a0,
+          #00b4d8, #8338ec, #e040fb, #ff006e
+        ),
+        radial-gradient(circle at 30% 30%, rgba(255,0,110,0.6) 0%, transparent 40%),
+        radial-gradient(circle at 70% 70%, rgba(0,180,216,0.5) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(131,56,236,0.4) 0%, transparent 50%);
+      background-blend-mode: overlay;
+      animation: spiralSpin 20s linear infinite;
+    }
+
+    @keyframes spiralSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      color: #39ff14;
+      text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14, 0 0 40px #00ff00;
+      -webkit-text-fill-color: #39ff14;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .skull-rose {
+      width: 64px;
+      height: 64px;
+      filter: drop-shadow(0 0 6px #39ff14) drop-shadow(0 0 12px #00ff0066);
+    }
+
+    .skull-rose.flip {
+      transform: scaleX(-1);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      font-style: italic;
+      text-shadow: 0 0 6px #39ff14;
+    }
+
+    .status {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      min-height: 30px;
+      text-align: center;
+    }
+
+    .status.x-turn { color: var(--accent-x); }
+    .status.o-turn { color: var(--accent-o); }
+    .status.draw  { color: var(--muted); }
+
+    /* Cube layout: diagonal staircase, lower-left to upper-right */
+    .cube {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 0;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .layer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.2s;
+    }
+
+    /* Staircase: each layer shifts up and to the right */
+    .layer:nth-child(1) { margin-bottom: 0; }
+    .layer:nth-child(2) { margin-bottom: 80px; margin-left: -10px; }
+    .layer:nth-child(3) { margin-bottom: 160px; margin-left: -10px; }
+
+    .layer-label {
+      font-size: 0.8rem;
+      color: #39ff14;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      text-shadow: 0 0 6px #39ff14;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, var(--cell-size));
+      grid-template-rows: repeat(3, var(--cell-size));
+      gap: var(--gap);
+      border: 2px solid rgba(150,100,255,0.25);
+      border-radius: 8px;
+      padding: 4px;
+      background: rgba(45, 27, 78, 0.9);
+      transform: rotate(15deg);
+      box-shadow: 0 0 20px rgba(120,80,200,0.15);
+    }
+
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      background: var(--cell-bg);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 2rem;
+      font-weight: 800;
+      transition: background 0.15s, transform 0.15s, box-shadow 0.2s;
+      user-select: none;
+      position: relative;
+    }
+
+    .cell:hover:not(.taken) {
+      background: var(--cell-hover);
+      transform: scale(1.06);
+    }
+
+    .cell.taken { cursor: default; }
+
+    .cell.x { color: var(--accent-x); }
+    .cell.o { color: var(--accent-o); }
+
+    .cell.win-cell {
+      animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+
+    .cell.win-cell.x { box-shadow: 0 0 18px var(--win-glow-x); }
+    .cell.win-cell.o { box-shadow: 0 0 18px var(--win-glow-o); }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.08); }
+    }
+
+    /* Pop-in animation for placed marks */
+    .cell .mark {
+      animation: pop 0.2s ease-out;
+    }
+    @keyframes pop {
+      0%   { transform: scale(0); opacity: 0; }
+      80%  { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-new {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--muted);
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-new:hover { color: #39ff14; border-color: #39ff14; text-shadow: 0 0 8px #39ff14; }
+
+    .btn-music {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--muted);
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s, border-color 0.2s;
+      margin-left: 12px;
+    }
+    .btn-music:hover { color: #39ff14; border-color: #39ff14; text-shadow: 0 0 8px #39ff14; }
+    .btn-music.playing { color: #39ff14; border-color: #39ff14; text-shadow: 0 0 8px #39ff14; }
+
+    .rules {
+      margin-top: 24px;
+      max-width: 480px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      :root { --cell-size: 48px; }
+      .layer:nth-child(1) { margin-bottom: 0; }
+      .layer:nth-child(2) { margin-bottom: 60px; margin-left: -8px; }
+      .layer:nth-child(3) { margin-bottom: 120px; margin-left: -8px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>
+    <svg class="skull-rose" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- Roses (hair) -->
+      <circle cx="30" cy="18" r="10" fill="#e63946"/>
+      <circle cx="24" cy="14" r="6" fill="#d62839"/>
+      <circle cx="36" cy="12" r="7" fill="#c1121f"/>
+      <circle cx="28" cy="10" r="5" fill="#ff006e"/>
+      <circle cx="50" cy="14" r="11" fill="#e63946"/>
+      <circle cx="44" cy="10" r="7" fill="#d62839"/>
+      <circle cx="56" cy="8" r="8" fill="#c1121f"/>
+      <circle cx="50" cy="6" r="5" fill="#ff006e"/>
+      <circle cx="70" cy="18" r="10" fill="#e63946"/>
+      <circle cx="64" cy="14" r="6" fill="#c1121f"/>
+      <circle cx="76" cy="12" r="7" fill="#d62839"/>
+      <circle cx="72" cy="10" r="5" fill="#ff006e"/>
+      <!-- Rose centers -->
+      <circle cx="30" cy="18" r="3" fill="#ffb3c1"/>
+      <circle cx="50" cy="14" r="3.5" fill="#ffb3c1"/>
+      <circle cx="70" cy="18" r="3" fill="#ffb3c1"/>
+      <!-- Leaves -->
+      <ellipse cx="18" cy="24" rx="6" ry="3" fill="#2d6a4f" transform="rotate(-30 18 24)"/>
+      <ellipse cx="82" cy="24" rx="6" ry="3" fill="#2d6a4f" transform="rotate(30 82 24)"/>
+      <ellipse cx="40" cy="8" rx="5" ry="2.5" fill="#40916c" transform="rotate(-15 40 8)"/>
+      <ellipse cx="60" cy="8" rx="5" ry="2.5" fill="#40916c" transform="rotate(15 60 8)"/>
+      <!-- Skull -->
+      <ellipse cx="50" cy="48" rx="28" ry="24" fill="#f0f0e8"/>
+      <ellipse cx="50" cy="52" rx="26" ry="22" fill="#e8e8d8"/>
+      <!-- Brow ridge -->
+      <path d="M24 42 Q50 34 76 42" fill="none" stroke="#d4c5a9" stroke-width="2"/>
+      <!-- Eye sockets -->
+      <ellipse cx="38" cy="48" rx="8" ry="9" fill="#1a0a2e"/>
+      <ellipse cx="62" cy="48" rx="8" ry="9" fill="#1a0a2e"/>
+      <!-- Eye socket inner glow -->
+      <ellipse cx="38" cy="48" rx="5" ry="6" fill="#0d0520"/>
+      <ellipse cx="62" cy="48" rx="5" ry="6" fill="#0d0520"/>
+      <!-- Nose -->
+      <path d="M47 58 L50 64 L53 58" fill="#1a0a2e"/>
+      <circle cx="47" cy="60" r="2.5" fill="#1a0a2e"/>
+      <circle cx="53" cy="60" r="2.5" fill="#1a0a2e"/>
+      <!-- Upper teeth -->
+      <rect x="38" y="68" width="4" height="6" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="43" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="48" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="53" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="58" y="68" width="4" height="6" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <!-- Jaw line -->
+      <path d="M30 62 Q32 78 50 80 Q68 78 70 62" fill="none" stroke="#d4c5a9" stroke-width="1.5"/>
+      <!-- Cheekbones -->
+      <path d="M24 50 Q28 58 34 62" fill="none" stroke="#d4c5a9" stroke-width="1"/>
+      <path d="M76 50 Q72 58 66 62" fill="none" stroke="#d4c5a9" stroke-width="1"/>
+      <!-- Temple cracks -->
+      <path d="M26 38 L28 44 L24 48" fill="none" stroke="#c8b89a" stroke-width="0.7"/>
+      <path d="M74 38 L72 44 L76 48" fill="none" stroke="#c8b89a" stroke-width="0.7"/>
+    </svg>
+    Grateful Dead 3D
+    <svg class="skull-rose flip" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="30" cy="18" r="10" fill="#e63946"/>
+      <circle cx="24" cy="14" r="6" fill="#d62839"/>
+      <circle cx="36" cy="12" r="7" fill="#c1121f"/>
+      <circle cx="28" cy="10" r="5" fill="#ff006e"/>
+      <circle cx="50" cy="14" r="11" fill="#e63946"/>
+      <circle cx="44" cy="10" r="7" fill="#d62839"/>
+      <circle cx="56" cy="8" r="8" fill="#c1121f"/>
+      <circle cx="50" cy="6" r="5" fill="#ff006e"/>
+      <circle cx="70" cy="18" r="10" fill="#e63946"/>
+      <circle cx="64" cy="14" r="6" fill="#c1121f"/>
+      <circle cx="76" cy="12" r="7" fill="#d62839"/>
+      <circle cx="72" cy="10" r="5" fill="#ff006e"/>
+      <circle cx="30" cy="18" r="3" fill="#ffb3c1"/>
+      <circle cx="50" cy="14" r="3.5" fill="#ffb3c1"/>
+      <circle cx="70" cy="18" r="3" fill="#ffb3c1"/>
+      <ellipse cx="18" cy="24" rx="6" ry="3" fill="#2d6a4f" transform="rotate(-30 18 24)"/>
+      <ellipse cx="82" cy="24" rx="6" ry="3" fill="#2d6a4f" transform="rotate(30 82 24)"/>
+      <ellipse cx="40" cy="8" rx="5" ry="2.5" fill="#40916c" transform="rotate(-15 40 8)"/>
+      <ellipse cx="60" cy="8" rx="5" ry="2.5" fill="#40916c" transform="rotate(15 60 8)"/>
+      <ellipse cx="50" cy="48" rx="28" ry="24" fill="#f0f0e8"/>
+      <ellipse cx="50" cy="52" rx="26" ry="22" fill="#e8e8d8"/>
+      <path d="M24 42 Q50 34 76 42" fill="none" stroke="#d4c5a9" stroke-width="2"/>
+      <ellipse cx="38" cy="48" rx="8" ry="9" fill="#1a0a2e"/>
+      <ellipse cx="62" cy="48" rx="8" ry="9" fill="#1a0a2e"/>
+      <ellipse cx="38" cy="48" rx="5" ry="6" fill="#0d0520"/>
+      <ellipse cx="62" cy="48" rx="5" ry="6" fill="#0d0520"/>
+      <path d="M47 58 L50 64 L53 58" fill="#1a0a2e"/>
+      <circle cx="47" cy="60" r="2.5" fill="#1a0a2e"/>
+      <circle cx="53" cy="60" r="2.5" fill="#1a0a2e"/>
+      <rect x="38" y="68" width="4" height="6" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="43" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="48" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="53" y="68" width="4" height="7" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <rect x="58" y="68" width="4" height="6" rx="1" fill="#f5f5dc" stroke="#c8b89a" stroke-width="0.5"/>
+      <path d="M30 62 Q32 78 50 80 Q68 78 70 62" fill="none" stroke="#d4c5a9" stroke-width="1.5"/>
+      <path d="M24 50 Q28 58 34 62" fill="none" stroke="#d4c5a9" stroke-width="1"/>
+      <path d="M76 50 Q72 58 66 62" fill="none" stroke="#d4c5a9" stroke-width="1"/>
+      <path d="M26 38 L28 44 L24 48" fill="none" stroke="#c8b89a" stroke-width="0.7"/>
+      <path d="M74 38 L72 44 L76 48" fill="none" stroke="#c8b89a" stroke-width="0.7"/>
+    </svg>
+  </h1>
+  <p class="subtitle">"What a long, strange game it's been" &mdash; 3 &times; 3 &times; 3</p>
+  <div class="status x-turn" id="status">🐻's turn</div>
+  <div class="cube" id="cube"></div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
+    <button class="btn-new" onclick="newGame()">Start a New Trip</button>
+    <button class="btn-music" id="musicBtn" onclick="toggleMusic()">&#127926; Play the Jam</button>
+  </div>
+
+  <div class="rules">
+    Three layers represent a 3&times;3&times;3 cube. Win by placing three marks in a row
+    horizontally, vertically, through layers, or along any 3D diagonal &mdash;
+    there are 49 possible winning lines!<br><br>
+    🐻 = Dancing Bear &nbsp;&nbsp; &#9889; = Lightning Bolt
+  </div>
+
+  <script>
+    /* -------------------------------------------------------------- */
+    /*  State                                                          */
+    /* -------------------------------------------------------------- */
+    // board[layer][row][col] = '' | 'X' | 'O'
+    let board = [];
+    let currentPlayer = 'X';
+    let gameOver = false;
+    let winCells = [];
+
+    /* -------------------------------------------------------------- */
+    /*  All 49 winning lines                                           */
+    /* -------------------------------------------------------------- */
+    const LINES = buildWinningLines();
+
+    function buildWinningLines() {
+      const lines = [];
+      const coords = (l, r, c) => ({ l, r, c });
+
+      for (let l = 0; l < 3; l++) {
+        for (let r = 0; r < 3; r++) {
+          // rows within a layer
+          lines.push([coords(l,r,0), coords(l,r,1), coords(l,r,2)]);
+        }
+        for (let c = 0; c < 3; c++) {
+          // columns within a layer
+          lines.push([coords(l,0,c), coords(l,1,c), coords(l,2,c)]);
+        }
+        // 2D diagonals within a layer
+        lines.push([coords(l,0,0), coords(l,1,1), coords(l,2,2)]);
+        lines.push([coords(l,0,2), coords(l,1,1), coords(l,2,0)]);
+      }
+
+      // lines through layers (vertical pillars)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          lines.push([coords(0,r,c), coords(1,r,c), coords(2,r,c)]);
+        }
+      }
+
+      // diagonals through layers along rows
+      for (let r = 0; r < 3; r++) {
+        lines.push([coords(0,r,0), coords(1,r,1), coords(2,r,2)]);
+        lines.push([coords(0,r,2), coords(1,r,1), coords(2,r,0)]);
+      }
+
+      // diagonals through layers along columns
+      for (let c = 0; c < 3; c++) {
+        lines.push([coords(0,0,c), coords(1,1,c), coords(2,2,c)]);
+        lines.push([coords(0,2,c), coords(1,1,c), coords(2,0,c)]);
+      }
+
+      // 3D space diagonals (corner to corner)
+      lines.push([coords(0,0,0), coords(1,1,1), coords(2,2,2)]);
+      lines.push([coords(0,0,2), coords(1,1,1), coords(2,2,0)]);
+      lines.push([coords(0,2,0), coords(1,1,1), coords(2,0,2)]);
+      lines.push([coords(0,2,2), coords(1,1,1), coords(2,0,0)]);
+
+      return lines;
+    }
+
+    /* -------------------------------------------------------------- */
+    /*  Rendering                                                      */
+    /* -------------------------------------------------------------- */
+    function render() {
+      const cube = document.getElementById('cube');
+      cube.innerHTML = '';
+
+      const layerNames = ['Terrapin', 'Shakedown', 'Sugar Magnolia'];
+
+      for (let l = 0; l < 3; l++) {
+        const layerDiv = document.createElement('div');
+        layerDiv.className = 'layer';
+
+        const label = document.createElement('div');
+        label.className = 'layer-label';
+        label.textContent = layerNames[l];
+        layerDiv.appendChild(label);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            const val = board[l][r][c];
+
+            if (val) {
+              cell.classList.add('taken', val.toLowerCase());
+              const mark = document.createElement('span');
+              mark.className = 'mark';
+              mark.textContent = val === 'X' ? '\uD83D\uDC3B' : '\u26A1';
+              cell.appendChild(mark);
+            }
+
+            if (winCells.some(w => w.l === l && w.r === r && w.c === c)) {
+              cell.classList.add('win-cell', val.toLowerCase());
+            }
+
+            cell.addEventListener('click', () => handleClick(l, r, c));
+            grid.appendChild(cell);
+          }
+        }
+
+        layerDiv.appendChild(grid);
+        cube.appendChild(layerDiv);
+      }
+    }
+
+    function updateStatus(text, cls) {
+      const el = document.getElementById('status');
+      el.textContent = text;
+      el.className = 'status ' + cls;
+    }
+
+    /* -------------------------------------------------------------- */
+    /*  Game logic                                                     */
+    /* -------------------------------------------------------------- */
+    function handleClick(l, r, c) {
+      if (gameOver || board[l][r][c]) return;
+
+      board[l][r][c] = currentPlayer;
+
+      // Check win
+      const winner = checkWin();
+      if (winner) {
+        gameOver = true;
+        render();
+        const winIcon = winner === 'X' ? '\uD83D\uDC3B' : '\u26A1';
+        updateStatus(`${winIcon} wins! What a long, strange game!`, winner === 'X' ? 'x-turn' : 'o-turn');
+        return;
+      }
+
+      // Check draw
+      if (board.flat(2).every(v => v !== '')) {
+        gameOver = true;
+        render();
+        updateStatus("It's a tie-dye! Far out, man.", 'draw');
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      render();
+      const icon = currentPlayer === 'X' ? '\uD83D\uDC3B' : '\u26A1';
+      updateStatus(`${icon}'s turn`, currentPlayer === 'X' ? 'x-turn' : 'o-turn');
+    }
+
+    function checkWin() {
+      for (const line of LINES) {
+        const vals = line.map(p => board[p.l][p.r][p.c]);
+        if (vals[0] && vals[0] === vals[1] && vals[1] === vals[2]) {
+          winCells = line;
+          return vals[0];
+        }
+      }
+      return null;
+    }
+
+    /* -------------------------------------------------------------- */
+    /*  New Game                                                       */
+    /* -------------------------------------------------------------- */
+    function newGame() {
+      board = Array.from({ length: 3 }, () =>
+        Array.from({ length: 3 }, () => Array(3).fill(''))
+      );
+      currentPlayer = 'X';
+      gameOver = false;
+      winCells = [];
+      render();
+      updateStatus("\uD83D\uDC3B's turn", 'x-turn');
+    }
+
+    newGame();
+
+    /* -------------------------------------------------------------- */
+    /*  Blues Jam – Drums, Bass Guitar & Electric Guitar (Web Audio)    */
+    /* -------------------------------------------------------------- */
+    let audioCtx = null;
+    let jamPlaying = false;
+    let jamNodes = [];
+    let jamTimers = [];
+    let beatId = null;
+
+    /* Tempo & structure */
+    const BPM = 88;                          // slow blues shuffle
+    const BEAT  = 60 / BPM;                  // seconds per beat
+    const SWING = 0.66;                      // shuffle ratio (triplet feel)
+
+    /* 12-bar blues in E: each entry = root freq for one bar (4 beats) */
+    const BLUES_CHORDS = [
+      82.41, 82.41, 82.41, 82.41,           // I  I  I  I    (E2)
+      110.00, 110.00,                         // IV IV          (A2)
+      82.41, 82.41,                           // I  I           (E2)
+      123.47, 110.00,                         // V  IV          (B2, A2)
+      82.41, 123.47                           // I  V (turnaround)
+    ];
+
+    /* E minor blues scale across octaves */
+    const BLUES_SCALE = [
+      164.81, 196.00, 207.65, 220.00, 246.94, 293.66,   // E3 G3 Ab3 A3 B3 D4
+      329.63, 392.00, 415.30, 440.00, 493.88, 587.33,   // E4 G4 Ab4 A4 B4 D5
+      659.25, 783.99, 830.61, 880.00, 987.77, 1174.66   // E5 G5 Ab5 A5 B5 D5
+    ];
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (jamPlaying) {
+        stopJam();
+        btn.textContent = '\u{1F3B6} Play the Jam';
+        btn.classList.remove('playing');
+      } else {
+        startJam();
+        btn.textContent = '\u{1F3B6} Stop the Jam';
+        btn.classList.add('playing');
+      }
+    }
+
+    /* -------- noise buffer (shared for hi-hat & snare) -------- */
+    function createNoiseBuffer(ctx, dur) {
+      const len = ctx.sampleRate * dur;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    /* =================== START JAM =================== */
+    function startJam() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      jamPlaying = true;
+
+      const noiseBuf = createNoiseBuffer(audioCtx, 0.5);
+
+      /* ---- master bus ---- */
+      const master = audioCtx.createGain();
+      master.gain.value = 0.30;
+      master.connect(audioCtx.destination);
+      jamNodes.push(master);
+
+      /* ---- send FX: slapback delay + spring reverb sim ---- */
+      const slapDelay = audioCtx.createDelay();
+      slapDelay.delayTime.value = BEAT * 0.375;           // dotted-eighth slapback
+      const slapFb = audioCtx.createGain();
+      slapFb.gain.value = 0.25;
+      slapDelay.connect(slapFb);
+      slapFb.connect(slapDelay);
+      slapFb.connect(master);
+      jamNodes.push(slapDelay, slapFb);
+
+      const reverbDelay = audioCtx.createDelay();
+      reverbDelay.delayTime.value = 0.12;
+      const reverbFb = audioCtx.createGain();
+      reverbFb.gain.value = 0.3;
+      const reverbFilter = audioCtx.createBiquadFilter();
+      reverbFilter.type = 'lowpass';
+      reverbFilter.frequency.value = 2500;
+      reverbDelay.connect(reverbFilter);
+      reverbFilter.connect(reverbFb);
+      reverbFb.connect(reverbDelay);
+      reverbFb.connect(master);
+      jamNodes.push(reverbDelay, reverbFb, reverbFilter);
+
+      /* ---- sub-mix buses ---- */
+      const drumBus = audioCtx.createGain();
+      drumBus.gain.value = 0.7;
+      drumBus.connect(master);
+      jamNodes.push(drumBus);
+
+      const bassBus = audioCtx.createGain();
+      bassBus.gain.value = 0.55;
+      bassBus.connect(master);
+      jamNodes.push(bassBus);
+
+      const guitarBus = audioCtx.createGain();
+      guitarBus.gain.value = 0.45;
+      guitarBus.connect(master);
+      guitarBus.connect(slapDelay);
+      guitarBus.connect(reverbDelay);
+      jamNodes.push(guitarBus);
+
+      /* ============================================================
+         DRUMS – shuffle pattern: kick on 1 & 3, snare on 2 & 4,
+         hi-hat on every swing-eighth
+         ============================================================ */
+      function kick(time) {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, time);
+        osc.frequency.exponentialRampToValueAtTime(40, time + 0.08);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.9, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+        osc.connect(g);
+        g.connect(drumBus);
+        osc.start(time);
+        osc.stop(time + 0.3);
+      }
+
+      function snare(time) {
+        // tonal body
+        const osc = audioCtx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = 185;
+        const og = audioCtx.createGain();
+        og.gain.setValueAtTime(0.35, time);
+        og.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        osc.connect(og);
+        og.connect(drumBus);
+        osc.start(time);
+        osc.stop(time + 0.15);
+        // noise snap
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const nf = audioCtx.createBiquadFilter();
+        nf.type = 'highpass';
+        nf.frequency.value = 2000;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.5, time);
+        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        noise.connect(nf);
+        nf.connect(ng);
+        ng.connect(drumBus);
+        noise.start(time);
+        noise.stop(time + 0.2);
+      }
+
+      function hihat(time, open) {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = open ? 7000 : 10000;
+        bp.Q.value = open ? 0.5 : 1.5;
+        const g = audioCtx.createGain();
+        const dur = open ? 0.18 : 0.06;
+        g.gain.setValueAtTime(open ? 0.25 : 0.18, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        noise.connect(bp);
+        bp.connect(g);
+        g.connect(drumBus);
+        noise.start(time);
+        noise.stop(time + dur + 0.02);
+      }
+
+      /* ============================================================
+         BASS GUITAR – walking blues bass with chromatic approaches
+         ============================================================ */
+      function bassNote(freq, time, dur) {
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc1.frequency.value = freq;
+        const osc2 = audioCtx.createOscillator();
+        osc2.type = 'square';
+        osc2.frequency.value = freq * 1.002;    // slight detune for fatness
+        const mix = audioCtx.createGain();
+        mix.gain.value = 0.5;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(600, time);
+        filter.frequency.exponentialRampToValueAtTime(200, time + dur * 0.8);
+        filter.Q.value = 2;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.6, time);
+        g.gain.setValueAtTime(0.55, time + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc1.connect(mix);
+        osc2.connect(mix);
+        mix.connect(filter);
+        filter.connect(g);
+        g.connect(bassBus);
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + dur + 0.02);
+        osc2.stop(time + dur + 0.02);
+      }
+
+      /* Build a 4-beat walking bass line for a given root */
+      function walkingBassBar(root, time) {
+        // scale degrees: root, 3, 5, chromatic approach to next
+        const third = root * Math.pow(2, 3/12);     // minor 3rd
+        const fifth = root * Math.pow(2, 7/12);     // perfect 5th
+        const flat7  = root * Math.pow(2, 10/12);   // dominant 7th
+        const octave = root * 2;
+        const patterns = [
+          [root, third, fifth, flat7],
+          [root, fifth, third, root * Math.pow(2, 6/12)],
+          [root, flat7 / 2, third, fifth],
+          [octave, flat7, fifth, third],
+        ];
+        const pat = patterns[Math.floor(Math.random() * patterns.length)];
+        for (let i = 0; i < 4; i++) {
+          bassNote(pat[i], time + i * BEAT, BEAT * 0.85);
+        }
+      }
+
+      /* ============================================================
+         ELECTRIC GUITAR – blues licks with bends and vibrato
+         ============================================================ */
+      function guitarNote(freq, time, dur, bend, loud) {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        // Bend up (blues bend – whole or half step)
+        if (bend) {
+          const bendTo = freq * Math.pow(2, (Math.random() > 0.5 ? 2 : 1) / 12);
+          osc.frequency.linearRampToValueAtTime(bendTo, time + dur * 0.3);
+          osc.frequency.setValueAtTime(bendTo, time + dur * 0.5);
+          osc.frequency.linearRampToValueAtTime(freq, time + dur * 0.8);
+        }
+
+        // Vibrato
+        const vib = audioCtx.createOscillator();
+        vib.type = 'sine';
+        vib.frequency.value = 5 + Math.random() * 2;
+        const vibG = audioCtx.createGain();
+        vibG.gain.value = freq * 0.008;        // subtle pitch wobble
+        vib.connect(vibG);
+        vibG.connect(osc.frequency);
+        vib.start(time);
+        vib.stop(time + dur + 0.05);
+
+        // Overdrive simulation: waveshaper
+        const ws = audioCtx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i / 128) - 1;
+          curve[i] = (Math.PI + 3.5) * x / (Math.PI + 3.5 * Math.abs(x));
+        }
+        ws.curve = curve;
+        ws.oversample = '2x';
+
+        // Tone filter (amp sim)
+        const tone = audioCtx.createBiquadFilter();
+        tone.type = 'lowpass';
+        tone.frequency.value = 2200 + Math.random() * 1200;
+        tone.Q.value = 1.5;
+
+        // Presence peak
+        const mid = audioCtx.createBiquadFilter();
+        mid.type = 'peaking';
+        mid.frequency.value = 1800;
+        mid.gain.value = 4;
+        mid.Q.value = 2;
+
+        const g = audioCtx.createGain();
+        const vol = (loud || 0.15) + Math.random() * 0.03;
+        g.gain.setValueAtTime(0, time);
+        g.gain.linearRampToValueAtTime(vol, time + 0.01);
+        g.gain.setValueAtTime(vol * 0.9, time + dur * 0.5);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(ws);
+        ws.connect(tone);
+        tone.connect(mid);
+        mid.connect(g);
+        g.connect(guitarBus);
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+      }
+
+      /* Generate a blues lick over one bar */
+      function guitarBar(root, time) {
+        // Decide what kind of phrase
+        const phraseType = Math.random();
+
+        if (phraseType < 0.15) {
+          // Rest – let it breathe
+          return;
+        }
+
+        // Pick scale notes near the chord root
+        const rootIdx = BLUES_SCALE.findIndex(f => f >= root * 2);
+        const pool = BLUES_SCALE.slice(
+          Math.max(0, rootIdx - 3),
+          Math.min(BLUES_SCALE.length, rootIdx + 8)
+        );
+        if (pool.length === 0) return;
+
+        if (phraseType < 0.45) {
+          // Short lick: 2-4 notes
+          const count = 2 + Math.floor(Math.random() * 3);
+          const startBeat = Math.floor(Math.random() * 2);
+          for (let i = 0; i < count; i++) {
+            const swingOff = (i % 2 === 1) ? BEAT * SWING : 0;
+            const t = time + (startBeat + Math.floor(i/2)) * BEAT + swingOff;
+            const f = pool[Math.floor(Math.random() * pool.length)];
+            const dur = BEAT * (0.2 + Math.random() * 0.4);
+            guitarNote(f, t, dur, Math.random() > 0.5, 0.13);
+          }
+        } else if (phraseType < 0.75) {
+          // Longer run: 4-7 notes
+          const count = 4 + Math.floor(Math.random() * 4);
+          const eighth = BEAT * 0.5;
+          const start = Math.random() * BEAT;
+          let idx = Math.floor(Math.random() * pool.length);
+          for (let i = 0; i < count; i++) {
+            const swingOff = (i % 2 === 1) ? eighth * (SWING - 0.5) * 2 : 0;
+            const t = time + start + i * eighth + swingOff;
+            if (t > time + BEAT * 4) break;
+            // Walk up or down the scale
+            idx += Math.random() > 0.4 ? 1 : -1;
+            idx = Math.max(0, Math.min(pool.length - 1, idx));
+            const dur = eighth * (0.6 + Math.random() * 0.3);
+            guitarNote(pool[idx], t, dur, i === count - 1 && Math.random() > 0.3, 0.12);
+          }
+        } else {
+          // Sustained bend note (BB King style)
+          const f = pool[Math.floor(pool.length / 2) + Math.floor(Math.random() * 3)];
+          const startBeat = Math.floor(Math.random() * 2);
+          const dur = BEAT * (1.2 + Math.random() * 1.5);
+          guitarNote(f || pool[0], time + startBeat * BEAT, dur, true, 0.16);
+        }
+      }
+
+      /* ============================================================
+         SEQUENCER – drives all three instruments through 12-bar form
+         ============================================================ */
+      let barIndex = 0;
+      let nextBarTime = audioCtx.currentTime + 0.1;
+
+      function scheduleBar() {
+        if (!jamPlaying) return;
+        const root = BLUES_CHORDS[barIndex % BLUES_CHORDS.length];
+        const t = nextBarTime;
+
+        // ---- Drums: 4 beats with shuffle ----
+        for (let b = 0; b < 4; b++) {
+          const bt = t + b * BEAT;
+
+          // Kick on 1 and 3 (with occasional ghost on the "and")
+          if (b === 0 || b === 2) {
+            kick(bt);
+            if (Math.random() > 0.7) kick(bt + BEAT * SWING * 0.5);
+          }
+
+          // Snare on 2 and 4
+          if (b === 1 || b === 3) snare(bt);
+
+          // Hi-hat: shuffle eighths
+          hihat(bt, false);
+          hihat(bt + BEAT * SWING, Math.random() > 0.7);
+        }
+
+        // ---- Bass ----
+        walkingBassBar(root, t);
+
+        // ---- Guitar ----
+        guitarBar(root, t);
+
+        barIndex++;
+        nextBarTime += BEAT * 4;
+
+        // Schedule next bar slightly ahead
+        const lookahead = (BEAT * 4 - 0.1) * 1000;
+        jamTimers.push(setTimeout(scheduleBar, Math.max(50, lookahead)));
+      }
+
+      scheduleBar();
+    }
+
+    /* =================== STOP JAM =================== */
+    function stopJam() {
+      jamPlaying = false;
+      jamTimers.forEach(t => clearTimeout(t));
+      jamTimers = [];
+      jamNodes.forEach(n => {
+        try { if (n.stop) n.stop(); } catch(e) {}
+        try { n.disconnect(); } catch(e) {}
+      });
+      jamNodes = [];
+      if (audioCtx) {
+        audioCtx.close();
+        audioCtx = null;
+      }
+    }
+  </script>
+</body>
+</html>

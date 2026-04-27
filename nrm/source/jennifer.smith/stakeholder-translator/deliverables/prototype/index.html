@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stakeholder Translator — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  color: #35353A;
+  background: #F6F6F6;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========== CSS TOKENS ========== */
+:root {
+  --color-primary: #02519B;
+  --color-primary-dark: #013A6F;
+  --color-accent: #F0682E;
+  --color-heading: #000000;
+  --color-body: #35353A;
+  --color-stroke: #E3E3E3;
+  --color-header-bg: #F7FAFF;
+  --color-page-bg: #F6F6F6;
+  --color-card-bg: #F3F9FF;
+  --color-info: #2196F3;
+  --color-success: #4CAF50;
+  --color-error: #F44336;
+  --color-warning: #FF9800;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+  --shadow-xl: 0 16px 48px rgba(0,0,0,.15);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ========== CUSTOM SCROLLBAR ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #b0bec5; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #90a4ae; }
+
+/* ========== FOCUS VISIBLE ========== */
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(.92) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ========== SCREEN: LOGIN ========== */
+#login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 60%, #1976D2 100%);
+  animation: fadeUp .6s var(--ease) both;
+}
+.login-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: 48px 40px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  animation: scaleIn .5s var(--spring) both;
+}
+.login-logo {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--color-primary), #1976D2);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  box-shadow: var(--shadow-md);
+}
+.login-logo .material-icons { font-size: 36px; color: #fff; }
+.login-card h1 {
+  font-size: 22px; font-weight: 900; letter-spacing: -.3px;
+  color: var(--color-heading); margin-bottom: 6px;
+}
+.login-card p {
+  font-size: 14px; color: #6b7280; margin-bottom: 32px; line-height: 1.5;
+}
+.login-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--color-primary); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  padding: 14px 28px; font-size: 14px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+  transition: background .25s var(--ease), transform .2s var(--ease), box-shadow .25s var(--ease);
+  box-shadow: var(--shadow-sm);
+}
+.login-btn:hover {
+  background: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.login-btn:active { transform: translateY(0); }
+.login-btn .material-icons { font-size: 20px; }
+
+/* ========== SCREEN: MAIN APP ========== */
+#app-screen { display: none; animation: fadeUp .5s var(--ease) both; }
+
+/* ---- Header ---- */
+.header {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #fff;
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.15);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.header-logo .material-icons { font-size: 22px; color: #fff; }
+.header-title { font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.user-avatar {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.2);
+  border: 2px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+  cursor: pointer;
+  transition: border-color .2s var(--ease);
+}
+.user-avatar:hover { border-color: var(--color-accent); }
+.signout-btn {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  color: #fff; border-radius: var(--radius-sm);
+  padding: 6px 14px; font-size: 12px; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.signout-btn:hover { background: rgba(255,255,255,.25); }
+
+/* ---- Container ---- */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ---- Page Title ---- */
+.page-title {
+  font-size: 20px; font-weight: 900; color: var(--color-heading);
+  letter-spacing: -.3px; margin-bottom: 4px;
+}
+.page-subtitle {
+  font-size: 14px; color: #6b7280; margin-bottom: 28px; line-height: 1.5;
+}
+
+/* ---- Section Panels ---- */
+.panel {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 28px;
+  margin-bottom: 24px;
+  transition: box-shadow .3s var(--ease);
+}
+.panel:hover { box-shadow: var(--shadow-md); }
+.panel-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--color-primary);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+.panel-label .material-icons { font-size: 18px; }
+
+/* ---- Text Area ---- */
+.input-wrapper { position: relative; }
+.input-area {
+  width: 100%; min-height: 160px;
+  border: 2px solid var(--color-stroke);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-family: 'Lato', sans-serif; font-size: 14px;
+  color: var(--color-body);
+  line-height: 1.7; resize: vertical;
+  transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+  background: #FAFBFD;
+}
+.input-area:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,.12);
+  outline: none;
+}
+.input-area::placeholder { color: #9ca3af; }
+.input-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
+}
+.word-count {
+  font-size: 12px; font-weight: 600; color: #9ca3af;
+  transition: color .2s var(--ease);
+}
+.word-count.warn { color: var(--color-warning); }
+.word-count.over { color: var(--color-error); font-weight: 700; }
+
+/* ---- File Upload ---- */
+.upload-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px dashed #b0bec5;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px; font-size: 12px; font-weight: 600;
+  color: #6b7280; font-family: inherit; cursor: pointer;
+  transition: border-color .2s var(--ease), color .2s var(--ease), background .2s var(--ease);
+}
+.upload-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(2,81,155,.04);
+}
+.upload-btn .material-icons { font-size: 16px; }
+.file-chip {
+  display: none; align-items: center; gap: 6px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-primary);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 12px; font-weight: 600; color: var(--color-primary);
+}
+.file-chip.visible { display: inline-flex; }
+.file-chip .dismiss {
+  cursor: pointer; font-size: 16px; color: #6b7280;
+  transition: color .15s var(--ease);
+}
+.file-chip .dismiss:hover { color: var(--color-error); }
+#file-input { display: none; }
+
+/* ---- Lens Selector ---- */
+.lens-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.lens-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  border: 2px solid var(--color-stroke);
+  border-radius: 24px;
+  font-size: 13px; font-weight: 600;
+  color: #6b7280; cursor: pointer;
+  user-select: none;
+  transition: all .25s var(--ease);
+  background: #fff;
+}
+.lens-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(2,81,155,.04);
+  transform: translateY(-1px);
+}
+.lens-chip.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.lens-chip .material-icons { font-size: 18px; }
+.lens-chip .check { display: none; }
+.lens-chip.active .check { display: inline; }
+.lens-chip.active .uncheck { display: none; }
+
+/* ---- Dropdowns ---- */
+.options-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 24px; }
+.option-group { display: flex; flex-direction: column; gap: 6px; }
+.option-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; color: #6b7280;
+}
+.option-select {
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border: 2px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  padding: 10px 36px 10px 14px;
+  font-family: 'Lato', sans-serif; font-size: 14px;
+  font-weight: 600; color: var(--color-body);
+  cursor: pointer;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  min-width: 180px;
+}
+.option-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(2,81,155,.12);
+  outline: none;
+}
+
+/* ---- Translate Button ---- */
+.translate-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--color-primary), #1565C0);
+  color: #fff; border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px 40px; font-size: 15px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+  transition: background .3s var(--ease), transform .2s var(--ease), box-shadow .3s var(--ease);
+  box-shadow: var(--shadow-md);
+}
+.translate-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-accent), #E5541F);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.translate-btn:active:not(:disabled) { transform: translateY(0); }
+.translate-btn:disabled {
+  opacity: .5; cursor: not-allowed; transform: none;
+}
+.translate-btn .material-icons { font-size: 20px; }
+
+/* ---- Output Area ---- */
+#output-area {
+  display: none;
+  animation: fadeUp .5s var(--ease) both;
+}
+#output-area.visible { display: block; }
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+/* ---- Translation Card ---- */
+.translation-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  animation: scaleIn .4s var(--spring) both;
+}
+.translation-card:nth-child(2) { animation-delay: .08s; }
+.translation-card:nth-child(3) { animation-delay: .16s; }
+.translation-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+.card-accent {
+  height: 5px;
+  background: var(--color-primary);
+}
+.card-accent.ops { background: linear-gradient(90deg, #0288D1, #03A9F4); }
+.card-accent.acctg { background: linear-gradient(90deg, #7B1FA2, #AB47BC); }
+.card-accent.sales { background: linear-gradient(90deg, #E65100, #FF9800); }
+.card-header {
+  padding: 16px 20px 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon.ops { background: rgba(2,136,209,.1); color: #0288D1; }
+.card-icon.acctg { background: rgba(123,31,162,.1); color: #7B1FA2; }
+.card-icon.sales { background: rgba(230,81,0,.1); color: #E65100; }
+.card-icon .material-icons { font-size: 20px; }
+.card-title {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px;
+}
+.card-title.ops { color: #0288D1; }
+.card-title.acctg { color: #7B1FA2; }
+.card-title.sales { color: #E65100; }
+.card-body {
+  padding: 16px 20px;
+}
+.card-editable {
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: 'Lato', sans-serif;
+  font-size: 14px; line-height: 1.7;
+  color: var(--color-body);
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+  cursor: text;
+}
+.card-editable:hover {
+  background: #F7FAFF;
+  border-color: var(--color-stroke);
+}
+.card-editable:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(2,81,155,.12);
+}
+.card-footer {
+  padding: 0 20px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.edit-hint {
+  font-size: 11px; color: #9ca3af; font-style: italic;
+}
+.copy-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid var(--color-stroke);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px; font-size: 12px; font-weight: 600;
+  color: var(--color-primary);
+  font-family: inherit; cursor: pointer;
+  transition: all .2s var(--ease);
+}
+.copy-btn:hover {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.copy-btn .material-icons { font-size: 16px; }
+
+/* ---- Download Button ---- */
+.download-row { display: flex; justify-content: center; }
+.download-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 12px 28px; font-size: 14px; font-weight: 700;
+  color: var(--color-primary);
+  font-family: inherit; cursor: pointer;
+  transition: all .25s var(--ease);
+}
+.download-btn:hover {
+  background: var(--color-primary);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.download-btn .material-icons { font-size: 20px; }
+
+/* ---- Skeleton Loading ---- */
+.skeleton-grid {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.skeleton-grid.visible { display: grid; }
+.skeleton-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.skeleton-bar {
+  background: linear-gradient(90deg, #e8edf2 25%, #f3f6f9 50%, #e8edf2 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.skeleton-bar.title { width: 40%; height: 14px; margin-bottom: 20px; }
+.skeleton-bar.line { width: 100%; height: 12px; }
+.skeleton-bar.line.short { width: 70%; }
+
+/* ---- Toast ---- */
+.toast-container {
+  position: fixed; top: 72px; right: 24px;
+  z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px; font-weight: 600;
+  animation: slideIn .35s var(--spring) both;
+  border-left: 4px solid var(--color-success);
+}
+.toast .material-icons { color: var(--color-success); font-size: 20px; }
+.toast.error { border-left-color: var(--color-error); }
+.toast.error .material-icons { color: var(--color-error); }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .skeleton-grid { grid-template-columns: 1fr; }
+  .header-title { font-size: 15px; }
+  .container { padding: 20px 16px 48px; }
+  .options-row { flex-direction: column; }
+  .option-select { min-width: unset; width: 100%; }
+}
+@media (max-width: 600px) {
+  .login-card { padding: 32px 24px; }
+  .panel { padding: 20px; }
+  .lens-group { gap: 8px; }
+  .lens-chip { padding: 8px 14px; font-size: 12px; }
+  .translate-btn { width: 100%; justify-content: center; padding: 14px; }
+  .download-btn { width: 100%; justify-content: center; }
+  .signout-btn { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="material-icons">forum</span>
+    </div>
+    <h1>Stakeholder Translator</h1>
+    <p>Translate technical updates into business-ready messages your stakeholders can plan around.</p>
+    <button class="login-btn" onclick="handleLogin()" aria-label="Sign in with Microsoft">
+      <span class="material-icons">login</span>
+      Sign in with Microsoft
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SCREEN ==================== -->
+<div id="app-screen">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo"><span class="material-icons">forum</span></div>
+      <span class="header-title">Stakeholder Translator</span>
+    </div>
+    <div class="header-right">
+      <div class="user-avatar" title="Jennifer Smith">JS</div>
+      <button class="signout-btn" onclick="handleSignOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Title -->
+    <h1 class="page-title">Translate Your Update</h1>
+    <p class="page-subtitle">Paste or upload a technical update, pick your audience lenses, and get translations your stakeholders can act on.</p>
+
+    <!-- Input Panel -->
+    <div class="panel">
+      <div class="panel-label"><span class="material-icons">edit_note</span> Your Update</div>
+      <div class="input-wrapper">
+        <textarea
+          class="input-area"
+          id="input-text"
+          placeholder="Paste or type your technical program update here..."
+          aria-label="Technical update input"
+          oninput="updateWordCount()"
+        ></textarea>
+      </div>
+      <div class="input-footer">
+        <div>
+          <button class="upload-btn" onclick="document.getElementById('file-input').click()" aria-label="Upload a file">
+            <span class="material-icons">attach_file</span> Upload .txt / .docx
+          </button>
+          <input type="file" id="file-input" accept=".txt,.docx" onchange="handleFileUpload(event)">
+          <span class="file-chip" id="file-chip">
+            <span class="material-icons" style="font-size:14px">description</span>
+            <span id="file-name"></span>
+            <span class="material-icons dismiss" onclick="clearFile()" aria-label="Remove file">close</span>
+          </span>
+        </div>
+        <span class="word-count" id="word-count" aria-live="polite">0 / 3,000 words</span>
+      </div>
+    </div>
+
+    <!-- Options Panel -->
+    <div class="panel">
+      <div class="panel-label"><span class="material-icons">tune</span> Translate To</div>
+
+      <!-- Lens Chips -->
+      <div class="lens-group" role="group" aria-label="Select audience lenses">
+        <button class="lens-chip active" data-lens="ops" onclick="toggleLens(this)" aria-pressed="true">
+          <span class="material-icons check">check_circle</span>
+          <span class="material-icons uncheck">radio_button_unchecked</span>
+          Operations
+        </button>
+        <button class="lens-chip active" data-lens="acctg" onclick="toggleLens(this)" aria-pressed="true">
+          <span class="material-icons check">check_circle</span>
+          <span class="material-icons uncheck">radio_button_unchecked</span>
+          Accounting / Finance
+        </button>
+        <button class="lens-chip active" data-lens="sales" onclick="toggleLens(this)" aria-pressed="true">
+          <span class="material-icons check">check_circle</span>
+          <span class="material-icons uncheck">radio_button_unchecked</span>
+          Sales / Marketing
+        </button>
+      </div>
+
+      <!-- Dropdowns -->
+      <div class="options-row">
+        <div class="option-group">
+          <label class="option-label" for="tone-select">Tone</label>
+          <select class="option-select" id="tone-select">
+            <option value="formal">Formal</option>
+            <option value="conversational">Conversational</option>
+            <option value="executive">Executive Summary</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label class="option-label" for="length-select">Length</label>
+          <select class="option-select" id="length-select">
+            <option value="standard">Standard (paragraph)</option>
+            <option value="brief">Brief (2–3 sentences)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Translate Button -->
+      <button class="translate-btn" id="translate-btn" onclick="handleTranslate()">
+        <span class="material-icons">auto_awesome</span> Translate
+      </button>
+    </div>
+
+    <!-- Skeleton Loading -->
+    <div class="skeleton-grid" id="skeleton-area">
+      <div class="skeleton-card"><div class="skeleton-bar title"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line short"></div></div>
+      <div class="skeleton-card"><div class="skeleton-bar title"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line short"></div></div>
+      <div class="skeleton-card"><div class="skeleton-bar title"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line"></div><div class="skeleton-bar line short"></div></div>
+    </div>
+
+    <!-- Output Area -->
+    <div id="output-area">
+      <div class="cards-grid" id="cards-grid"></div>
+      <div class="download-row">
+        <button class="download-btn" onclick="handleDownload()">
+          <span class="material-icons">download</span> Download as Word
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ==================== SAMPLE DATA ====================
+const sampleTranslations = {
+  ops: `The invoice processing migration is now scheduled to begin Monday, May 12 and will run through Friday, May 16. During this window, AP teams should expect a temporary hold on new invoice entry from 6:00 AM to 12:00 PM each day while data is transferred in batches.\n\nExisting invoices already approved for payment will continue to process normally. If the schedule changes, we will notify impacted teams at least 48 hours in advance. Plan staffing around afternoon availability for invoice entry during this week.`,
+  acctg: `The migration does not change how invoices are calculated, matched, or posted to the general ledger. All existing three-way match controls remain in place throughout the transition, and no changes are being made to approval workflows or dollar thresholds.\n\nThere is no expected impact to the May close timeline. However, if the migration window extends beyond May 16, we will assess whether any cutoff adjustments are needed and communicate immediately. SOX control documentation will be updated to reflect the new system of record once migration is complete.`,
+  sales: `There is no customer-facing impact from this migration. Purchase order acknowledgments, order confirmations, and delivery commitments will continue to be honored on their current schedules.\n\nNo changes are needed to any customer-facing messaging or commitments. If anything changes that could affect customer timelines, we will flag it immediately so Sales can get ahead of any conversations.`
+};
+
+// ==================== STATE ====================
+let activeLenses = new Set(['ops', 'acctg', 'sales']);
+
+// ==================== LOGIN / SIGNOUT ====================
+function handleLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.getElementById('app-screen');
+  app.style.display = 'block';
+  app.style.animation = 'fadeUp .5s var(--ease) both';
+}
+
+function handleSignOut() {
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  // Reset state
+  document.getElementById('input-text').value = '';
+  updateWordCount();
+  document.getElementById('output-area').classList.remove('visible');
+  document.getElementById('cards-grid').innerHTML = '';
+  clearFile();
+}
+
+// ==================== WORD COUNT ====================
+function getWordCount(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+function updateWordCount() {
+  const text = document.getElementById('input-text').value;
+  const count = getWordCount(text);
+  const el = document.getElementById('word-count');
+  el.textContent = `${count.toLocaleString()} / 3,000 words`;
+  el.className = 'word-count';
+  if (count > 3000) el.classList.add('over');
+  else if (count > 2700) el.classList.add('warn');
+  updateTranslateButton();
+}
+
+// ==================== FILE UPLOAD ====================
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 512000) {
+    showToast('File exceeds 500 KB limit.', true);
+    event.target.value = '';
+    return;
+  }
+
+  const name = file.name;
+  document.getElementById('file-name').textContent = name;
+  document.getElementById('file-chip').classList.add('visible');
+
+  // Simulate text extraction
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const sampleInput = `We are migrating the AP invoice processing module from the legacy AS/400 system (APINV) to the new cloud-based ERP. The migration involves extracting ~2.4M invoice records, transforming vendor master cross-references, and loading into the new system's AP subledger. We've completed UAT on the data mapping layer and are targeting a go-live window of May 12-16. During migration, the APINV batch jobs will be suspended and AP users will need to use the legacy green-screen for any emergency invoice entries. Post-migration, we'll run a reconciliation script to validate GL posting totals match within $0.01 tolerance. The CDC replication stream from DB2 will be redirected to the new SQL endpoint after cutover confirmation.`;
+    document.getElementById('input-text').value = sampleInput;
+    updateWordCount();
+  };
+  reader.readAsText(file);
+}
+
+function clearFile() {
+  document.getElementById('file-chip').classList.remove('visible');
+  document.getElementById('file-input').value = '';
+}
+
+// ==================== LENS TOGGLE ====================
+function toggleLens(chip) {
+  const lens = chip.dataset.lens;
+  if (chip.classList.contains('active')) {
+    if (activeLenses.size <= 1) {
+      showToast('At least one lens must be selected.', true);
+      return;
+    }
+    chip.classList.remove('active');
+    chip.setAttribute('aria-pressed', 'false');
+    activeLenses.delete(lens);
+  } else {
+    chip.classList.add('active');
+    chip.setAttribute('aria-pressed', 'true');
+    activeLenses.add(lens);
+  }
+  updateTranslateButton();
+}
+
+// ==================== TRANSLATE BUTTON STATE ====================
+function updateTranslateButton() {
+  const text = document.getElementById('input-text').value.trim();
+  const count = getWordCount(text);
+  const btn = document.getElementById('translate-btn');
+  btn.disabled = !text || count > 3000 || activeLenses.size === 0;
+}
+
+// ==================== TRANSLATE ACTION ====================
+function handleTranslate() {
+  const btn = document.getElementById('translate-btn');
+  btn.disabled = true;
+
+  // Show skeleton
+  const skeleton = document.getElementById('skeleton-area');
+  skeleton.classList.add('visible');
+  document.getElementById('output-area').classList.remove('visible');
+
+  // Simulate API call delay
+  setTimeout(() => {
+    skeleton.classList.remove('visible');
+    renderCards();
+    document.getElementById('output-area').classList.add('visible');
+    btn.disabled = false;
+  }, 1800);
+}
+
+// ==================== RENDER CARDS ====================
+function renderCards() {
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = '';
+
+  const lensConfig = {
+    ops: { label: 'Operations', icon: 'precision_manufacturing', text: sampleTranslations.ops },
+    acctg: { label: 'Accounting / Finance', icon: 'account_balance', text: sampleTranslations.acctg },
+    sales: { label: 'Sales / Marketing', icon: 'storefront', text: sampleTranslations.sales }
+  };
+
+  activeLenses.forEach(lens => {
+    const cfg = lensConfig[lens];
+    const card = document.createElement('div');
+    card.className = 'translation-card';
+    card.innerHTML = `
+      <div class="card-accent ${lens}"></div>
+      <div class="card-header">
+        <div class="card-icon ${lens}"><span class="material-icons">${cfg.icon}</span></div>
+        <span class="card-title ${lens}">${cfg.label}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-editable" contenteditable="true" role="textbox" aria-label="${cfg.label} translation" data-lens="${lens}">${cfg.text}</div>
+      </div>
+      <div class="card-footer">
+        <span class="edit-hint">Click to edit</span>
+        <button class="copy-btn" onclick="handleCopy('${lens}')">
+          <span class="material-icons">content_copy</span> Copy
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ==================== COPY ====================
+function handleCopy(lens) {
+  const editable = document.querySelector(`.card-editable[data-lens="${lens}"]`);
+  if (!editable) return;
+  const text = editable.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Copied to clipboard');
+  }).catch(() => {
+    showToast('Could not copy — try selecting manually.', true);
+  });
+}
+
+// ==================== DOWNLOAD ====================
+function handleDownload() {
+  // In the real app, this would generate a .docx file.
+  // For the prototype, we show a toast confirmation.
+  showToast('Downloading Stakeholder_Update.docx...');
+}
+
+// ==================== TOAST ====================
+function showToast(message, isError) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast' + (isError ? ' error' : '');
+  toast.innerHTML = `
+    <span class="material-icons">${isError ? 'error' : 'check_circle'}</span>
+    <span>${message}</span>
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity .3s var(--ease)';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ==================== INIT ====================
+updateTranslateButton();
+
+// Pre-populate with a sample technical update for demo purposes
+document.addEventListener('DOMContentLoaded', () => {
+  const sampleInput = `We are migrating the AP invoice processing module from the legacy AS/400 system (APINV) to the new cloud-based ERP. The migration involves extracting ~2.4M invoice records, transforming vendor master cross-references, and loading into the new system's AP subledger. We've completed UAT on the data mapping layer and are targeting a go-live window of May 12-16. During migration, the APINV batch jobs will be suspended and AP users will need to use the legacy green-screen for any emergency invoice entries. Post-migration, we'll run a reconciliation script to validate GL posting totals match within $0.01 tolerance. The CDC replication stream from DB2 will be redirected to the new SQL endpoint after cutover confirmation.`;
+  document.getElementById('input-text').value = sampleInput;
+  updateWordCount();
+});
+</script>
+</body>
+</html>

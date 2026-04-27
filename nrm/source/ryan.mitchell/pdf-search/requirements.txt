@@ -1,0 +1,12 @@
+# PDF Search App — Dependencies
+# Python 3.10+ required
+
+# Core dependencies (pinned for reproducibility)
+streamlit==1.54.0
+PyMuPDF==1.27.1
+pytesseract==0.3.13
+Pillow==12.1.1
+openpyxl==3.1.5
+
+# Dev dependencies
+pytest==9.0.2

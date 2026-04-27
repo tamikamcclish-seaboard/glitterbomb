@@ -1,0 +1,60 @@
+Project,Actual Total,HTC Total,Variance,Variance %,"March 16-22, 2026","March 23-29, 2026","March 30-April 5, 2026","April 6-12, 2026"
+1315 - PHIS PH 2,269.5,379.29,-109.79,-28.95%,71.25,63.5,97.25,37.5
+1329 - Plant DownTime in P2P,16.5,5.56,10.94,197.00%,3,3.5,4.5,5.5
+1347 - Sustainability RFP and Automation Analysis,0,0,0,0.00%,0,0,0,0
+1356 - UKG Planning and Implementation,67,162.76,-95.76,-58.84%,15.5,21,11,19.5
+1357 - TMS Replacement - Integration,61,140.97,-79.97,-56.73%,9.75,18,23,10.25
+1358 - JDE Procurement Enhancements,4.5,21.42,-16.92,-78.99%,4,0,0.5,0
+1359 - JDE Maintenance Set Up Enhancements,4.5,56.56,-52.06,-92.04%,1,1,0,2.5
+1360 - JDE Receipt Notification Enhancement,1,4.25,-3.25,-76.47%,1,0,0,0
+1379 - Price List Upload,284.75,688.27,-403.52,-58.63%,63.5,52,100.75,68.5
+1383 - Cold Point to Lineage 3PL EDI Onboarding,12.75,44.12,-31.37,-71.10%,10.25,2.5,0,0
+1384 - MercuryGate Proof of Delivery Archive,110,73.24,36.76,50.19%,34.25,38,18,19.75
+1390 - Cognos Cubes to Data Warehouse,53,201.15,-148.15,-73.65%,34,11.5,7,0.5
+1426 - Daily Balance Automation of VA100D,1,174.62,-173.62,-99.43%,0,0,0,1
+1427 - SFTP NTB & Seaboard Network,12,79.32,-67.32,-84.87%,1,10,1,0
+1431 - OneStream Implementation - Phase 1,55.5,94.12,-38.62,-41.03%,24,8.5,12,11
+1432 - Citibank Migration Phase 3,47,341.86,-294.86,-86.25%,6,17,3,21
+1445 - IREC Cash Receivable Implementation,104,768.52,-664.52,-86.47%,15.5,26.25,35.75,26.5
+1451 - Adding New Banks for Forex Trades,0,12,-12,-100.00%,0,0,0,0
+1452 - Dailys Integration of FSQA SharePoint,18,35.83,-17.83,-49.77%,4,4,2,8
+1453 - SBF Absorb LMS APIs,108,222.37,-114.37,-51.43%,38,31,23,16
+1454 - Downtime App Data Warehouse,88,183.44,-95.44,-52.03%,9,29,30.5,19.5
+1460- Damco Modernization Project 2026,376.5,47,329.5,701.06%,118.75,96.25,106.5,55
+1462 - Daily's AP OCR Automation-Medius (Assessment and Implementation),3.5,50.45,-46.95,-93.06%,1,0.5,0,2
+1463 - SBE AP OCR Automation-Medius (Assessment and Implementation),2,50.45,-48.45,-96.04%,1,1,0,0
+1467 - Englobe AID POC,1,0,1,0.00%,0,0,0,1
+1471 - HR Award System Implementation,1,0,1,0.00%,0,0,0,1
+316 - AP OCR Automation-Medius,0,35.03,-35.03,-100.00%,0,0,0,0
+568 - Pigs To Pork (P2P),172,228.46,-56.46,-24.71%,44,54,40,34
+619 - Cognos Cubes to Data Warehouse,17,102.65,-85.65,-83.44%,1,12,3.5,0.5
+633 - Sales Center Replacement & Enhancements,323.75,503.08,-179.33,-35.65%,95.25,82.5,72.75,73.25
+652 - ASN Hierarchy Breakout,59.5,208.17,-148.67,-71.42%,17.5,10.25,23,8.75
+Architecture & Security Initiatives,549.25,0,549.25,0.00%,100.5,135.5,154,159.25
+Foods IT Non-Project Time,5715.25,0,5715.25,0.00%,1556.5,1440.25,1397.75,1320.75
+SDD 1272 - Enterprise Data Platform Enablement and Governance,116,443.13,-327.13,-73.82%,8,74,34,0
+SDD 1296 - IBMi DB2 Data Retention,0,50,-50,-100.00%,0,0,0,0
+SDD 1400 - Enhance usage of ER Studio,0,0,0,0.00%,0,0,0,0
+SDD 1402 - Documenting Fresh Test Order Entry Process for EDI,38,241.95,-203.95,-84.29%,7,11,13,7
+SDD 1403 - DDS to DDL Remediation in Data Warehouse,90,124.9,-34.9,-27.94%,8.5,24,24.5,33
+SDD 1407 - Corp - Dedicated Lane BI,190,0,190,0.00%,27,51.5,60,51.5
+SDD 1408 - Fresh - Dedicated Lane BI (ALPs),25,0,25,0.00%,5,16,4,0
+SDN 1404 - Bi-Annual Solutions Delivery Application DR,0,22.45,-22.45,-100.00%,0,0,0,0
+SDN 1405 - EDI - B2B EDI Incremental Additional Trade Partners - Fresh & Daily's,22.5,290.89,-268.39,-92.27%,0.75,5.5,7.25,9
+SDN 1429 - JDE Upgrade,120.5,534.97,-414.47,-77.48%,29,46,14,31.5
+SDN 1456 - Orderful B2B EDI Managed Service Implementation,214.75,267.54,-52.79,-19.73%,41,76.75,64.5,32.5
+SEC 1310 - IAM Phase 1: Integration HR system and AD,180.5,148.2,32.3,21.79%,44.5,51,44,41
+SEC 1311 - 2025 Penetration Test & Remediation,31,106.1,-75.1,-70.78%,10,9,6,6
+SEC 1313 - PAM Phase-2 PSM,8,32.29,-24.29,-75.23%,4,0,4,0
+SEC 1412 - Data discovery classification for private data,58,36.04,21.96,60.95%,28,17,6,7
+SEC 1415 - RFP-Implement DLP solution,86,109.97,-23.97,-21.79%,24,32,24,6
+SEC 1417 - AIDR Onboarding & Implementation,48.5,103.38,-54.88,-53.08%,13,13,17,5.5
+SEC 1422 - FEM Onboarding & Implementation,13,51.13,-38.13,-74.58%,1,2,2,8
+TSD 1395 - Move File Servers to SharePoint,24.5,117.62,-93.12,-79.17%,10.5,3,7,4
+TSD 1397 - Network Stability Phase 3,36.5,161.9,-125.4,-77.46%,6,7,15,8.5
+TSD 1433 Ivanti Requests,43.5,12.92,30.58,236.77%,3,14.5,11,15
+TSN 1244 - Server & SQL 2016 Upgrades,51.5,194.41,-142.91,-73.51%,17,5.5,9.5,19.5
+TSN 1263 - Migrate on premise DLs and Dynamic groups to O365,0,6.07,-6.07,-100.00%,0,0,0,0
+TSN 1396 - Server and SQL Upgrades,38.25,125.43,-87.18,-69.51%,7,12.5,10.75,8
+TSN 1398 - Roll out OT segmentation,76,102.43,-26.43,-25.80%,15,18,21,22
+TSN 910 - Network Improvements for Guymon Plant,6,715.82,-709.82,-99.16%,2,2,2,0

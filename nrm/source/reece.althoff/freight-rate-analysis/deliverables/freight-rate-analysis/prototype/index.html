@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freight Rate Analysis — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --primary:    #02519B;
+      --primary-dk: #013e78;
+      --accent:     #F0682E;
+      --page-bg:    #F6F6F6;
+      --card-bg:    #F3F9FF;
+      --white:      #ffffff;
+      --text:       #1a1a1a;
+      --text-muted: #6b7280;
+      --border:     #d1d5db;
+      --success:    #15803d;
+      --success-bg: #dcfce7;
+      --error:      #b91c1c;
+      --error-bg:   #fee2e2;
+      --warn:       #92400e;
+      --warn-bg:    #fef3c7;
+      --sidebar-w:  240px;
+      --header-h:   56px;
+      --radius:     6px;
+      --shadow:     0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--page-bg);
+      min-height: 100vh;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* ── Header ── */
+    .app-header {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+      background: var(--primary);
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .app-header .hamburger {
+      background: none; border: none; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .app-header .hamburger:hover { background: rgba(255,255,255,0.15); }
+    .app-header .app-title {
+      font-size: 17px; font-weight: 700; color: #fff; flex: 1;
+    }
+    .app-header .user-chip {
+      display: flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.9); font-size: 13px;
+    }
+    .app-header .user-chip .material-icons { font-size: 20px; }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      position: fixed; top: var(--header-h); left: 0; bottom: 0;
+      overflow-y: auto;
+      transition: transform 0.25s ease, width 0.25s ease;
+      z-index: 90;
+      display: flex; flex-direction: column;
+    }
+    .sidebar.collapsed { width: 56px; }
+    .sidebar.mobile-hidden { transform: translateX(-100%); }
+
+    .sidebar-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--text-muted); text-transform: uppercase;
+      padding: 16px 14px 6px;
+    }
+    .sidebar.collapsed .sidebar-section-label { display: none; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: 0;
+      background: none; border: none; width: 100%; text-align: left;
+      color: var(--text); font-size: 13px; font-weight: 400;
+      cursor: pointer; transition: background 0.12s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .nav-item:hover { background: var(--card-bg); }
+    .nav-item.active {
+      background: var(--primary); color: #fff; font-weight: 700;
+    }
+    .nav-item .material-icons { font-size: 20px; flex-shrink: 0; }
+    .nav-item .nav-label { opacity: 1; transition: opacity 0.2s; }
+    .sidebar.collapsed .nav-label { opacity: 0; width: 0; overflow: hidden; }
+    .nav-item.disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+    .role-toggle-wrap {
+      margin-top: auto; padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .role-toggle-wrap .label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .role-toggle {
+      display: flex; gap: 0; border-radius: var(--radius);
+      overflow: hidden; border: 1px solid var(--primary);
+    }
+    .role-btn {
+      flex: 1; padding: 5px 0; border: none; background: none;
+      font-size: 11px; font-weight: 700; color: var(--primary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .role-btn.active { background: var(--primary); color: #fff; }
+    .sidebar.collapsed .role-toggle-wrap { display: none; }
+
+    /* ── Main Content ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 24px;
+      transition: margin-left 0.25s ease;
+    }
+    .main.sidebar-collapsed { margin-left: 56px; }
+
+    @media (max-width: 768px) {
+      .main { margin-left: 0 !important; padding: 16px; }
+      .sidebar.mobile-hidden { transform: translateX(-100%); }
+      .sidebar:not(.mobile-hidden) { transform: translateX(0); }
+      .sidebar-overlay {
+        display: block !important;
+        position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 89;
+      }
+    }
+    .sidebar-overlay { display: none; }
+
+    /* ── Screens ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── Page Header ── */
+    .page-title {
+      font-size: 22px; font-weight: 900; color: var(--primary);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .admin-badge {
+      font-size: 11px; font-weight: 700; background: var(--warn-bg);
+      color: var(--warn); padding: 2px 8px; border-radius: 12px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid #c9dff5;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted);
+      margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 700; border: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn .material-icons { font-size: 18px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-primary:disabled { background: #93b8d9; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff; color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--card-bg); }
+    .btn-danger { background: var(--error); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+
+    /* ── Form inputs ── */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); margin-bottom: 4px;
+    }
+    .form-group input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); font-size: 14px; font-family: inherit;
+      background: #fff; color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-group input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2,81,155,0.15);
+    }
+    .form-group input.error { border-color: var(--error); }
+    .form-error {
+      color: var(--error); font-size: 12px; margin-top: 4px;
+      display: none;
+    }
+    .form-error.visible { display: block; }
+    .input-loading { position: relative; }
+    .input-spinner {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      display: none;
+    }
+    .input-loading.loading .input-spinner { display: block; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid var(--border);
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; top: calc(var(--header-h) + 12px); right: 16px;
+      padding: 12px 18px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 700; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 8px;
+      transform: translateX(120%); transition: transform 0.3s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast.success { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .toast.error   { background: var(--error-bg);   color: var(--error);   border: 1px solid #fca5a5; }
+    .toast .material-icons { font-size: 18px; }
+
+    /* ── Tables ── */
+    .data-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      background: #fff; border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .data-table th {
+      background: var(--primary); color: #fff;
+      padding: 10px 12px; text-align: left;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .data-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--card-bg); }
+    .data-table .recalc { transition: background 0.3s; }
+    .data-table .recalc.highlight { background: #fffbeb; }
+
+    /* ── Status Badge ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 10px; border-radius: 12px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge.complete  { background: var(--success-bg); color: var(--success); }
+    .badge.running   { background: #dbeafe;           color: #1d4ed8; }
+    .badge.queued    { background: #f3f4f6;            color: #4b5563; }
+    .badge.failed    { background: var(--error-bg);   color: var(--error); }
+
+    /* ── Progress bar ── */
+    .progress-bar-wrap {
+      display: none; align-items: center; gap: 12px;
+      background: var(--warn-bg); border: 1px solid #fcd34d;
+      border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+    }
+    .progress-bar-wrap.visible { display: flex; }
+    .progress-bar-track {
+      flex: 1; height: 8px; background: var(--border);
+      border-radius: 4px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--primary);
+      border-radius: 4px; width: 0%;
+      transition: width 0.1s linear;
+    }
+    .progress-pct { font-size: 12px; font-weight: 700; color: var(--primary); min-width: 36px; }
+
+    /* ── Screen 1: Home ── */
+    .home-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+    .home-main-col { min-width: 0; }
+    .home-tools-col {
+      background: var(--card-bg);
+      border: 1px solid #c9dff5;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      z-index: 1;
+    }
+    @media (max-width: 900px) {
+      .home-layout { grid-template-columns: 1fr; }
+      .home-tools-col { position: static; }
+    }
+
+    #diesel-svg { width: 100%; height: 220px; display: block; }
+
+    .chart-toggle { display: flex; gap: 0; margin-bottom: 14px; }
+    .toggle-btn {
+      padding: 6px 14px; border: 1px solid var(--border);
+      background: #fff; color: var(--text-muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .toggle-btn:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .toggle-btn:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+    .toggle-btn + .toggle-btn { border-left: none; }
+    .toggle-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    #chart-svg, #dist-svg { width: 100%; height: 200px; display: block; }
+
+    .chart-tooltip {
+      position: absolute; pointer-events: none;
+      background: rgba(0,0,0,0.78); color: #fff;
+      font-size: 11px; padding: 5px 9px; border-radius: 4px;
+      display: none; white-space: nowrap;
+      z-index: 9999;
+    }
+
+    .tool-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      display: flex; align-items: flex-start; gap: 12px;
+      transition: box-shadow 0.15s;
+    }
+    .tool-card:not(.disabled-card):hover { box-shadow: 0 2px 8px rgba(2,81,155,0.15); border-color: var(--primary); }
+    .tool-card.disabled-card { opacity: 0.55; }
+    .tool-card .tool-icon { color: var(--primary); }
+    .tool-card .tool-icon .material-icons { font-size: 28px; }
+    .tool-card-body { flex: 1; min-width: 0; }
+    .tool-card-body .tool-name { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
+    .tool-card-body .tool-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+
+    /* ── Screen 2: Rate Lookup ── */
+    .customer-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    @media (max-width: 600px) { .customer-grid { grid-template-columns: 1fr; } }
+
+    .summary-field { margin-bottom: 6px; }
+    .summary-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .summary-value { font-size: 14px; color: var(--text); }
+
+    .rate-table-wrap { overflow-x: auto; }
+    .lane-level { font-size: 11px; font-weight: 700; color: var(--primary); }
+
+    /* ── Screen 3: Settings ── */
+    .settings-card-wrap { max-width: 820px; }
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 20px;
+    }
+    @media (max-width: 600px) { .settings-grid { grid-template-columns: 1fr; } }
+    .settings-grid .full-width { grid-column: 1 / -1; }
+    .settings-grid select {
+      height: 36px; padding: 0 8px; border: 1px solid var(--border);
+      border-radius: var(--radius); font-family: inherit; font-size: 14px;
+      background: #fff; color: var(--text); box-sizing: border-box; width: 100%;
+    }
+    .settings-grid select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    /* Info icon tooltip */
+    .info-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: 10px; font-weight: 700; font-style: normal;
+      cursor: help; margin-left: 5px; vertical-align: middle;
+      position: relative; flex-shrink: 0;
+    }
+    .info-icon::after {
+      content: attr(data-tip);
+      display: none;
+      position: absolute; bottom: calc(100% + 6px); left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a1a; color: #fff;
+      font-size: 12px; font-weight: 400; font-style: normal;
+      padding: 7px 10px; border-radius: 4px;
+      width: 240px; white-space: normal; line-height: 1.4;
+      z-index: 9999; pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .info-icon:hover::after { display: block; }
+    .settings-grid label { display: flex; align-items: center; flex-wrap: nowrap; }
+    .settings-grid .form-group > label { font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+
+    /* ── Screen 4: Model Run ── */
+    .run-controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .run-status-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+    /* ── Toggle Switch ── */
+    .toggle-switch { position:relative; display:inline-block; width:44px; height:24px; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider {
+      position:absolute; cursor:pointer; inset:0;
+      background:#d1d5db; border-radius:24px;
+      transition:background 0.2s;
+    }
+    .toggle-slider::before {
+      content:''; position:absolute;
+      width:18px; height:18px; left:3px; bottom:3px;
+      background:#fff; border-radius:50%;
+      transition:transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-switch input:checked + .toggle-slider { background:var(--primary); }
+    .toggle-switch input:checked + .toggle-slider::before { transform:translateX(20px); }
+    .toggle-switch input:focus-visible + .toggle-slider { outline:2px solid var(--primary); outline-offset:2px; }
+    /* ── Interval Pills ── */
+    .interval-pill {
+      padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer; border: 1.5px solid #02519B;
+      background: #fff; color: #02519B; transition: all 0.15s;
+    }
+    .interval-pill:hover:not(.active) { background: #e8f0fb; }
+    .interval-pill.active { background: #02519B; color: #fff; border-color: #02519B; }
+    .interval-pill.active:hover { background: #013e78; border-color: #013e78; }
+
+    /* ── Screen 5: Admin User Management ── */
+    .btn-danger-outline {
+      background: #fff; color: var(--error);
+      border: 1px solid var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--error); color: #fff; }
+    .btn-danger-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+    .user-mgmt-grid {
+      display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 900px) { .user-mgmt-grid { grid-template-columns: 1fr; } }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th {
+      background: #f3f4f6; color: var(--text); font-weight: 600;
+      padding: 10px 12px; text-align: left; font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: var(--card-bg); }
+    .user-search-row {
+      display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px;
+    }
+    .user-search-row input {
+      flex: 1; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); font-size: 14px; font-family: inherit; background: #fff;
+    }
+    .user-search-row input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2,81,155,0.15);
+    }
+    .search-result-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: #fff; margin-bottom: 6px;
+    }
+    .search-result-info { display: flex; flex-direction: column; gap: 2px; }
+    .search-result-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .search-result-upn  { font-size: 11px; color: var(--text-muted); }
+
+    /* ── Level pills (Lumper screen) ── */
+    .level-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 12px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .level-pill.ship-to { border: 1px solid var(--primary); color: var(--primary); background: rgba(2,81,155,0.07); }
+    .level-pill.parent  { border: 1px solid var(--accent);  color: var(--accent);  background: rgba(240,104,46,0.07); }
+    .lumper-toolbar { display:flex; gap:10px; margin-bottom:12px; align-items:center; }
+    .lumper-toolbar input { flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:var(--radius); font-size:14px; font-family:inherit; background:#fff; }
+    .lumper-toolbar input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(2,81,155,0.15); }
+    .lumper-toolbar select { width:200px; height:36px; padding:0 8px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px; font-family:inherit; background:#fff; }
+    .row-count { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
+    .lumper-lookup-result { background:#f8fafc; border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-top:12px; }
+    .lumper-chevron { font-size:12px; color:#666; background:none; border:none; cursor:pointer; padding:2px 4px; line-height:1; vertical-align:middle; }
+    .lumper-chevron:hover { color:#333; }
+    .lumper-child-row { background:#f9f9f9; }
+    .lumper-child-row td { padding-top:5px !important; padding-bottom:5px !important; font-size:12px; color:#666; border-bottom:none; }
+    .lumper-covered-badge { display:inline-block; background:#e8f4e8; color:#2e7d2e; font-size:11px; padding:1px 8px; border-radius:10px; margin-left:6px; font-weight:600; }
+    .lumper-parent-warn { background:#fff8e1; border-left:3px solid #f0a500; padding:8px 12px; font-size:13px; color:#7a5000; margin-top:8px; border-radius:0 4px 4px 0; }
+    .lookup-found { color:#15803d; font-weight:700; font-size:13px; }
+    .lookup-not-found { color:var(--error); font-weight:700; font-size:13px; }
+    .lookup-warn { color:var(--warn); font-weight:700; font-size:13px; }
+    .lookup-meta { color:var(--text-muted); font-size:12px; margin-top:2px; margin-bottom:10px; }
+    .level-radio-group { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    .level-radio-opt { display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; }
+
+    /* ── Weight History 2-col grid ── */
+    .weight-history-grid {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .weight-dist-panel,
+    .weight-lollipop-panel {
+      min-height: 260px;
+    }
+    @media (max-width: 768px) {
+      .weight-history-grid { grid-template-columns: 1fr; }
+    }
+    /* ── Distribution chart pill buttons ── */
+    .dist-pills {
+      display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .dist-pill {
+      padding: 3px 9px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; font-family: inherit;
+      cursor: pointer; border: 1.5px solid var(--primary);
+      background: #f3f4f6; color: #374151;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .dist-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .dist-pill:hover:not(.active) { background: #e8f0fb; }
+  </style>
+</head>
+<body>
+
+<!-- ── TOAST ── -->
+<div id="toast" class="toast" role="alert" aria-live="assertive">
+  <span class="material-icons" id="toast-icon">check_circle</span>
+  <span id="toast-msg">Settings saved.</span>
+</div>
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation" aria-expanded="true">
+    <span class="material-icons">menu</span>
+  </button>
+  <span class="app-title">Freight Rate Analysis</span>
+  <div class="user-chip">
+    <span class="material-icons">account_circle</span>
+    <span id="user-label">Reece Althoff</span>
+  </div>
+</header>
+
+<!-- ── SIDEBAR OVERLAY (mobile) ── -->
+<div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-section-label">Menu</div>
+
+    <button class="nav-item active" data-screen="home" onclick="navigate('home')">
+      <span class="material-icons">home</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" data-screen="rate-lookup" onclick="navigate('rate-lookup')">
+      <span class="material-icons">search</span>
+      <span class="nav-label">Ad-Hoc Rate Lookup</span>
+    </button>
+
+    <hr class="sidebar-divider" />
+
+    <div class="sidebar-section-label admin-nav-item" id="admin-label">Admin</div>
+    <button class="nav-item admin-nav-item" data-screen="settings" onclick="navigate('settings')">
+      <span class="material-icons">tune</span>
+      <span class="nav-label">Model Settings</span>
+    </button>
+    <button class="nav-item admin-nav-item" data-screen="model-run" onclick="navigate('model-run')">
+      <span class="material-icons">play_circle</span>
+      <span class="nav-label">Model Run</span>
+    </button>
+    <button class="nav-item admin-nav-item" data-screen="user-mgmt" onclick="navigate('user-mgmt')">
+      <span class="material-icons">manage_accounts</span>
+      <span class="nav-label">User Management</span>
+    </button>
+    <button class="nav-item admin-nav-item" data-screen="lumper-mgmt" onclick="navigate('lumper-mgmt')">
+      <span class="material-icons">local_shipping</span>
+      <span class="nav-label">Lumper Customers</span>
+    </button>
+
+    <div class="role-toggle-wrap">
+      <div class="label">Prototype Role</div>
+      <div class="role-toggle" role="group" aria-label="Role selector">
+        <button class="role-btn active" id="role-admin" onclick="setRole('admin')" title="View as Admin">Admin</button>
+        <button class="role-btn"        id="role-standard" onclick="setRole('standard')" title="View as Standard User">Standard</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main-content">
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 1 — HOME                                        -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen active" id="screen-home" aria-label="Home Dashboard">
+      <h1 class="page-title"><span class="material-icons">home</span> Home</h1>
+
+      <div class="home-layout">
+        <!-- Left column: charts stacked -->
+        <div class="home-main-col">
+        <div class="card">
+          <div class="card-title">TL Rate History</div>
+          <div class="chart-toggle" role="group" aria-label="Rolling average window">
+            <button class="toggle-btn" onclick="setWindow('daily')">Daily</button>
+            <button class="toggle-btn active" onclick="setWindow('7d')">7-Day</button>
+            <button class="toggle-btn" onclick="setWindow('30d')">30-Day</button>
+            <button class="toggle-btn" onclick="setWindow('180d')">180-Day</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;" id="rate-chart-label">Avg Rate ($/CWT)</div>
+                <div role="group" aria-label="Rate unit" style="display:flex;border:1px solid var(--border);border-radius:4px;overflow:hidden;">
+                  <button id="unit-cwt" onclick="setRateUnit('cwt')"
+                    style="padding:2px 8px;font-size:11px;font-weight:600;border:none;cursor:pointer;background:#02519B;color:#fff;font-family:inherit;">$/CWT</button>
+                  <button id="unit-mile" onclick="setRateUnit('mile')"
+                    style="padding:2px 8px;font-size:11px;font-weight:600;border:none;cursor:pointer;background:#fff;color:#02519B;font-family:inherit;">$/Mile</button>
+                </div>
+              </div>
+              <div style="position:relative;">
+                <svg id="chart-svg" aria-label="TL Rate History line chart"></svg>
+                <div class="chart-tooltip" id="chart-tooltip"></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Avg Distance (miles)</div>
+              <div style="position:relative;">
+                <svg id="dist-svg" aria-label="Average distance line chart"></svg>
+                <div class="chart-tooltip" id="dist-tooltip"></div>
+              </div>
+            </div>
+          </div>
+          <div id="trend-guidance" style="margin-top:12px;padding:10px 14px;border-radius:6px;border-left:4px solid #02519B;background:#f0f6ff;display:none;">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span class="material-icons" id="trend-icon" style="font-size:18px;color:#02519B;flex-shrink:0;margin-top:1px;">insights</span>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#02519B;margin-bottom:2px;" id="trend-headline"></div>
+                <div style="font-size:12px;color:#35353A;line-height:1.5;" id="trend-detail"></div>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+            Aggregate linehaul rates and average lane distance across all origins.
+          </p>
+        </div>
+
+        <!-- Diesel Price Trend Chart — F-H7–F-H9 -->
+        <div class="card">
+          <div class="card-title">National Diesel Price ($/gal)</div>
+          <div style="position:relative;">
+            <svg id="diesel-svg" aria-label="National Diesel Price trend chart"></svg>
+            <div class="chart-tooltip" id="diesel-tooltip"></div>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+            Weekly EIA retail diesel price (US avg, all grades). 52-week history.
+          </p>
+        </div>
+        </div><!-- end home-main-col -->
+
+        <!-- Right column: Tools Panel -->
+        <div class="home-tools-col">
+          <div class="card-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:14px;">Tools</div>
+
+          <div class="tool-card">
+            <div class="tool-icon"><span class="material-icons">local_shipping</span></div>
+            <div class="tool-card-body">
+              <div class="tool-name">Ad-Hoc Rate Lookup</div>
+              <div class="tool-desc">Look up estimated freight rates for a single customer across all three plant/DC origins.</div>
+              <button class="btn btn-primary" onclick="navigate('rate-lookup')">
+                <span class="material-icons">arrow_forward</span> Go to Rate Lookup
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-card disabled-card">
+            <div class="tool-icon"><span class="material-icons">list_alt</span></div>
+            <div class="tool-card-body">
+              <div class="tool-name">Batch Rating</div>
+              <div class="tool-desc">Upload a customer list and download a full rate breakdown for all included customers.</div>
+              <button class="btn btn-outline" disabled aria-disabled="true" title="Not available in Phase 1">
+                <span class="material-icons">lock</span> Coming Soon — Phase 2
+              </button>
+            </div>
+          </div>
+        </div><!-- end home-tools-col -->
+      </div><!-- end home-layout -->
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 2 — AD-HOC RATE LOOKUP                         -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen" id="screen-rate-lookup" aria-label="Ad-Hoc Rate Lookup">
+      <h1 class="page-title"><span class="material-icons">search</span> Ad-Hoc Rate Lookup</h1>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="customer-input">Customer Number</label>
+          <div class="input-loading" id="customer-input-wrap">
+            <input type="text" id="customer-input"
+              placeholder="e.g. C1001"
+              autocomplete="off"
+              aria-describedby="customer-error"
+              onblur="lookupCustomer(this.value)"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" />
+            <div class="input-spinner" id="customer-spinner"><div class="spinner"></div></div>
+          </div>
+          <div class="form-error" id="customer-error" role="alert"></div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+            Try: <code>C1001</code> (FTL), <code>C1002</code> (LTL Low), <code>C1003</code> (LTL Mid), <code>C1004</code> (LTL Upper), <code>C1005</code> (Accessorial), <code>C9999</code> (No History), <code>C1006</code> (Lane Fallback)
+          </p>
+        </div>
+      </div>
+
+      <!-- Customer Summary -->
+      <div class="card" id="customer-summary-card" style="display:none;">
+        <div class="card-title">Customer Summary</div>
+        <div class="customer-grid">
+          <div>
+            <div class="summary-field">
+              <div class="summary-label">Customer Name</div>
+              <div class="summary-value" id="cust-name">—</div>
+            </div>
+            <div class="summary-field">
+              <div class="summary-label">Location</div>
+              <div class="summary-value" id="cust-location">—</div>
+            </div>
+          </div>
+          <div>
+            <div class="summary-field">
+              <div class="summary-label">Avg Load Weight</div>
+              <div class="summary-value" id="cust-avg-wt">—</div>
+            </div>
+            <div class="summary-field">
+              <div class="summary-label">Total Accessorial (ACC)</div>
+              <div class="summary-value" id="cust-acc">—</div>
+            </div>
+            <div class="summary-field">
+              <div class="summary-label">Data Window</div>
+              <div class="summary-value" id="cust-window">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight History + Download -->
+      <div class="card" id="weight-history-card" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">Weight History by Time Window</div>
+          <button type="button" class="btn btn-outline" onclick="downloadShipmentHistory()" style="display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 12px;">
+            <span class="material-icons" style="font-size:15px;">download</span>
+            Download Shipment History
+          </button>
+        </div>
+        <!-- 2-col grid: distribution (1/4) | lollipop (3/4) -->
+        <div class="weight-history-grid">
+          <!-- LEFT: Weight Distribution chart -->
+          <div class="weight-dist-panel">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:8px;">Load Count by Weight Tier</div>
+            <div class="dist-pills" role="group" aria-label="Distribution time window">
+              <button class="dist-pill active" data-window="30" onclick="setDistWindow('30')">30D</button>
+              <button class="dist-pill" data-window="90" onclick="setDistWindow('90')">90D</button>
+              <button class="dist-pill" data-window="180" onclick="setDistWindow('180')">180D</button>
+              <button class="dist-pill" data-window="365" onclick="setDistWindow('365')">365D</button>
+            </div>
+            <div style="position:relative;">
+              <svg id="weight-dist-chart" width="100%" style="display:block;"></svg>
+            </div>
+          </div>
+          <!-- RIGHT: Lollipop chart (existing) -->
+          <div class="weight-lollipop-panel" id="weight-lollipop-panel">
+            <!-- Spacer mirrors distribution panel's title + pill-row height so both SVGs start at the same y -->
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:8px;">Weight by Window</div>
+            <div aria-hidden="true" style="height:34px;"></div>
+            <svg id="weight-history-chart" width="100%" style="display:block;"></svg>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Average shipment weight over each historical time window. Helps identify weight trends.</p>
+      </div>
+
+      <!-- Weight input -->
+      <div class="card" id="weight-card" style="display:none;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="avg-weight-input">Latest Average Weight (lbs)
+            <span style="font-weight:400;color:var(--text-muted); font-size:11px;">— edit to run a what-if scenario</span>
+          </label>
+          <input type="number" id="avg-weight-input"
+            min="1" max="99999" step="100"
+            aria-describedby="weight-recalc-status"
+            oninput="recalcRates(this.value)" />
+          <div id="weight-recalc-status" aria-live="polite" style="font-size:11px;color:var(--success);margin-top:4px;min-height:16px;"></div>
+        </div>
+      </div>
+
+      <!-- Rate Card -->
+      <div id="rate-card-wrap" style="display:none;">
+        <div class="card-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;">Rate Card</div>
+        <div class="rate-table-wrap">
+          <table class="data-table" aria-label="Freight rate card by origin">
+            <thead>
+              <tr>
+                <th scope="col">Origin</th>
+                <th scope="col">LH ($/CWT)</th>
+                <th scope="col">FSC ($/CWT)</th>
+                <th scope="col">ACC ($/CWT)</th>
+                <th scope="col">SOC ($/CWT)</th>
+                <th scope="col">M</th>
+                <th scope="col">Total Rate ($/CWT)</th>
+                <th scope="col">Lane Level Used</th>
+              </tr>
+            </thead>
+            <tbody id="rate-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">
+          Total Rate ($/CWT) = (LH × (M + 1)) + FSC + ACC + SOC &nbsp;|&nbsp; All values in $/CWT ($/lb × 100)
+        </p>
+        <div id="additional-info-wrap" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="toggleAdditionalInfo()" id="additional-info-btn"
+            style="display:flex;align-items:center;gap:6px;font-size:13px;">
+            <span class="material-icons" style="font-size:16px;" id="additional-info-icon">expand_more</span>
+            Additional Info
+          </button>
+          <div id="additional-info-panel" style="display:none;margin-top:12px;">
+            <div class="card-title">Cost Variance Summary</div>
+            <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">
+              Compares allocated vs. absorbed freight by origin, showing rate deltas and estimated variance impact.
+            </p>
+            <div class="rate-table-wrap">
+              <table class="data-table" id="variance-table" aria-label="Cost variance summary by origin">
+                <thead>
+                  <tr>
+                    <th>Plant</th>
+                    <th>Order Count</th>
+                    <th>Weight Billed</th>
+                    <th>Alloc Freight</th>
+                    <th>Absorbed Freight</th>
+                    <th>Variance</th>
+                    <th>Variance %</th>
+                    <th>Current Rate</th>
+                    <th>New Rate</th>
+                    <th>Est New Variance</th>
+                    <th>Est New Var %</th>
+                    <th>Breakeven Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="variance-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 3 — ADMIN: MODEL SETTINGS                      -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen" id="screen-settings" aria-label="Admin: Model Settings">
+      <h1 class="page-title">
+        <span class="material-icons">tune</span> Model Settings
+        <span class="admin-badge">🔒 Admin Only</span>
+      </h1>
+
+      <div class="card settings-card-wrap">
+        <div class="card-title">Rate Calculation Parameters</div>
+        <form onsubmit="saveSettings(event)">
+          <div class="settings-grid">
+            <div class="form-group">
+              <label for="s-fsc-rate">FSC Rate ($/mile) <i class="info-icon" data-tip="Current Seaboard fuel surcharge rate per mile. Multiplied by origin-to-customer miles then divided by TL Min Weight to get fuel cost per pound.">i</i></label>
+              <input type="number" id="s-fsc-rate" value="0.479" step="0.001" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="s-maf">Market Adjustment Factor <i class="info-icon" data-tip="Percentage uplift applied to historical linehaul rates to account for market shifts. E.g., 0.167 = 16.7% upward adjustment on all historical rates before averaging.">i</i></label>
+              <input type="number" id="s-maf" value="0.167" step="0.001" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="s-min-load">Minimum Load Count <i class="info-icon" data-tip="A lane must have at least this many qualifying loads before a rate is calculated at that level. Falls back to the next broader geography (Z3→Z2→State→Region) if not met.">i</i></label>
+              <input type="number" id="s-min-load" value="3" step="1" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="s-tl-std">TL Weight Min — Standard (lbs) <i class="info-icon" data-tip="Minimum weight to classify a load as a full truckload for standard origin plants. Used as the denominator when converting TL rates to per-pound cost.">i</i></label>
+              <input type="number" id="s-tl-std" value="38500" step="500" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="s-tl-fp">TL Weight Min — FP Plant (lbs) <i class="info-icon" data-tip="Same purpose as the standard TL weight minimum, but specific to the Further Processing (FP) plant which has a higher threshold due to product characteristics.">i</i></label>
+              <input type="number" id="s-tl-fp" value="41000" step="500" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="s-min-wt">Min Weight for TL Aggregation (lbs) <i class="info-icon" data-tip="Minimum shipment weight for a load to be included in lane rate calculations. Filters out light loads that would skew the lane average upward.">i</i></label>
+              <input type="number" id="s-min-wt" value="30000" step="500" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="s-std-def">Std Dev Limit — Default (σ) <i class="info-icon" data-tip="Loads with a linehaul rate more than this many standard deviations from the lane average are excluded from rate calculations to prevent outliers from skewing the baseline.">i</i></label>
+              <input type="number" id="s-std-def" value="2.50" step="0.05" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="s-std-cust">Std Dev Limit — Customer (σ) <i class="info-icon" data-tip="Shipments more than this many standard deviations from a customer's average weight are excluded from their history aggregation. Prevents a single small order from penalizing a typically high-weight shipper.">i</i></label>
+              <input type="number" id="s-std-cust" value="1.00" step="0.05" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="s-lane-data-n">Lane Data Window <i class="info-icon" data-tip="How far back from the latest ship date to look when pulling lane-level linehaul rates. Shorter windows reflect current market rates; longer windows smooth volatility.">i</i></label>
+              <div style="display:flex;gap:8px;align-items:stretch;">
+                <input type="number" id="s-lane-data-n" value="3" min="1" max="36" step="1" style="width:72px;flex-shrink:0;" aria-label="Lane data window number" />
+                <select id="s-lane-data-unit" aria-label="Lane data window unit">
+                  <option value="weeks">Weeks</option>
+                  <option value="months" selected>Months</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="s-cust-data-n">Customer Data Window <i class="info-icon" data-tip="Maximum lookback period for customer shipment history used in ACC and SOC calculations. Longer windows produce more stable averages; shorter windows react faster to behavioral changes.">i</i></label>
+              <div style="display:flex;gap:8px;align-items:stretch;">
+                <input type="number" id="s-cust-data-n" value="13" min="1" max="36" step="1" style="width:72px;flex-shrink:0;" aria-label="Customer data window number" />
+                <select id="s-cust-data-unit" aria-label="Customer data window unit">
+                  <option value="weeks">Weeks</option>
+                  <option value="months" selected>Months</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group full-width">
+              <label>Customer History Intervals <i class="info-icon" data-tip="The model iterates through each selected week window and aggregates customer data within that range, then selects the best qualifying interval. Uncheck intervals you don't want computed during each run.">i</i></label>
+              <div id="s-cust-intervals" role="group" aria-label="Customer history intervals" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button type="button" class="interval-pill active" data-value="13" onclick="togglePill(this)">13 wks</button>
+                <button type="button" class="interval-pill active" data-value="26" onclick="togglePill(this)">26 wks</button>
+                <button type="button" class="interval-pill active" data-value="39" onclick="togglePill(this)">39 wks</button>
+                <button type="button" class="interval-pill active" data-value="52" onclick="togglePill(this)">52 wks</button>
+                <button type="button" class="interval-pill active" data-value="All" onclick="togglePill(this)">All</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="submit" class="btn btn-primary" id="save-btn">
+              <span class="material-icons">save</span> Save Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 4 — ADMIN: MODEL RUN                           -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen" id="screen-model-run" aria-label="Admin: Model Run">
+      <h1 class="page-title">
+        <span class="material-icons">play_circle</span> Model Run
+        <span class="admin-badge">🔒 Admin Only</span>
+      </h1>
+
+      <!-- Schedule Configuration -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">Schedule Configuration</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:13px;color:var(--text-muted);">Auto-Run</span>
+            <label class="toggle-switch" title="Enable or disable scheduled auto-run">
+              <input type="checkbox" id="auto-run-toggle" checked onchange="updateAutoRunState()">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="auto-run-label" style="font-size:13px;font-weight:700;color:var(--success);">Enabled</span>
+          </div>
+        </div>
+        <div id="schedule-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+            <div class="form-group" style="margin-bottom:0;flex:1;min-width:200px;">
+              <label for="cron-input">CRON Expression <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(5-field, US Central Time)</span></label>
+              <input type="text" id="cron-input" value="5 4 * * sun" placeholder="e.g. 5 4 * * sun"
+                oninput="parseCron(this.value)" style="font-family:monospace;font-size:13px;" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="saveSchedule()" style="white-space:nowrap;">
+              <span class="material-icons" style="font-size:16px;">save</span> Save Schedule
+            </button>
+          </div>
+          <div id="cron-human" style="font-size:12px;padding:8px 12px;background:var(--card-bg);border-radius:4px;border:1px solid var(--border);">
+            <span class="material-icons" style="font-size:14px;vertical-align:middle;color:var(--primary);">schedule</span>
+            <span id="cron-human-text" style="margin-left:4px;">Every Sunday at 4:05 AM CT</span>
+          </div>
+          <div id="cron-error" style="display:none;font-size:12px;color:var(--error);padding:6px 10px;background:#fee2e2;border-radius:4px;"></div>
+        </div>
+        <div id="schedule-disabled-msg" style="display:none;font-size:12px;color:var(--text-muted);padding:8px 12px;background:#f3f4f6;border-radius:4px;border:1px solid var(--border);">
+          <span class="material-icons" style="font-size:14px;vertical-align:middle;color:var(--text-muted);">pause_circle</span>
+          Auto-run is <strong>disabled</strong>. Scheduled triggers are suspended. Use "Run Model Now" for manual runs.
+        </div>
+      </div>
+
+      <div class="run-controls">
+        <button class="btn btn-primary" id="run-btn" onclick="runModel()">
+          <span class="material-icons">play_arrow</span> Run Model Now
+        </button>
+        <button class="btn btn-outline" onclick="downloadCSV()">
+          <span class="material-icons">download</span> Download Results (CSV)
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-bar-wrap" id="run-progress" role="status" aria-live="polite">
+        <span class="material-icons" style="color:var(--warn);">hourglass_top</span>
+        <span style="font-size:13px;color:var(--warn);font-weight:700;">Model run in progress…</span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+
+      <!-- Run History -->
+      <div class="card-title" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px;">Run History</div>
+      <table class="data-table" aria-label="Model run history">
+        <thead>
+          <tr>
+            <th scope="col">Run Date/Time</th>
+            <th scope="col">Triggered By</th>
+            <th scope="col">Status</th>
+            <th scope="col">Duration</th>
+          </tr>
+        </thead>
+        <tbody id="run-history-body">
+          <tr>
+            <td>2026-04-13 09:15 AM</td>
+            <td>Reece Althoff</td>
+            <td><span class="badge complete"><span class="material-icons" style="font-size:12px;">check_circle</span> Complete</span></td>
+            <td>1m 42s</td>
+          </tr>
+          <tr>
+            <td>2026-04-12 08:00 AM</td>
+            <td>Scheduled</td>
+            <td><span class="badge complete"><span class="material-icons" style="font-size:12px;">check_circle</span> Complete</span></td>
+            <td>1m 38s</td>
+          </tr>
+          <tr>
+            <td>2026-04-11 08:01 AM</td>
+            <td>Scheduled</td>
+            <td><span class="badge complete"><span class="material-icons" style="font-size:12px;">check_circle</span> Complete</span></td>
+            <td>1m 55s</td>
+          </tr>
+          <tr>
+            <td>2026-04-10 08:00 AM</td>
+            <td>Scheduled</td>
+            <td><span class="badge failed"><span class="material-icons" style="font-size:12px;">error</span> Failed</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>2026-04-09 08:02 AM</td>
+            <td>Scheduled</td>
+            <td><span class="badge complete"><span class="material-icons" style="font-size:12px;">check_circle</span> Complete</span></td>
+            <td>1m 49s</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 5 — ADMIN: USER MANAGEMENT                      -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen" id="screen-user-mgmt" aria-label="Admin: User Management">
+      <h1 class="page-title">
+        <span class="material-icons">manage_accounts</span> Admin User Management
+        <span class="admin-badge">🔒 Admin Only</span>
+      </h1>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Manage who has administrator access to this application.</p>
+
+      <div class="user-mgmt-grid">
+
+        <!-- Left card: Current Admins (~60%) -->
+        <div class="card">
+          <div class="card-title">Current Administrators</div>
+          <table class="admin-table" aria-label="Current administrators">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>UPN</th>
+                <th style="width:165px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body">
+              <tr data-upn="reece.althoff@seaboardfoods.com" data-name="Reece Althoff">
+                <td>Reece Althoff</td>
+                <td>reece.althoff@seaboardfoods.com</td>
+                <td><span style="font-size:11px;color:var(--text-muted);font-style:italic;">You</span></td>
+              </tr>
+              <tr data-upn="sarah.mitchell@seaboardfoods.com" data-name="Sarah Mitchell">
+                <td>Sarah Mitchell</td>
+                <td>sarah.mitchell@seaboardfoods.com</td>
+                <td id="actions-sarah.mitchell@seaboardfoods.com">
+                  <button class="btn btn-danger-outline" style="padding:4px 12px;font-size:12px;" onclick="userMgmtRemove('sarah.mitchell@seaboardfoods.com','Sarah Mitchell')">Remove</button>
+                </td>
+              </tr>
+              <tr data-upn="tom.nguyen@seaboardfoods.com" data-name="Tom Nguyen">
+                <td>Tom Nguyen</td>
+                <td>tom.nguyen@seaboardfoods.com</td>
+                <td id="actions-tom.nguyen@seaboardfoods.com">
+                  <button class="btn btn-danger-outline" style="padding:4px 12px;font-size:12px;" onclick="userMgmtRemove('tom.nguyen@seaboardfoods.com','Tom Nguyen')">Remove</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right card: Add Administrator (~40%) -->
+        <div class="card">
+          <div class="card-title">Add Administrator</div>
+          <div class="user-search-row">
+            <input type="text" id="user-search-input" placeholder="Search by name or email…"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();userMgmtSearch();}" />
+            <button class="btn btn-primary" style="white-space:nowrap;" onclick="userMgmtSearch()">
+              <span class="material-icons" style="font-size:16px;">search</span> Search
+            </button>
+          </div>
+          <div id="user-search-results"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SCREEN 6 — ADMIN: LUMPER CUSTOMER MANAGEMENT          -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="screen" id="screen-lumper-mgmt" aria-label="Admin: Lumper Customer Management">
+      <h1 class="page-title">
+        <span class="material-icons">local_shipping</span> Lumper Customer Management
+        <span class="admin-badge">🔒 Admin Only</span>
+      </h1>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Manage customers whose lumper charges are factored into their ACC rate calculation.</p>
+
+      <div class="user-mgmt-grid">
+
+        <!-- Left card: LUM-Impacted Customers (~60%) -->
+        <div class="card">
+          <div class="card-title">LUM-Impacted Customers</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Customers below have lumper charges factored into their ACC rate.</p>
+          <div class="lumper-toolbar">
+            <input id="lumper-filter" placeholder="Filter by number or name…" oninput="lumperFilterAndSort()" />
+            <select id="lumper-sort" onchange="lumperFilterAndSort()">
+              <option value="num-asc">Customer # (A–Z)</option>
+              <option value="num-desc">Customer # (Z–A)</option>
+              <option value="name-asc">Name (A–Z)</option>
+              <option value="name-desc">Name (Z–A)</option>
+              <option value="level-st">Level (Ship-To first)</option>
+              <option value="level-par">Level (Parent first)</option>
+            </select>
+          </div>
+          <table class="admin-table" id="lumper-table" aria-label="LUM-impacted customers">
+            <thead>
+              <tr>
+                <th style="width:28px;"></th>
+                <th>Customer Number</th>
+                <th>Customer Name</th>
+                <th>Level</th>
+                <th style="width:180px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="lumper-table-body">
+              <tr data-custnum="C2001" data-name="Heartland Foods" data-level="Ship-To">
+                <td></td>
+                <td>C2001</td>
+                <td>Heartland Foods</td>
+                <td id="lumper-level-C2001"><span class="level-pill ship-to">Ship-To</span></td>
+                <td id="lumper-actions-C2001" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit('C2001','Heartland Foods','Ship-To')">Edit</button>
+                  <button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove('C2001','Heartland Foods')">Remove</button>
+                </td>
+              </tr>
+              <tr data-custnum="C3500" data-name="Prairie Distribution" data-level="Parent">
+                <td><button class="lumper-chevron" id="chev-C3500" onclick="toggleLumperChildren('C3500')" aria-label="Expand covered Ship-Tos" aria-expanded="false">▶</button></td>
+                <td>C3500</td>
+                <td>Prairie Distribution</td>
+                <td id="lumper-level-C3500"><span class="level-pill parent">Parent</span></td>
+                <td id="lumper-actions-C3500" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit('C3500','Prairie Distribution','Parent')">Edit</button>
+                  <button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove('C3500','Prairie Distribution')">Remove</button>
+                </td>
+              </tr>
+              <tr class="lumper-child-row" id="lumper-children-C3500" data-child="true" data-parent="C3500" data-open="false" style="display:none;">
+                <td></td>
+                <td colspan="4" style="padding-left:24px;">
+                  <div style="margin-bottom:3px;">20145 &nbsp;·&nbsp; Prairie Dist — Wichita <span class="lumper-covered-badge">Covered by parent</span></div>
+                  <div style="margin-bottom:3px;">20146 &nbsp;·&nbsp; Prairie Dist — Omaha <span class="lumper-covered-badge">Covered by parent</span></div>
+                  <div>20147 &nbsp;·&nbsp; Prairie Dist — Kansas City <span class="lumper-covered-badge">Covered by parent</span></div>
+                </td>
+              </tr>
+              <tr data-custnum="C4120" data-name="Midwest Meats" data-level="Ship-To">
+                <td></td>
+                <td>C4120</td>
+                <td>Midwest Meats</td>
+                <td id="lumper-level-C4120"><span class="level-pill ship-to">Ship-To</span></td>
+                <td id="lumper-actions-C4120" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit('C4120','Midwest Meats','Ship-To')">Edit</button>
+                  <button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove('C4120','Midwest Meats')">Remove</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="row-count" id="lumper-row-count"></div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Changes take effect on the next rate calculation run.</p>
+        </div>
+
+        <!-- Right card: Add LUM Customer (~40%) -->
+        <div class="card">
+          <div class="card-title">Add LUM Customer</div>
+          <div class="form-group">
+            <label for="lumper-lookup-input">Customer Number</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="lumper-lookup-input" placeholder="Enter ship-to or parent number" autocomplete="off"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();lumperLookup();}"
+                oninput="if(!this.value.trim()){document.getElementById('lumper-lookup-result').innerHTML='';lumperLookupState=null;}"
+                style="flex:1;" />
+              <button class="btn btn-primary" onclick="lumperLookup()">Look Up</button>
+            </div>
+          </div>
+          <div id="lumper-lookup-result"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div><!-- end layout -->
+
+<script>
+/* ================================================================
+   PROTOTYPE SCRIPT — Freight Rate Analysis
+   All data is mock / seed data. No real API calls.
+   ================================================================ */
+
+// ── State ──────────────────────────────────────────────────────
+let currentRole    = 'admin';
+let sidebarOpen    = true;
+let currentScreen  = 'home';
+let chartWindow    = '7d';
+let isMobile       = () => window.innerWidth <= 768;
+
+// ── Seed customers ─────────────────────────────────────────────
+const CUSTOMERS = {
+  'C1001': {
+    name: 'Acme Pork Company', location: 'Tulsa, OK',
+    avgWeight: 38500, acc: 0.0000, window: '13 months (Mar 2025 – Apr 2026)',
+    scenario: 'FTL', lane: ['Z3→Z3','Z3→Z3','Z3→Z3'],
+    lh: [0.0180, 0.0205, 0.0193], fsc: [0.0051, 0.0058, 0.0054]
+  },
+  'C1002': {
+    name: 'Prairie View Deli', location: 'Denver, CO',
+    avgWeight: 4200, acc: 0.0031, window: '13 months (Mar 2025 – Apr 2026)',
+    scenario: 'LTL Low', lane: ['Z3→Z3','Z3→Z2','Z3→State'],
+    lh: [0.0185, 0.0210, 0.0198], fsc: [0.0052, 0.0059, 0.0055]
+  },
+  'C1003': {
+    name: 'Sunbelt Foods LLC', location: 'Atlanta, GA',
+    avgWeight: 12000, acc: 0.0018, window: '26 weeks (Oct 2025 – Apr 2026)',
+    scenario: 'LTL Mid', lane: ['Z3→Z3','Z3→Z3','Z3→Z2'],
+    lh: [0.0192, 0.0218, 0.0205], fsc: [0.0054, 0.0062, 0.0058]
+  },
+  'C1004': {
+    name: 'River Valley Meats', location: 'St. Louis, MO',
+    avgWeight: 27000, acc: 0.0009, window: '13 months (Mar 2025 – Apr 2026)',
+    scenario: 'LTL Upper', lane: ['Z3→Z3','Z3→Z3','Z3→Z3'],
+    lh: [0.0175, 0.0199, 0.0187], fsc: [0.0049, 0.0056, 0.0053]
+  },
+  'C1005': {
+    name: 'Gulf Coast Provisions', location: 'Houston, TX',
+    avgWeight: 9500, acc: 0.0047, window: '13 months (Mar 2025 – Apr 2026)',
+    scenario: 'Accessorial', lane: ['Z3→Z3','Z3→Z2','Z3→State'],
+    lh: [0.0201, 0.0228, 0.0214], fsc: [0.0057, 0.0064, 0.0060]
+  },
+  'C1006': {
+    name: 'Northern Plains Co-op', location: 'Fargo, ND',
+    avgWeight: 22000, acc: 0.0014, window: '13 months (Mar 2025 – Apr 2026)',
+    scenario: 'Lane Fallback', lane: ['Z3→Z2','Z3→State','Z3→Region'],
+    lh: [0.0168, 0.0191, 0.0180], fsc: [0.0047, 0.0054, 0.0051]
+  },
+  'C9999': null  // No history
+};
+
+const LUMPER_HIERARCHY = {
+  'C2001': { name:'Heartland Foods',              type:'ship-to', parentNum:'C5000', parentName:'Heartland Group' },
+  'C4120': { name:'Midwest Meats',                type:'ship-to', parentNum:'C5000', parentName:'Heartland Group' },
+  'C5000': { name:'Heartland Group',              type:'parent',  shipToCount:4 },
+  '20145': { name:'Prairie Dist — Wichita',       type:'ship-to', parentNum:'C3500', parentName:'Prairie Distribution' },
+  '20146': { name:'Prairie Dist — Omaha',         type:'ship-to', parentNum:'C3500', parentName:'Prairie Distribution' },
+  '20147': { name:'Prairie Dist — Kansas City',   type:'ship-to', parentNum:'C3500', parentName:'Prairie Distribution' },
+  'C3500': { name:'Prairie Distribution',         type:'parent',  shipToCount:3 },
+  'C6001': { name:'Prairie Fresh LLC',            type:'ship-to', parentNum:null,    parentName:null },
+  'C6002': { name:'Summit Pork Co',               type:'ship-to', parentNum:'C7000', parentName:'Summit Holdings' },
+  'C7000': { name:'Summit Holdings',              type:'parent',  shipToCount:3 },
+};
+let lumperLookupState = null;
+
+const ORIGINS = [
+  { id: '360', label: '360 — Guymon, OK' },
+  { id: '960', label: '960 — Saint Joseph, MO' },
+  { id: '440', label: '440 — Sioux City, IA' }
+];
+
+// ── LTL Multiplier lookup ──────────────────────────────────────
+function getM(weight) {
+  if (weight < 5000)  return 1.00;
+  if (weight < 7500)  return 0.80;
+  if (weight < 10000) return 0.60;
+  if (weight < 15000) return 0.40;
+  if (weight < 20000) return 0.30;
+  if (weight < 25000) return 0.25;
+  if (weight < 30000) return 0.15;
+  if (weight < 35000) return 0.10;
+  if (weight < 38500) return 0.05;
+  return 0.00;
+}
+
+// ── SOC flat fee lookup ────────────────────────────────────────
+function getSocFlat(weight) {
+  if (weight < 5000)  return 88.50;
+  if (weight < 7500)  return 95.50;
+  if (weight < 10000) return 90.25;
+  if (weight < 15000) return 86.75;
+  if (weight < 20000) return 68.00;
+  if (weight < 25000) return 51.00;
+  if (weight < 30000) return 42.50;
+  if (weight < 35000) return 25.50;
+  if (weight < 38500) return 8.50;
+  return 0.00;
+}
+
+function getSoc(weight) {
+  return weight > 0 ? getSocFlat(weight) / weight : 0;
+}
+
+function getTotal(lh, fsc, acc, soc, m) {
+  return (lh * (m + 1)) + fsc + acc + soc;
+}
+
+function fmt(n) { return '$' + n.toFixed(4); }
+function fmtCwt(n) { return '$' + (n * 100).toFixed(4); }
+
+// ── Navigation ─────────────────────────────────────────────────
+function navigate(screen) {
+  // Admin guard
+  if (['settings','model-run','user-mgmt','lumper-mgmt'].includes(screen) && currentRole !== 'admin') {
+    showToast('Access denied — Admin role required.', 'error');
+    return;
+  }
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.screen === screen);
+  });
+
+  currentScreen = screen;
+
+  // Close mobile sidebar
+  if (isMobile()) closeMobileSidebar();
+}
+
+// ── Sidebar toggle ─────────────────────────────────────────────
+document.getElementById('hamburger-btn').addEventListener('click', () => {
+  if (isMobile()) {
+    const sidebar = document.getElementById('sidebar');
+    const isHidden = sidebar.classList.contains('mobile-hidden');
+    if (isHidden) openMobileSidebar(); else closeMobileSidebar();
+  } else {
+    sidebarOpen = !sidebarOpen;
+    document.getElementById('sidebar').classList.toggle('collapsed', !sidebarOpen);
+    document.getElementById('main-content').classList.toggle('sidebar-collapsed', !sidebarOpen);
+    document.getElementById('hamburger-btn').setAttribute('aria-expanded', sidebarOpen);
+  }
+});
+
+function openMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-hidden');
+  document.getElementById('sidebar-overlay').style.display = 'block';
+  document.getElementById('sidebar-overlay').setAttribute('aria-hidden','false');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.add('mobile-hidden');
+  document.getElementById('sidebar-overlay').style.display = 'none';
+  document.getElementById('sidebar-overlay').setAttribute('aria-hidden','true');
+}
+document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+
+function handleResize() {
+  const sidebar = document.getElementById('sidebar');
+  if (!isMobile()) {
+    sidebar.classList.remove('mobile-hidden');
+    document.getElementById('sidebar-overlay').style.display = 'none';
+  } else {
+    sidebar.classList.add('mobile-hidden');
+    sidebar.classList.remove('collapsed');
+    document.getElementById('main-content').classList.remove('sidebar-collapsed');
+  }
+}
+window.addEventListener('resize', handleResize);
+handleResize();
+
+// ── Role toggle ────────────────────────────────────────────────
+function setRole(role) {
+  currentRole = role;
+  document.getElementById('role-admin').classList.toggle('active', role === 'admin');
+  document.getElementById('role-standard').classList.toggle('active', role === 'standard');
+  document.getElementById('user-label').textContent = role === 'admin' ? 'Reece Althoff' : 'Jane Smith';
+
+  const adminItems = document.querySelectorAll('.admin-nav-item');
+  adminItems.forEach(el => el.style.display = role === 'admin' ? '' : 'none');
+
+  if (role === 'standard' && ['settings','model-run','user-mgmt','lumper-mgmt'].includes(currentScreen)) {
+    navigate('home');
+    showToast('Switched to Standard User view', 'success');
+  }
+}
+
+// ── Toast ──────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const msgEl = document.getElementById('toast-msg');
+  t.className = 'toast ' + type;
+  icon.textContent = type === 'success' ? 'check_circle' : 'error';
+  msgEl.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Customer Lookup ────────────────────────────────────────────
+function lookupCustomer(val) {
+  const input = document.getElementById('customer-input');
+  const wrap  = document.getElementById('customer-input-wrap');
+  const errEl = document.getElementById('customer-error');
+  const summaryCard = document.getElementById('customer-summary-card');
+  const weightCard  = document.getElementById('weight-card');
+  const rateWrap    = document.getElementById('rate-card-wrap');
+
+  const id = val.trim().toUpperCase();
+  if (!id) return;
+
+  // Reset
+  errEl.className = 'form-error';
+  summaryCard.style.display = 'none';
+  weightCard.style.display  = 'none';
+  rateWrap.style.display    = 'none';
+  document.getElementById('weight-history-card').style.display = 'none';
+  input.classList.remove('error');
+
+  wrap.classList.add('loading');
+
+  setTimeout(() => {
+    wrap.classList.remove('loading');
+
+    if (!(id in CUSTOMERS)) {
+      input.classList.add('error');
+      errEl.textContent = `No customer found for "${id}". Please verify the customer number and try again.`;
+      errEl.className = 'form-error visible';
+      return;
+    }
+
+    const cust = CUSTOMERS[id];
+    if (!cust) {
+      input.classList.add('error');
+      errEl.textContent = `Customer "${id}" exists but has no shipment history. A rate card cannot be generated.`;
+      errEl.className = 'form-error visible';
+      return;
+    }
+
+    // Populate summary
+    document.getElementById('cust-name').textContent     = cust.name;
+    document.getElementById('cust-location').textContent = cust.location;
+    document.getElementById('cust-avg-wt').textContent   = cust.avgWeight.toLocaleString() + ' lbs';
+    document.getElementById('cust-acc').textContent      = fmtCwt(cust.acc) + '/CWT';
+    document.getElementById('cust-window').textContent   = cust.window;
+    summaryCard.style.display = '';
+
+    // Weight input
+    document.getElementById('avg-weight-input').value = cust.avgWeight;
+    weightCard.style.display = '';
+
+    // Show weight-history card BEFORE rendering chart so clientWidth is readable
+    document.getElementById('weight-history-card').style.display = '';
+    renderWeightHistoryChart(cust);
+    _distActiveWindow = '30';
+    document.querySelectorAll('.dist-pill').forEach(p => p.classList.toggle('active', p.dataset.window === '30'));
+    window._initWeightDistChart();
+    renderRateCard(cust, cust.avgWeight);
+    rateWrap.style.display = '';
+    // Additional info
+    renderVarianceTable(cust);
+    document.getElementById('additional-info-panel').style.display = 'none';
+    document.getElementById('additional-info-icon').textContent = 'expand_more';
+    document.getElementById('additional-info-wrap').style.display = '';
+
+  }, 600);
+}
+
+// ── Single source of truth: avg-weight multipliers by time window ──
+// Both the lollipop chart and the distribution chart read from this.
+const _WEIGHT_FACTORS = { '30': 1.0, '90': 0.95, '180': 0.88, '365': 0.82 };
+
+// ── Weight History Chart (horizontal lollipop) ───────────────
+function renderWeightHistoryChart(cust) {
+  const windows = ['30 Days', '90 Days', '180 Days', '365 Days'];
+  const wKeys   = ['30', '90', '180', '365'];
+  const base = cust.avgWeight;
+  const loadCounts  = [22, 64, 128, 251];
+  const minWeights   = [28000, 25000, 22500, 20000];
+  const maxWeights   = [44500, 45200, 46000, 47500];
+  const data = windows.map((w, i) => ({ label: w, value: Math.round(base * _WEIGHT_FACTORS[wKeys[i]]), loadCount: loadCounts[i], minWeight: minWeights[i], maxWeight: maxWeights[i] }));
+
+  const svgEl = document.getElementById('weight-history-chart');
+  // Use the lollipop panel's width (3/4 of the grid) for reliable width
+  const card = document.getElementById('weight-lollipop-panel');
+  const totalW = Math.max(card.offsetWidth - 4, 300);
+  const margin = { top: 22, right: 90, bottom: 12, left: 80 };
+  const height = 200 - margin.top - margin.bottom; // 166px — matches distribution SVG height of 200
+
+  d3.select(svgEl).selectAll('*').remove();
+  d3.select(svgEl).attr('height', 200);
+
+  const svg = d3.select(svgEl)
+    .append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const innerW = totalW - margin.left - margin.right;
+  const x = d3.scaleLinear()
+    .domain([0, 42000])
+    .range([0, innerW]);
+
+  const y = d3.scaleBand()
+    .domain(data.map(d => d.label))
+    .range([0, height])
+    .padding(0.3);
+
+
+  // ── Multiplier zone bands ─────────────────────────────────
+  const M_BREAKS = [
+    { from: 0,     to: 5000,  m: 1.00 },
+    { from: 5000,  to: 7500,  m: 0.80 },
+    { from: 7500,  to: 10000, m: 0.60 },
+    { from: 10000, to: 15000, m: 0.40 },
+    { from: 15000, to: 20000, m: 0.30 },
+    { from: 20000, to: 25000, m: 0.25 },
+    { from: 25000, to: 30000, m: 0.15 },
+    { from: 30000, to: 35000, m: 0.10 },
+    { from: 35000, to: 38500, m: 0.05 },
+    { from: 38500, to: 42000, m: 0.00 }
+  ];
+  const bandColors = [
+    'rgba(240,104,46,0.10)', 'rgba(240,104,46,0.05)',
+    'rgba(240,104,46,0.10)', 'rgba(240,104,46,0.05)',
+    'rgba(240,104,46,0.10)', 'rgba(240,104,46,0.05)',
+    'rgba(240,104,46,0.10)', 'rgba(240,104,46,0.05)',
+    'rgba(240,104,46,0.10)', 'rgba(2,81,155,0.07)'
+  ];
+  // Draw bands behind everything
+  M_BREAKS.forEach((b, i) => {
+    const bx = x(b.from);
+    const bw = x(b.to) - x(b.from);
+    svg.append('rect')
+      .attr('x', bx).attr('y', -margin.top)
+      .attr('width', bw).attr('height', height + margin.top + 4)
+      .attr('fill', bandColors[i]);
+    // M label at top of each band
+    svg.append('text')
+      .attr('x', bx + bw / 2).attr('y', -3)
+      .attr('text-anchor', 'middle')
+      .style('font-size', '9px').style('fill', '#888').style('font-weight', '600')
+      .text('M=' + b.m.toFixed(2));
+  });
+
+  // FTL threshold line
+  const ftlX = x(38500);
+  if (ftlX >= 0 && ftlX <= innerW) {
+    svg.append('line')
+      .attr('x1', ftlX).attr('x2', ftlX)
+      .attr('y1', -margin.top).attr('y2', height + 4)
+      .style('stroke', '#4CAF50').style('stroke-dasharray', '4,3').style('stroke-width', 1.5);
+    svg.append('text')
+      .attr('x', ftlX + 4).attr('y', -13)
+      .style('font-size', '10px').style('fill', '#4CAF50')
+      .text('FTL 38.5K');
+  }
+
+  // Row track lines
+  svg.selectAll('.track')
+    .data(data).enter().append('line')
+    .attr('class', 'track')
+    .attr('x1', 0).attr('x2', innerW)
+    .attr('y1', d => y(d.label) + y.bandwidth() / 2)
+    .attr('y2', d => y(d.label) + y.bandwidth() / 2)
+    .style('stroke', '#E3E3E3').style('stroke-width', 1);
+
+  // Lollipop stems
+  svg.selectAll('.stem')
+    .data(data).enter().append('line')
+    .attr('class', 'stem')
+    .attr('x1', 0)
+    .attr('x2', d => x(d.value))
+    .attr('y1', d => y(d.label) + y.bandwidth() / 2)
+    .attr('y2', d => y(d.label) + y.bandwidth() / 2)
+    .style('stroke', '#02519B').style('stroke-width', 2);
+
+  // Lollipop heads
+  const heads = svg.selectAll('.head')
+    .data(data).enter().append('circle')
+    .attr('class', 'head')
+    .attr('cx', d => x(d.value))
+    .attr('cy', d => y(d.label) + y.bandwidth() / 2)
+    .attr('r', 7)
+    .attr('fill', '#02519B')
+    .style('cursor', 'pointer');
+
+  // Tooltip behaviour
+  const tt = document.getElementById('wh-tooltip');
+  heads
+    .on('mouseover', function(event, d) {
+      d3.select(this).attr('fill', '#F0682E');
+      tt.innerHTML = `<div style="font-weight:700;margin-bottom:2px;">${d.label}</div><div>Avg Weight: ${d.value.toLocaleString()} lbs</div><div style="font-size:11px;color:#aaa;margin-top:2px;">Min: ${d.minWeight.toLocaleString()} lbs &nbsp;|&nbsp; Max: ${d.maxWeight.toLocaleString()} lbs</div><div style="font-size:11px;color:#aaa;margin-top:3px;">Based on ${d.loadCount} loads</div>`;
+      tt.style.opacity = '1';
+    })
+    .on('mousemove', function(event) {
+      tt.style.left = (event.clientX + 12) + 'px';
+      tt.style.top  = (event.clientY - 28) + 'px';
+    })
+    .on('mouseleave', function() {
+      d3.select(this).attr('fill', '#02519B');
+      tt.style.opacity = '0';
+    });
+
+  // Y axis labels (time window)
+  svg.selectAll('.ylabel')
+    .data(data).enter().append('text')
+    .attr('class', 'ylabel')
+    .attr('x', -8)
+    .attr('y', d => y(d.label) + y.bandwidth() / 2 + 4)
+    .attr('text-anchor', 'end')
+    .style('font-size', '12px').style('fill', '#35353A')
+    .text(d => d.label);
+
+  // Value labels (right of head)
+  svg.selectAll('.vlabel')
+    .data(data).enter().append('text')
+    .attr('class', 'vlabel')
+    .attr('x', d => x(d.value) + 12)
+    .attr('y', d => y(d.label) + y.bandwidth() / 2 + 4)
+    .style('font-size', '11px').style('font-weight', '700').style('fill', '#02519B')
+    .text(d => d.value.toLocaleString() + ' lb');
+}
+
+// ── Weight Distribution Histogram (M-tier load count) ───────
+
+// M-multiplier weight bins — boundaries drive LTL rate multiplier
+const _HIST_BINS = [
+  { label: '0–5k',     range: '0 – 4,999 lbs',       min: 0,     max: 5000,     m: 1.00 },
+  { label: '5–7.5k',   range: '5,000 – 7,499 lbs',   min: 5000,  max: 7500,     m: 0.80 },
+  { label: '7.5–10k',  range: '7,500 – 9,999 lbs',   min: 7500,  max: 10000,    m: 0.60 },
+  { label: '10–15k',   range: '10,000 – 14,999 lbs',  min: 10000, max: 15000,    m: 0.40 },
+  { label: '15–20k',   range: '15,000 – 19,999 lbs',  min: 15000, max: 20000,    m: 0.30 },
+  { label: '20–25k',   range: '20,000 – 24,999 lbs',  min: 20000, max: 25000,    m: 0.25 },
+  { label: '25–30k',   range: '25,000 – 29,999 lbs',  min: 25000, max: 30000,    m: 0.15 },
+  { label: '30–35k',   range: '30,000 – 34,999 lbs',  min: 30000, max: 35000,    m: 0.10 },
+  { label: '35–38.5k', range: '35,000 – 38,499 lbs',  min: 35000, max: 38500,    m: 0.05 },
+  { label: '≥38.5k',  range: '≥ 38,500 lbs',          min: 38500, max: Infinity, m: 0.00 }
+];
+
+// Sample load counts per bin indexed to match _HIST_BINS order
+const _HIST_DATA = {
+  '30':  [0,  0,  0,  0,  1,  1,  2,  3,  5,  10],
+  '90':  [0,  0,  0,  1,  2,  3,  6,  9,  15, 28],
+  '180': [0,  0,  1,  2,  4,  7,  12, 18, 30, 54],
+  '365': [1,  1,  2,  3,  8,  13, 22, 35, 58, 108]
+};
+
+let _distActiveWindow = '30';
+
+function renderWeightDistributionChart(windowKey) {
+  const svgEl = document.getElementById('weight-dist-chart');
+  if (!svgEl) return;
+
+  const counts = _HIST_DATA[windowKey];
+
+  const data = _HIST_BINS.map((bin, i) => ({
+    label: bin.label,
+    range: bin.range,
+    m:     bin.m,
+    count: counts[i]
+  }));
+
+  const panel = svgEl.parentElement;
+  const totalW = Math.max((panel.offsetWidth || 220) - 4, 160);
+  const margin = { top: 18, right: 12, bottom: 54, left: 36 };
+  const width  = totalW - margin.left - margin.right;
+  const height = 200 - margin.top - margin.bottom;
+
+  d3.select(svgEl).selectAll('*').remove();
+  d3.select(svgEl).attr('height', 200);
+
+  const svg = d3.select(svgEl)
+    .append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand()
+    .domain(data.map(d => d.label))
+    .range([0, width])
+    .padding(0.15);
+
+  const y = d3.scaleLinear()
+    .domain([0, Math.max(d3.max(counts) * 1.15, 1)])
+    .range([height, 0])
+    .nice();
+
+  // Gridlines + Y-axis
+  svg.append('g')
+    .call(d3.axisLeft(y).ticks(4).tickSize(-width).tickFormat(d3.format('d')))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line')
+      .attr('stroke', '#e5e7eb').attr('stroke-dasharray', '3,2'))
+    .call(g => g.selectAll('.tick text')
+      .style('font-size', '10px').style('fill', '#6b7280'));
+
+  // Y-axis label
+  svg.append('text')
+    .attr('transform', 'rotate(-90)')
+    .attr('x', -(height / 2))
+    .attr('y', -28)
+    .attr('text-anchor', 'middle')
+    .style('font-size', '10px')
+    .style('fill', '#6b7280')
+    .text('Loads');
+
+  // Bars
+  const histTT = document.getElementById('dist-bell-tooltip');
+  svg.selectAll('.hist-bar')
+    .data(data)
+    .enter()
+    .append('rect')
+    .attr('class', 'hist-bar')
+    .attr('x', d => x(d.label))
+    .attr('y', d => y(d.count))
+    .attr('width', x.bandwidth())
+    .attr('height', d => height - y(d.count))
+    .attr('fill', '#02519B')
+    .attr('rx', 2)
+    .style('cursor', 'pointer')
+    .on('mouseover', function(event, d) {
+      histTT.innerHTML = `<strong>${d.range}</strong><br>M = ${d.m.toFixed(2)}<br>${d.count} load${d.count !== 1 ? 's' : ''}`;
+      histTT.style.opacity = '1';
+      histTT.style.left = (event.clientX + 12) + 'px';
+      histTT.style.top  = (event.clientY - 44) + 'px';
+    })
+    .on('mousemove', function(event) {
+      histTT.style.left = (event.clientX + 12) + 'px';
+      histTT.style.top  = (event.clientY - 44) + 'px';
+    })
+    .on('mouseleave', function() { histTT.style.opacity = '0'; });
+
+  // X-axis
+  svg.append('g')
+    .attr('transform', `translate(0,${height})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke', '#d1d5db'))
+    .call(g => g.selectAll('.tick text')
+      .style('font-size', '9px')
+      .style('fill', '#6b7280')
+      .attr('transform', 'rotate(-40)')
+      .attr('text-anchor', 'end')
+      .attr('dy', '0.35em')
+      .attr('dx', '-0.4em'));
+}
+
+function setDistWindow(w) {
+  _distActiveWindow = w;
+  document.querySelectorAll('.dist-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.window === w);
+  });
+  renderWeightDistributionChart(w);
+}
+
+window._initWeightDistChart = function() {
+  renderWeightDistributionChart(_distActiveWindow);
+};
+
+// ── Shipment History CSV Download ─────────────────────────────
+function downloadShipmentHistory() {
+  const cust = window._currentCust;
+  if (!cust) return;
+  const custId = document.getElementById('customer-input').value.trim().toUpperCase();
+
+  // Generate mock shipment records (20 shipments)
+  const origins = ['360', '960', '440'];
+  const rows = [['ShipmentNumber','Date','Origin','Weight','Rate']];
+  const base = cust.avgWeight;
+  let d = new Date('2026-04-13');
+  for (let i = 0; i < 20; i++) {
+    d = new Date(d - (Math.floor(Math.random()*14)+1)*86400000);
+    const origin = origins[i % 3];
+    const oi = origins.indexOf(origin);
+    const weight = Math.round(base * (0.85 + Math.random()*0.30));
+    const w = parseFloat(weight) || base;
+    const m = getM(w);
+    const socFlat = getSocFlat(w);
+    const soc = w > 0 ? socFlat / w : 0;
+    const lh  = cust.lh[oi];
+    const fsc = cust.fsc[oi];
+    const acc = cust.acc;
+    const rate = ((lh * (m + 1)) + fsc + acc + soc).toFixed(5);
+    const shipNum = `SHP-${custId}-${String(1000 + i).padStart(4,'0')}`;
+    rows.push([shipNum, d.toISOString().slice(0,10), origin, weight, rate]);
+  }
+
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `shipment-history-${custId}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── Additional Info / Cost Variance ───────────────────────────
+function toggleAdditionalInfo() {
+  const panel = document.getElementById('additional-info-panel');
+  const icon  = document.getElementById('additional-info-icon');
+  const open  = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : '';
+  icon.textContent    = open ? 'expand_more' : 'expand_less';
+}
+
+function renderVarianceTable(cust) {
+  const tbody = document.getElementById('variance-table-body');
+  tbody.innerHTML = '';
+  // Generate mock variance data per origin
+  const origins = [
+    { plant: '360', orders: 104, weight: 4268035, allocFreight: 151330, absorbedFreight: 148954 },
+    { plant: '960', orders: 17,  weight: 711732,   allocFreight: 27319,  absorbedFreight: 26619 },
+    { plant: '440', orders: 9,   weight: 358020,   allocFreight: 13934,  absorbedFreight: 18259 },
+  ];
+  // Scale mock data slightly by customer avg weight factor
+  const scale = (cust.avgWeight || 20000) / 20000;
+  origins.forEach((o, i) => {
+    const alloc    = Math.round(o.allocFreight * scale);
+    const absorbed = Math.round(o.absorbedFreight * scale);
+    const variance = alloc - absorbed;
+    const varPct   = ((variance / absorbed) * 100).toFixed(1);
+    const wt       = Math.round(o.weight * scale);
+    const lh       = cust.lh[i];
+    const currentRate = ((alloc / wt) * 100).toFixed(2);
+    const newRate     = (lh * 100 * (1 + 0.167)).toFixed(3);
+    const estNewVar   = Math.round((parseFloat(newRate) - parseFloat(currentRate)) / 100 * wt);
+    const estNewVarPct = ((estNewVar / absorbed) * 100).toFixed(1);
+    const breakevenRate = ((absorbed / wt) * 100).toFixed(2);
+
+    const isPositiveVar = variance > 0;
+    const varColor = isPositiveVar ? 'var(--error)' : 'var(--success)';
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><strong>${o.plant}</strong></td>
+      <td>${Math.round(o.orders * scale)}</td>
+      <td>${wt.toLocaleString()}</td>
+      <td>$${alloc.toLocaleString()}</td>
+      <td>$${absorbed.toLocaleString()}</td>
+      <td style="color:${varColor};font-weight:700;">${variance >= 0 ? '+' : ''}$${variance.toLocaleString()}</td>
+      <td style="color:${varColor};font-weight:700;">${variance >= 0 ? '+' : ''}${varPct}%</td>
+      <td>$${currentRate}</td>
+      <td>$${newRate}</td>
+      <td>${estNewVar >= 0 ? '+' : ''}$${estNewVar.toLocaleString()}</td>
+      <td>${estNewVarPct >= 0 ? '+' : ''}${estNewVarPct}%</td>
+      <td>$${breakevenRate}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// ── Schedule / CRON ───────────────────────────────────────────
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function parseCron(expr) {
+  const errEl   = document.getElementById('cron-error');
+  const humanEl = document.getElementById('cron-human-text');
+  const humanWrap = document.getElementById('cron-human');
+
+  if (!expr || !expr.trim()) {
+    errEl.style.display = 'none';
+    humanEl.textContent = '—';
+    return;
+  }
+
+  const parts = expr.trim().split(/\s+/);
+  if (parts.length !== 5) {
+    errEl.textContent = 'Invalid CRON: must have exactly 5 fields (minute hour day-of-month month day-of-week).';
+    errEl.style.display = '';
+    humanWrap.style.display = 'none';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  humanWrap.style.display = '';
+
+  const [min, hour, dom, month, dow] = parts;
+  let desc = '';
+
+  try {
+    // Time
+    const h = parseInt(hour, 10);
+    const m = parseInt(min, 10);
+    const timeStr = (!isNaN(h) && !isNaN(m))
+      ? `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2,'0')} ${h < 12 ? 'AM' : 'PM'} CT`
+      : `${min} ${hour} CT`;
+
+    // Frequency
+    if (dom === '*' && month === '*' && dow === '*') {
+      desc = `Every day at ${timeStr}`;
+    } else if (dom === '*' && month === '*') {
+      // day of week
+      const days = dow.split(',').map(d => {
+        const n = parseInt(d, 10);
+        if (!isNaN(n)) return DAYS[n % 7];
+        const named = { sun:'Sunday', mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday' };
+        return named[d.toLowerCase()] || d;
+      });
+      desc = `Every ${days.join(' & ')} at ${timeStr}`;
+    } else if (dow === '*' && month === '*') {
+      desc = `Day ${dom} of every month at ${timeStr}`;
+    } else if (dow === '*') {
+      const monthNames = month.split(',').map(m2 => {
+        const n = parseInt(m2, 10);
+        return !isNaN(n) ? MONTHS[n - 1] : m2;
+      });
+      desc = `Day ${dom} of ${monthNames.join(', ')} at ${timeStr}`;
+    } else {
+      desc = `Custom schedule at ${timeStr}`;
+    }
+  } catch(e) {
+    desc = 'Custom schedule (see CRON expression)';
+  }
+
+  humanEl.textContent = desc;
+}
+
+function updateAutoRunState() {
+  const enabled = document.getElementById('auto-run-toggle').checked;
+  const label   = document.getElementById('auto-run-label');
+  const form    = document.getElementById('schedule-form');
+  const disabledMsg = document.getElementById('schedule-disabled-msg');
+
+  label.textContent = enabled ? 'Enabled' : 'Disabled';
+  label.style.color = enabled ? 'var(--success)' : 'var(--error)';
+  form.style.display = enabled ? '' : 'none';
+  disabledMsg.style.display = enabled ? 'none' : '';
+}
+
+function saveSchedule() {
+  const enabled = document.getElementById('auto-run-toggle').checked;
+  const cron    = document.getElementById('cron-input').value.trim();
+  const errEl   = document.getElementById('cron-error');
+  const parts   = cron.split(/\s+/);
+
+  if (enabled && parts.length !== 5) {
+    errEl.textContent = 'Cannot save: CRON expression must have exactly 5 fields.';
+    errEl.style.display = '';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  showToast(enabled
+    ? `Schedule saved: "${cron}" (US Central Time)`
+    : 'Schedule saved. Auto-run is disabled — manual runs only.');
+}
+
+function togglePill(btn) {
+  btn.classList.toggle('active');
+}
+
+window._currentCust = null;
+function renderRateCard(cust, weight) {
+  window._currentCust = cust;
+  const w   = parseFloat(weight) || 0;
+  const m   = getM(w);
+  const soc = getSoc(w);
+  const tbody = document.getElementById('rate-table-body');
+  tbody.innerHTML = '';
+  ORIGINS.forEach((origin, i) => {
+    const lh  = cust.lh[i];
+    const fsc = cust.fsc[i];
+    const acc = cust.acc;
+    const tot = getTotal(lh, fsc, acc, soc, m);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${origin.label}</strong></td>
+      <td>${fmtCwt(lh)}</td>
+      <td>${fmtCwt(fsc)}</td>
+      <td>${fmtCwt(acc)}</td>
+      <td class="recalc" id="soc-${i}">${fmtCwt(soc)}</td>
+      <td class="recalc" id="m-${i}">${m.toFixed(2)}</td>
+      <td class="recalc" id="tot-${i}"><strong>${fmtCwt(tot)}</strong></td>
+      <td class="lane-level">${cust.lane[i]}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function recalcRates(weight) {
+  if (!window._currentCust) return;
+  const w   = parseFloat(weight) || 0;
+  const m   = getM(w);
+  const soc = getSoc(w);
+  const acc = window._currentCust.acc;
+  const status = document.getElementById('weight-recalc-status');
+
+  ORIGINS.forEach((_, i) => {
+    const lh  = window._currentCust.lh[i];
+    const fsc = window._currentCust.fsc[i];
+    const tot = getTotal(lh, fsc, acc, soc, m);
+
+    const socEl = document.getElementById('soc-' + i);
+    const mEl   = document.getElementById('m-'   + i);
+    const totEl = document.getElementById('tot-' + i);
+
+    if (socEl) { socEl.textContent = fmtCwt(soc); flash(socEl); }
+    if (mEl)   { mEl.textContent   = m.toFixed(2); flash(mEl); }
+    if (totEl) { totEl.innerHTML   = `<strong>${fmtCwt(tot)}</strong>`; flash(totEl); }
+  });
+
+  status.textContent = 'Rates updated for ' + (parseFloat(weight)||0).toLocaleString() + ' lbs';
+}
+
+function flash(el) {
+  el.classList.remove('highlight');
+  void el.offsetWidth;
+  el.classList.add('highlight');
+  setTimeout(() => el.classList.remove('highlight'), 800);
+}
+
+// ── Settings save ──────────────────────────────────────────────
+function saveSettings(e) {
+  e.preventDefault();
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="display:inline-block;width:14px;height:14px;margin-right:6px;"></span> Saving…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-icons">save</span> Save Settings';
+    showToast('Settings saved successfully.', 'success');
+  }, 700);
+}
+
+// ── Model Run ──────────────────────────────────────────────────
+let runInterval = null;
+function runModel() {
+  const btn     = document.getElementById('run-btn');
+  const bar     = document.getElementById('run-progress');
+  const fill    = document.getElementById('progress-fill');
+  const pct     = document.getElementById('progress-pct');
+  btn.disabled  = true;
+  bar.classList.add('visible');
+  let prog = 0;
+  fill.style.width = '0%';
+  pct.textContent  = '0%';
+
+  runInterval = setInterval(() => {
+    prog += Math.random() * 8 + 3;
+    if (prog >= 100) {
+      prog = 100;
+      clearInterval(runInterval);
+      fill.style.width = '100%';
+      pct.textContent  = '100%';
+      setTimeout(() => {
+        bar.classList.remove('visible');
+        btn.disabled = false;
+        prependRunRow();
+        showToast('Model run complete. Results are ready for download.', 'success');
+      }, 600);
+    } else {
+      fill.style.width = prog + '%';
+      pct.textContent  = Math.round(prog) + '%';
+    }
+  }, 120);
+}
+
+function prependRunRow() {
+  const tbody = document.getElementById('run-history-body');
+  const now   = new Date();
+  const ts    = now.toLocaleDateString('en-CA') + ' ' +
+    now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${ts}</td>
+    <td>Reece Althoff</td>
+    <td><span class="badge complete"><span class="material-icons" style="font-size:12px;">check_circle</span> Complete</span></td>
+    <td>1m 51s</td>
+  `;
+  tr.style.background = '#ecfdf5';
+  tbody.prepend(tr);
+  setTimeout(() => { tr.style.background = ''; }, 2000);
+}
+
+// ── CSV Download ───────────────────────────────────────────────
+function downloadCSV() {
+  const rows = [['CustomerNumber','OriginLocationID','Rate']];
+  Object.entries(CUSTOMERS).forEach(([id, cust]) => {
+    if (!cust) return;
+    ORIGINS.forEach((origin, i) => {
+      const m   = getM(cust.avgWeight);
+      const soc = getSoc(cust.avgWeight);
+      const tot = getTotal(cust.lh[i], cust.fsc[i], cust.acc, soc, m);
+      rows.push([id, origin.id, tot.toFixed(6)]);
+    });
+  });
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'freight-rate-results.csv'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV downloaded: freight-rate-results.csv', 'success');
+}
+
+// ── D3 Chart ───────────────────────────────────────────────────
+(function buildChart() {
+  const N = 180;
+  const baseRate = 0.038;   // $/lb
+  const baseDist = 620;     // miles
+  let rawData = [];
+  let rateVal = baseRate;
+  let distVal = baseDist;
+  const baseDate = new Date(2025, 9, 15);
+
+  for (let i = 0; i < N; i++) {
+    rateVal += (Math.random() - 0.49) * 0.0015;
+    rateVal  = Math.max(0.028, Math.min(0.055, rateVal));
+    // Distance has its own slow drift, loosely correlated with rate
+    distVal += (Math.random() - 0.48) * 8;
+    distVal  = Math.max(450, Math.min(820, distVal));
+    rawData.push({
+      date: new Date(baseDate.getTime() + i * 86400000),
+      rate: rateVal,
+      dist: distVal
+    });
+  }
+
+  function rollingAvgField(data, window, field) {
+    return data.map((d, i) => {
+      const slice = data.slice(Math.max(0, i - window + 1), i + 1);
+      const avg   = slice.reduce((s, x) => s + x[field], 0) / slice.length;
+      return { date: d.date, val: avg };
+    });
+  }
+
+  function getSmoothed(key) {
+    const w = { daily: 1, '7d': 7, '30d': 30, '180d': 180 }[key] || 7;
+    return {
+      rate: rollingAvgField(rawData, w, 'rate'),
+      dist: rollingAvgField(rawData, w, 'dist')
+    };
+  }
+
+  const margin = { top: 10, right: 16, bottom: 28, left: 52 };
+  const marginDist = { top: 10, right: 16, bottom: 28, left: 52 };
+
+  function drawSingle(svgId, tooltipId, data, color, fmtY, yLabel) {
+    const svgEl  = document.getElementById(svgId);
+    const svg    = d3.select('#' + svgId);
+    svg.selectAll('*').remove();
+    const rect   = svgEl.getBoundingClientRect();
+    const W      = rect.width  || 400;
+    const H      = rect.height || 200;
+    const m      = svgId === 'chart-svg' ? margin : marginDist;
+    const iW     = W - m.left - m.right;
+    const iH     = H - m.top  - m.bottom;
+
+    const x = d3.scaleTime().domain(d3.extent(data, d => d.date)).range([0, iW]);
+    const ext  = d3.extent(data, d => d.val);
+    const pad  = (ext[1] - ext[0]) * 0.15 || (ext[0] * 0.05);
+    const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([iH, 0]);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+    // Grid lines
+    g.append('g')
+      .call(d3.axisLeft(y).ticks(5).tickSize(-iW).tickFormat(''))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('line').attr('stroke','#E3E3E3').attr('stroke-dasharray','3,2'));
+
+    // Area fill
+    const area = d3.area().x(d => x(d.date)).y0(iH).y1(d => y(d.val)).curve(d3.curveMonotoneX);
+    g.append('path').datum(data).attr('fill', color + '18').attr('d', area);
+
+    // Line
+    const line = d3.line().x(d => x(d.date)).y(d => y(d.val)).curve(d3.curveMonotoneX);
+    g.append('path').datum(data).attr('fill','none').attr('stroke', color).attr('stroke-width', 2).attr('d', line);
+
+    // X axis
+    g.append('g').attr('transform', `translate(0,${iH})`)
+      .call(d3.axisBottom(x).ticks(5).tickFormat(d3.timeFormat('%b %d')))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('text').style('font-size','10px').style('fill','#6b7280'));
+
+    // Y axis
+    g.append('g')
+      .call(d3.axisLeft(y).ticks(5).tickFormat(fmtY))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('text').style('font-size','10px').style('fill','#6b7280'));
+
+    // Tooltip
+    const tt      = document.getElementById(tooltipId);
+    const bisect  = d3.bisector(d => d.date).left;
+    svg.append('rect').attr('fill','none').attr('pointer-events','all').attr('width', W).attr('height', H)
+      .on('mousemove', function(event) {
+        const [mx] = d3.pointer(event);
+        const xVal  = x.invert(mx - m.left);
+        const idx   = bisect(data, xVal, 1);
+        const d0    = data[idx - 1]; const d1 = data[idx] || d0;
+        const d     = xVal - d0.date > (d1?.date - xVal) ? d1 : d0;
+        tt.style.display = 'block';
+        tt.style.left = (mx + 12) + 'px';
+        tt.style.top  = (m.top + y(d.val) + 12) + 'px';
+        tt.textContent = d3.timeFormat('%b %d, %Y')(d.date) + ' — ' + yLabel(d.val);
+      })
+      .on('mouseleave', () => { tt.style.display = 'none'; });
+  }
+
+  function draw(key) {
+    const { rate, dist } = getSmoothed(key);
+    drawSingle('chart-svg', 'chart-tooltip', rate, '#02519B',
+      v => '$' + (v * 100).toFixed(3),
+      v => '$' + (v * 100).toFixed(4) + '/CWT'
+    );
+    drawSingle('dist-svg', 'dist-tooltip', dist, '#F0682E',
+      v => Math.round(v) + ' mi',
+      v => Math.round(v) + ' miles avg'
+    );
+  }
+
+  let rateUnit = 'cwt'; // 'cwt' or 'mile'
+
+  window.setRateUnit = function(unit) {
+    rateUnit = unit;
+    document.getElementById('unit-cwt').style.background  = unit === 'cwt'  ? '#02519B' : '#fff';
+    document.getElementById('unit-cwt').style.color       = unit === 'cwt'  ? '#fff'    : '#02519B';
+    document.getElementById('unit-mile').style.background = unit === 'mile' ? '#02519B' : '#fff';
+    document.getElementById('unit-mile').style.color      = unit === 'mile' ? '#fff'    : '#02519B';
+    document.getElementById('rate-chart-label').textContent =
+      unit === 'cwt' ? 'Avg Rate ($/CWT)' : 'Avg Rate ($/Mile)';
+    draw(chartWindow);
+  };
+
+  window.setWindow = function(key) {
+    chartWindow = key;
+    document.querySelectorAll('.toggle-btn').forEach((btn, i) => {
+      const keys = ['daily','7d','30d','180d'];
+      btn.classList.toggle('active', keys[i] === key);
+    });
+    draw(key);
+  };
+
+  // Override draw to apply unit conversion for the rate chart
+  const _drawSingle = drawSingle;
+  function draw(key) {
+    const { rate, dist } = getSmoothed(key);
+    // Convert rate data based on selected unit
+    // $/CWT = rate ($/lb) × 100
+    // $/mile = rate ($/lb) × 38500 (TL min weight) ÷ dist (miles)
+    // We need to pair rate and dist by index for $/mile calculation
+    const distSmoothed = dist;
+    const rateConverted = rate.map((d, i) => {
+      let val;
+      if (rateUnit === 'cwt') {
+        val = d.val * 100;
+      } else {
+        const miles = distSmoothed[i]?.val || 620;
+        val = (d.val * 38500) / miles;
+      }
+      return { date: d.date, val };
+    });
+
+    _drawSingle('chart-svg', 'chart-tooltip', rateConverted, '#02519B',
+      v => rateUnit === 'cwt' ? '$' + v.toFixed(3) : '$' + v.toFixed(2),
+      v => rateUnit === 'cwt' ? '$' + v.toFixed(4) + '/CWT' : '$' + v.toFixed(3) + '/Mile'
+    );
+    _drawSingle('dist-svg', 'dist-tooltip', dist, '#F0682E',
+      v => Math.round(v) + ' mi',
+      v => Math.round(v) + ' miles avg'
+    );
+  }
+
+  // ── Trend guidance ────────────────────────────────────────
+  const TREND_MATRIX = {
+    // [rateDir][distDir] = { headline, detail, color, icon }
+    up: {
+      up:   { headline: 'Rates and distances both rising',
+               detail: 'Higher $/CWT is partly driven by longer hauls. Watch $/Mile to isolate true market rate pressure.',
+               color: '#b91c1c', icon: 'trending_up' },
+      flat: { headline: 'Rates rising — distance stable',
+               detail: 'Market rates are genuinely increasing. Consider reviewing absorbed freight accrual.',
+               color: '#b91c1c', icon: 'trending_up' },
+      down: { headline: 'Rates rising while distances shrink',
+               detail: 'Underlying $/Mile rates may be increasing faster than $/CWT suggests. Switch to $/Mile view for clarity.',
+               color: '#b91c1c', icon: 'trending_up' }
+    },
+    flat: {
+      up:   { headline: 'Stable $/CWT — distances increasing',
+               detail: 'Underlying $/Mile rates are likely falling. Favorable market conditions may be masked by longer hauls.',
+               color: '#1d6f42', icon: 'info' },
+      flat: { headline: 'Market appears stable',
+               detail: 'Both rates and distances are holding steady across this window. No unusual trends detected.',
+               color: '#02519B', icon: 'check_circle' },
+      down: { headline: 'Stable $/CWT — distances decreasing',
+               detail: 'Underlying $/Mile rates may be rising. Shorter lanes are offsetting market increases in this view.',
+               color: '#92400e', icon: 'warning' }
+    },
+    down: {
+      up:   { headline: 'Rates declining while distances increase',
+               detail: 'True market rates are falling more than $/CWT shows. A favorable trend for absorbed freight.',
+               color: '#1d6f42', icon: 'trending_down' },
+      flat: { headline: 'Rates declining — distance stable',
+               detail: 'Market rates are genuinely improving. Absorbed freight accrual may be running favorable.',
+               color: '#1d6f42', icon: 'trending_down' },
+      down: { headline: 'Rates and distances both declining',
+               detail: 'Shorter lanes are reducing cost. Verify whether the rate decline is market-driven or mix-driven.',
+               color: '#1d6f42', icon: 'trending_down' }
+    }
+  };
+
+  function getTrend(data, field) {
+    if (!data || data.length < 4) return 'flat';
+    // Compare average of first 10% vs last 10% of the series
+    const n    = data.length;
+    const seg  = Math.max(1, Math.floor(n * 0.15));
+    const getVal = d => (field ? d[field] : d.val);
+    const first = data.slice(0, seg).reduce((s, d) => s + getVal(d), 0) / seg;
+    const last  = data.slice(n - seg).reduce((s, d) => s + getVal(d), 0) / seg;
+    const pct   = (last - first) / first;
+    if (pct >  0.015) return 'up';
+    if (pct < -0.015) return 'down';
+    return 'flat';
+  }
+
+  function updateTrendGuidance(rateData, distData) {
+    const rDir = getTrend(rateData);
+    const dDir = getTrend(distData);
+    const entry = TREND_MATRIX[rDir]?.[dDir];
+    const panel = document.getElementById('trend-guidance');
+    if (!entry) { panel.style.display = 'none'; return; }
+    document.getElementById('trend-headline').textContent = entry.headline;
+    document.getElementById('trend-detail').textContent   = entry.detail;
+    document.getElementById('trend-icon').textContent     = entry.icon;
+    document.getElementById('trend-icon').style.color     = entry.color;
+    panel.style.borderLeftColor = entry.color;
+    panel.style.background      = entry.color === '#1d6f42' ? '#f0fdf4'
+                                : entry.color === '#b91c1c' ? '#fef2f2'
+                                : entry.color === '#92400e' ? '#fffbeb'
+                                : '#f0f6ff';
+    panel.style.display = '';
+  }
+
+  function draw(key) {
+    const { rate, dist } = getSmoothed(key);
+    const distSmoothed = dist;
+    const rateConverted = rate.map((d, i) => {
+      let val;
+      if (rateUnit === 'cwt') {
+        val = d.val * 100;
+      } else {
+        const miles = distSmoothed[i]?.val || 620;
+        val = (d.val * 38500) / miles;
+      }
+      return { date: d.date, val };
+    });
+
+    _drawSingle('chart-svg', 'chart-tooltip', rateConverted, '#02519B',
+      v => rateUnit === 'cwt' ? '$' + v.toFixed(3) : '$' + v.toFixed(2),
+      v => rateUnit === 'cwt' ? '$' + v.toFixed(4) + '/CWT' : '$' + v.toFixed(3) + '/Mile'
+    );
+    _drawSingle('dist-svg', 'dist-tooltip', dist, '#F0682E',
+      v => Math.round(v) + ' mi',
+      v => Math.round(v) + ' miles avg'
+    );
+    updateTrendGuidance(rateConverted, dist);
+  }
+
+  draw(chartWindow);
+  window.addEventListener('resize', () => draw(chartWindow));
+})();
+
+// ── Diesel Price Trend Chart (F-H7–F-H9) ──────────────────────
+(function buildDieselChart() {
+  // ~52 weekly data points: Apr 7 2025 → Apr 6 2026
+  // Trend: ~$3.89 declining to ~$3.55 with realistic weekly noise
+  const startDate = new Date(2025, 3, 7); // Monday Apr 7 2025
+  const dieselData = [];
+  let price = 3.89;
+  for (let i = 0; i < 52; i++) {
+    price += (Math.random() - 0.53) * 0.055; // slight downward drift
+    price = Math.max(3.35, Math.min(4.18, price));
+    dieselData.push({
+      date: new Date(startDate.getTime() + i * 7 * 86400000),
+      val: +price.toFixed(3)
+    });
+  }
+
+  const ACCENT = '#F0682E';
+  const m      = { top: 10, right: 16, bottom: 34, left: 52 };
+
+  function drawDiesel() {
+    const svgEl = document.getElementById('diesel-svg');
+    if (!svgEl) return;
+    const svg = d3.select('#diesel-svg');
+    svg.selectAll('*').remove();
+    const rect = svgEl.getBoundingClientRect();
+    const W    = Math.max(rect.width  || 0, 220);
+    const H    = Math.max(rect.height || 0, 140);
+    const iW   = W - m.left - m.right;
+    const iH   = H - m.top  - m.bottom;
+
+    const x = d3.scaleTime()
+      .domain(d3.extent(dieselData, d => d.date))
+      .range([0, iW]);
+
+    const y = d3.scaleLinear()
+      .domain([3.00, 4.50])
+      .range([iH, 0]);
+
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+    // Horizontal grid lines
+    g.append('g')
+      .call(d3.axisLeft(y).ticks(6).tickSize(-iW).tickFormat(''))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('line')
+        .attr('stroke', '#E3E3E3').attr('stroke-dasharray', '3,2'));
+
+    // Area under line
+    const area = d3.area()
+      .x(d => x(d.date)).y0(iH).y1(d => y(d.val))
+      .curve(d3.curveMonotoneX);
+    g.append('path').datum(dieselData)
+      .attr('fill', ACCENT + '22').attr('d', area);
+
+    // Line
+    const line = d3.line()
+      .x(d => x(d.date)).y(d => y(d.val))
+      .curve(d3.curveMonotoneX);
+    g.append('path').datum(dieselData)
+      .attr('fill', 'none')
+      .attr('stroke', ACCENT)
+      .attr('stroke-width', 2)
+      .attr('d', line);
+
+    // X axis — monthly tick marks
+    g.append('g').attr('transform', `translate(0,${iH})`)
+      .call(d3.axisBottom(x)
+        .ticks(d3.timeMonth.every(1))
+        .tickFormat(d3.timeFormat('%b')))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('text')
+        .style('font-size', '10px').style('fill', '#6b7280'));
+
+    // Y axis — $X.XX per gallon
+    g.append('g')
+      .call(d3.axisLeft(y).ticks(6).tickFormat(v => '$' + v.toFixed(2)))
+      .call(gr => gr.select('.domain').remove())
+      .call(gr => gr.selectAll('text')
+        .style('font-size', '10px').style('fill', '#6b7280'));
+
+    // Hover tooltip
+    const tt     = document.getElementById('diesel-tooltip');
+    const bisect = d3.bisector(d => d.date).left;
+    svg.append('rect')
+      .attr('fill', 'none').attr('pointer-events', 'all')
+      .attr('width', W).attr('height', H)
+      .on('mousemove', function(event) {
+        const [mx]  = d3.pointer(event);
+        const xVal  = x.invert(mx - m.left);
+        const idx   = bisect(dieselData, xVal, 1);
+        const d0    = dieselData[Math.max(0, idx - 1)];
+        const d1    = dieselData[idx] || d0;
+        const d     = (d1 && (xVal - d0.date > d1.date - xVal)) ? d1 : d0;
+        if (!d) return;
+        tt.style.display = 'block';
+        tt.style.left    = (mx + 12) + 'px';
+        tt.style.top     = (m.top + y(d.val) + 12) + 'px';
+        tt.textContent   = d3.timeFormat('%b %d, %Y')(d.date) + ' \u2014 $' + d.val.toFixed(2) + '/gal';
+      })
+      .on('mouseleave', () => { tt.style.display = 'none'; });
+  }
+
+  drawDiesel();
+  window.addEventListener('resize', drawDiesel);
+})();
+
+// ── User Management ─────────────────────────────────────────────
+const MOCK_SEARCH_USERS = [
+  { name: 'Maria Gonzalez', upn: 'maria.gonzalez@seaboardfoods.com' },
+  { name: 'Mark Patterson', upn: 'mark.patterson@seaboardfoods.com' },
+  { name: 'Mario Chen',     upn: 'mario.chen@seaboardfoods.com' }
+];
+
+function getAdminUpns() {
+  return Array.from(document.querySelectorAll('#admin-table-body tr')).map(r => r.dataset.upn);
+}
+
+function checkLastAdmin() {
+  const rows = Array.from(document.querySelectorAll('#admin-table-body tr'));
+  const total = rows.length;
+  const removable = rows.filter(r => r.dataset.upn !== 'reece.althoff@seaboardfoods.com');
+  removable.forEach(row => {
+    const cell = document.getElementById('actions-' + row.dataset.upn);
+    if (!cell) return;
+    const btn = cell.querySelector('.btn-danger-outline');
+    if (!btn) return;
+    if (total <= 2) {
+      btn.disabled = true;
+      btn.title = 'Cannot remove the last administrator';
+    } else {
+      btn.disabled = false;
+      btn.title = '';
+    }
+  });
+}
+
+function userMgmtRemove(upn, name) {
+  const cell = document.getElementById('actions-' + upn);
+  if (!cell) return;
+  cell.innerHTML =
+    '<div style="display:flex;gap:6px;align-items:center;">' +
+      '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" ' +
+        'onclick="userMgmtConfirmRemove(\'' + upn + '\',\'' + name + '\')">Confirm Remove</button>' +
+      '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" ' +
+        'onclick="userMgmtCancelRemove(\'' + upn + '\',\'' + name + '\')">Cancel</button>' +
+    '</div>';
+}
+
+function userMgmtConfirmRemove(upn, name) {
+  const row = document.querySelector('#admin-table-body tr[data-upn="' + upn + '"]');
+  if (row) row.remove();
+  checkLastAdmin();
+  showToast(name + ' removed from admin group', 'success');
+  userMgmtRenderSearchResults();
+}
+
+function userMgmtCancelRemove(upn, name) {
+  const cell = document.getElementById('actions-' + upn);
+  if (!cell) return;
+  cell.innerHTML =
+    '<button class="btn btn-danger-outline" style="padding:4px 12px;font-size:12px;" ' +
+      'onclick="userMgmtRemove(\'' + upn + '\',\'' + name + '\')">Remove</button>';
+  checkLastAdmin();
+}
+
+function userMgmtSearch() {
+  const val = document.getElementById('user-search-input').value.trim().toLowerCase();
+  const container = document.getElementById('user-search-results');
+  if (!val) { container.innerHTML = ''; return; }
+  if (val.includes('mar')) {
+    userMgmtRenderSearchResults();
+  } else {
+    container.innerHTML = '<p style="font-size:13px;color:var(--text-muted);padding:8px 0;">No users found matching your search.</p>';
+  }
+}
+
+function userMgmtRenderSearchResults() {
+  const container = document.getElementById('user-search-results');
+  if (!container) return;
+  const currentAdmins = getAdminUpns();
+  container.innerHTML = MOCK_SEARCH_USERS.map(u => {
+    const isAdmin = currentAdmins.includes(u.upn);
+    return '<div class="search-result-row">' +
+      '<div class="search-result-info">' +
+        '<span class="search-result-name">' + u.name + '</span>' +
+        '<span class="search-result-upn">' + u.upn + '</span>' +
+      '</div>' +
+      (isAdmin
+        ? '<button class="btn btn-primary" style="padding:4px 12px;font-size:12px;" disabled>Already admin</button>'
+        : '<button class="btn btn-primary" style="padding:4px 12px;font-size:12px;" ' +
+            'onclick="userMgmtAdd(\'' + u.upn + '\',\'' + u.name + '\')">' +
+            'Add</button>') +
+    '</div>';
+  }).join('');
+}
+
+function userMgmtAdd(upn, name) {
+  const tbody = document.getElementById('admin-table-body');
+  const tr = document.createElement('tr');
+  tr.dataset.upn  = upn;
+  tr.dataset.name = name;
+  tr.innerHTML =
+    '<td>' + name + '</td>' +
+    '<td>' + upn + '</td>' +
+    '<td id="actions-' + upn + '">' +
+      '<button class="btn btn-danger-outline" style="padding:4px 12px;font-size:12px;" ' +
+        'onclick="userMgmtRemove(\'' + upn + '\',\'' + name + '\')">' +
+        'Remove</button>' +
+    '</td>';
+  tbody.appendChild(tr);
+  checkLastAdmin();
+  showToast(name + ' added to admin group', 'success');
+  document.getElementById('user-search-input').value = '';
+  document.getElementById('user-search-results').innerHTML = '';
+}
+
+// ── Lumper Customer Management ─────────────────────────────────
+function lumperLookup() {
+  const raw = document.getElementById('lumper-lookup-input').value.trim().toUpperCase();
+  const panel = document.getElementById('lumper-lookup-result');
+  lumperLookupState = null;
+  if (!raw) { panel.innerHTML = '<p style="color:var(--error);font-size:12px;">Customer Number is required.</p>'; return; }
+
+  const existing = getLumperCustNums();
+  // check if already in list
+  if (existing.includes(raw)) {
+    panel.innerHTML = '<div class="lookup-warn">⚠ ' + raw + ' is already in the LUM list.</div><p class="lookup-meta">Use the Edit button to change the level.</p>';
+    return;
+  }
+
+  // resolve from hierarchy or CUSTOMERS
+  let entry = LUMPER_HIERARCHY[raw] || null;
+  let name = entry ? entry.name : (CUSTOMERS[raw] ? CUSTOMERS[raw].name : null);
+  if (!name) {
+    panel.innerHTML = '<div class="lookup-not-found">✗ Customer not found in Fabric. Please verify the customer number.</div>';
+    return;
+  }
+  if (!entry) entry = { type:'ship-to', parentNum:null, parentName:null };
+
+  let metaHtml = '';
+  let levelHtml = '';
+
+  if (entry.type === 'ship-to' && entry.parentNum) {
+    metaHtml = 'Ship-to customer · Parent: ' + entry.parentName + ' (' + entry.parentNum + ')';
+    levelHtml = '<p style="font-size:12px;font-weight:600;margin-bottom:4px;">Apply LUM charges at:</p>' +
+      '<div class="level-radio-group">' +
+      '<label class="level-radio-opt"><input type="radio" name="lumper-level-radio" value="Ship-To" checked onchange="lumperSelectLevel(\'Ship-To\',\'' + raw + '\',\'' + name + '\',\'' + raw + '\',\'' + name + '\')" /> <span><strong>Ship-To</strong> — charges apply to ' + name + ' only</span></label>' +
+      '<label class="level-radio-opt"><input type="radio" name="lumper-level-radio" value="Parent" onchange="lumperSelectLevel(\'Parent\',\'' + raw + '\',\'' + name + '\',\'' + entry.parentNum + '\',\'' + entry.parentName + '\')" /> <span><strong>Parent</strong> — charges apply to all ship-tos under ' + entry.parentName + '</span></label>' +
+      '</div>';
+    if (existing.includes(entry.parentNum)) {
+      levelHtml += '<div id="lumper-parent-cover-warn" class="lumper-parent-warn">⚠ Parent customer ' + entry.parentNum + ' (' + entry.parentName + ') is already on the lumper list — this Ship-To is already covered.</div>';
+    }
+    lumperLookupState = { level:'Ship-To', effectiveNum:raw, effectiveName:name };
+  } else if (entry.type === 'parent') {
+    metaHtml = 'Parent account · ' + (entry.shipToCount || '?') + ' ship-to locations';
+    levelHtml = '<p style="font-size:12px;font-weight:600;margin-bottom:4px;">Apply LUM charges at:</p>' +
+      '<div class="level-radio-group">' +
+      '<label class="level-radio-opt"><input type="radio" name="lumper-level-radio" value="Parent" checked disabled /> <span><strong>Parent</strong> — charges spread across all ship-tos</span></label>' +
+      '<label class="level-radio-opt" style="opacity:0.45;" title="Enter a specific ship-to number to apply at ship-to level"><input type="radio" name="lumper-level-radio" value="Ship-To" disabled /> <span>Ship-To — not applicable for parent accounts</span></label>' +
+      '</div>';
+    lumperLookupState = { level:'Parent', effectiveNum:raw, effectiveName:name };
+  } else {
+    // standalone ship-to, no parent
+    metaHtml = 'Standalone customer · No parent hierarchy';
+    levelHtml = '<div class="level-radio-group"><label class="level-radio-opt"><input type="radio" name="lumper-level-radio" value="Ship-To" checked disabled /> <span><strong>Ship-To</strong> — only option (no parent hierarchy)</span></label></div>';
+    lumperLookupState = { level:'Ship-To', effectiveNum:raw, effectiveName:name };
+  }
+
+  panel.innerHTML =
+    '<div class="lookup-found">✓ ' + raw + ' — ' + name + '</div>' +
+    '<p class="lookup-meta">' + metaHtml + '</p>' +
+    levelHtml +
+    '<button id="lumper-add-btn" class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="lumperAddConfirm()">Add to LUM List</button>';
+  const _addBtn = document.getElementById('lumper-add-btn');
+  if (_addBtn && document.getElementById('lumper-parent-cover-warn')) {
+    _addBtn.disabled = true; _addBtn.style.opacity = '0.5'; _addBtn.style.cursor = 'not-allowed';
+  }
+}
+
+function lumperSelectLevel(level, origNum, origName, effectiveNum, effectiveName) {
+  if (lumperLookupState) {
+    lumperLookupState.level = level;
+    lumperLookupState.effectiveNum = effectiveNum;
+    lumperLookupState.effectiveName = effectiveName;
+  }
+  const warnEl = document.getElementById('lumper-parent-cover-warn');
+  if (warnEl) warnEl.style.display = (level === 'Ship-To') ? '' : 'none';
+  const addBtn = document.getElementById('lumper-add-btn');
+  if (addBtn) {
+    const shouldDisable = level === 'Ship-To' && !!document.getElementById('lumper-parent-cover-warn');
+    addBtn.disabled = shouldDisable;
+    addBtn.style.opacity = shouldDisable ? '0.5' : '';
+    addBtn.style.cursor = shouldDisable ? 'not-allowed' : '';
+  }
+}
+
+function toggleLumperChildren(parentNum) {
+  const childRow = document.getElementById('lumper-children-' + parentNum);
+  const chevBtn  = document.getElementById('chev-' + parentNum);
+  if (!childRow) return;
+  const isExpanded = childRow.dataset.open === 'true';
+  childRow.dataset.open = String(!isExpanded);
+  childRow.style.display = isExpanded ? 'none' : '';
+  if (chevBtn) {
+    chevBtn.textContent = isExpanded ? '▶' : '▼';
+    chevBtn.setAttribute('aria-expanded', String(!isExpanded));
+  }
+}
+
+function lumperAddConfirm() {
+  if (!lumperLookupState) return;
+  const { level, effectiveNum, effectiveName } = lumperLookupState;
+  const existing = getLumperCustNums();
+  if (existing.includes(effectiveNum)) {
+    showToast(effectiveNum + ' is already in the LUM list', 'error'); return;
+  }
+  const pillClass = level === 'Ship-To' ? 'ship-to' : 'parent';
+  const tbody = document.getElementById('lumper-table-body');
+  const tr = document.createElement('tr');
+  tr.dataset.custnum = effectiveNum;
+  tr.dataset.name = effectiveName;
+  tr.dataset.level = level;
+  tr.innerHTML =
+    '<td></td>' +
+    '<td>' + effectiveNum + '</td>' +
+    '<td>' + effectiveName + '</td>' +
+    '<td id="lumper-level-' + effectiveNum + '"><span class="level-pill ' + pillClass + '">' + level + '</span></td>' +
+    '<td id="lumper-actions-' + effectiveNum + '" style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit(\'' + effectiveNum + '\',\'' + effectiveName + '\',\'' + level + '\')">Edit</button>' +
+      '<button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove(\'' + effectiveNum + '\',\'' + effectiveName + '\')">Remove</button>' +
+    '</td>';
+  tbody.appendChild(tr);
+  showToast(effectiveNum + ' (' + effectiveName + ') added to LUM list as ' + level, 'success');
+  document.getElementById('lumper-lookup-input').value = '';
+  document.getElementById('lumper-lookup-result').innerHTML = '';
+  lumperLookupState = null;
+  lumperFilterAndSort();
+}
+
+function getLumperCustNums() {
+  return Array.from(document.querySelectorAll('#lumper-table-body tr')).map(r => r.dataset.custnum);
+}
+
+function lumperFilterAndSort() {
+  const filter = (document.getElementById('lumper-filter')||{value:''}).value.toLowerCase();
+  const sort = (document.getElementById('lumper-sort')||{value:'num-asc'}).value;
+  const tbody = document.getElementById('lumper-table-body');
+  const allRows   = Array.from(tbody.querySelectorAll('tr'));
+  const rows      = allRows.filter(r => !r.dataset.child);  // main rows only
+  const childRows = allRows.filter(r =>  r.dataset.child);  // child/sub rows
+
+  // filter main rows
+  let visible = 0;
+  rows.forEach(r => {
+    const num  = (r.dataset.custnum||'').toLowerCase();
+    const name = (r.dataset.name||'').toLowerCase();
+    const show = !filter || num.includes(filter) || name.includes(filter);
+    r.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  // sort visible main rows
+  const visibleRows = rows.filter(r => r.style.display !== 'none');
+  visibleRows.sort((a,b) => {
+    const an = a.dataset.custnum||'', bn = b.dataset.custnum||'';
+    const aname = a.dataset.name||'', bname = b.dataset.name||'';
+    const al = a.dataset.level||'', bl = b.dataset.level||'';
+    if (sort==='num-asc')    return an.localeCompare(bn);
+    if (sort==='num-desc')   return bn.localeCompare(an);
+    if (sort==='name-asc')   return aname.localeCompare(bname);
+    if (sort==='name-desc')  return bname.localeCompare(aname);
+    if (sort==='level-st')   return al==='Ship-To'?-1:bl==='Ship-To'?1:0;
+    if (sort==='level-par')  return al==='Parent'?-1:bl==='Parent'?1:0;
+    return 0;
+  });
+
+  // Rebuild tbody: sorted visible rows, then hidden rows; child rows follow their parent
+  const orderedMain = [...visibleRows, ...rows.filter(r => r.style.display === 'none')];
+  orderedMain.forEach(r => {
+    tbody.appendChild(r);
+    const child = childRows.find(c => c.dataset.parent === r.dataset.custnum);
+    if (child) tbody.appendChild(child);
+  });
+
+  const countEl = document.getElementById('lumper-row-count');
+  if (countEl) countEl.textContent = 'Showing ' + visible + ' of ' + rows.length + ' customers';
+}
+
+let lumperEditingNum = null;
+function lumperEdit(custNum, custName, currentLevel) {
+  if (lumperEditingNum && lumperEditingNum !== custNum) {
+    showToast('Please save or cancel the current edit first.', 'error'); return;
+  }
+  lumperEditingNum = custNum;
+  const levelCell = document.getElementById('lumper-level-' + custNum);
+  const actCell   = document.getElementById('lumper-actions-' + custNum);
+  levelCell.innerHTML = '<select id="lumper-edit-select-' + custNum + '" style="height:30px;padding:0 6px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;">' +
+    '<option value="Ship-To"' + (currentLevel==='Ship-To'?' selected':'') + '>Ship-To</option>' +
+    '<option value="Parent"'  + (currentLevel==='Parent' ?' selected':'') + '>Parent</option>' +
+    '</select>';
+  actCell.innerHTML =
+    '<button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="lumperSaveEdit(\'' + custNum + '\',\'' + custName + '\')">Save</button> ' +
+    '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperCancelEdit(\'' + custNum + '\',\'' + custName + '\',\'' + currentLevel + '\')">Cancel</button>';
+}
+
+function lumperSaveEdit(custNum, custName) {
+  const sel = document.getElementById('lumper-edit-select-' + custNum);
+  if (!sel) return;
+  const newLevel = sel.value;
+  const pillClass = newLevel === 'Ship-To' ? 'ship-to' : 'parent';
+  const row = document.querySelector('#lumper-table-body tr[data-custnum="' + custNum + '"]');
+  if (row) row.dataset.level = newLevel;
+  document.getElementById('lumper-level-' + custNum).innerHTML = '<span class="level-pill ' + pillClass + '">' + newLevel + '</span>';
+  document.getElementById('lumper-actions-' + custNum).innerHTML =
+    '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit(\'' + custNum + '\',\'' + custName + '\',\'' + newLevel + '\')">Edit</button> ' +
+    '<button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove(\'' + custNum + '\',\'' + custName + '\')">Remove</button>';
+  lumperEditingNum = null;
+  showToast('Level updated for ' + custNum, 'success');
+}
+
+function lumperCancelEdit(custNum, custName, originalLevel) {
+  const pillClass = originalLevel === 'Ship-To' ? 'ship-to' : 'parent';
+  document.getElementById('lumper-level-' + custNum).innerHTML = '<span class="level-pill ' + pillClass + '">' + originalLevel + '</span>';
+  document.getElementById('lumper-actions-' + custNum).innerHTML =
+    '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit(\'' + custNum + '\',\'' + custName + '\',\'' + originalLevel + '\')">Edit</button> ' +
+    '<button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove(\'' + custNum + '\',\'' + custName + '\')">Remove</button>';
+  lumperEditingNum = null;
+}
+
+function lumperRemove(custNum, custName) {
+  if (lumperEditingNum === custNum) lumperEditingNum = null;
+  const cell = document.getElementById('lumper-actions-' + custNum);
+  if (!cell) return;
+  cell.innerHTML =
+    '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="lumperConfirmRemove(\'' + custNum + '\',\'' + custName + '\')">Confirm</button> ' +
+    '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperCancelRemove(\'' + custNum + '\',\'' + custName + '\')">Cancel</button>';
+}
+
+function lumperConfirmRemove(custNum, custName) {
+  const row = document.querySelector('#lumper-table-body tr[data-custnum="' + custNum + '"]');
+  if (row) row.remove();
+  const childRow = document.getElementById('lumper-children-' + custNum);
+  if (childRow) childRow.remove();
+  showToast(custNum + ' removed from LUM customer list', 'success');
+  lumperFilterAndSort();
+}
+
+function lumperCancelRemove(custNum, custName) {
+  const row = document.querySelector('#lumper-table-body tr[data-custnum="' + custNum + '"]');
+  const level = row ? (row.dataset.level||'Ship-To') : 'Ship-To';
+  const cell = document.getElementById('lumper-actions-' + custNum);
+  if (!cell) return;
+  cell.innerHTML =
+    '<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperEdit(\'' + custNum + '\',\'' + custName + '\',\'' + level + '\')">Edit</button> ' +
+    '<button class="btn btn-danger-outline" style="padding:4px 10px;font-size:12px;" onclick="lumperRemove(\'' + custNum + '\',\'' + custName + '\')">Remove</button>';
+}
+
+lumperFilterAndSort();
+</script>
+  <div id="wh-tooltip" style="position:fixed;background:#1a1a1a;color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:9999;"></div>
+  <div id="dist-bell-tooltip" style="position:fixed;background:#1a1a1a;color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:9999;"></div>
+</body>
+</html>

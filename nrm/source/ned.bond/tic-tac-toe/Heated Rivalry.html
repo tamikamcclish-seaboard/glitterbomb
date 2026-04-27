@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Las Vegas Raiders vs Kansas City Chiefs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-image: url('wp9518554.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f0f0f0;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      letter-spacing: 0.1em;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+      color: #ffd166;
+    }
+
+    #score {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .score-item {
+      background: rgba(0,0,0,0.55);
+      border-radius: 12px;
+      padding: 0.5rem 1.5rem;
+      text-align: center;
+      min-width: 100px;
+    }
+
+    .score-item .label {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .score-item .value {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .kc-score .value { color: #e94560; }
+    .lv-score .value { color: #c0c0c0; }
+
+    #games-display {
+      font-size: 0.9rem;
+      color: #ccc;
+      margin-bottom: 0.4rem;
+      background: rgba(0,0,0,0.45);
+      padding: 0.25rem 1rem;
+      border-radius: 8px;
+    }
+
+    #quarter-display {
+      font-size: 1.1rem;
+      color: #ffd166;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    #status {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      min-height: 1.5em;
+      color: #ffd166;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
+    #series-message {
+      font-size: 1.3rem;
+      font-weight: 700;
+      min-height: 1.8em;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+
+    #halftime-video {
+      display: none;
+      margin-bottom: 1rem;
+      width: min(90vw, 560px);
+      background: rgba(0,0,0,0.72);
+      border: 2px solid #ffd166;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    }
+
+    #halftime-video.show {
+      display: block;
+    }
+
+    #halftime-video iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+    }
+
+    .halftime-video-fallback {
+      display: none;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .halftime-video-fallback.show {
+      display: block;
+    }
+
+    .halftime-video-fallback p {
+      margin-bottom: 0.75rem;
+      color: #f0f0f0;
+      line-height: 1.4;
+    }
+
+    #coin-flip {
+      min-height: 120px;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #coin-flip.show {
+      opacity: 1;
+    }
+
+    #coin-flip-coin {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      border: 4px solid rgba(0,0,0,0.65);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+      background: radial-gradient(circle at 30% 30%, #fff2b8 0%, #ffd166 42%, #d4a017 72%, #8b6508 100%);
+      color: #5a0b0b;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    #coin-flip-coin.flipping {
+      animation: coin-flip-spin 1.2s ease-in-out infinite;
+    }
+
+    #coin-flip-coin.kc {
+      background: radial-gradient(circle at 30% 30%, #ffd9d9 0%, #ff8a8a 25%, #cc0000 62%, #7d0000 100%);
+      color: #ffd166;
+    }
+
+    #coin-flip-coin.lv {
+      background: radial-gradient(circle at 30% 30%, #f4f4f4 0%, #d9d9d9 24%, #8d8d8d 58%, #2c2c2c 100%);
+      color: #111111;
+    }
+
+    #coin-flip-text {
+      min-height: 1.2em;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffd166;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.75);
+    }
+
+    @keyframes coin-flip-spin {
+      0%   { transform: rotateY(0deg) translateY(0) scale(1); }
+      25%  { transform: rotateY(540deg) translateY(-12px) scale(1.06); }
+      50%  { transform: rotateY(1080deg) translateY(-18px) scale(1.1); }
+      75%  { transform: rotateY(1620deg) translateY(-12px) scale(1.06); }
+      100% { transform: rotateY(2160deg) translateY(0) scale(1); }
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 8px;
+      margin-bottom: 1.2rem;
+    }
+
+    #board.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cell {
+      background: rgba(255,255,255,0.5);
+      border: 2px solid #000000;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    .cell:hover:not(.taken) {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.05);
+    }
+
+    .cell.kc { color: #e94560; -webkit-text-stroke: 1px black; }
+    .cell.lv { color: #c0c0c0; -webkit-text-stroke: 1px black; }
+
+    @keyframes flash {
+      0%, 100% { background: rgba(255, 209, 102, 0.3); box-shadow: 0 0 12px #ffd166; }
+      50%       { background: rgba(255, 209, 102, 0.85); box-shadow: 0 0 28px #ffd166; }
+    }
+
+    @keyframes flash-text {
+      0%, 100% { opacity: 1; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+      50%       { opacity: 0.25; text-shadow: 0 0 16px #ffd166, 0 1px 4px rgba(0,0,0,0.8); }
+    }
+
+    #status.flashing {
+      animation: flash-text 0.6s ease-in-out infinite;
+    }
+
+    @keyframes winner-entrance {
+      0%   { font-size: 0.1rem; opacity: 0; letter-spacing: -0.3em; transform: scale(0.2); }
+      50%  { opacity: 1; }
+      65%  { font-size: 1.6rem; letter-spacing: 0.12em; transform: scale(1.08); }
+      82%  { font-size: 1.2rem; letter-spacing: 0.02em; transform: scale(0.97); }
+      100% { font-size: 1.3rem; opacity: 1; letter-spacing: 0.05em; transform: scale(1); }
+    }
+
+    #series-message.winner-animate {
+      animation: winner-entrance 1.4s ease-out 3 forwards;
+    }
+
+    .cell.winner {
+      background: rgba(255, 209, 102, 0.3);
+      border-color: #ffd166;
+      box-shadow: 0 0 12px #ffd166;
+      animation: flash 0.6s ease-in-out infinite;
+    }
+
+    .cell.winner-static {
+      background: rgba(255, 209, 102, 0.3);
+      border-color: #ffd166;
+      box-shadow: 0 0 12px #ffd166;
+    }
+
+    button {
+      background: rgba(255,255,255,0.15);
+      color: #f0f0f0;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.5rem 1.4rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin: 0 0.4rem;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: rgba(255,255,255,0.28); }
+
+    #reset {
+      display: none;
+      border: 2px solid #000000;
+      background: #cc0000;
+      color: #ffd166;
+    }
+
+    #reset.show { display: inline-block; }
+
+#newSeries {
+      display: none;
+      margin-top: 0.5rem;
+      background: #cc0000;
+  color: #ffd166;
+      border: 2px solid #000000;
+    }
+
+    #newSeries.show { display: inline-block; }
+
+    #overtime {
+      display: none;
+      background: #cc0000;
+      color: #ffd166;
+      border: 2px solid #000000;
+    }
+
+    #overtime.show { display: inline-block; }
+
+    /* Fireworks */
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .firework-burst {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+
+    .firework-shell {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      margin-top: -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(255,209,102,0.95) 35%, rgba(233,69,96,0.9) 68%, rgba(233,69,96,0) 100%);
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.9), 0 0 18px rgba(255, 255, 255, 0.5);
+      animation: shell-rise var(--rise-duration, 0.8s) cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+    }
+
+    .firework-shell::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 110px;
+      transform: translate(-50%, 6px);
+      transform-origin: top center;
+      background: linear-gradient(180deg, rgba(255, 245, 214, 0.95) 0%, rgba(255, 209, 102, 0.5) 35%, rgba(255, 209, 102, 0) 100%);
+      filter: blur(1px);
+      opacity: 0.9;
+    }
+
+    .firework-core {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      left: -13px;
+      top: -13px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,240,192,0.96) 28%, rgba(255,209,102,0.55) 62%, rgba(255,209,102,0) 100%);
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.95), 0 0 54px rgba(255, 255, 255, 0.5);
+      animation: firework-core-flash 0.55s ease-out forwards;
+    }
+
+    .firework {
+      position: absolute;
+      width: var(--size, 12px);
+      height: var(--size, 12px);
+      margin-left: calc(var(--size, 12px) / -2);
+      margin-top: calc(var(--size, 12px) / -2);
+      border-radius: 50%;
+      box-shadow: 0 0 calc(var(--size, 12px) * 0.9) currentColor;
+      animation: burst var(--duration, 1.75s) cubic-bezier(0.16, 0.7, 0.2, 1) forwards;
+    }
+
+    @keyframes shell-rise {
+      0%   { transform: translate(var(--drift-x, 0px), var(--rise-start, 220px)) scale(0.75); opacity: 0; }
+      12%  { opacity: 1; }
+      100% { transform: translate(0, 0) scale(1); opacity: 1; }
+    }
+
+    @keyframes burst {
+      0%   { transform: translate(0, 0) scale(0.45); opacity: 0; }
+      14%  { opacity: 1; }
+      100% { transform: translate(var(--tx), calc(var(--ty) + var(--fall, 110px))) scale(0.08); opacity: 0; }
+    }
+
+    @keyframes firework-core-flash {
+      0%   { transform: scale(0.2); opacity: 0; }
+      25%  { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* Beer Cheers */
+    #beers {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 998;
+      transform: translate(-50%, -50%);
+    }
+
+    .beer-mug {
+      position: absolute;
+      font-size: 4rem;
+      font-weight: 700;
+      top: 40%;
+      left: 50%;
+      transform-origin: center center;
+    }
+
+    .beer-splash {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 153, 0.95) 0%, rgba(255, 193, 7, 0.85) 55%, rgba(255, 193, 7, 0) 100%);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: beer-splash-pop 0.9s ease-out forwards;
+    }
+
+    .beer-splash::before,
+    .beer-splash::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 18px;
+      border-radius: 50% 50% 60% 60%;
+      background: linear-gradient(180deg, rgba(255, 245, 200, 0.95) 0%, rgba(255, 193, 7, 0.8) 100%);
+      top: -2px;
+    }
+
+    .beer-splash::before {
+      left: -14px;
+      transform: rotate(-28deg);
+      animation: beer-droplet-left 1s ease-out forwards;
+    }
+
+    .beer-splash::after {
+      right: -14px;
+      transform: rotate(28deg);
+      animation: beer-droplet-right 1s ease-out forwards;
+    }
+
+    .beer-left {
+      animation: cheers-left 3s ease-in-out forwards;
+    }
+
+    .beer-right {
+      animation: cheers-right 3s ease-in-out forwards;
+    }
+
+    @keyframes cheers-left {
+      0%   { transform: translateX(-260px) scaleX(-1) rotate(-20deg) scale(1); opacity: 1; }
+      40%  { transform: translateX(-96px) scaleX(-1) rotate(-5deg) scale(1.1); opacity: 1; }
+      60%  { top: 30%; transform: translateX(-70px) scaleX(-1) rotate(0deg) scale(1.15); opacity: 1; }
+      100% { top: 40%; transform: translateX(-96px) scaleX(-1) rotate(-5deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes cheers-right {
+      0%   { transform: translateX(160px) rotate(20deg) scale(1); opacity: 1; }
+      40%  { transform: translateX(-12px) rotate(5deg) scale(1.1); opacity: 1; }
+      60%  { top: 30%; transform: translateX(-8px) rotate(0deg) scale(1.15); opacity: 1; }
+      100% { top: 40%; transform: translateX(-12px) rotate(5deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes beer-splash-pop {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+      20%  { opacity: 1; transform: translate(-50%, -58%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -90%) scale(1.4); }
+    }
+
+    @keyframes beer-droplet-left {
+      0%   { opacity: 0; transform: translate(0, 0) rotate(-28deg) scale(0.4); }
+      25%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(-18px, 36px) rotate(-50deg) scale(1); }
+    }
+
+    @keyframes beer-droplet-right {
+      0%   { opacity: 0; transform: translate(0, 0) rotate(28deg) scale(0.4); }
+      25%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(18px, 36px) rotate(50deg) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Las Vegas Raiders vs Kansas City Chiefs</h1>
+
+  <div id="score">
+    <div class="score-item lv-score">
+      <div class="label">LV Points</div>
+      <div class="value" id="score-lv">0</div>
+    </div>
+    <div class="score-item kc-score">
+      <div class="label">KC Points</div>
+      <div class="value" id="score-kc">0</div>
+    </div>
+  </div>
+
+  <div id="games-display">Quarters: 0/4</div>
+  <div id="quarter-display">Quarter 1</div>
+  <div id="status">Team KC's ball</div>
+  <div id="series-message"></div>
+  <div id="halftime-video">
+    <iframe id="halftime-video-frame" width="560" height="315" src="https://www.youtube.com/embed/FowoI-Dv0io?si=-RpS3tSbmEJDuhiz" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div id="halftime-video-fallback" class="halftime-video-fallback">
+      <p id="halftime-video-message"></p>
+      <button id="halftime-video-button" type="button">Open Halftime Video</button>
+    </div>
+  </div>
+  <div id="coin-flip">
+    <div id="coin-flip-coin">?</div>
+    <div id="coin-flip-text"></div>
+  </div>
+
+  <div id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <div>
+    <button id="reset">New Quarter</button>
+    <button id="overtime">Overtime</button>
+    <button id="newSeries">Start New Game</button>
+  </div>
+
+  <div id="fireworks"></div>
+  <div id="beers"></div>
+
+  <script>
+    const WINS = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    const cells        = document.querySelectorAll('.cell');
+    const status       = document.getElementById('status');
+    const resetBtn     = document.getElementById('reset');
+    const overtimeBtn  = document.getElementById('overtime');
+    const newSeriesBtn = document.getElementById('newSeries');
+    const gamesDisplay = document.getElementById('games-display');
+    const quarterDisplay = document.getElementById('quarter-display');
+    const seriesMessage  = document.getElementById('series-message');
+    const halftimeVideo = document.getElementById('halftime-video');
+    const halftimeVideoFrame = document.getElementById('halftime-video-frame');
+    const halftimeVideoFallback = document.getElementById('halftime-video-fallback');
+    const halftimeVideoMessage = document.getElementById('halftime-video-message');
+    const halftimeVideoButton = document.getElementById('halftime-video-button');
+    const boardElement = document.getElementById('board');
+    const coinFlipDisplay = document.getElementById('coin-flip');
+    const coinFlipCoin = document.getElementById('coin-flip-coin');
+    const coinFlipText = document.getElementById('coin-flip-text');
+    const scoreKc      = document.getElementById('score-kc');
+    const scoreLv      = document.getElementById('score-lv');
+
+    const PRE_HALFTIME_DELAY_MS = 5000;
+    const HALFTIME_DURATION_MS = 30000;
+    const HALFTIME_VIDEO_SRC = 'https://www.youtube.com/embed/FowoI-Dv0io?si=-RpS3tSbmEJDuhiz';
+    const HALFTIME_VIDEO_AUTOPLAY_SRC = `${HALFTIME_VIDEO_SRC}&autoplay=1`;
+    const HALFTIME_VIDEO_WATCH_URL = 'https://www.youtube.com/watch?v=FowoI-Dv0io';
+    const isLocalFilePlayback = window.location.protocol === 'file:';
+
+    let board, currentPlayer, gameOver, scores;
+    let gamesPlayed = 0, gamesWonKc = 0, gamesWonLv = 0, gamesTied = 0;
+    let firstPlayer = 'KC';
+    let isCoinFlipActive = false;
+    let preHalftimePending = false;
+    let halftimePending = false;
+    let celebrationFireworksInterval = null, celebrationSoundInterval = null;
+    let celebrationAudioContext = null;
+    let celebrationStageTimeout = null, beerCleanupTimeout = null;
+    let celebrationEffectTimeouts = [];
+    let preHalftimeTimeout = null;
+    let halftimeTimeout = null;
+    let halftimePopupWindow = null;
+
+    function getTeamName(player) {
+      return player === 'KC' ? 'Chiefs' : 'Raiders';
+    }
+
+    function getPossessionText(player) {
+      return player === 'KC' ? 'The Chiefs ball' : 'The Raiders ball';
+    }
+
+    function getPossessionColor(player) {
+      return player === 'KC' ? '#cc0000' : '#c0c0c0';
+    }
+
+    function setStatusMessage(message, color = '#ffd166') {
+      status.textContent = message;
+      status.style.color = color;
+    }
+
+    function updatePossessionStatus(player) {
+      setStatusMessage(getPossessionText(player), getPossessionColor(player));
+    }
+
+    function resetBoardDisplay() {
+      board = Array(9).fill(null);
+      cells.forEach(c => {
+        c.innerHTML = '';
+        c.className = 'cell';
+      });
+    }
+
+    function clearActionButtons() {
+      resetBtn.classList.remove('show');
+      overtimeBtn.classList.remove('show');
+      newSeriesBtn.classList.remove('show');
+    }
+
+    function setBoardVisibility(isVisible) {
+      boardElement.classList.toggle('hidden', !isVisible);
+    }
+
+    function stopPreHalftimeCountdown() {
+      if (preHalftimeTimeout) {
+        clearTimeout(preHalftimeTimeout);
+        preHalftimeTimeout = null;
+      }
+    }
+
+    function openHalftimeVideoWindow() {
+      halftimePopupWindow = window.open(HALFTIME_VIDEO_WATCH_URL, '_blank', 'noopener,noreferrer');
+      return Boolean(halftimePopupWindow);
+    }
+
+    function stopHalftimeVideo() {
+      stopPreHalftimeCountdown();
+
+      if (halftimeTimeout) {
+        clearTimeout(halftimeTimeout);
+        halftimeTimeout = null;
+      }
+
+      halftimeVideo.classList.remove('show');
+      halftimeVideoFallback.classList.remove('show');
+      halftimeVideoMessage.textContent = '';
+      halftimeVideoFrame.src = HALFTIME_VIDEO_SRC;
+    }
+
+    function playHalftimeVideo() {
+      halftimeVideo.classList.add('show');
+
+      if (isLocalFilePlayback) {
+        halftimeVideoFrame.style.display = 'none';
+        halftimeVideoFallback.classList.add('show');
+
+        const didOpenWindow = openHalftimeVideoWindow();
+        halftimeVideoMessage.textContent = didOpenWindow
+          ? 'YouTube blocks embedded playback from local files, so halftime opened in a separate tab.'
+          : 'YouTube blocks embedded playback from local files. Use the button below to open the halftime video.';
+        return;
+      }
+
+      halftimeVideoFallback.classList.remove('show');
+      halftimeVideoFrame.style.display = 'block';
+      halftimeVideoFrame.src = HALFTIME_VIDEO_AUTOPLAY_SRC;
+    }
+
+    function startPreHalftimePause() {
+      stopPreHalftimeCountdown();
+      stopHalftimeVideo();
+      clearActionButtons();
+      preHalftimePending = true;
+      halftimePending = false;
+      quarterDisplay.textContent = 'End of Quarter 2';
+      seriesMessage.textContent = 'HALFTIME INCOMING';
+      seriesMessage.style.color = '#ffd166';
+      seriesMessage.classList.remove('winner-animate');
+      setStatusMessage('Halftime starts in 5 seconds');
+      saveScores();
+
+      preHalftimeTimeout = setTimeout(() => {
+        preHalftimePending = false;
+        saveScores();
+        startHalftime();
+      }, PRE_HALFTIME_DELAY_MS);
+    }
+
+    function startHalftime() {
+      stopCelebration();
+      stopHalftimeVideo();
+      resetBoardDisplay();
+      clearActionButtons();
+      hideCoinFlip();
+      status.classList.remove('flashing');
+      quarterDisplay.textContent = 'Halftime';
+      seriesMessage.textContent = '';
+      seriesMessage.style.color = '#ffd166';
+      seriesMessage.classList.remove('winner-animate');
+      setStatusMessage('Chiefs Kingdom halftime video playing for 30 seconds');
+      gameOver = true;
+      isCoinFlipActive = false;
+      preHalftimePending = false;
+      halftimePending = true;
+      setBoardVisibility(false);
+      saveScores();
+      playHalftimeVideo();
+
+      halftimeTimeout = setTimeout(() => {
+        stopHalftimeVideo();
+        halftimePending = false;
+        seriesMessage.textContent = '';
+        saveScores();
+        init();
+      }, HALFTIME_DURATION_MS);
+    }
+
+    function hideCoinFlip() {
+      coinFlipDisplay.classList.remove('show');
+      coinFlipCoin.classList.remove('flipping', 'kc', 'lv');
+      coinFlipCoin.textContent = '?';
+      coinFlipText.textContent = '';
+      setBoardVisibility(true);
+    }
+
+    function showCoinFlip(isFlipping, roundLabel, player) {
+      coinFlipDisplay.classList.add('show');
+      coinFlipCoin.classList.remove('kc', 'lv');
+
+      if (isFlipping) {
+        coinFlipCoin.classList.add('flipping');
+        coinFlipCoin.textContent = '?';
+        coinFlipText.textContent = `Flipping for ${roundLabel}`;
+        return;
+      }
+
+      coinFlipCoin.classList.remove('flipping');
+      coinFlipCoin.classList.add(player.toLowerCase());
+      coinFlipCoin.textContent = player;
+      coinFlipText.textContent = `The ${getTeamName(player)} win the toss`;
+    }
+
+    function runCoinFlip(roundLabel) {
+      stopHalftimeVideo();
+      preHalftimePending = false;
+      halftimePending = false;
+      resetBoardDisplay();
+      clearActionButtons();
+      status.classList.remove('flashing');
+      seriesMessage.textContent = '';
+      seriesMessage.classList.remove('winner-animate');
+      quarterDisplay.textContent = roundLabel;
+      setStatusMessage(`Coin flip for ${roundLabel}...`);
+      gameOver = true;
+      isCoinFlipActive = true;
+      setBoardVisibility(false);
+      showCoinFlip(true, roundLabel);
+
+      setTimeout(() => {
+        firstPlayer = Math.random() < 0.5 ? 'KC' : 'LV';
+        saveScores();
+        showCoinFlip(false, roundLabel, firstPlayer);
+        setStatusMessage(`Coin flip: The ${getTeamName(firstPlayer)} start ${roundLabel}`);
+
+        setTimeout(() => {
+          isCoinFlipActive = false;
+          hideCoinFlip();
+          init();
+        }, 3000);
+      }, 1200);
+    }
+
+    function restoreOvertimeState() {
+      stopHalftimeVideo();
+      preHalftimePending = false;
+      halftimePending = false;
+      resetBoardDisplay();
+      clearActionButtons();
+      hideCoinFlip();
+      quarterDisplay.textContent = 'Over Time';
+      status.classList.remove('flashing');
+      setStatusMessage('Click Overtime for the coin flip');
+      gameOver = true;
+      setBoardVisibility(true);
+    }
+
+    function init() {
+      if (gamesPlayed >= 5) return;
+      stopHalftimeVideo();
+      preHalftimePending = false;
+      halftimePending = false;
+      resetBoardDisplay();
+      currentPlayer = firstPlayer;
+      firstPlayer = firstPlayer === 'KC' ? 'LV' : 'KC';
+      gameOver = false;
+      hideCoinFlip();
+      seriesMessage.textContent = '';
+      seriesMessage.classList.remove('winner-animate');
+      resetBtn.classList.remove('show');
+      overtimeBtn.classList.remove('show');
+      status.classList.remove('flashing');
+      const currentQuarter = gamesPlayed + 1;
+      if (currentQuarter === 5) {
+        quarterDisplay.textContent = 'Over Time';
+      } else {
+        quarterDisplay.textContent = `Quarter ${currentQuarter}`;
+      }
+      updatePossessionStatus(currentPlayer);
+    }
+
+    function loadScores() {
+      const rawSaved = localStorage.getItem('ticTacToeScores');
+      const saved = rawSaved ? JSON.parse(rawSaved) : {};
+      scores = { kc: saved.kc || 0, lv: saved.lv || 0 };
+      gamesWonKc  = saved.gamesWonKc  || 0;
+      gamesWonLv  = saved.gamesWonLv  || 0;
+      gamesTied   = saved.gamesTied   || 0;
+      gamesPlayed = saved.gamesPlayed || 0;
+      firstPlayer = saved.firstPlayer || 'KC';
+      preHalftimePending = Boolean(saved.preHalftimePending);
+      halftimePending = Boolean(saved.halftimePending);
+      updateScoreDisplay();
+      updateGamesDisplay();
+      return {
+        hasSavedGame: Boolean(rawSaved),
+        hasSavedStarter: Object.prototype.hasOwnProperty.call(saved, 'firstPlayer')
+      };
+    }
+
+    function saveScores() {
+      localStorage.setItem('ticTacToeScores', JSON.stringify({
+        kc: scores.kc, lv: scores.lv,
+        gamesWonKc, gamesWonLv, gamesTied, gamesPlayed, firstPlayer, preHalftimePending, halftimePending
+      }));
+    }
+
+    function updateScoreDisplay() {
+      scoreKc.textContent = scores.kc;
+      scoreLv.textContent = scores.lv;
+    }
+
+    function updateGamesDisplay() {
+      gamesDisplay.textContent = `Quarters: ${gamesPlayed}/4  (LV: ${gamesWonLv} — KC: ${gamesWonKc} — Ties: ${gamesTied})`;
+    }
+
+    function playCelebrationSound() {
+      try {
+        if (!celebrationAudioContext || celebrationAudioContext.state === 'closed') {
+          celebrationAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        const audioContext = celebrationAudioContext;
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+
+        const time = audioContext.currentTime;
+        const duration = 1.4 + Math.random() * 0.35;
+        const crackleDelay = 0.16 + Math.random() * 0.16;
+        const boomStrength = 0.4 + Math.random() * 0.25;
+        const thumpStartFreq = 70 + Math.random() * 22;
+        const thumpEndFreq = 26 + Math.random() * 10;
+        const subBassStartFreq = 42 + Math.random() * 10;
+        const subBassEndFreq = 24 + Math.random() * 6;
+        const sampleRate = audioContext.sampleRate;
+        const frameCount = Math.floor(sampleRate * duration);
+        const noiseBuffer = audioContext.createBuffer(1, frameCount, sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+
+        for (let i = 0; i < frameCount; i++) {
+          const decay = Math.exp(-i / (sampleRate * 0.22));
+          noiseData[i] = (Math.random() * 2 - 1) * decay;
+        }
+
+        const noiseSource = audioContext.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+
+        const noiseFilter = audioContext.createBiquadFilter();
+        noiseFilter.type = 'lowpass';
+        noiseFilter.frequency.setValueAtTime(1050 + Math.random() * 300, time);
+        noiseFilter.frequency.exponentialRampToValueAtTime(120, time + duration);
+
+        const noiseGain = audioContext.createGain();
+        noiseGain.gain.setValueAtTime(0.001, time);
+        noiseGain.gain.exponentialRampToValueAtTime(boomStrength, time + 0.02);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        const thump = audioContext.createOscillator();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(thumpStartFreq, time);
+        thump.frequency.exponentialRampToValueAtTime(thumpEndFreq, time + 0.55);
+
+        const thumpGain = audioContext.createGain();
+        thumpGain.gain.setValueAtTime(0.001, time);
+        thumpGain.gain.exponentialRampToValueAtTime(0.7 + Math.random() * 0.15, time + 0.015);
+        thumpGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.65);
+
+        const subBass = audioContext.createOscillator();
+        subBass.type = 'triangle';
+        subBass.frequency.setValueAtTime(subBassStartFreq, time);
+        subBass.frequency.exponentialRampToValueAtTime(subBassEndFreq, time + 0.7);
+
+        const subBassGain = audioContext.createGain();
+        subBassGain.gain.setValueAtTime(0.001, time);
+        subBassGain.gain.exponentialRampToValueAtTime(0.5 + Math.random() * 0.12, time + 0.02);
+        subBassGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.8);
+
+        const crackleDuration = 0.75 + Math.random() * 0.2;
+        const crackleFrameCount = Math.floor(sampleRate * crackleDuration);
+        const crackleBuffer = audioContext.createBuffer(1, crackleFrameCount, sampleRate);
+        const crackleData = crackleBuffer.getChannelData(0);
+
+        for (let i = 0; i < crackleFrameCount; i++) {
+          const burst = Math.random() > 0.88 ? (Math.random() * 2 - 1) : 0;
+          const decay = Math.exp(-i / (sampleRate * 0.16));
+          crackleData[i] = burst * decay;
+        }
+
+        const crackleSource = audioContext.createBufferSource();
+        crackleSource.buffer = crackleBuffer;
+
+        const crackleFilter = audioContext.createBiquadFilter();
+        crackleFilter.type = 'bandpass';
+        crackleFilter.frequency.setValueAtTime(2200 + Math.random() * 900, time + crackleDelay);
+        crackleFilter.Q.value = 0.9;
+
+        const crackleGain = audioContext.createGain();
+        crackleGain.gain.setValueAtTime(0.0001, time);
+        crackleGain.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.12, time + crackleDelay + 0.04);
+        crackleGain.gain.exponentialRampToValueAtTime(0.0001, time + crackleDelay + crackleDuration);
+
+        noiseSource.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(audioContext.destination);
+
+        thump.connect(thumpGain);
+        thumpGain.connect(audioContext.destination);
+
+        subBass.connect(subBassGain);
+        subBassGain.connect(audioContext.destination);
+
+        crackleSource.connect(crackleFilter);
+        crackleFilter.connect(crackleGain);
+        crackleGain.connect(audioContext.destination);
+
+        noiseSource.start(time);
+        noiseSource.stop(time + duration);
+        thump.start(time);
+        thump.stop(time + 0.65);
+        subBass.start(time);
+        subBass.stop(time + 0.8);
+        crackleSource.start(time + crackleDelay);
+        crackleSource.stop(time + crackleDelay + crackleDuration);
+      } catch (e) {
+        // Web Audio API not supported, continue without sound
+      }
+    }
+
+    function celebrateBeerCheers(onComplete) {
+      const beersContainer = document.getElementById('beers');
+      beersContainer.innerHTML = '';
+      
+      const beerLeft = document.createElement('div');
+      beerLeft.className = 'beer-mug beer-left';
+      beerLeft.textContent = '🍺';
+      beersContainer.appendChild(beerLeft);
+      
+      const beerRight = document.createElement('div');
+      beerRight.className = 'beer-mug beer-right';
+      beerRight.textContent = '🍺';
+      beersContainer.appendChild(beerRight);
+
+      const beerSplash = document.createElement('div');
+      beerSplash.className = 'beer-splash';
+      beersContainer.appendChild(beerSplash);
+      
+      if (beerCleanupTimeout) {
+        clearTimeout(beerCleanupTimeout);
+      }
+
+      beerCleanupTimeout = setTimeout(() => {
+        beersContainer.innerHTML = '';
+        beerCleanupTimeout = null;
+        if (typeof onComplete === 'function') {
+          onComplete();
+        }
+      }, 3000);
+    }
+
+    function stopCelebration() {
+      if (celebrationFireworksInterval) { clearInterval(celebrationFireworksInterval); celebrationFireworksInterval = null; }
+      if (celebrationSoundInterval)    { clearInterval(celebrationSoundInterval);    celebrationSoundInterval = null; }
+      if (celebrationStageTimeout)     { clearTimeout(celebrationStageTimeout);      celebrationStageTimeout = null; }
+      if (beerCleanupTimeout)          { clearTimeout(beerCleanupTimeout);           beerCleanupTimeout = null; }
+      celebrationEffectTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
+      celebrationEffectTimeouts = [];
+      document.getElementById('fireworks').innerHTML = '';
+      document.getElementById('beers').innerHTML = '';
+    }
+
+    function celebrateGameWin(onComplete) {
+      stopCelebration();
+      const celebrationDurationMs = 5000;
+      launchFireworks();
+      celebrationFireworksInterval = setInterval(() => {
+        launchFireworks();
+      }, 650);
+
+      celebrationStageTimeout = setTimeout(() => {
+        if (celebrationFireworksInterval) {
+          clearInterval(celebrationFireworksInterval);
+          celebrationFireworksInterval = null;
+        }
+        celebrationStageTimeout = null;
+        celebrateBeerCheers(onComplete);
+      }, celebrationDurationMs);
+    }
+
+    function showSeriesWinner() {
+      stopHalftimeVideo();
+      preHalftimePending = false;
+      halftimePending = false;
+      quarterDisplay.textContent = 'Game Over';
+      newSeriesBtn.classList.remove('show');
+      setStatusMessage('');
+      setBoardVisibility(false);
+      status.classList.remove('flashing');
+      seriesMessage.classList.remove('winner-animate');
+      cells.forEach(cell => {
+        if (cell.classList.contains('winner')) {
+          cell.classList.remove('winner');
+          cell.classList.add('winner-static');
+        }
+      });
+      
+      const hasWinner = gamesWonKc !== gamesWonLv;
+      if (hasWinner) {
+        celebrateGameWin(() => {
+          newSeriesBtn.classList.add('show');
+        });
+      } else {
+        newSeriesBtn.classList.add('show');
+      }
+      
+      if (gamesWonKc > gamesWonLv) {
+        seriesMessage.textContent = 'The Kansas City Chiefs win the game!';
+        seriesMessage.style.color = '#ffd166';
+        seriesMessage.classList.add('winner-animate');
+      } else if (gamesWonLv > gamesWonKc) {
+        seriesMessage.textContent = 'The Las Vegas Raiders win the game!';
+        seriesMessage.style.color = '#c0c0c0';
+        seriesMessage.classList.add('winner-animate');
+      } else {
+        seriesMessage.textContent = 'The game ended in a tie!';
+        seriesMessage.style.color = '#ffd166';
+      }
+    }
+
+    function checkWinner() {
+      for (const [a, b, c] of WINS) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return { winner: board[a], line: [a, b, c] };
+        }
+      }
+      return board.every(Boolean) ? { winner: null, tie: true } : null;
+    }
+
+    function getJerseySVG(player) {
+      const isKC = player === 'KC';
+      if (isKC) {
+        // Kansas City Chiefs T-shirt - Red with gold accents
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" width="65" height="85">
+          <!-- T-shirt body -->
+          <path d="M 20 15 L 60 15 Q 65 15 65 20 L 65 85 Q 65 90 60 90 L 20 90 Q 15 90 15 85 L 15 20 Q 15 15 20 15 Z" fill="#cc0000" stroke="#8b0000" stroke-width="1.5"/>
+          <!-- Neckline -->
+          <ellipse cx="40" cy="18" rx="10" ry="6" fill="#cc0000" stroke="#ffd166" stroke-width="1.5"/>
+          <!-- Sleeves -->
+          <path d="M 20 20 Q 10 22 8 35" fill="none" stroke="#cc0000" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 60 20 Q 70 22 72 35" fill="none" stroke="#cc0000" stroke-width="8" stroke-linecap="round"/>
+          <!-- Team initials KC -->
+          <text x="40" y="60" font-size="28" font-weight="900" fill="#ffd166" font-family="Arial Black,Arial,sans-serif" text-anchor="middle" stroke="#8b0000" stroke-width="1">KC</text>
+        </svg>`;
+      } else {
+        // Las Vegas Raiders T-shirt - Black with silver accents
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" width="65" height="85">
+          <!-- T-shirt body -->
+          <path d="M 20 15 L 60 15 Q 65 15 65 20 L 65 85 Q 65 90 60 90 L 20 90 Q 15 90 15 85 L 15 20 Q 15 15 20 15 Z" fill="#1a1a1a" stroke="#000" stroke-width="1.5"/>
+          <!-- Neckline -->
+          <ellipse cx="40" cy="18" rx="10" ry="6" fill="#1a1a1a" stroke="#c0c0c0" stroke-width="1.5"/>
+          <!-- Sleeves -->
+          <path d="M 20 20 Q 10 22 8 35" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 60 20 Q 70 22 72 35" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+          <!-- Team initials LV -->
+          <text x="40" y="60" font-size="28" font-weight="900" fill="#c0c0c0" font-family="Arial Black,Arial,sans-serif" text-anchor="middle" stroke="#000" stroke-width="1">LV</text>
+        </svg>`;
+      }
+    }
+
+    function createExplosion(container, x, y) {
+      const colors = ['#e94560', '#c0c0c0', '#ffd166', '#ff9f1c', '#f8f9fa'];
+      const burst = document.createElement('div');
+      const particleCount = 28 + Math.floor(Math.random() * 12);
+      const baseHue = colors[Math.floor(Math.random() * colors.length)];
+
+      burst.className = 'firework-burst';
+      burst.style.left = `${x}%`;
+      burst.style.top = `${y}%`;
+
+      const core = document.createElement('div');
+      core.className = 'firework-core';
+      core.style.background = `radial-gradient(circle, rgba(255,255,255,1) 0%, ${baseHue}dd 38%, ${baseHue}00 100%)`;
+      burst.appendChild(core);
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.18;
+        const dist = 90 + Math.random() * 180;
+        const size = 8 + Math.random() * 10;
+        const fall = 55 + Math.random() * 120;
+
+        particle.className = 'firework';
+        particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.backgroundColor = 'currentColor';
+        particle.style.setProperty('--size', `${size}px`);
+        particle.style.setProperty('--duration', `${1.35 + Math.random() * 0.65}s`);
+        particle.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        particle.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        particle.style.setProperty('--fall', `${fall}px`);
+        burst.appendChild(particle);
+      }
+
+      container.appendChild(burst);
+      playCelebrationSound();
+
+      const cleanupTimeout = setTimeout(() => {
+        burst.remove();
+      }, 2200);
+      celebrationEffectTimeouts.push(cleanupTimeout);
+    }
+
+    function launchFireworks() {
+      const container = document.getElementById('fireworks');
+      const shellCount = Math.random() > 0.65 ? 2 : 1;
+
+      for (let index = 0; index < shellCount; index++) {
+        const shell = document.createElement('div');
+        const burstX = 14 + Math.random() * 72;
+        const burstY = 12 + Math.random() * 38;
+        const riseDuration = 650 + Math.random() * 280;
+
+        shell.className = 'firework-shell';
+        shell.style.left = `${burstX}%`;
+        shell.style.top = `${burstY}%`;
+        shell.style.setProperty('--rise-duration', `${riseDuration}ms`);
+        shell.style.setProperty('--rise-start', `${180 + Math.random() * 140}px`);
+        shell.style.setProperty('--drift-x', `${-26 + Math.random() * 52}px`);
+        container.appendChild(shell);
+
+        const explodeTimeout = setTimeout(() => {
+          shell.remove();
+          createExplosion(container, burstX, burstY);
+        }, riseDuration);
+        celebrationEffectTimeouts.push(explodeTimeout);
+      }
+    }
+
+    function handleClick(e) {
+      const cell = e.currentTarget;
+      const idx  = parseInt(cell.dataset.index, 10);
+      if (isCoinFlipActive || gameOver || board[idx]) return;
+
+      board[idx] = currentPlayer;
+      cell.innerHTML = getJerseySVG(currentPlayer);
+      cell.classList.add(currentPlayer.toLowerCase(), 'taken');
+
+      const result = checkWinner();
+      if (result) {
+        gameOver = true;
+        gamesPlayed++;
+        if (result.tie) {
+          setStatusMessage("It's a tie!");
+          status.classList.add('flashing');
+          scores.kc += 3;
+          scores.lv += 3;
+          gamesTied++;
+        } else {
+          if (result.winner === 'KC') {
+            setStatusMessage('The Chiefs win!', '#ffd166');
+          } else {
+            setStatusMessage('The Raiders win!', '#c0c0c0');
+          }
+          status.classList.add('flashing');
+          result.line.forEach(i => cells[i].classList.add('winner'));
+          launchFireworks();
+          if (result.winner === 'KC') {
+            scores.kc += 7;
+            gamesWonKc++;
+          } else {
+            scores.lv += 7;
+            gamesWonLv++;
+          }
+        }
+        updateScoreDisplay();
+        updateGamesDisplay();
+        saveScores();
+        if (gamesPlayed === 2) {
+          startPreHalftimePause();
+          return;
+        }
+        // Show New Quarter button for quarters 1-3
+        if (gamesPlayed < 4) resetBtn.classList.add('show');
+        // For quarter 4, check if game series is tied
+        if (gamesPlayed === 4) {
+          if (gamesWonKc === gamesWonLv) {
+            overtimeBtn.classList.add('show');
+          } else {
+            showSeriesWinner();
+          }
+        }
+        // After overtime (quarter 5), always end the game
+        if (gamesPlayed === 5) showSeriesWinner();
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'KC' ? 'LV' : 'KC';
+      updatePossessionStatus(currentPlayer);
+    }
+
+    function startOvertime() {
+      runCoinFlip('Over Time');
+    }
+
+    function startNewSeries() {
+      stopCelebration();
+      stopHalftimeVideo();
+      scores = { kc: 0, lv: 0 };
+      gamesWonKc  = 0;
+      gamesWonLv  = 0;
+      gamesTied   = 0;
+      gamesPlayed = 0;
+      firstPlayer = 'KC';
+      isCoinFlipActive = false;
+      preHalftimePending = false;
+      halftimePending = false;
+      seriesMessage.textContent = '';
+      seriesMessage.classList.remove('winner-animate');
+      newSeriesBtn.classList.remove('show');
+      updateScoreDisplay();
+      updateGamesDisplay();
+      localStorage.removeItem('ticTacToeScores');
+      runCoinFlip('Quarter 1');
+    }
+
+    cells.forEach(c => c.addEventListener('click', handleClick));
+    resetBtn.addEventListener('click', init);
+    overtimeBtn.addEventListener('click', startOvertime);
+    newSeriesBtn.addEventListener('click', startNewSeries);
+    halftimeVideoButton.addEventListener('click', openHalftimeVideoWindow);
+
+    const savedState = loadScores();
+    if (gamesPlayed === 0) {
+      if (savedState.hasSavedStarter) {
+        init();
+      } else {
+        runCoinFlip('Quarter 1');
+      }
+    } else if (gamesPlayed === 2 && preHalftimePending) {
+      startPreHalftimePause();
+    } else if (gamesPlayed === 2 && halftimePending) {
+      startHalftime();
+    } else if (gamesPlayed < 4) {
+      init();
+    } else if (gamesPlayed === 4 && gamesWonKc === gamesWonLv) {
+      restoreOvertimeState();
+    } else {
+      showSeriesWinner();
+    }
+  </script>
+</body>
+</html>

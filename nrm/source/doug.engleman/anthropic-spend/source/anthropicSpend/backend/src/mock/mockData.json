@@ -1,0 +1,4324 @@
+{
+  "records": [
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 1.4633
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 1.1421
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 0.7392
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 1.2852
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 0.6948
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 0.6487
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 0.4815
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-17T14:00:00.000Z",
+      "spendUsd": 0.2479
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 1.2193
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.8709
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.9698
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 1.1992
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.6671
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.5871
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.4733
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-18T14:00:00.000Z",
+      "spendUsd": 0.2098
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 3.7755
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 2.7956
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 2.3486
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 3.1732
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 1.7009
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 1.9615
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 1.6518
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-19T14:00:00.000Z",
+      "spendUsd": 0.8574
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 4.2471
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 3.2362
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 2.6041
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 2.978
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 2.4869
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 1.811
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 1.482
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-20T14:00:00.000Z",
+      "spendUsd": 0.6497
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 4.0442
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 3.2869
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 3.0683
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 3.5077
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 2.0644
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 1.8882
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 1.553
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-21T14:00:00.000Z",
+      "spendUsd": 0.6481
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 4.1093
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 3.5826
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 2.9317
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 3.6776
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 2.1449
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 1.6765
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 1.5045
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-22T14:00:00.000Z",
+      "spendUsd": 0.6952
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 4.0069
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 2.6129
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 3.1081
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 4.088
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 1.8543
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 2.0164
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 1.4796
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-23T14:00:00.000Z",
+      "spendUsd": 0.8939
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 1.2236
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.8947
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.8698
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 1.181
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.6083
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.5998
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.3701
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-24T14:00:00.000Z",
+      "spendUsd": 0.2664
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 1.2288
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 1.1373
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.7963
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.8919
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.5185
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.6313
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.4233
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-25T14:00:00.000Z",
+      "spendUsd": 0.258
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 4.6816
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 2.6276
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 2.587
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 3.6948
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 1.7933
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 1.9053
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 1.5083
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-26T14:00:00.000Z",
+      "spendUsd": 0.8362
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 5.2308
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 3.4117
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 2.8941
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 2.9603
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 2.3143
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 1.5788
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 1.4665
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-27T14:00:00.000Z",
+      "spendUsd": 0.9068
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 5.2276
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 3.4421
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 2.7446
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 4.0393
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 2.0761
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 1.6109
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 1.4432
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-28T14:00:00.000Z",
+      "spendUsd": 0.7185
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 5.1948
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 3.6382
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 2.9591
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 3.6712
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 2.3372
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 1.618
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 1.5017
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-29T14:00:00.000Z",
+      "spendUsd": 0.7685
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 3.8889
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 3.5196
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 2.359
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 3.189
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 1.8933
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 2.2368
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 1.1307
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-30T14:00:00.000Z",
+      "spendUsd": 0.8018
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 1.3068
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 1.0247
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 0.8881
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 1.2435
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 0.5558
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 0.4768
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 0.4072
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-01-31T14:00:00.000Z",
+      "spendUsd": 0.2637
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 1.1106
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.9342
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.9897
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.8999
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.5183
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.6733
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.4215
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-01T14:00:00.000Z",
+      "spendUsd": 0.2101
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 5.2363
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 3.0311
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 2.9733
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 3.7215
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 1.7478
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 2.1264
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 1.3331
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-02T14:00:00.000Z",
+      "spendUsd": 0.9037
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 4.1016
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 3.0593
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 3.0144
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 2.8976
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 2.4798
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 2.0175
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 1.1535
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-03T14:00:00.000Z",
+      "spendUsd": 0.8258
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 4.393
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 3.4319
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 2.6802
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 3.5514
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 1.7503
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 2.2782
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 1.3865
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-04T14:00:00.000Z",
+      "spendUsd": 0.9285
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 4.8042
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 3.007
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 2.9874
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 3.1862
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 2.1949
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 1.6365
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 1.4891
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-05T14:00:00.000Z",
+      "spendUsd": 0.8309
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 5.3269
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 3.0333
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 2.3741
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 4.0308
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 2.3765
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 2.0534
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 1.3601
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-06T14:00:00.000Z",
+      "spendUsd": 0.7363
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 1.6123
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.8452
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.9114
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 1.117
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.5822
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.5816
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.3764
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-07T14:00:00.000Z",
+      "spendUsd": 0.2596
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 1.6132
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.9539
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.9909
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 1.2304
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.7184
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.5853
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.3604
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-08T14:00:00.000Z",
+      "spendUsd": 0.2144
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 4.1356
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 2.9634
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 2.3819
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 3.9542
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 2.2988
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 1.7681
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 1.5483
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-09T14:00:00.000Z",
+      "spendUsd": 0.9235
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 4.2083
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 2.7108
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 2.5579
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 3.5731
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 1.9712
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 2.1006
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 1.4529
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-10T14:00:00.000Z",
+      "spendUsd": 0.7254
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 3.697
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 3.2708
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 2.7764
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 3.084
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 2.2567
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 1.9757
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 1.4689
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-11T14:00:00.000Z",
+      "spendUsd": 0.745
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 4.3853
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 3.2092
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 2.3771
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 2.9977
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 1.823
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 2.2425
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 1.5106
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-12T14:00:00.000Z",
+      "spendUsd": 0.9307
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 5.2745
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 3.6743
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 3.3041
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 4.1107
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 2.4453
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 2.0015
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 1.4202
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-13T14:00:00.000Z",
+      "spendUsd": 0.8231
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 1.4523
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 1.0051
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 0.7483
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 1.0712
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 0.6671
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 0.4849
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 0.4787
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-14T14:00:00.000Z",
+      "spendUsd": 0.2635
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 1.1881
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 1.0819
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.986
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.9526
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.7384
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.4737
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.4287
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-15T14:00:00.000Z",
+      "spendUsd": 0.2673
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 3.9706
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 3.8332
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 2.4113
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 3.263
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 2.3625
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 2.1313
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 1.331
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-16T14:00:00.000Z",
+      "spendUsd": 0.6676
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 5.1302
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 2.9667
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 2.2838
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 3.7048
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 1.8328
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 1.7553
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 1.2722
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-17T14:00:00.000Z",
+      "spendUsd": 0.7284
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 4.5899
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 2.6738
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 3.1502
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 3.2936
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 2.0893
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 2.1962
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 1.3662
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-18T14:00:00.000Z",
+      "spendUsd": 0.9177
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 4.6121
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 3.2209
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 3.1321
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 3.0811
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 1.7952
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 2.187
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 1.5225
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-19T14:00:00.000Z",
+      "spendUsd": 0.678
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 5.0609
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 3.1963
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 2.4295
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 3.689
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 1.8589
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 2.1597
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 1.4708
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-20T14:00:00.000Z",
+      "spendUsd": 0.8036
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 1.3134
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 1.0048
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 0.7652
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 1.2157
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 0.6423
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 0.6828
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 0.4066
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-21T14:00:00.000Z",
+      "spendUsd": 0.1929
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 1.3655
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 1.0691
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 0.8344
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 1.1275
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 0.6339
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 0.4702
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 0.3965
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-22T14:00:00.000Z",
+      "spendUsd": 0.2002
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 4.4117
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 2.9275
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 2.4895
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 4.0147
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 2.0261
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 1.9577
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 1.4109
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-23T14:00:00.000Z",
+      "spendUsd": 0.6611
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 5.2485
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 3.1741
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 3.2822
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 3.3118
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 2.087
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 2.1281
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 1.623
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-24T14:00:00.000Z",
+      "spendUsd": 0.6864
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 3.8572
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 3.1779
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 2.6361
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 4.2016
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 2.2547
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 1.8993
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 1.3474
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-25T14:00:00.000Z",
+      "spendUsd": 0.6665
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 4.8985
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 3.8278
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 2.8393
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 4.2275
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 2.3493
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 2.1163
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 1.3416
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-26T14:00:00.000Z",
+      "spendUsd": 0.8665
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 4.6159
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 3.7759
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 2.3422
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 3.6745
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 1.9799
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 1.9706
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 1.5991
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-27T14:00:00.000Z",
+      "spendUsd": 0.6701
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 1.5288
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 1.0388
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 0.8762
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 1.1215
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 0.663
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 0.659
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 0.4077
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-02-28T14:00:00.000Z",
+      "spendUsd": 0.205
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 1.189
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.8979
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.7597
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 1.1387
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.7396
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.5289
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.3598
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-01T14:00:00.000Z",
+      "spendUsd": 0.2053
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 4.2175
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 2.7185
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 3.0857
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 4.2273
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 2.2248
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 2.276
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 1.4396
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-02T14:00:00.000Z",
+      "spendUsd": 0.7239
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 4.276
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 2.9194
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 2.5287
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 3.536
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 2.0901
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 2.0418
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 1.5192
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-03T14:00:00.000Z",
+      "spendUsd": 0.9491
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 4.5665
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 2.7059
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 3.3201
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 2.9972
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 1.745
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 2.0938
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 1.2051
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-04T14:00:00.000Z",
+      "spendUsd": 0.9316
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 3.7573
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 3.7696
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 2.3528
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 3.3226
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 2.3436
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 1.5365
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 1.1844
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-05T14:00:00.000Z",
+      "spendUsd": 0.8246
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 4.2623
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 3.0911
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 3.1237
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 3.4418
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 2.3084
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 1.5693
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 1.1463
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-06T14:00:00.000Z",
+      "spendUsd": 0.7597
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 1.1018
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.8193
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.6767
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.9905
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.5897
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.5459
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.4374
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-07T14:00:00.000Z",
+      "spendUsd": 0.2543
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 1.3415
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 1.0702
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.6927
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.9699
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.5947
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.6093
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.4787
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-08T14:00:00.000Z",
+      "spendUsd": 0.2607
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 4.3782
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 2.6241
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 3.0747
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 3.2975
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 2.0858
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 1.5835
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 1.2693
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-09T14:00:00.000Z",
+      "spendUsd": 0.8277
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 4.5912
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 3.8152
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 2.2963
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 3.4146
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 2.041
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 2.0985
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 1.4695
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-10T14:00:00.000Z",
+      "spendUsd": 0.7345
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 4.1388
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 2.8238
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 2.2494
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 2.9263
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 2.1893
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 1.749
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 1.1998
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-11T14:00:00.000Z",
+      "spendUsd": 0.7265
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 3.9544
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 3.7626
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 2.346
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 3.1356
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 2.0031
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 1.7992
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 1.3543
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-12T14:00:00.000Z",
+      "spendUsd": 0.713
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 5.3413
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 3.7572
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 2.7052
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 3.2958
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 1.8745
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 2.2244
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 1.3386
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-13T14:00:00.000Z",
+      "spendUsd": 0.6421
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 1.5146
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.7982
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.8905
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 1.2529
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.5699
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.522
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.3642
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-14T14:00:00.000Z",
+      "spendUsd": 0.2017
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 1.5734
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 1.023
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.7483
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.9777
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.5704
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.6165
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.3947
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-15T14:00:00.000Z",
+      "spendUsd": 0.2318
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 5.2495
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 3.7766
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 3.0048
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 3.8647
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 2.0121
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 1.8702
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 1.3553
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-16T14:00:00.000Z",
+      "spendUsd": 0.651
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 4.723
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 2.7141
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 3.0447
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 4.2817
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 2.3721
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 1.7435
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 1.6391
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-17T14:00:00.000Z",
+      "spendUsd": 0.6748
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 3.9145
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 2.7972
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 3.35
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 4.2285
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 2.4315
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 1.8966
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 1.6746
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-18T14:00:00.000Z",
+      "spendUsd": 0.7216
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 4.7416
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 3.6506
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 2.2625
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 3.9705
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 2.3929
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 1.5491
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 1.5251
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-19T14:00:00.000Z",
+      "spendUsd": 0.7972
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 4.6284
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 2.5718
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 2.3706
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 4.1846
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 2.2673
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 2.2726
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 1.1341
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-20T14:00:00.000Z",
+      "spendUsd": 0.6766
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 1.1207
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.9368
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.7623
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 1.0805
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.6085
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.549
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.4554
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-21T14:00:00.000Z",
+      "spendUsd": 0.2751
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 1.1466
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 1.0945
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 0.8714
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 1.2157
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 0.6944
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 0.6318
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 0.4256
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-22T14:00:00.000Z",
+      "spendUsd": 0.2603
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 4.968
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 3.2248
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 2.8912
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 3.1165
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 2.1707
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 1.7797
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 1.1719
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-23T14:00:00.000Z",
+      "spendUsd": 0.8019
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 5.0318
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 2.8399
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 3.0066
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 2.9512
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 2.1235
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 2.0429
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 1.6247
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-24T14:00:00.000Z",
+      "spendUsd": 0.9418
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 4.1268
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 2.6554
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 2.3261
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 3.497
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 2.4782
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 1.8431
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 1.2405
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-25T14:00:00.000Z",
+      "spendUsd": 0.7155
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 4.7203
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 2.815
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 2.9037
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 2.9337
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 2.1509
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 2.0173
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 1.651
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-26T14:00:00.000Z",
+      "spendUsd": 0.8949
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 3.8581
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 3.5533
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 2.5673
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 3.9828
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 1.9619
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 1.6365
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 1.2988
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-27T14:00:00.000Z",
+      "spendUsd": 0.8789
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 1.2456
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 1.1053
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.7882
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.8798
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.7021
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.539
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.4592
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-28T14:00:00.000Z",
+      "spendUsd": 0.2767
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 1.6015
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.9461
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.7497
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.8794
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.6222
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.6006
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.4049
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-29T14:00:00.000Z",
+      "spendUsd": 0.2595
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 4.7427
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 3.6845
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 2.4295
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 2.9779
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 1.8448
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 2.0634
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 1.5356
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-30T14:00:00.000Z",
+      "spendUsd": 0.7831
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 3.8069
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 3.5171
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 3.2822
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 3.3103
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 2.361
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 2.2282
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 1.4693
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-03-31T14:00:00.000Z",
+      "spendUsd": 0.7871
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 4.2488
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 2.6416
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 2.5824
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 3.733
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 1.8005
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 1.9551
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 1.4041
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-01T14:00:00.000Z",
+      "spendUsd": 0.6441
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 5.1375
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 3.265
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 2.9091
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 3.7754
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 2.2172
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 1.5288
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 1.5444
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-02T14:00:00.000Z",
+      "spendUsd": 0.8199
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 5.0018
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 3.3047
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 2.5651
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 4.1773
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 1.9626
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 1.7495
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 1.4133
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-03T14:00:00.000Z",
+      "spendUsd": 0.8766
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 1.4846
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.886
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.9074
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 1.2856
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.6937
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.6712
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.4918
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-04T14:00:00.000Z",
+      "spendUsd": 0.2312
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 1.4978
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.9426
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.7174
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 1.0895
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.5347
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.613
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.3755
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-05T14:00:00.000Z",
+      "spendUsd": 0.2177
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 4.1049
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 2.7988
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 2.5601
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 4.1903
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 2.0647
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 2.0358
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 1.6471
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-06T14:00:00.000Z",
+      "spendUsd": 0.8798
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 4.9565
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 3.0941
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 2.3153
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 4.1165
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 1.6937
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 1.9529
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 1.1429
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-07T14:00:00.000Z",
+      "spendUsd": 0.8331
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 4.5744
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 3.4831
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 2.8283
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 3.7643
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 2.0981
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 2.0707
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 1.6228
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-08T14:00:00.000Z",
+      "spendUsd": 0.7704
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 4.812
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 2.6535
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 3.0164
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 3.1677
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 2.0951
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 1.5745
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 1.6724
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-09T14:00:00.000Z",
+      "spendUsd": 0.9269
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 4.6388
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 3.6166
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 3.1041
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 3.2005
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 2.5009
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 2.0877
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 1.4323
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-10T14:00:00.000Z",
+      "spendUsd": 0.6568
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 1.4889
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 1.1088
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 0.9203
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 1.0185
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 0.5776
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 0.6111
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 0.3392
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-11T14:00:00.000Z",
+      "spendUsd": 0.2162
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 1.2859
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 1.0167
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 1.0018
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 0.909
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 0.6621
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 0.6654
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 0.4865
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-12T14:00:00.000Z",
+      "spendUsd": 0.2719
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 4.9334
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 2.7617
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 2.7411
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 4.2934
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 1.783
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 2.0079
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 1.6496
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-13T14:00:00.000Z",
+      "spendUsd": 0.7082
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 3.6474
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 2.8954
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 3.2553
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 3.2902
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 2.0368
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 2.269
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 1.5883
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-14T14:00:00.000Z",
+      "spendUsd": 0.6812
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 4.043
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 3.6229
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 2.8249
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 4.1366
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 1.7908
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 2.0261
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 1.3489
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-15T14:00:00.000Z",
+      "spendUsd": 0.8655
+    },
+    {
+      "keyId": "sk-ant-…xK7f",
+      "displayName": "Innovation Lab",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 4.5764
+    },
+    {
+      "keyId": "sk-ant-…mP2r",
+      "displayName": "AID Boot Camp A",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 3.1296
+    },
+    {
+      "keyId": "sk-ant-…bN9s",
+      "displayName": "AID Boot Camp B",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 2.4608
+    },
+    {
+      "keyId": "sk-ant-…vT4q",
+      "displayName": "Finance Pilot",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 4.2831
+    },
+    {
+      "keyId": "sk-ant-…cL1e",
+      "displayName": "HR Chatbot",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 1.8068
+    },
+    {
+      "keyId": "sk-ant-…dR8w",
+      "displayName": "IT Support Bot",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 1.8861
+    },
+    {
+      "keyId": "sk-ant-…eF5h",
+      "displayName": "Exec Assistant",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 1.3709
+    },
+    {
+      "keyId": "sk-ant-…gJ3k",
+      "displayName": "Unassigned Dev Key",
+      "timestamp": "2026-04-16T14:00:00.000Z",
+      "spendUsd": 0.955
+    }
+  ]
+}

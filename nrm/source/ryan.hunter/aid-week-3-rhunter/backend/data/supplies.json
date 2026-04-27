@@ -1,0 +1,122 @@
+[
+  {
+    "id": "supply-1",
+    "name": "Sow Gestation Feed",
+    "description": "Specialized feed formulated for gestating sows with balanced protein and minerals for healthy litter development.",
+    "category": "Feed",
+    "unit": "50lb bag",
+    "pricePerUnit": 26.99
+  },
+  {
+    "id": "supply-2",
+    "name": "Nursery Pig Starter",
+    "description": "High-protein, highly digestible starter feed for recently weaned piglets (up to 50 lbs).",
+    "category": "Feed",
+    "unit": "50lb bag",
+    "pricePerUnit": 32.50
+  },
+  {
+    "id": "supply-3",
+    "name": "Finishing Feed – Grower Blend",
+    "description": "Corn-soy based grower feed for finishing pigs targeting market weight (50–280 lbs).",
+    "category": "Feed",
+    "unit": "50lb bag",
+    "pricePerUnit": 22.75
+  },
+  {
+    "id": "supply-4",
+    "name": "Farrowing Crate Pads",
+    "description": "Comfort pads for farrowing crates to reduce piglet crushing and improve sow comfort.",
+    "category": "Equipment",
+    "unit": "each",
+    "pricePerUnit": 45.00
+  },
+  {
+    "id": "supply-5",
+    "name": "Heat Lamp Bulbs (250W)",
+    "description": "Infrared heat lamp bulbs for nursery pens. Keeps piglets warm during the critical first weeks.",
+    "category": "Equipment",
+    "unit": "pack of 4",
+    "pricePerUnit": 18.99
+  },
+  {
+    "id": "supply-6",
+    "name": "Climate Control Module",
+    "description": "Automated ventilation and temperature control add-on for hog barns. Requires existing climate-control system.",
+    "category": "Equipment",
+    "unit": "each",
+    "pricePerUnit": 349.99
+  },
+  {
+    "id": "supply-7",
+    "name": "Sorting Panels & Gates",
+    "description": "Durable sorting panels for moving and separating pigs. Essential for finishing operations.",
+    "category": "Equipment",
+    "unit": "each",
+    "pricePerUnit": 89.50
+  },
+  {
+    "id": "supply-8",
+    "name": "Swine Respiratory Vaccine",
+    "description": "Vaccine for preventing PRRS and other respiratory diseases in swine. Requires PQA certification.",
+    "category": "Health",
+    "unit": "10-dose vial",
+    "pricePerUnit": 54.99
+  },
+  {
+    "id": "supply-9",
+    "name": "Injectable Iron Supplement",
+    "description": "Iron dextran injection for newborn piglets to prevent anemia. For use on sow and farrow-to-finish farms.",
+    "category": "Health",
+    "unit": "100mL bottle",
+    "pricePerUnit": 28.50
+  },
+  {
+    "id": "supply-10",
+    "name": "Swine Dewormer",
+    "description": "Broad-spectrum dewormer approved for all pig operation types.",
+    "category": "Health",
+    "unit": "bottle",
+    "pricePerUnit": 36.99
+  },
+  {
+    "id": "supply-11",
+    "name": "Antibiotic-Free Growth Promoter",
+    "description": "Natural feed additive for antibiotic-free programs. Requires antibiotic-free certification.",
+    "category": "Feed Additive",
+    "unit": "25lb bag",
+    "pricePerUnit": 67.00
+  },
+  {
+    "id": "supply-12",
+    "name": "All-Purpose Barn Disinfectant",
+    "description": "Broad-spectrum disinfectant for cleaning barns between groups. Safe for all pig operations.",
+    "category": "Maintenance",
+    "unit": "gallon",
+    "pricePerUnit": 15.99
+  },
+  {
+    "id": "supply-13",
+    "name": "Manure Lagoon Treatment",
+    "description": "Biological treatment to reduce odor and accelerate breakdown in manure lagoons. Requires manure lagoon on-site.",
+    "category": "Maintenance",
+    "unit": "5-gallon pail",
+    "pricePerUnit": 124.00
+  },
+  {
+    "id": "supply-14",
+    "name": "Transport Loading Chute",
+    "description": "Portable loading chute for transporting market-weight pigs. Requires TQA certification.",
+    "category": "Equipment",
+    "unit": "each",
+    "pricePerUnit": 1250.00
+  },
+  {
+    "id": "supply-15",
+    "name": "Ear Tags & Applicator Kit",
+    "description": "Identification ear tags with applicator. Suitable for all pig operations.",
+    "category": "Supplies",
+    "unit": "box of 100",
+    "pricePerUnit": 42.00
+  }
+]

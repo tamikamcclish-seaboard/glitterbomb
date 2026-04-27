@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Issue Tracker</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    /* ── Base ── */
+    body { font-family: 'Lato', 'Segoe UI', sans-serif; background: #f4f6f9; margin: 0; }
+
+    /* ── Top Bar ── */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: #02519B; color: #fff; z-index: 1050;
+      display: flex; align-items: center; padding: 0 16px; gap: 12px;
+    }
+    #topbar .brand { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+    #topbar .project-select { flex: 0 0 auto; }
+    #topbar .project-select select {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 4px; padding: 4px 8px; font-size: 0.875rem;
+    }
+    #topbar .project-select select option { background: #02519B; color: #fff; }
+    #topbar .right-controls { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    #topbar .user-name { font-size: 0.875rem; white-space: nowrap; }
+    #role-badge { background: #0F4C8A; color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      position: fixed; left: 0; top: 56px; bottom: 48px; width: 220px;
+      background: #1a2332; color: #fff; overflow-y: auto; z-index: 1040;
+    }
+    #sidebar .nav-section { padding: 12px 0 4px; font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: rgba(255,255,255,0.45); padding-left: 16px; }
+    .nav-link-sidebar {
+      display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+      color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.875rem;
+      cursor: pointer; border-left: 3px solid transparent; transition: background 0.15s;
+    }
+    .nav-link-sidebar:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-link-sidebar.active-nav { background: rgba(255,255,255,0.15); border-left: 3px solid #fff; color: #fff; }
+    .nav-link-sidebar i { width: 16px; text-align: center; }
+    .sidebar-collapse-toggle { cursor: pointer; user-select: none; }
+    .sidebar-sub { padding-left: 16px; }
+    .sidebar-sub .nav-link-sidebar { font-size: 0.82rem; padding: 7px 16px; }
+
+    /* ── Bottom Bar ── */
+    #bottombar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 48px;
+      background: #1a2332; z-index: 1050; display: flex; align-items: center;
+      justify-content: flex-end; padding: 0 16px;
+    }
+
+    /* ── AI Chat Panel ── */
+    #ai-chat-panel {
+      position: fixed; bottom: 48px; right: 0; width: 380px; height: 420px;
+      background: #fff; border: 1px solid #ddd; box-shadow: -2px -2px 12px rgba(0,0,0,0.15);
+      z-index: 1060; display: none; flex-direction: column; border-top-left-radius: 8px;
+    }
+    #ai-chat-panel .chat-header {
+      padding: 10px 14px; background: #02519B; color: #fff; border-top-left-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    #ai-chat-panel .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-bubble { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 0.84rem; line-height: 1.4; }
+    .chat-bubble.user { align-self: flex-end; background: #E3F2FD; color: #0d47a1; border-bottom-right-radius: 2px; }
+    .chat-bubble.ai { align-self: flex-start; background: #F5F5F5; color: #333; border-bottom-left-radius: 2px; }
+    #ai-chat-panel .chat-footer { padding: 10px; border-top: 1px solid #eee; display: flex; gap: 8px; }
+    #ai-chat-panel .chat-footer input { flex: 1; font-size: 0.84rem; }
+
+    /* ── Main Content ── */
+    #main-content { margin-left: 220px; padding-top: 72px; padding-bottom: 64px; padding-right: 24px; padding-left: 24px; min-height: 100vh; }
+
+    /* ── Role Selection Screen ── */
+    #screen-role-selection {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; background: linear-gradient(135deg, #02519B 0%, #0a3d6b 100%);
+    }
+    .role-card { background: #fff; border-radius: 12px; padding: 40px 36px; width: 100%; max-width: 480px; box-shadow: 0 8px 40px rgba(0,0,0,0.25); }
+    .role-card .app-logo { font-size: 2rem; text-align: center; margin-bottom: 4px; }
+
+    /* ── Stat Cards ── */
+    .stat-card { background: #fff; border-radius: 8px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .stat-card .stat-number { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+    .stat-card .stat-label { font-size: 0.85rem; color: #666; margin-top: 4px; }
+
+    /* ── Tables ── */
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover td { background: #e8f0fe !important; }
+
+    /* ── Stub screens ── */
+    .stub-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 300px; color: #999; text-align: center;
+    }
+    .stub-placeholder i { font-size: 3rem; margin-bottom: 12px; color: #ccc; }
+
+    /* ── Badges ── */
+    .badge-status, .badge-sev { font-size: 0.76rem; padding: 3px 8px; border-radius: 12px; color: #fff; }
+
+    /* ── Section headers ── */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+    /* ── Scrollbar (sidebar) ── */
+    #sidebar::-webkit-scrollbar { width: 4px; }
+    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+    /* ── Sortable table headers ── */
+    #screen-projects table th { white-space: nowrap; }
+    #screen-projects table th:hover { background-color: rgba(0,0,0,0.05); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     ROLE SELECTION SCREEN (shown first)
+═══════════════════════════════════════════ -->
+<div id="screen-role-selection" style="display:flex">
+  <div class="role-card">
+    <div class="app-logo">📋</div>
+    <h4 class="text-center mb-1">Project Issue Tracker</h4>
+    <h5 class="text-center text-muted mb-3">Welcome, Alice Johnson</h5>
+    <p class="text-center text-secondary" style="font-size:0.9rem">You have multiple roles. Select your role for this session:</p>
+    <div class="d-grid gap-2 mt-3">
+      <button class="btn btn-primary btn-lg" onclick="selectRole(this)">
+        <i class="fa-solid fa-shield-halved me-2"></i>Admin
+      </button>
+      <button class="btn btn-outline-primary btn-lg" onclick="selectRole(this)">
+        <i class="fa-solid fa-user-pen me-2"></i>Member
+      </button>
+      <button class="btn btn-outline-secondary btn-lg" onclick="selectRole(this)">
+        <i class="fa-solid fa-eye me-2"></i>Viewer
+      </button>
+    </div>
+    <p class="text-center text-muted mt-4 mb-0" style="font-size:0.78rem">
+      <i class="fa-solid fa-lock me-1"></i>Authenticated via Windows Active Directory
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP SHELL (hidden until role selected)
+═══════════════════════════════════════════ -->
+<div id="app-shell" style="display:none">
+
+  <!-- Top Bar -->
+  <div id="topbar">
+    <span class="brand">📋 Project Issue Tracker</span>
+    <div class="project-select">
+      <select id="topbar-project-selector" onchange="onProjectChange(this)">
+        <option value="HRDATA-01">HRDATA-01 / HR Data Migration</option>
+        <option value="FNCSYS-02">FNCSYS-02 / Finance System Upgrade</option>
+        <option value="ITINFRA-03">ITINFRA-03 / IT Infrastructure Refresh</option>
+      </select>
+    </div>
+    <div class="right-controls">
+      <span class="user-name">Alice Johnson</span>
+      <span id="role-badge">Admin</span>
+      <button class="btn btn-outline-light btn-sm" onclick="switchRole()">Switch Role</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="nav-section">Navigation</div>
+
+    <a class="nav-link-sidebar active-nav" data-screen="screen-dashboard" onclick="showScreen('screen-dashboard')">
+      <i class="fa-solid fa-house"></i> Dashboard
+    </a>
+    <a class="nav-link-sidebar" data-screen="screen-projects" onclick="showScreen('screen-projects');renderProject(document.getElementById('project-selector')?.value||'HRDATA-01')">
+      <i class="fa-solid fa-folder-open"></i> Projects
+    </a>
+    <a class="nav-link-sidebar" data-screen="screen-reports" onclick="showScreen('screen-reports')">
+      <i class="fa-solid fa-chart-bar"></i> Reports
+    </a>
+
+    <div class="nav-section mt-2 nav-settings">Settings</div>
+    <a class="nav-link-sidebar sidebar-collapse-toggle nav-settings" onclick="toggleCollapse('collapse-settings')">
+      <i class="fa-solid fa-gear"></i> Settings <i class="fa-solid fa-chevron-down ms-auto" style="font-size:0.7rem"></i>
+    </a>
+    <div id="collapse-settings" class="sidebar-sub nav-settings">
+      <a class="nav-link-sidebar" data-screen="screen-teams" onclick="showScreen('screen-teams')">
+        <i class="fa-solid fa-users"></i> Teams
+      </a>
+      <a class="nav-link-sidebar" data-screen="screen-project-roles" onclick="showScreen('screen-project-roles')">
+        <i class="fa-solid fa-id-badge"></i> Project Roles
+      </a>
+      <a class="nav-link-sidebar" data-screen="screen-project-list" onclick="showScreen('screen-project-list')">
+        <i class="fa-solid fa-sliders"></i> Projects
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+
+    <!-- ── Dashboard Screen ── -->
+    <div id="screen-dashboard" class="screen" style="display:block">
+      <div class="section-header">
+        <h4 class="mb-0">Dashboard</h4>
+      </div>
+
+      <!-- Dashboard Project Filter -->
+      <div class="d-flex align-items-center mb-4 gap-3">
+        <label class="fw-semibold mb-0">Project:</label>
+        <select class="form-select" id="dashboard-project-filter" style="max-width:300px" onchange="renderDashboard()">
+          <option value="">All Projects</option>
+          <option value="HRDATA-01">HRDATA-01 — HR Data Migration</option>
+          <option value="FNCSYS-02">FNCSYS-02 — Finance System Upgrade</option>
+          <option value="ITINFRA-03">ITINFRA-03 — IT Infrastructure Refresh</option>
+        </select>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card" style="border-top: 4px solid #0D47A1">
+            <div class="stat-number text-primary" id="dash-open">12</div>
+            <div class="stat-label">Open Issues</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card" style="border-top: 4px solid #B71C1C">
+            <div class="stat-number text-danger" id="dash-blocked">3</div>
+            <div class="stat-label">Blocked Milestones</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card" style="border-top: 4px solid #00796B">
+            <div class="stat-number" style="color:#00796B" id="dash-myissues">4</div>
+            <div class="stat-label">My Issues</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Issues -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex align-items-center justify-content-between py-2">
+          <h5 class="mb-0" style="font-size:1rem"><i class="fa-solid fa-clock-rotate-left me-2 text-muted"></i>Recent Issues</h5>
+          <a href="#" id="dash-view-all" class="text-primary small" onclick="showAllDashboardIssues(); return false">View all →</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:130px">Issue Ref</th>
+                  <th>Title</th>
+                  <th style="width:110px">Status</th>
+                  <th style="width:100px">Severity</th>
+                  <th style="width:140px">Assignee</th>
+                  <th style="width:110px">Project</th>
+                </tr>
+              </thead>
+              <tbody id="dash-issues-tbody">
+                <tr class="clickable-row" onclick="openIssueFrom('screen-dashboard', 'HRDATA-01')">
+                  <td><code>HRDATA-01/#1</code></td>
+                  <td>Payroll mapping errors</td>
+                  <td><span class="badge-status" style="background:#0D47A1">Open</span></td>
+                  <td><span class="badge-sev" style="background:#B71C1C">Critical</span></td>
+                  <td>Alice Johnson</td>
+                  <td><span class="badge bg-light text-dark border">HRDATA-01</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openIssueFrom('screen-dashboard', 'HRDATA-01')">
+                  <td><code>HRDATA-01/#2</code></td>
+                  <td>Legacy data export failing</td>
+                  <td><span class="badge-status" style="background:#E65100">In Progress</span></td>
+                  <td><span class="badge-sev" style="background:#E65100">High</span></td>
+                  <td>Bob Smith</td>
+                  <td><span class="badge bg-light text-dark border">HRDATA-01</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openIssueFrom('screen-dashboard', 'FNCSYS-02')">
+                  <td><code>FNCSYS-02/#1</code></td>
+                  <td>GL account sync timeout</td>
+                  <td><span class="badge-status" style="background:#0D47A1">Open</span></td>
+                  <td><span class="badge-sev" style="background:#B71C1C">Critical</span></td>
+                  <td>Bob Smith</td>
+                  <td><span class="badge bg-light text-dark border">FNCSYS-02</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openIssueFrom('screen-dashboard', 'FNCSYS-02')">
+                  <td><code>FNCSYS-02/#2</code></td>
+                  <td>Report format mismatch</td>
+                  <td><span class="badge-status" style="background:#0D47A1">Open</span></td>
+                  <td><span class="badge-sev" style="background:#E65100">High</span></td>
+                  <td>Dave Wilson</td>
+                  <td><span class="badge bg-light text-dark border">FNCSYS-02</span></td>
+                </tr>
+                <tr class="clickable-row" onclick="openIssueFrom('screen-dashboard', 'ITINFRA-03')">
+                  <td><code>ITINFRA-03/#1</code></td>
+                  <td>Server cert expiring</td>
+                  <td><span class="badge-status" style="background:#E65100">In Progress</span></td>
+                  <td><span class="badge-sev" style="background:#E65100">High</span></td>
+                  <td>Alice Johnson</td>
+                  <td><span class="badge bg-light text-dark border">ITINFRA-03</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workload Summary -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white py-2">
+              <h5 class="mb-0" style="font-size:1rem"><i class="fa-solid fa-users me-2 text-muted"></i>Workload Summary</h5>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0 align-middle">
+                <thead class="table-light">
+                  <tr><th>Assignee</th><th style="width:120px">Open Issues</th></tr>
+                </thead>
+                <tbody id="dash-workload-tbody">
+                  <tr><td>Alice Johnson</td><td><span class="badge bg-primary">4</span></td></tr>
+                  <tr><td>Bob Smith</td><td><span class="badge bg-primary">3</span></td></tr>
+                  <tr><td>Carol Davis</td><td><span class="badge bg-secondary">2</span></td></tr>
+                  <tr><td>Dave Wilson</td><td><span class="badge bg-secondary">2</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white py-2">
+              <h5 class="mb-0" style="font-size:1rem"><i class="fa-solid fa-flag-checkered me-2 text-muted"></i>Milestone Health</h5>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0 align-middle">
+                <thead class="table-light">
+                  <tr><th>Milestone</th><th style="width:100px">Status</th><th style="width:80px">Blocking</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>HRDATA-01 Phase 1</td>
+                    <td><span class="badge-status" style="background:#B71C1C">Blocked</span></td>
+                    <td class="text-center">2</td>
+                  </tr>
+                  <tr>
+                    <td>FNCSYS-02 Phase 1</td>
+                    <td><span class="badge-status" style="background:#B71C1C">Blocked</span></td>
+                    <td class="text-center">1</td>
+                  </tr>
+                  <tr>
+                    <td>FNCSYS-02 Phase 2</td>
+                    <td><span class="badge-status" style="background:#B71C1C">Blocked</span></td>
+                    <td class="text-center">1</td>
+                  </tr>
+                  <tr>
+                    <td>ITINFRA-03 Phase 1</td>
+                    <td><span class="badge-status" style="background:#2E7D32">On Track</span></td>
+                    <td class="text-center">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /screen-dashboard -->
+
+    <!-- ── Projects Screen ── -->
+    <div id="screen-projects" class="screen" style="display:none">
+      <!-- Project Header Card -->
+      <div class="bg-light border rounded p-3 mb-4">
+        <div class="mb-3">
+          <select class="form-select" id="project-selector" style="max-width:350px" onchange="renderProject(this.value)">
+            <option value="HRDATA-01">HRDATA-01 — HR Data Migration</option>
+            <option value="FNCSYS-02">FNCSYS-02 — Finance System Upgrade</option>
+            <option value="ITINFRA-03">ITINFRA-03 — IT Infrastructure Refresh</option>
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <div><span class="text-muted small">Name:</span> <strong id="proj-name">HR Data Migration</strong></div>
+            <div><span class="text-muted small">Project Manager:</span> <strong id="proj-pm">Alice Johnson</strong></div>
+            <div><span class="text-muted small">Status:</span> <strong id="proj-status">Active</strong></div>
+            <div><span class="text-muted small">Teams:</span> <span id="proj-teams">Data Engineering, Finance IT</span></div>
+          </div>
+          <div class="col-md-4">
+            <div><span class="text-muted small">Start Date:</span> <span id="proj-start">2026-01-15</span></div>
+            <div><span class="text-muted small">Target End Date:</span> <span id="proj-end">2026-12-31</span></div>
+          </div>
+          <div class="col-md-4">
+            <div><span class="text-muted small">Open Issues:</span> <strong id="proj-open">2</strong></div>
+            <div><span class="text-muted small">Blocked Milestones:</span> <strong id="proj-blocked">1</strong></div>
+            <div><span class="text-muted small">My Issues:</span> <strong id="proj-myissues">2</strong></div>
+          </div>
+        </div>
+        <div id="proj-milestones">
+          <span class="me-3"><span style="color:#E65100;font-size:1.1em">●</span> <strong>Phase 1</strong> <span class="text-muted small">(In Progress)</span></span>
+          <span class="me-3"><span style="color:#757575;font-size:1.1em">●</span> <strong>Phase 2</strong> <span class="text-muted small">(Not Started)</span></span>
+          <span class="me-3"><span style="color:#757575;font-size:1.1em">●</span> <strong>Go-Live</strong> <span class="text-muted small">(Not Started)</span></span>
+        </div>
+      </div>
+
+      <!-- Issues Section -->
+      <div class="section-header align-items-center mb-2">
+        <h5 class="mb-0">Issues</h5>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <select class="form-select form-select-sm" id="filter-status" style="width:auto" onchange="filterIssues()">
+            <option value="">Status ▾</option>
+            <option value="open">Open</option>
+            <option value="in progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select class="form-select form-select-sm" id="filter-severity" style="width:auto" onchange="filterIssues()">
+            <option value="">Severity ▾</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select class="form-select form-select-sm" id="filter-priority" style="width:auto" onchange="filterIssues()">
+            <option value="">Priority ▾</option>
+            <option value="p1">P1</option>
+            <option value="p2">P2</option>
+            <option value="p3">P3</option>
+            <option value="p4">P4</option>
+          </select>
+          <input type="text" class="form-control form-control-sm" id="filter-search" style="width:200px" placeholder="🔍 Search..." oninput="filterIssues()" />
+          <button class="btn btn-outline-secondary btn-sm" onclick="clearFilters()">Clear Filters</button>
+          <button class="btn btn-primary btn-sm action-create-issue" onclick="openNewIssue()">+ New Issue</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('ref')">Issue Ref <span id="sort-ind-ref"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('title')">Title <span id="sort-ind-title"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('status')">Status <span id="sort-ind-status"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('severity')">Severity <span id="sort-ind-severity"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('priority')">Priority <span id="sort-ind-priority"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('assignee')">Assignee <span id="sort-ind-assignee"></span></th>
+              <th style="cursor:pointer;user-select:none" onclick="sortIssues('created')">Created <span id="sort-ind-created"></span></th>
+            </tr>
+          </thead>
+          <tbody id="issues-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Issue Detail Screen ── -->
+    <div id="screen-issue-detail" class="screen" style="display:none">
+      <nav aria-label="breadcrumb" class="mb-2">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#" onclick="showScreen('screen-projects');renderProject(document.getElementById('project-selector')?.value||'HRDATA-01'); return false">Issues</a></li>
+          <li class="breadcrumb-item active"><span id="detail-ref">HRDATA-01/#1</span></li>
+        </ol>
+      </nav>
+      <button class="btn btn-outline-secondary btn-sm mb-3" onclick="goBackFromIssue()">&#8592; Back</button>
+      <div class="row g-4">
+        <!-- Left col -->
+        <div class="col-md-8">
+          <h3 class="mb-1" id="detail-title">Payroll mapping errors</h3>
+          <p class="text-muted small mb-2" id="detail-meta">HRDATA-01 / #1 &middot; Created by Alice Johnson on 2026-03-28</p>
+          <hr />
+          <h5>Description</h5>
+          <p id="detail-description">Payroll mapping table is producing incorrect entries for employees transferred between departments. The legacy system exports the department code in a non-standard format that our import script does not handle correctly.</p>
+          <hr />
+          <h5>Comments</h5>
+          <div class="card mb-2 p-2">
+            <div><strong>Bob Smith</strong> <small class="text-muted ms-2">2026-04-01</small></div>
+            <p class="mb-0 mt-1">Investigating root cause &mdash; looks like the department code format changed in the Q1 legacy export.</p>
+          </div>
+          <div class="card mb-2 p-2">
+            <div><strong>Carol Davis</strong> <small class="text-muted ms-2">2026-04-03</small></div>
+            <p class="mb-0 mt-1">This is linked to the legacy export issue HRDATA-01/#2. Both need to be resolved together.</p>
+          </div>
+          <button class="btn btn-outline-primary btn-sm mt-1 action-issue-edit" data-bs-toggle="modal" data-bs-target="#addCommentModal">+ Add Comment</button>
+          <hr />
+          <h5>Attachments</h5>
+          <div class="d-flex align-items-center mb-1">&#128206; payroll_mapping.xlsx <button class="btn btn-link btn-sm ms-2">Download</button></div>
+          <div class="d-flex align-items-center mb-1">&#128206; error_log.txt <button class="btn btn-link btn-sm ms-2">Download</button></div>
+          <button class="btn btn-outline-secondary btn-sm action-issue-edit" data-bs-toggle="modal" data-bs-target="#addAttachmentModal">+ Attach File / Email</button>
+          <hr />
+          <div class="border border-success rounded p-3 mt-3" id="detail-resolution-section">
+            <h5 class="text-success">&#10003; Resolution</h5>
+            <p id="detail-resolved-by">Resolved by Alice Johnson on 2026-04-05</p>
+            <p id="detail-resolution-notes"><strong>Resolution Notes:</strong> Mapping table corrected to handle both legacy and new department code formats. Reprocessed Q1 payroll batch &mdash; all records validated.</p>
+            <small class="text-muted">Resolution Attachments:</small>
+            <div class="mt-1">&#128206; resolution_confirmation.pdf <button class="btn btn-link btn-sm">Download</button></div>
+            <button class="btn btn-outline-success btn-sm mt-2 action-issue-edit" data-bs-toggle="modal" data-bs-target="#addAttachmentModal">+ Add Resolution Attachment</button>
+          </div>
+        </div>
+        <!-- Right sidebar -->
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <div class="row mb-2"><div class="col-5 text-muted small">Status</div><div class="col-7" id="detail-status"><span class="badge-status" style="background:#2E7D32">Resolved</span></div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Severity</div><div class="col-7" id="detail-severity"><span class="badge-sev" style="background:#B71C1C">Critical</span></div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Priority</div><div class="col-7" id="detail-priority">P1</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Category</div><div class="col-7" id="detail-category">Bug</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Assignee</div><div class="col-7" id="detail-assignee">Alice Johnson</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Milestone</div><div class="col-7" id="detail-milestone">Phase 1</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Blocks</div><div class="col-7"><a href="#" onclick="showScreen('screen-issue-detail'); return false">HRDATA-01/#2</a></div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Blocked By</div><div class="col-7">&mdash;</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Created</div><div class="col-7 small" id="detail-created">Alice Johnson &middot; 2026-03-28</div></div>
+              <div class="row mb-2"><div class="col-5 text-muted small">Resolved</div><div class="col-7 small" id="detail-resolved-sidebar">Alice Johnson &middot; 2026-04-05</div></div>
+              <hr />
+              <button class="btn btn-warning btn-sm w-100 mb-1 action-issue-edit" onclick="editCurrentIssue()">Edit Issue</button>
+              <button class="btn btn-outline-danger btn-sm w-100 action-issue-edit">Close Issue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Create Issue Screen ── -->
+    <div id="screen-create-issue" class="screen" style="display:none">
+      <div class="card mx-auto" style="max-width:720px">
+        <div class="card-header"><h5 class="mb-0" id="ci-heading">New Issue</h5></div>
+        <div class="card-body">
+          <form>
+            <div class="row mb-3">
+              <div class="col">
+                <label class="form-label form-label-sm">Project</label>
+                <select class="form-select form-select-sm" id="ci-project" onchange="renderMilestoneDropdown(this.value)">
+                  <option>HRDATA-01</option><option>FNCSYS-02</option><option>ITINFRA-03</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="form-label form-label-sm">Issue Number</label>
+                <input type="text" class="form-control form-control-sm text-muted" placeholder="Auto-assigned" disabled />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-sm">Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="ci-title" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-sm">Description</label>
+              <textarea class="form-control form-control-sm" id="ci-description" rows="4" placeholder="Describe the issue&#8230;"></textarea>
+            </div>
+            <div class="row mb-3">
+              <div class="col">
+                <label class="form-label form-label-sm">Status</label>
+                <select class="form-select form-select-sm" id="ci-status">
+                  <option selected>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="form-label form-label-sm">Category</label>
+                <select class="form-select form-select-sm" id="ci-category">
+                  <option>Bug</option><option>Task</option><option>Risk</option><option>Question</option>
+                </select>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col">
+                <label class="form-label form-label-sm">Severity</label>
+                <select class="form-select form-select-sm" id="ci-severity">
+                  <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="form-label form-label-sm">Priority</label>
+                <select class="form-select form-select-sm" id="ci-priority">
+                  <option>P1</option><option>P2</option><option>P3</option><option>P4</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Assignee</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="assignee-search" 
+                       placeholder="Search by name or UPN (e.g. john.doe@company.com)" 
+                       oninput="searchAssignees(this.value)" autocomplete="off" />
+                <button class="btn btn-outline-secondary" type="button" onclick="searchAssignees(document.getElementById('assignee-search').value)">
+                  <i class="fa fa-search"></i>
+                </button>
+              </div>
+              <div id="assignee-results" class="list-group mt-1" style="display:none; position:absolute; z-index:1000; width:auto; min-width:320px;"></div>
+              <div class="form-text">Search Active Directory &mdash; any user in the organization can be assigned.</div>
+              <input type="hidden" id="assignee-upn" value="" />
+              <div id="assignee-selected" class="mt-1" style="display:none;">
+                <span class="badge bg-primary p-2" id="assignee-selected-label"></span>
+                <button type="button" class="btn btn-link btn-sm text-danger p-0 ms-1" onclick="clearAssignee()">&#x2715; Clear</button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-sm">Milestone</label>
+              <select class="form-select form-select-sm" id="ci-milestone-select">
+                <option value="">— None —</option>
+                <option>Phase 1</option><option>Phase 2</option><option>Go-Live</option>
+              </select>
+              <div class="form-text">Select the milestone this issue is blocking, if any.</div>
+            </div>
+            <div class="mb-2">
+              <small class="form-label form-label-sm text-muted">Links to other issues</small>
+              <div><button type="button" class="btn btn-outline-secondary btn-sm mt-1">+ Add Link</button></div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary btn-sm" onclick="submitIssue()">Submit</button>
+          <button class="btn btn-outline-secondary btn-sm ms-2" onclick="showScreen(issueOriginScreen || 'screen-projects')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Project Setup Screen ── -->
+    <div id="screen-project-setup" class="screen" style="display:none">
+      <div class="card mx-auto" style="max-width:720px">
+        <div class="card-header"><h5 class="mb-0" id="project-setup-heading">Project Setup &mdash; HRDATA-01</h5></div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col">
+              <label class="form-label form-label-sm">Project Code</label>
+              <input type="text" class="form-control form-control-sm" id="ps-project-code" value="HRDATA-01" />
+            </div>
+            <div class="col">
+              <label class="form-label form-label-sm">Status</label>
+              <select class="form-select form-select-sm" id="ps-status">
+                <option selected>Active</option><option>On Hold</option><option>Completed</option><option>Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label form-label-sm">Project Name</label>
+            <input type="text" class="form-control form-control-sm" id="ps-project-name" value="HR Data Migration" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label form-label-sm">Project Manager <span class="text-danger">*</span></label>
+            <div class="input-group input-group-sm mb-1">
+              <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <input type="text" class="form-control form-control-sm" id="ps-pm-search" placeholder="Search by name or email…" oninput="searchPM(this.value)" autocomplete="off" />
+            </div>
+            <div id="ps-pm-results" class="list-group" style="display:none;max-height:180px;overflow-y:auto;position:relative;z-index:200"></div>
+            <div id="ps-pm-selected" class="d-flex align-items-center gap-2 mt-1" style="display:none!important">
+              <span id="ps-pm-selected-label" class="badge bg-primary p-2"></span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearPM()">&#10005; Clear</button>
+            </div>
+            <input type="hidden" id="ps-pm-upn" />
+            <div class="form-text">Select the assigned project manager from the directory.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label form-label-sm">Description</label>
+            <textarea class="form-control form-control-sm" id="ps-description" rows="3">Migration of HR data from legacy PeopleSoft system to new cloud-based platform.</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label form-label-sm">Owning Teams <span class="text-danger">*</span></label>
+            <div id="assigned-teams-list" class="mb-2">
+              <span class="badge bg-primary me-1 mb-1 p-2" style="font-size:0.85rem">
+                Data Engineering
+                <button type="button" class="btn-close btn-close-white ms-1" style="font-size:0.6rem" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"></button>
+              </span>
+              <span class="badge bg-primary me-1 mb-1 p-2" style="font-size:0.85rem">
+                Finance IT
+                <button type="button" class="btn-close btn-close-white ms-1" style="font-size:0.6rem" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"></button>
+              </span>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm action-manage-members" data-bs-toggle="modal" data-bs-target="#addTeamModal">+ Add Team</button>
+            <div class="form-text">At least one team must be assigned to a project.</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col">
+              <label class="form-label form-label-sm">Start Date</label>
+              <input type="date" class="form-control form-control-sm" id="ps-start-date" value="2026-01-15" />
+            </div>
+            <div class="col">
+              <label class="form-label form-label-sm">Target End Date</label>
+              <input type="date" class="form-control form-control-sm" id="ps-end-date" value="2026-12-31" />
+            </div>
+          </div>
+          <hr />
+          <h6>Milestones</h6>
+          <table class="table table-sm align-middle">
+            <thead class="table-light"><tr><th>Name</th><th>Description</th><th>Start Date</th><th>Target Date</th><th>Status</th><th class="text-nowrap" style="width:120px">Actions</th></tr></thead>
+            <tbody id="ps-milestones-tbody">
+              <tr>
+                <td>Phase 1</td><td>Complete data extraction and initial validation from legacy system</td><td>2026-01-15</td><td>2026-04-30</td>
+                <td><span class="badge-status" style="background:#E65100">In Progress</span></td>
+                <td class="text-nowrap" style="white-space:nowrap">
+                  <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Phase 2</td><td>Transform, cleanse and load data into target platform</td><td>2026-05-01</td><td>2026-08-31</td>
+                <td><span class="badge bg-secondary">Not Started</span></td>
+                <td class="text-nowrap" style="white-space:nowrap">
+                  <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Go-Live</td><td>Final cutover, user acceptance and production sign-off</td><td>2026-09-01</td><td>2026-12-15</td>
+                <td><span class="badge bg-secondary">Not Started</span></td>
+                <td class="text-nowrap" style="white-space:nowrap">
+                  <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">+ Add Milestone</button>
+
+          <div class="action-manage-members">
+            <hr>
+            <h6>Project Members</h6>
+            <p class="text-muted small">Assign team members to this project and set their security role and project role(s).</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped align-middle">
+                <thead class="table-light">
+                  <tr><th>Name</th><th>UPN</th><th>Security Role</th><th>Project Role(s)</th><th class="text-nowrap" style="width:120px">Actions</th></tr>
+                </thead>
+                <tbody id="ps-members-tbody">
+                  <tr>
+                    <td>Alice Johnson</td>
+                    <td>alice.johnson@company.com</td>
+                    <td><span class="badge bg-primary">Admin</span></td>
+                    <td><span class="badge bg-secondary me-1">Project Manager</span><span class="badge bg-secondary">Business Analyst</span></td>
+                    <td class="text-nowrap" style="white-space:nowrap">
+                      <button class="btn btn-sm btn-outline-secondary action-manage-members" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger ms-1 action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Bob Smith</td>
+                    <td>bob.smith@company.com</td>
+                    <td><span class="badge bg-success">Member</span></td>
+                    <td><span class="badge bg-secondary">Developer</span></td>
+                    <td class="text-nowrap" style="white-space:nowrap">
+                      <button class="btn btn-sm btn-outline-secondary action-manage-members" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger ms-1 action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Carol Davis</td>
+                    <td>carol.davis@company.com</td>
+                    <td><span class="badge bg-success">Member</span></td>
+                    <td><span class="badge bg-secondary">Business Analyst</span></td>
+                    <td class="text-nowrap" style="white-space:nowrap">
+                      <button class="btn btn-sm btn-outline-secondary action-manage-members" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger ms-1 action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Dave Wilson</td>
+                    <td>dave.wilson@company.com</td>
+                    <td><span class="badge bg-secondary">Viewer</span></td>
+                    <td><span class="badge bg-secondary">Data Architect</span></td>
+                    <td class="text-nowrap" style="white-space:nowrap">
+                      <button class="btn btn-sm btn-outline-secondary action-manage-members" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger ms-1 action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn-outline-primary btn-sm action-manage-members" data-bs-toggle="modal" data-bs-target="#addMemberModal">+ Add Member</button>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary btn-sm" onclick="showScreen('screen-project-list')">Save</button>
+          <button class="btn btn-outline-secondary btn-sm ms-2" onclick="showScreen('screen-project-list')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Reports Screen ── -->
+    <div id="screen-reports" class="screen" style="display:none">
+      <h4 class="mb-3">Reports</h4>
+      <div class="card mb-4" style="max-width:620px">
+        <div class="card-body">
+          <h6 class="card-title mb-1">Project Status Report</h6>
+          <p class="text-muted small mb-3">Select a project to generate a formatted status report with milestones and issues, ready to paste into an email.</p>
+          <div class="d-flex gap-3 align-items-end flex-wrap">
+            <div>
+              <label class="form-label small mb-1">Project</label>
+              <select class="form-select form-select-sm" id="rpt-project-select" style="min-width:240px">
+                <option value="">&#8212; Select a project &#8212;</option>
+                <option value="HRDATA-01">HRDATA-01 &#8212; HR Data Migration</option>
+                <option value="FNCSYS-02">FNCSYS-02 &#8212; Finance System Upgrade</option>
+                <option value="ITINFRA-03">ITINFRA-03 &#8212; IT Infrastructure Refresh</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="generateStatusReport()">Generate Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report output (hidden until generated) -->
+      <div id="report-output" style="display:none">
+        <div class="d-flex gap-2 align-items-center mb-3">
+          <button class="btn btn-outline-secondary btn-sm" onclick="copyReportToClipboard()">
+            <i class="fa-regular fa-copy"></i> Copy for Email
+          </button>
+          <span id="copy-confirm" class="text-success small" style="display:none">&#10003; Copied to clipboard!</span>
+        </div>
+        <div id="report-content" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#333;background:#fff;border:1px solid #dee2e6;border-radius:6px;padding:32px 40px;max-width:900px">
+          <!-- populated by generateStatusReport() -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Teams Settings Screen ── -->
+    <div id="screen-teams" class="screen" style="display:none">
+      <h4 class="mb-3">Application Settings &mdash; Teams</h4>
+      <button class="btn btn-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#addEditTeamModal" onclick="openAddEditTeam(null)">+ Add Team</button>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light"><tr><th>Team Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Data Engineering</td>
+              <td>Responsible for data infrastructure and pipelines</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditTeamModal" onclick="openAddEditTeam('Data Engineering', 'Responsible for data infrastructure and pipelines', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+            <tr>
+              <td>Finance IT</td>
+              <td>Supports financial systems and reporting</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditTeamModal" onclick="openAddEditTeam('Finance IT', 'Supports financial systems and reporting', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+            <tr>
+              <td>IT Operations</td>
+              <td>Manages infrastructure and deployments</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditTeamModal" onclick="openAddEditTeam('IT Operations', 'Manages infrastructure and deployments', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Project Roles Settings Screen ── -->
+    <div id="screen-project-roles" class="screen" style="display:none">
+      <h4 class="mb-3">Application Settings &mdash; Project Roles</h4>
+      <button class="btn btn-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#addEditRoleModal" onclick="openAddEditRole(null)">+ Add Role</button>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light"><tr><th>Role Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Project Manager</td>
+              <td>Leads project planning, execution, and delivery</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditRoleModal" onclick="openAddEditRole('Project Manager', 'Leads project planning, execution, and delivery', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+            <tr>
+              <td>Business Analyst</td>
+              <td>Gathers and documents business requirements</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditRoleModal" onclick="openAddEditRole('Business Analyst', 'Gathers and documents business requirements', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+            <tr>
+              <td>Developer</td>
+              <td>Designs, builds, and tests software components</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditRoleModal" onclick="openAddEditRole('Developer', 'Designs, builds, and tests software components', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+            <tr>
+              <td>Data Architect</td>
+              <td>Designs data models and integration architecture</td>
+              <td><span class="badge bg-success">Active</span></td>
+              <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addEditRoleModal" onclick="openAddEditRole('Data Architect', 'Designs data models and integration architecture', 'Active')">Edit</button> <button class="btn btn-sm btn-outline-warning ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Deactivate</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Project List Screen ── -->
+    <div id="screen-project-list" class="screen" style="display:none">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">Projects</h4>
+        <button class="btn btn-primary action-manage-members" onclick="openNewProject()">
+          <i class="fa fa-plus me-1"></i> Create New Project
+        </button>
+      </div>
+
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Project Code</th>
+            <th>Project Name</th>
+            <th>Project Manager</th>
+            <th>Status</th>
+            <th>Teams</th>
+            <th>Start Date</th>
+            <th>Target End Date</th>
+            <th>Open Issues</th>
+            <th style="width:100px">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HRDATA-01</strong></td>
+            <td>HR Data Migration</td>
+            <td>Alice Johnson</td>
+            <td><span class="badge bg-success">Active</span></td>
+            <td>Data Engineering, Finance IT</td>
+            <td>2026-01-15</td>
+            <td>2026-12-31</td>
+            <td>2</td>
+            <td class="text-nowrap">
+              <button class="btn btn-sm btn-outline-primary me-1 action-manage-members" onclick="openEditProject('HRDATA-01')">Edit</button>
+              <button class="btn btn-sm btn-outline-danger action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>FNCSYS-02</strong></td>
+            <td>Finance System Upgrade</td>
+            <td>Bob Smith</td>
+            <td><span class="badge bg-success">Active</span></td>
+            <td>Finance IT</td>
+            <td>2026-02-01</td>
+            <td>2026-11-30</td>
+            <td>2</td>
+            <td class="text-nowrap">
+              <button class="btn btn-sm btn-outline-primary me-1 action-manage-members" onclick="openEditProject('FNCSYS-02')">Edit</button>
+              <button class="btn btn-sm btn-outline-danger action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>ITINFRA-03</strong></td>
+            <td>IT Infrastructure Refresh</td>
+            <td>Dave Wilson</td>
+            <td><span class="badge bg-success">Active</span></td>
+            <td>IT Operations</td>
+            <td>2026-03-01</td>
+            <td>2026-12-31</td>
+            <td>1</td>
+            <td class="text-nowrap">
+              <button class="btn btn-sm btn-outline-primary me-1 action-manage-members" onclick="openEditProject('ITINFRA-03')">Edit</button>
+              <button class="btn btn-sm btn-outline-danger action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Milestones Screen ── -->
+    <div id="screen-milestones" class="screen" style="display:none">
+      <h4 class="mb-3">Milestones &mdash; HRDATA-01</h4>
+      <button class="btn btn-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">+ Add Milestone</button>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light"><tr><th>Milestone</th><th>Description</th><th>Start Date</th><th>Target Date</th><th>Status</th><th>Predecessor</th><th>Blocking Issues</th><th class="text-nowrap" style="width:120px">Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Phase 1</td><td>Complete data extraction and initial validation from legacy system</td><td>2026-01-15</td><td>2026-04-30</td>
+              <td><span class="badge bg-warning text-dark">In Progress</span></td>
+              <td>&mdash;</td>
+              <td><a href="#" onclick="showScreen('screen-projects');renderProject(document.getElementById('project-selector')?.value||'HRDATA-01'); return false">2</a></td>
+              <td class="text-nowrap" style="white-space:nowrap"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button> <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button></td>
+            </tr>
+            <tr>
+              <td>Phase 2</td><td>Transform, cleanse and load data into target platform</td><td>2026-05-01</td><td>2026-08-31</td>
+              <td><span class="badge bg-secondary">Not Started</span></td>
+              <td>Phase 1</td>
+              <td>0</td>
+              <td class="text-nowrap" style="white-space:nowrap"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button> <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button></td>
+            </tr>
+            <tr>
+              <td>Go-Live</td><td>Final cutover, user acceptance and production sign-off</td><td>2026-09-01</td><td>2026-12-15</td>
+              <td><span class="badge bg-secondary">Not Started</span></td>
+              <td>Phase 2</td>
+              <td>1</td>
+              <td class="text-nowrap" style="white-space:nowrap"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button> <button class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <!-- Bottom Bar -->
+  <div id="bottombar">
+    <button class="btn btn-warning btn-sm" onclick="toggleChat()">
+      <i class="fa-solid fa-robot me-1"></i>Ask AI
+    </button>
+  </div>
+
+  <!-- AI Chat Panel -->
+  <div id="ai-chat-panel" style="display:none; flex-direction:column">
+    <div class="chat-header">
+      <h6 class="mb-0"><i class="fa-solid fa-robot me-2"></i>AI Assistant</h6>
+      <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChat()" aria-label="Close"></button>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="chat-bubble user">How many open issues are assigned to me?</div>
+      <div class="chat-bubble ai">You have 4 open issues across 2 projects: HRDATA-01 (2) and ITINFRA-03 (2).</div>
+      <div class="chat-bubble user">Which milestones are currently blocked?</div>
+      <div class="chat-bubble ai">3 milestones are blocked: HRDATA-01 Phase 1 (2 issues), FNCSYS-02 Phase 1 (1 issue), FNCSYS-02 Phase 2 (1 issue).</div>
+    </div>
+    <div class="chat-footer">
+      <input type="text" id="chat-input" class="form-control form-control-sm" placeholder="Ask a question…" onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="btn btn-primary btn-sm" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+</div><!-- /app-shell -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  /* ── Navigation origin tracking ── */
+  let issueOriginScreen = 'screen-projects';
+  let issueOriginProject = 'HRDATA-01';
+  let currentIssue = null;
+  let renderedIssues = [];
+
+  /* ── Sort state ── */
+  let sortColumn = '';
+  let sortDirection = 'asc';
+
+  /* ── Color maps ── */
+  const STATUS_COLORS = {
+    'Open': '#0D47A1', 'In Progress': '#E65100', 'Resolved': '#2E7D32', 'Closed': '#616161'
+  };
+  const SEV_COLORS = {
+    'Critical': '#B71C1C', 'High': '#E65100', 'Medium': '#1565C0', 'Low': '#757575'
+  };
+
+  function badge(text, color) {
+    return `<span class="badge" style="background:${color}">${text}</span>`;
+  }
+
+  function generateStatusReport() {
+    const code = document.getElementById('rpt-project-select').value;
+    if (!code) { alert('Please select a project.'); return; }
+
+    const proj = PROJECTS[code];
+    const today = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+
+    // Milestones table
+    let milestonesHtml = '';
+    if (proj.milestones && proj.milestones.length > 0) {
+      const rows = proj.milestones.map(m =>
+        `<tr>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${m.name}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6"><span style="background:${m.color};color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">${m.status}</span></td>
+        </tr>`
+      ).join('');
+      milestonesHtml = `<table style="border-collapse:collapse;width:100%;margin-top:8px">
+        <thead><tr style="background:#f8f9fa">
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Milestone</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Status</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    } else {
+      milestonesHtml = '<p style="color:#888;font-style:italic;margin:0">No milestones defined.</p>';
+    }
+
+    // Issues table
+    let issuesHtml = '';
+    if (proj.issues && proj.issues.length > 0) {
+      const rows = proj.issues.map(iss => {
+        const sc = STATUS_COLORS[iss.status] || '#333';
+        const ec = SEV_COLORS[iss.severity] || '#333';
+        return `<tr>
+          <td style="padding:6px 12px;border:1px solid #dee2e6;font-family:monospace;font-size:12px">${iss.ref}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${iss.title}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6"><span style="background:${sc};color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">${iss.status}</span></td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6"><span style="background:${ec};color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">${iss.severity}</span></td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${iss.priority}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${iss.assignee}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${iss.milestone}</td>
+          <td style="padding:6px 12px;border:1px solid #dee2e6">${iss.category}</td>
+        </tr>`;
+      }).join('');
+      issuesHtml = `<table style="border-collapse:collapse;width:100%;margin-top:8px">
+        <thead><tr style="background:#f8f9fa">
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Issue Ref</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Title</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Status</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Severity</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Priority</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Assignee</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Milestone</th>
+          <th style="padding:8px 12px;border:1px solid #dee2e6;text-align:left">Category</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    } else {
+      issuesHtml = '<p style="color:#888;font-style:italic;margin:0">No issues recorded.</p>';
+    }
+
+    document.getElementById('report-content').innerHTML = `
+      <div style="border-bottom:3px solid #02519B;padding-bottom:16px;margin-bottom:24px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#02519B;font-weight:600;margin-bottom:4px">Project Status Report</div>
+        <h2 style="margin:0 0 6px;font-size:22px;color:#1a2332">${code} &mdash; ${proj.name}</h2>
+        <div style="color:#666;font-size:13px">Generated: ${today} &nbsp;&bull;&nbsp; Status: ${proj.status} &nbsp;&bull;&nbsp; Start: ${proj.startDate} &nbsp;&bull;&nbsp; End: ${proj.endDate}</div>
+        <div style="color:#666;font-size:13px">Project Manager: ${proj.pm || '—'} &nbsp;&bull;&nbsp; Teams: ${proj.teams}</div>
+      </div>
+      <h3 style="font-size:16px;color:#1a2332;margin:0 0 8px;border-left:4px solid #02519B;padding-left:10px">Milestones</h3>
+      ${milestonesHtml}
+      <h3 style="font-size:16px;color:#1a2332;margin:24px 0 8px;border-left:4px solid #02519B;padding-left:10px">Issues</h3>
+      ${issuesHtml}
+    `;
+
+    document.getElementById('report-output').style.display = '';
+    document.getElementById('copy-confirm').style.display = 'none';
+  }
+
+  function copyReportToClipboard() {
+    const content = document.getElementById('report-content');
+    if (!content) return;
+    const html = content.innerHTML;
+    const text = content.innerText;
+    const confirm = document.getElementById('copy-confirm');
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], {type:'text/html'}),
+        'text/plain': new Blob([text], {type:'text/plain'})
+      });
+      navigator.clipboard.write([item]).then(() => {
+        confirm.style.display = '';
+        setTimeout(() => { confirm.style.display = 'none'; }, 2500);
+      });
+    } catch (e) {
+      // Fallback: select-and-copy
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(content);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+      confirm.style.display = '';
+      setTimeout(() => { confirm.style.display = 'none'; }, 2500);
+    }
+  }
+
+  /* ── Project data ── */
+  const PROJECTS = {
+    'HRDATA-01': {
+      name: 'HR Data Migration', status: 'Active', pm: 'Alice Johnson',
+      teams: 'Data Engineering, Finance IT',
+      startDate: '2026-01-15', endDate: '2026-12-31',
+      openIssues: 2, blockedMilestones: 1, myIssues: 2,
+      milestones: [
+        {name:'Phase 1', status:'In Progress', color:'#E65100'},
+        {name:'Phase 2', status:'Not Started', color:'#757575'},
+        {name:'Go-Live', status:'Not Started', color:'#757575'}
+      ],
+      issues: [
+        { ref:'HRDATA-01/#1', title:'Payroll mapping errors', status:'Resolved', severity:'Critical', priority:'P1', assignee:'Alice Johnson', assigneeUpn:'alice.johnson@company.com', created:'2026-03-28', createdBy:'Alice Johnson', resolvedBy:'Alice Johnson', resolvedDate:'2026-04-05', resolutionNotes:'Mapping table corrected to handle both legacy and new department code formats.', category:'Bug', milestone:'Phase 1', description:'Payroll mapping table is producing incorrect entries for employees transferred between departments. The legacy system exports the department code in a non-standard format that our import script does not handle correctly.', project:'HRDATA-01' },
+        { ref:'HRDATA-01/#2', title:'Legacy data export failing', status:'In Progress', severity:'High', priority:'P2', assignee:'Bob Smith', assigneeUpn:'bob.smith@company.com', created:'2026-03-29', createdBy:'Alice Johnson', resolvedBy:'', resolvedDate:'', resolutionNotes:'', category:'Bug', milestone:'Phase 1', description:'The legacy system data export job fails intermittently with a timeout error after processing approximately 50,000 records.', project:'HRDATA-01' },
+        { ref:'HRDATA-01/#3', title:'Training docs incomplete', status:'Resolved', severity:'Medium', priority:'P3', assignee:'Carol Davis', assigneeUpn:'carol.davis@company.com', created:'2026-04-01', createdBy:'Bob Smith', resolvedBy:'Carol Davis', resolvedDate:'2026-04-04', resolutionNotes:'Training documentation completed and reviewed by team.', category:'Task', milestone:'Phase 2', description:'Training documentation for the new system has not been completed. End users need materials before go-live.', project:'HRDATA-01' }
+      ]
+    },
+    'FNCSYS-02': {
+      name: 'Finance System Upgrade', status: 'Active', pm: 'Bob Smith',
+      teams: 'Finance IT',
+      startDate: '2026-02-01', endDate: '2026-11-30',
+      openIssues: 2, blockedMilestones: 2, myIssues: 0,
+      milestones: [
+        {name:'Phase 1', status:'In Progress', color:'#E65100'},
+        {name:'Phase 2', status:'Not Started', color:'#757575'},
+        {name:'Go-Live', status:'Not Started', color:'#757575'}
+      ],
+      issues: [
+        { ref:'FNCSYS-02/#1', title:'GL account sync timeout', status:'Open', severity:'Critical', priority:'P1', assignee:'Bob Smith', assigneeUpn:'bob.smith@company.com', created:'2026-03-25', createdBy:'Bob Smith', resolvedBy:'', resolvedDate:'', resolutionNotes:'', category:'Bug', milestone:'Phase 1', description:'The GL account synchronisation job between legacy Finance system and new platform times out after 30 minutes when processing month-end data volumes.', project:'FNCSYS-02' },
+        { ref:'FNCSYS-02/#2', title:'Report format mismatch', status:'Open', severity:'High', priority:'P2', assignee:'Dave Wilson', assigneeUpn:'dave.wilson@company.com', created:'2026-03-30', createdBy:'Alice Johnson', resolvedBy:'', resolvedDate:'', resolutionNotes:'', category:'Task', milestone:'Phase 2', description:'Output report format does not match the agreed specification. Column ordering and date format differ from requirements.', project:'FNCSYS-02' }
+      ]
+    },
+    'ITINFRA-03': {
+      name: 'IT Infrastructure Refresh', status: 'Active', pm: 'Dave Wilson',
+      teams: 'IT Operations',
+      startDate: '2026-03-01', endDate: '2026-12-31',
+      openIssues: 1, blockedMilestones: 1, myIssues: 1,
+      milestones: [
+        {name:'Phase 1', status:'Not Started', color:'#757575'},
+        {name:'Go-Live', status:'In Progress', color:'#E65100'}
+      ],
+      issues: [
+        { ref:'ITINFRA-03/#1', title:'Server cert expiring', status:'In Progress', severity:'High', priority:'P2', assignee:'Alice Johnson', assigneeUpn:'alice.johnson@company.com', created:'2026-04-01', createdBy:'Dave Wilson', resolvedBy:'', resolvedDate:'', resolutionNotes:'', category:'Risk', milestone:'Go-Live', description:'The SSL certificate on the primary application server expires on 2026-05-01. Renewal process must be completed before go-live to avoid service interruption.', project:'ITINFRA-03' }
+      ]
+    }
+  };
+
+  /* ── Member projects (sim) ── */
+  const MEMBER_PROJECTS = ['HRDATA-01', 'ITINFRA-03'];
+
+  function getVisibleProjects() {
+    const role = (document.getElementById('role-badge') || {}).textContent || 'Admin';
+    if (role.trim() === 'Admin') return Object.keys(PROJECTS);
+    return MEMBER_PROJECTS;
+  }
+
+  function renderDashboard() {
+    const filterVal = document.getElementById('dashboard-project-filter')?.value || '';
+    const visibleCodes = getVisibleProjects();
+    const activeCodes = filterVal ? [filterVal] : visibleCodes;
+
+    // Filter to only codes the user can see
+    const codes = activeCodes.filter(c => visibleCodes.includes(c));
+
+    // Aggregate stats
+    let openIssues = 0, blockedMilestones = 0, myIssues = 0;
+    let allIssues = [];
+    codes.forEach(code => {
+      const p = PROJECTS[code];
+      if (!p) return;
+      openIssues += p.openIssues;
+      blockedMilestones += p.blockedMilestones;
+      myIssues += p.myIssues;
+      allIssues = allIssues.concat(p.issues.map(i => ({...i, project: code})));
+    });
+
+    // Update stat cards
+    document.getElementById('dash-open').textContent = openIssues;
+    document.getElementById('dash-blocked').textContent = blockedMilestones;
+    document.getElementById('dash-myissues').textContent = myIssues;
+
+    // Update recent issues table (show max 5)
+    const STATUS_COLORS = {'Open':'#0D47A1','In Progress':'#E65100','Resolved':'#2E7D32','Closed':'#616161'};
+    const SEV_COLORS = {'Critical':'#B71C1C','High':'#E65100','Medium':'#1565C0','Low':'#757575'};
+    const dashIssues = allIssues.slice(0,5);
+    renderedIssues = dashIssues;
+    const tbody = document.getElementById('dash-issues-tbody');
+    if (tbody) {
+      tbody.innerHTML = dashIssues.map((i, idx) => `
+        <tr style="cursor:pointer" onclick="openIssueFrom('screen-dashboard', '${i.project}', ${idx})">
+          <td>${i.ref}</td>
+          <td>${i.title}</td>
+          <td><span class="badge" style="background:${STATUS_COLORS[i.status]||'#666'}">${i.status}</span></td>
+          <td><span class="badge" style="background:${SEV_COLORS[i.severity]||'#666'}">${i.severity}</span></td>
+          <td>${i.assignee}</td>
+          <td>${i.project}</td>
+        </tr>`).join('');
+    }
+
+    // Update workload table
+    const workload = {};
+    allIssues.filter(i => i.status === 'Open' || i.status === 'In Progress')
+      .forEach(i => { workload[i.assignee] = (workload[i.assignee] || 0) + 1; });
+    const wtbody = document.getElementById('dash-workload-tbody');
+    if (wtbody) {
+      wtbody.innerHTML = Object.entries(workload).map(([name, count]) =>
+        `<tr><td>${name}</td><td>${count}</td></tr>`
+      ).join('') || '<tr><td colspan="2" class="text-muted">No open issues</td></tr>';
+    }
+
+    // Reset View All button
+    const viewAllBtn = document.getElementById('dash-view-all');
+    if (viewAllBtn) {
+      viewAllBtn.textContent = 'View all →';
+      viewAllBtn.onclick = function() { showAllDashboardIssues(); return false; };
+    }
+  }
+
+  function renderProject(code) {
+    const p = PROJECTS[code];
+    if (!p) return;
+    // Reset sort state
+    sortColumn = '';
+    sortDirection = 'asc';
+    ['ref','title','status','severity','priority','assignee','created'].forEach(col => {
+      const el = document.getElementById('sort-ind-' + col);
+      if (el) el.textContent = '';
+    });
+    document.getElementById('proj-name').textContent = p.name;
+    document.getElementById('proj-pm').textContent = p.pm || '—';
+    document.getElementById('proj-status').textContent = p.status;
+    document.getElementById('proj-teams').textContent = p.teams;
+    document.getElementById('proj-start').textContent = p.startDate;
+    document.getElementById('proj-end').textContent = p.endDate;
+    document.getElementById('proj-open').textContent = p.openIssues;
+    document.getElementById('proj-blocked').textContent = p.blockedMilestones;
+    document.getElementById('proj-myissues').textContent = p.myIssues;
+    const ms = document.getElementById('proj-milestones');
+    ms.innerHTML = p.milestones.map(m =>
+      `<span class="me-3"><span style="color:${m.color};font-size:1.1em">●</span> <strong>${m.name}</strong> <span class="text-muted small">(${m.status})</span></span>`
+    ).join('');
+    renderIssuesTable(p.issues, code);
+    ['filter-status','filter-severity','filter-priority','filter-search'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }
+
+  function renderIssuesTable(issues, projectCode) {
+    renderedIssues = issues;
+    const tbody = document.getElementById('issues-tbody');
+    if (!tbody) return;
+    const SC = {'Open':'#0D47A1','In Progress':'#E65100','Resolved':'#2E7D32','Closed':'#616161'};
+    const SV = {'Critical':'#B71C1C','High':'#E65100','Medium':'#1565C0','Low':'#757575'};
+    tbody.innerHTML = issues.map((i, idx) => `
+      <tr style="cursor:pointer" onclick="openIssueFrom('screen-projects', '${projectCode}', ${idx})">
+        <td>${i.ref}</td>
+        <td>${i.title}</td>
+        <td><span class="badge" style="background:${SC[i.status]}">${i.status}</span></td>
+        <td><span class="badge" style="background:${SV[i.severity]}">${i.severity}</span></td>
+        <td>${i.priority}</td>
+        <td>${i.assignee}</td>
+        <td>${i.created}</td>
+      </tr>`).join('');
+  }
+
+  /* ── Sort order maps ── */
+  const SEVERITY_ORDER = {'Critical':0,'High':1,'Medium':2,'Low':3};
+  const PRIORITY_ORDER = {'P1':0,'P2':1,'P3':2,'P4':3};
+  const STATUS_SORT_ORDER = {'Open':0,'In Progress':1,'Resolved':2,'Closed':3};
+
+  function sortIssues(column) {
+    if (sortColumn === column) {
+      sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortColumn = column;
+      sortDirection = 'asc';
+    }
+    // Clear all indicators
+    ['ref','title','status','severity','priority','assignee','created'].forEach(col => {
+      const el = document.getElementById('sort-ind-' + col);
+      if (el) el.textContent = '';
+    });
+    // Set active indicator
+    const activeEl = document.getElementById('sort-ind-' + column);
+    if (activeEl) activeEl.textContent = sortDirection === 'asc' ? ' ▲' : ' ▼';
+
+    const code = document.getElementById('project-selector')?.value || 'HRDATA-01';
+    const p = PROJECTS[code];
+    if (!p) return;
+
+    // Apply current filters
+    const statusVal = document.getElementById('filter-status')?.value.toLowerCase() || '';
+    const severityVal = document.getElementById('filter-severity')?.value.toLowerCase() || '';
+    const priorityVal = document.getElementById('filter-priority')?.value.toLowerCase() || '';
+    const searchVal = document.getElementById('filter-search')?.value.toLowerCase() || '';
+    let issues = p.issues.filter(i =>
+      (!statusVal || i.status.toLowerCase() === statusVal) &&
+      (!severityVal || i.severity.toLowerCase() === severityVal) &&
+      (!priorityVal || i.priority.toLowerCase() === priorityVal) &&
+      (!searchVal || i.title.toLowerCase().includes(searchVal) || i.ref.toLowerCase().includes(searchVal))
+    );
+
+    // Sort
+    issues = issues.slice().sort((a, b) => {
+      let valA, valB;
+      switch(column) {
+        case 'ref':      valA = a.ref; valB = b.ref; break;
+        case 'title':    valA = a.title; valB = b.title; break;
+        case 'status':   valA = STATUS_SORT_ORDER[a.status] ?? 99; valB = STATUS_SORT_ORDER[b.status] ?? 99; break;
+        case 'severity': valA = SEVERITY_ORDER[a.severity] ?? 99; valB = SEVERITY_ORDER[b.severity] ?? 99; break;
+        case 'priority': valA = PRIORITY_ORDER[a.priority] ?? 99; valB = PRIORITY_ORDER[b.priority] ?? 99; break;
+        case 'assignee': valA = a.assignee; valB = b.assignee; break;
+        case 'created':  valA = a.created; valB = b.created; break;
+        default: return 0;
+      }
+      if (typeof valA === 'number') {
+        return sortDirection === 'asc' ? valA - valB : valB - valA;
+      }
+      return sortDirection === 'asc'
+        ? String(valA).localeCompare(String(valB))
+        : String(valB).localeCompare(String(valA));
+    });
+
+    renderIssuesTable(issues, code);
+  }
+
+  function filterIssues() {
+    const code = document.getElementById('project-selector').value;
+    const p = PROJECTS[code];
+    if (!p) return;
+    const statusVal = document.getElementById('filter-status').value.toLowerCase();
+    const severityVal = document.getElementById('filter-severity').value.toLowerCase();
+    const priorityVal = document.getElementById('filter-priority').value.toLowerCase();
+    const searchVal = document.getElementById('filter-search').value.toLowerCase();
+    const filtered = p.issues.filter(i => {
+      return (!statusVal || i.status.toLowerCase() === statusVal)
+        && (!severityVal || i.severity.toLowerCase() === severityVal)
+        && (!priorityVal || i.priority.toLowerCase() === priorityVal)
+        && (!searchVal || i.title.toLowerCase().includes(searchVal) || i.ref.toLowerCase().includes(searchVal));
+    });
+    renderIssuesTable(filtered, code);
+  }
+
+  function clearFilters() {
+    const code = document.getElementById('project-selector').value;
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-severity').value = '';
+    document.getElementById('filter-priority').value = '';
+    document.getElementById('filter-search').value = '';
+    renderProject(code);
+  }
+
+  /* ── Issue origin tracking ── */
+  function openIssueDetail(issue) {
+    currentIssue = issue;
+    document.getElementById('detail-ref').textContent = issue.ref;
+    document.getElementById('detail-title').textContent = issue.title;
+    document.getElementById('detail-meta').textContent = 'Created by ' + issue.createdBy + ' on ' + issue.created;
+    document.getElementById('detail-description').textContent = issue.description;
+
+    const STATUS_COLORS = {'Open':'#0D47A1','In Progress':'#E65100','Resolved':'#2E7D32','Closed':'#616161'};
+    const SEV_COLORS = {'Critical':'#B71C1C','High':'#E65100','Medium':'#1565C0','Low':'#757575'};
+    document.getElementById('detail-status').innerHTML = `<span class="badge" style="background:${STATUS_COLORS[issue.status]||'#666'}">${issue.status}</span>`;
+    document.getElementById('detail-severity').innerHTML = `<span class="badge" style="background:${SEV_COLORS[issue.severity]||'#666'}">${issue.severity}</span>`;
+    document.getElementById('detail-priority').textContent = issue.priority;
+    document.getElementById('detail-category').textContent = issue.category || '—';
+    document.getElementById('detail-assignee').textContent = issue.assignee;
+    const milestoneEl = document.getElementById('detail-milestone');
+    if (issue.milestone) {
+      milestoneEl.innerHTML = `<span class="badge bg-secondary">${issue.milestone}</span>`;
+    } else {
+      milestoneEl.textContent = '—';
+    }
+    document.getElementById('detail-created').textContent = issue.createdBy + ' · ' + issue.created;
+
+    const resSection = document.getElementById('detail-resolution-section');
+    if (issue.status === 'Resolved' || issue.status === 'Closed') {
+      resSection.style.display = 'block';
+      document.getElementById('detail-resolved-by').textContent = 'Resolved by ' + issue.resolvedBy + ' on ' + issue.resolvedDate;
+      document.getElementById('detail-resolution-notes').textContent = issue.resolutionNotes;
+      document.getElementById('detail-resolved-sidebar').textContent = issue.resolvedBy + ' · ' + issue.resolvedDate;
+    } else {
+      resSection.style.display = 'none';
+      document.getElementById('detail-resolved-sidebar').textContent = '—';
+    }
+  }
+
+  function openIssueFrom(origin, projectCode, issueIdx) {
+    issueOriginScreen = origin;
+    issueOriginProject = projectCode;
+    if (issueIdx !== undefined && renderedIssues[issueIdx]) {
+      openIssueDetail(renderedIssues[issueIdx]);
+    }
+    showScreen('screen-issue-detail');
+  }
+
+  function goBackFromIssue() {
+    if (issueOriginScreen === 'screen-projects' && issueOriginProject) {
+      const sel = document.getElementById('project-selector');
+      if (sel) {
+        sel.value = issueOriginProject;
+        renderProject(issueOriginProject);
+      }
+    }
+    showScreen(issueOriginScreen);
+  }
+
+  /* ── Screen navigation ── */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+    const target = document.getElementById(id);
+    if (target) target.style.display = 'block';
+    // Update active sidebar link
+    document.querySelectorAll('.nav-link-sidebar').forEach(l => l.classList.remove('active-nav'));
+    const link = document.querySelector(`[data-screen="${id}"]`);
+    if (link) link.classList.add('active-nav');
+    // Render project data when navigating to projects screen
+    if (id === 'screen-projects') {
+      const sel = document.getElementById('project-selector');
+      renderProject(sel ? sel.value : 'HRDATA-01');
+    }
+    if (id === 'screen-dashboard') {
+      renderDashboard();
+    }
+  }
+
+  /* ── Role selection ── */
+  function selectRole(btn) {
+    document.getElementById('screen-role-selection').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    window.currentRole = btn.textContent.trim();
+    document.getElementById('role-badge').textContent = window.currentRole;
+    // role badge color
+    const colors = { 'Admin': '#0F4C8A', 'Member': '#2E7D32', 'Viewer': '#616161' };
+    document.getElementById('role-badge').style.backgroundColor = colors[window.currentRole] || '#0F4C8A';
+    applyRoleUI(window.currentRole);
+    showScreen('screen-dashboard');
+  }
+
+  function applyRoleUI(role) {
+    const isAdmin = role === 'Admin';
+    const isViewer = role === 'Viewer';
+
+    // Settings menu in sidebar — Admin only
+    document.querySelectorAll('.nav-settings').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+
+    // "New Issue" and "Edit Issue" buttons — hide for Viewer
+    document.querySelectorAll('.action-create-issue, .action-edit-issue').forEach(el => {
+      el.style.display = isViewer ? 'none' : '';
+    });
+
+
+    // Project Members management — hide for Viewer
+    document.querySelectorAll('.action-manage-members').forEach(el => {
+      el.style.display = isViewer ? 'none' : '';
+    });
+
+    // Issue action buttons on Issue Detail (Edit, Close, Add Comment, Attach)
+    document.querySelectorAll('.action-issue-edit').forEach(el => {
+      el.style.display = isViewer ? 'none' : '';
+    });
+
+    // Update dashboard project filter options based on role
+    const dashFilter = document.getElementById('dashboard-project-filter');
+    if (dashFilter) {
+      const visible = role === 'Admin' ? Object.keys(PROJECTS) : MEMBER_PROJECTS;
+      dashFilter.innerHTML = '<option value="">All Projects</option>' +
+        visible.map(code => `<option value="${code}">${code} — ${PROJECTS[code].name}</option>`).join('');
+      dashFilter.value = '';
+      try { renderDashboard(); } catch(e) { console.warn('renderDashboard deferred:', e); }
+    }
+  }
+
+  /* ── Switch role ── */
+  function switchRole() {
+    document.getElementById('app-shell').style.display = 'none';
+    document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+    document.getElementById('screen-role-selection').style.display = 'flex';
+  }
+
+  /* ── AI chat toggle ── */
+  function toggleChat() {
+    const panel = document.getElementById('ai-chat-panel');
+    panel.style.display = (panel.style.display === 'none' || panel.style.display === '') ? 'flex' : 'none';
+    if (panel.style.display === 'flex') {
+      panel.style.flexDirection = 'column';
+    }
+  }
+
+  /* ── AI chat send (demo) ── */
+  function sendChat() {
+    const input = document.getElementById('chat-input');
+    const body = document.getElementById('chat-body');
+    const text = input.value.trim();
+    if (!text) return;
+    // User bubble
+    const userBubble = document.createElement('div');
+    userBubble.className = 'chat-bubble user';
+    userBubble.textContent = text;
+    body.appendChild(userBubble);
+    input.value = '';
+    // AI stub response
+    setTimeout(() => {
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'chat-bubble ai';
+      aiBubble.textContent = 'I can help with that. Let me look into the project data for you…';
+      body.appendChild(aiBubble);
+      body.scrollTop = body.scrollHeight;
+    }, 600);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  /* ── Show All Dashboard Issues (View All / Show Less) ── */
+  function showAllDashboardIssues() {
+    const filterVal = document.getElementById('dashboard-project-filter')?.value || '';
+    const visibleCodes = getVisibleProjects();
+    const activeCodes = filterVal ? [filterVal] : visibleCodes;
+    const codes = activeCodes.filter(c => visibleCodes.includes(c));
+    let allIssues = [];
+    codes.forEach(code => {
+      const p = PROJECTS[code];
+      if (p) allIssues = allIssues.concat(p.issues.map(i => ({...i, project: code})));
+    });
+    const STATUS_COLORS = {'Open':'#0D47A1','In Progress':'#E65100','Resolved':'#2E7D32','Closed':'#616161'};
+    const SEV_COLORS = {'Critical':'#B71C1C','High':'#E65100','Medium':'#1565C0','Low':'#757575'};
+    renderedIssues = allIssues;
+    const tbody = document.getElementById('dash-issues-tbody');
+    if (tbody) {
+      tbody.innerHTML = allIssues.map((i, idx) => `
+        <tr style="cursor:pointer" onclick="openIssueFrom('screen-dashboard', '${i.project}', ${idx})">
+          <td>${i.ref}</td>
+          <td>${i.title}</td>
+          <td><span class="badge" style="background:${STATUS_COLORS[i.status]||'#666'}">${i.status}</span></td>
+          <td><span class="badge" style="background:${SEV_COLORS[i.severity]||'#666'}">${i.severity}</span></td>
+          <td>${i.assignee}</td>
+          <td>${i.project}</td>
+        </tr>`).join('');
+    }
+    const viewAllBtn = document.getElementById('dash-view-all');
+    if (viewAllBtn) {
+      viewAllBtn.textContent = 'Show Less';
+      viewAllBtn.onclick = function() { renderDashboard(); return false; };
+    }
+  }
+
+  /* ── Sidebar collapsible sections ── */
+  function toggleCollapse(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  }
+
+  /* ── Project selection from sidebar (legacy helper) ── */
+  function selectProjectAndShow(projectCode) {
+    const sel = document.getElementById('project-selector');
+    if (sel) {
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === projectCode) { sel.selectedIndex = i; break; }
+      }
+    }
+    const topbarSel = document.getElementById('topbar-project-selector');
+    if (topbarSel) {
+      for (let i = 0; i < topbarSel.options.length; i++) {
+        if (topbarSel.options[i].value === projectCode) { topbarSel.selectedIndex = i; break; }
+      }
+      onProjectChange(topbarSel);
+    }
+    renderProject(projectCode);
+    showScreen('screen-projects');
+  }
+
+  /* ── Project dropdown change ── */
+  function onProjectChange(sel) {
+    const code = sel.value;
+  }
+
+  // Simulated AD user directory (in real app this queries AD/Graph API)
+  const AD_USERS = [
+    {name: 'Alice Johnson',  upn: 'alice.johnson@company.com'},
+    {name: 'Bob Smith',      upn: 'bob.smith@company.com'},
+    {name: 'Carol Davis',    upn: 'carol.davis@company.com'},
+    {name: 'Dave Wilson',    upn: 'dave.wilson@company.com'},
+    {name: 'Eve Martinez',   upn: 'eve.martinez@company.com'},
+    {name: 'Frank Thompson', upn: 'frank.thompson@company.com'},
+    {name: 'Grace Lee',      upn: 'grace.lee@company.com'},
+    {name: 'Henry Wang',     upn: 'henry.wang@company.com'},
+  ];
+
+  function searchAssignees(val) {
+    const results = document.getElementById('assignee-results');
+    if (!val || val.length < 2) { results.style.display = 'none'; return; }
+    const matches = AD_USERS.filter(u =>
+      u.name.toLowerCase().includes(val.toLowerCase()) ||
+      u.upn.toLowerCase().includes(val.toLowerCase())
+    );
+    if (matches.length === 0) {
+      results.innerHTML = '<div class="list-group-item text-muted small">No users found</div>';
+    } else {
+      results.innerHTML = matches.map(u =>
+        `<button type="button" class="list-group-item list-group-item-action py-1" onclick="selectAssignee('${u.name}','${u.upn}')">
+          <strong>${u.name}</strong> <span class="text-muted small ms-2">${u.upn}</span>
+        </button>`
+      ).join('');
+    }
+    results.style.display = 'block';
+  }
+
+  function selectAssignee(name, upn) {
+    document.getElementById('assignee-search').value = '';
+    document.getElementById('assignee-upn').value = upn;
+    document.getElementById('assignee-results').style.display = 'none';
+    document.getElementById('assignee-selected-label').textContent = name + ' (' + upn + ')';
+    document.getElementById('assignee-selected').style.display = 'block';
+  }
+
+  function clearAssignee() {
+    document.getElementById('assignee-upn').value = '';
+    document.getElementById('assignee-search').value = '';
+    document.getElementById('assignee-selected').style.display = 'none';
+    document.getElementById('assignee-selected-label').textContent = '';
+  }
+
+  function searchPM(val) {
+    const results = document.getElementById('ps-pm-results');
+    if (!val || val.length < 2) { results.style.display = 'none'; return; }
+    const matches = AD_USERS.filter(u =>
+      u.name.toLowerCase().includes(val.toLowerCase()) ||
+      u.upn.toLowerCase().includes(val.toLowerCase())
+    );
+    if (matches.length === 0) {
+      results.innerHTML = '<div class="list-group-item text-muted small">No users found</div>';
+    } else {
+      results.innerHTML = matches.map(u =>
+        `<button type="button" class="list-group-item list-group-item-action py-1" onclick="selectPM('${u.name}','${u.upn}')">
+          <strong>${u.name}</strong> <span class="text-muted small ms-2">${u.upn}</span>
+        </button>`
+      ).join('');
+    }
+    results.style.display = 'block';
+  }
+
+  function selectPM(name, upn) {
+    document.getElementById('ps-pm-search').value = '';
+    document.getElementById('ps-pm-upn').value = upn;
+    document.getElementById('ps-pm-results').style.display = 'none';
+    document.getElementById('ps-pm-selected-label').textContent = name + ' (' + upn + ')';
+    document.getElementById('ps-pm-selected').style.display = 'flex';
+  }
+
+  function clearPM() {
+    document.getElementById('ps-pm-upn').value = '';
+    document.getElementById('ps-pm-search').value = '';
+    document.getElementById('ps-pm-selected').style.display = 'none';
+    document.getElementById('ps-pm-selected-label').textContent = '';
+  }
+
+  function renderMilestoneDropdown(projectCode, selectedMilestone) {
+    const sel = document.getElementById('ci-milestone-select');
+    if (!sel) return;
+    const proj = PROJECTS[projectCode];
+    sel.innerHTML = '<option value="">— None —</option>';
+    if (proj && proj.milestones) {
+      proj.milestones.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = m.name + ' (' + m.status + ')';
+        if (selectedMilestone && m.name === selectedMilestone) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+  }
+
+  /* ── Project Setup: Create / Edit mode ── */
+  function openNewProject() {
+    document.getElementById('project-setup-heading').textContent = 'New Project';
+    document.getElementById('ps-project-code').value = '';
+    document.getElementById('ps-project-name').value = '';
+    document.getElementById('ps-description').value = '';
+    document.getElementById('ps-status').value = 'Active';
+    document.getElementById('ps-start-date').value = '';
+    document.getElementById('ps-end-date').value = '';
+    clearPM();
+    document.getElementById('assigned-teams-list').innerHTML = '';
+    document.getElementById('ps-milestones-tbody').innerHTML = '<tr><td colspan="6" class="text-muted small text-center">No milestones added yet.</td></tr>';
+    document.getElementById('ps-members-tbody').innerHTML = '<tr><td colspan="5" class="text-muted small text-center">No members added yet.</td></tr>';
+    showScreen('screen-project-setup');
+  }
+
+  function openEditProject(code) {
+    const p = PROJECTS[code] || {};
+    document.getElementById('project-setup-heading').textContent = 'Edit Project \u2014 ' + code;
+    document.getElementById('ps-project-code').value = code;
+    document.getElementById('ps-project-name').value = p.name || '';
+    document.getElementById('ps-description').value = 'Migration of data from legacy system to new platform.';
+    document.getElementById('ps-status').value = 'Active';
+    document.getElementById('ps-start-date').value = p.startDate || '';
+    document.getElementById('ps-end-date').value = p.endDate || '';
+    clearPM();
+    if (p.pm) selectPM(p.pm, p.pm.toLowerCase().replace(' ', '.') + '@company.com');
+    const teamsList = document.getElementById('assigned-teams-list');
+    const teams = (p.teams || '').split(', ').filter(Boolean);
+    teamsList.innerHTML = teams.map(t =>
+      `<span class="badge bg-primary me-1 mb-1 p-2" style="font-size:0.85rem">${t} <button type="button" class="btn-close btn-close-white ms-1" style="font-size:0.6rem" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"></button></span>`
+    ).join('');
+    const mtbody = document.getElementById('ps-milestones-tbody');
+    if (p.milestones && p.milestones.length) {
+      const statusColors = {'In Progress':'warning','Not Started':'secondary','Completed':'success','At Risk':'danger'};
+      const startDates = {'Phase 1':'2026-01-15','Phase 2':'2026-05-01','Go-Live':'2026-09-01'};
+      const targetDates = {'Phase 1':'2026-04-30','Phase 2':'2026-08-31','Go-Live':'2026-12-15'};
+      mtbody.innerHTML = p.milestones.map(m =>
+        `<tr>
+          <td>${m.name}</td>
+          <td>Short description for ${m.name}</td>
+          <td>${startDates[m.name]||''}</td>
+          <td>${targetDates[m.name]||''}</td>
+          <td><span class="badge bg-${statusColors[m.status]||'secondary'}">${m.status}</span></td>
+          <td class="text-nowrap" style="white-space:nowrap;width:120px">
+            <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#addMilestoneModal">Edit</button>
+            <button class="btn btn-sm btn-outline-danger action-manage-members" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+          </td>
+        </tr>`
+      ).join('');
+    } else {
+      mtbody.innerHTML = '<tr><td colspan="6" class="text-muted small text-center">No milestones added yet.</td></tr>';
+    }
+    const membody = document.getElementById('ps-members-tbody');
+    if (code === 'HRDATA-01') {
+      membody.innerHTML = `
+        <tr><td>Alice Johnson</td><td>alice.johnson@company.com</td><td><span class="badge bg-primary">Admin</span></td><td><span class="badge bg-info text-dark me-1">Project Manager</span><span class="badge bg-info text-dark">Business Analyst</span></td><td class="text-nowrap action-manage-members"><button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button><button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button></td></tr>
+        <tr><td>Bob Smith</td><td>bob.smith@company.com</td><td><span class="badge bg-success">Member</span></td><td><span class="badge bg-info text-dark">Developer</span></td><td class="text-nowrap action-manage-members"><button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button><button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button></td></tr>
+        <tr><td>Carol Davis</td><td>carol.davis@company.com</td><td><span class="badge bg-success">Member</span></td><td><span class="badge bg-info text-dark">Business Analyst</span></td><td class="text-nowrap action-manage-members"><button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button><button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button></td></tr>
+        <tr><td>Dave Wilson</td><td>dave.wilson@company.com</td><td><span class="badge bg-secondary">Viewer</span></td><td><span class="badge bg-info text-dark">Data Architect</span></td><td class="text-nowrap action-manage-members"><button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#addMemberModal">Edit</button><button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Remove</button></td></tr>`;
+    } else {
+      membody.innerHTML = '<tr><td colspan="5" class="text-muted small text-center">No members added yet.</td></tr>';
+    }
+    showScreen('screen-project-setup');
+  }
+
+  function openAddEditTeam(name, desc, status) {
+    const isEdit = name !== null;
+    document.getElementById('addEditTeamModalLabel').textContent = isEdit ? 'Edit Team' : 'Add Team';
+    document.getElementById('team-name-input').value = name || '';
+    document.getElementById('team-desc-input').value = desc || '';
+    document.getElementById('team-status-input').value = status || 'Active';
+  }
+
+  function openAddEditRole(name, desc, status) {
+    const isEdit = name !== null;
+    document.getElementById('addEditRoleModalLabel').textContent = isEdit ? 'Edit Project Role' : 'Add Project Role';
+    document.getElementById('role-name-input').value = name || '';
+    document.getElementById('role-desc-input').value = desc || '';
+    document.getElementById('role-status-input').value = status || 'Active';
+  }
+
+  function editCurrentIssue() {
+    if (!currentIssue) return;
+    const i = currentIssue;
+    const projSel = document.getElementById('ci-project');
+    if (projSel) projSel.value = i.project || '';
+    const titleEl = document.getElementById('ci-title');
+    if (titleEl) titleEl.value = i.title || '';
+    const descEl = document.getElementById('ci-description');
+    if (descEl) descEl.value = i.description || '';
+    const statusEl = document.getElementById('ci-status');
+    if (statusEl) statusEl.value = i.status || 'Open';
+    const sevEl = document.getElementById('ci-severity');
+    if (sevEl) sevEl.value = i.severity || '';
+    const priEl = document.getElementById('ci-priority');
+    if (priEl) priEl.value = i.priority || '';
+    const catEl = document.getElementById('ci-category');
+    if (catEl) catEl.value = i.category || '';
+    const assigneeLabel = document.getElementById('assignee-selected-label');
+    const assigneeSelected = document.getElementById('assignee-selected');
+    const assigneeUpnEl = document.getElementById('assignee-upn');
+    if (assigneeLabel && i.assignee) {
+      assigneeLabel.textContent = i.assignee + ' (' + (i.assigneeUpn||'') + ')';
+      if (assigneeSelected) assigneeSelected.style.display = 'block';
+      if (assigneeUpnEl) assigneeUpnEl.value = i.assigneeUpn || '';
+    }
+    const heading = document.getElementById('ci-heading');
+    if (heading) heading.textContent = 'Edit Issue — ' + i.ref;
+    renderMilestoneDropdown(currentIssue?.project || 'HRDATA-01', currentIssue?.milestone || '');
+    issueOriginScreen = 'screen-issue-detail';
+    showScreen('screen-create-issue');
+  }
+
+  function openNewIssue() {
+    const heading = document.getElementById('ci-heading');
+    if (heading) heading.textContent = 'New Issue';
+    clearAssignee();
+    ['ci-title','ci-description'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+    ['ci-status','ci-severity','ci-priority','ci-category','ci-project'].forEach(id => { const el = document.getElementById(id); if(el) el.selectedIndex=0; });
+    renderMilestoneDropdown(document.getElementById('ci-project')?.value || 'HRDATA-01');
+    issueOriginScreen = 'screen-projects';
+    showScreen('screen-create-issue');
+  }
+
+  function submitIssue() {
+    const origin = issueOriginScreen || 'screen-projects';
+    if (origin === 'screen-projects' && issueOriginProject) {
+      const sel = document.getElementById('project-selector');
+      if (sel) {
+        sel.value = issueOriginProject;
+        renderProject(issueOriginProject);
+      }
+    }
+    if (origin === 'screen-dashboard') {
+      renderDashboard();
+    }
+    showScreen(origin);
+  }
+
+  /* ── Initialise collapsibles and project data ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('collapse-settings').style.display = 'block';
+    renderProject('HRDATA-01');
+    renderDashboard();
+
+    document.addEventListener('click', function(e) {
+      const results = document.getElementById('assignee-results');
+      const search = document.getElementById('assignee-search');
+      if (results && search && !results.contains(e.target) && e.target !== search) {
+        results.style.display = 'none';
+      }
+    });
+  });
+</script>
+
+<!-- Add Team Modal -->
+<div class="modal fade" id="addTeamModal" tabindex="-1" aria-labelledby="addTeamModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addTeamModalLabel">Add Team to Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Select Team <span class="text-danger">*</span></label>
+          <select class="form-select">
+            <option value="">&mdash; Select a team &mdash;</option>
+            <option>Data Engineering</option>
+            <option>Finance IT</option>
+            <option>IT Operations</option>
+          </select>
+          <div class="form-text">Teams are defined in Application Settings &rarr; Teams.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Add Team</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div class="modal fade" id="addMemberModal" tabindex="-1" aria-labelledby="addMemberModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addMemberModalLabel">Add Project Member</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Team Member <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" placeholder="Search by name or UPN (e.g. bob.smith@company.com)" />
+          <div class="form-text">Any active directory user in the organization.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Security Role <span class="text-danger">*</span></label>
+          <select class="form-select">
+            <option value="">— Select —</option>
+            <option>Admin</option>
+            <option selected>Member</option>
+            <option>Viewer</option>
+          </select>
+          <div class="form-text">Controls what this person can do in the application.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Project Role(s)</label>
+          <div class="border rounded p-2">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="role-pm"><label class="form-check-label" for="role-pm">Project Manager</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="role-ba" checked><label class="form-check-label" for="role-ba">Business Analyst</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="role-dev"><label class="form-check-label" for="role-dev">Developer</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="role-da"><label class="form-check-label" for="role-da">Data Architect</label></div>
+          </div>
+          <div class="form-text">Functional role(s) this person performs on the project. Select all that apply.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Add Member</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Add Milestone Modal -->
+<div class="modal fade" id="addMilestoneModal" tabindex="-1" aria-labelledby="addMilestoneModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addMilestoneModalLabel">Add Milestone</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Milestone Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" placeholder="e.g. Phase 1 — Data Extraction" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea class="form-control" rows="3" placeholder="Describe the milestone objectives and success criteria…"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Start Date</label>
+          <input type="date" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Target Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Status</label>
+          <select class="form-select">
+            <option selected>Not Started</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>At Risk</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Predecessor Milestone</label>
+          <select class="form-select">
+            <option value="">— None —</option>
+            <option>Phase 1</option>
+            <option>Phase 2</option>
+            <option>Go-Live</option>
+          </select>
+          <div class="form-text">Optionally link this milestone to one that must complete first.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save Milestone</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">&#x26A0;&#xFE0F; Confirm Delete</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDeleteMessage">Are you sure you want to delete this record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Add/Edit Team Modal -->
+<div class="modal fade" id="addEditTeamModal" tabindex="-1" aria-labelledby="addEditTeamModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addEditTeamModalLabel">Add Team</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Team Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="team-name-input" placeholder="e.g. Data Engineering" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea class="form-control" id="team-desc-input" rows="3" placeholder="Describe the team's purpose and responsibilities&hellip;"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Status</label>
+          <select class="form-select" id="team-status-input">
+            <option value="Active" selected>Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="team-save-btn">Save Team</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Project Role Modal -->
+<div class="modal fade" id="addEditRoleModal" tabindex="-1" aria-labelledby="addEditRoleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addEditRoleModalLabel">Add Project Role</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Role Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="role-name-input" placeholder="e.g. Solutions Architect" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea class="form-control" id="role-desc-input" rows="3" placeholder="Describe the responsibilities of this project role&hellip;"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Status</label>
+          <select class="form-select" id="role-status-input">
+            <option value="Active" selected>Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="role-save-btn">Save Role</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Add Comment Modal -->
+<div class="modal fade" id="addCommentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Comment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Comment <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="comment-text-input" rows="4" placeholder="Enter your comment…"></textarea>
+          <div class="form-text">Comments are visible to all project members.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Post Comment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attach File / Email Modal -->
+<div class="modal fade" id="addAttachmentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Attach File / Email</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-tabs mb-3" id="attachTabs">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#attach-file-tab">📎 File</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attach-email-tab">✉️ Email</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="attach-file-tab">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Select File <span class="text-danger">*</span></label>
+              <input type="file" class="form-control" />
+              <div class="form-text">Supported: PDF, Word, Excel, images. Max 25MB.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Description</label>
+              <input type="text" class="form-control" placeholder="Brief description of the file…" />
+            </div>
+          </div>
+          <div class="tab-pane fade" id="attach-email-tab">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email Subject <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" placeholder="Paste or type the email subject…" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">From</label>
+              <input type="text" class="form-control" placeholder="sender@company.com" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email Body</label>
+              <textarea class="form-control" rows="4" placeholder="Paste email body here…"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Attachment (.eml or .msg)</label>
+              <input type="file" class="form-control" accept=".eml,.msg" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Attach</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

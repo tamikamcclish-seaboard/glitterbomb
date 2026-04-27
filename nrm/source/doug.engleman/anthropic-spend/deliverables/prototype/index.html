@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude API Spend Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  /* ── Design Tokens ─────────────────────────────────────────── */
+  :root {
+    --primary:       #02519B;
+    --primary-dark:  #013d75;
+    --primary-light: #0366c3;
+    --accent:        #F0682E;
+    --header-bg:     #F7FAFF;
+    --page-bg:       #F6F6F6;
+    --card-bg:       #F3F9FF;
+    --body-text:     #35353A;
+    --heading:       #000000;
+    --stroke:        #E3E3E3;
+    --success:       #4CAF50;
+    --error:         #F44336;
+    --warning:       #FF9800;
+    --info:          #2196F3;
+    --shadow-sm:     0 1px 4px rgba(2,81,155,0.08);
+    --shadow-md:     0 4px 16px rgba(2,81,155,0.12);
+    --shadow-lg:     0 8px 32px rgba(2,81,155,0.18);
+    --radius:        10px;
+    --transition:    all 0.22s ease;
+  }
+
+  /* ── Reset & Base ──────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--page-bg);
+    color: var(--body-text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  button { cursor: pointer; font-family: inherit; }
+  input, select { font-family: inherit; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ── Header ────────────────────────────────────────────────── */
+  #app-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 56px;
+    gap: 16px;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .header-brand .material-icons { font-size: 22px; opacity: 0.9; }
+  .header-key-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .header-key-indicator:hover { background: rgba(255,255,255,0.25); }
+  .header-key-indicator .material-icons { font-size: 14px; }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .tz-select {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+  .tz-select option { background: var(--primary); color: #fff; }
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    border-radius: 6px;
+    padding: 5px 13px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: var(--transition);
+  }
+  .refresh-btn:hover { background: rgba(255,255,255,0.30); }
+  .refresh-btn .material-icons { font-size: 15px; }
+  .last-refreshed {
+    font-size: 0.75rem;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+
+  /* ── Tab Nav ───────────────────────────────────────────────── */
+  .header-tabs {
+    display: flex;
+    align-items: flex-end;
+    padding: 0 28px;
+    gap: 0;
+    background: rgba(0,0,0,0.12);
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.72);
+    padding: 10px 20px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    position: relative;
+    transition: var(--transition);
+    border-bottom: 3px solid transparent;
+    letter-spacing: 0.02em;
+  }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active {
+    color: #fff;
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── Demo Banner ───────────────────────────────────────────── */
+  #demo-banner {
+    background: #fff3e8;
+    border: 1.5px solid var(--accent);
+    border-left: 4px solid var(--accent);
+    color: #7a2800;
+    padding: 8px 28px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #demo-banner .material-icons { font-size: 16px; color: var(--accent); }
+
+  /* ── Page Layout ───────────────────────────────────────────── */
+  #setup-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--page-bg);
+    padding: 40px 20px;
+  }
+  #main-app {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .screen { display: none; padding: 28px; }
+  .screen.active { display: block; }
+
+  /* ── Setup Card ────────────────────────────────────────────── */
+  .setup-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 48px 52px;
+    max-width: 460px;
+    width: 100%;
+    border: 1px solid var(--stroke);
+  }
+  .setup-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    color: var(--primary);
+  }
+  .setup-logo .material-icons { font-size: 36px; }
+  .setup-logo h1 { font-size: 1.5rem; font-weight: 900; }
+  .setup-card p.subtitle {
+    color: #666;
+    font-size: 0.93rem;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--body-text);
+    margin-bottom: 6px;
+  }
+  .form-group input[type="text"],
+  .form-group input[type="password"] {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--stroke);
+    border-radius: 8px;
+    font-size: 0.93rem;
+    color: var(--body-text);
+    background: #fafafa;
+    outline: none;
+    transition: var(--transition);
+  }
+  .form-group input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(2,81,155,0.10);
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    font-size: 0.87rem;
+    color: var(--body-text);
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 17px; height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(2,81,155,0.25);
+  }
+  .btn-primary:hover { box-shadow: 0 4px 16px rgba(2,81,155,0.35); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: #aaa;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--stroke);
+  }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.93rem;
+    font-weight: 700;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-secondary:hover { background: rgba(2,81,155,0.06); }
+  .spinner-inline {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Summary Cards ─────────────────────────────────────────── */
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: #fff;
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .summary-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .summary-card .card-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #888;
+    margin-bottom: 8px;
+  }
+  .summary-card .card-value {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .summary-card .card-sub {
+    font-size: 0.78rem;
+    color: #888;
+  }
+  .summary-card .trend-up { color: var(--error); }
+  .summary-card .trend-down { color: var(--success); }
+
+  /* ── Panel Card ────────────────────────────────────────────── */
+  .panel-card {
+    background: #fff;
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  .panel-card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel-card h3 .material-icons { font-size: 18px; color: var(--primary); }
+
+  /* ── SVG Trend Chart ───────────────────────────────────────── */
+  .chart-container { position: relative; width: 100%; }
+  .trend-svg { width: 100%; height: 220px; display: block; }
+  .tooltip-box {
+    position: absolute;
+    background: rgba(2,35,80,0.92);
+    color: #fff;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    pointer-events: none;
+    display: none;
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    z-index: 50;
+  }
+
+  /* ── Top Keys Table ────────────────────────────────────────── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    border-bottom: 1.5px solid var(--stroke);
+    background: var(--card-bg);
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--stroke);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #f0f6ff; }
+  .group-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge-AID          { background: #e3f2fd; color: #0d47a1; }
+  .badge-IT           { background: #e8f5e9; color: #1b5e20; }
+  .badge-BusinessPilots { background: #fff3e0; color: #e65100; }
+  .badge-Ungrouped    { background: #f5f5f5; color: #616161; }
+  .pct-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .pct-bar-bg {
+    flex: 1; height: 7px; background: var(--stroke); border-radius: 4px; overflow: hidden;
+  }
+  .pct-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .pct-label { font-size: 0.78rem; color: #888; white-space: nowrap; }
+
+  /* ── Date Range Pills ──────────────────────────────────────── */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .filter-label { font-size: 0.82rem; font-weight: 700; color: #888; }
+  .pill-group { display: flex; gap: 6px; }
+  .pill {
+    padding: 5px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--stroke);
+    background: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--body-text);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .pill.active, .pill:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .key-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .key-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--stroke);
+    background: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--body-text);
+  }
+  .key-chip.active {
+    color: #fff;
+    border-color: transparent;
+  }
+  .key-chip .chip-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── Stacked Bar Chart ─────────────────────────────────────── */
+  .bar-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 220px;
+    padding-bottom: 28px;
+    position: relative;
+    min-width: 480px;
+  }
+  .bar-day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    cursor: pointer;
+  }
+  .bar-day:hover .bar-segment { filter: brightness(1.12); }
+  .bar-segment {
+    width: 100%;
+    transition: height 0.35s ease, filter 0.18s;
+    min-height: 1px;
+  }
+  .bar-day-label {
+    position: absolute;
+    bottom: -24px;
+    font-size: 0.58rem;
+    color: #aaa;
+    white-space: nowrap;
+    transform: rotate(-45deg);
+    transform-origin: top center;
+    left: 50%;
+    margin-left: -10px;
+  }
+  .bar-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(2,35,80,0.92);
+    color: #fff;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 0.77rem;
+    white-space: nowrap;
+    z-index: 50;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+  }
+  .bar-day:hover .bar-tooltip { display: block; }
+
+  /* ── Groups Tab ────────────────────────────────────────────── */
+  .group-tabs-strip {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .group-tab-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--stroke);
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--body-text);
+  }
+  .group-tab-btn.active, .group-tab-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .group-summary-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .group-summary-card .gs-label { font-size: 0.82rem; opacity: 0.8; margin-bottom: 4px; }
+  .group-summary-card .gs-value { font-size: 2rem; font-weight: 900; line-height: 1; }
+  .group-summary-card .gs-keys { font-size: 0.82rem; opacity: 0.75; }
+
+  /* ── Key Management ────────────────────────────────────────── */
+  .km-layout {
+    display: grid;
+    grid-template-columns: 65% 35%;
+    gap: 20px;
+  }
+  .inline-select {
+    border: 1px solid var(--stroke);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    background: var(--card-bg);
+    color: var(--body-text);
+    cursor: pointer;
+    outline: none;
+    transition: var(--transition);
+  }
+  .inline-select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(2,81,155,0.10); }
+  .groups-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .groups-panel-header h3 { flex: 1; font-size: 0.95rem; font-weight: 700; }
+  .new-group-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .new-group-input {
+    flex: 1;
+    padding: 7px 12px;
+    border: 1.5px solid var(--stroke);
+    border-radius: 7px;
+    font-size: 0.85rem;
+    outline: none;
+    transition: var(--transition);
+  }
+  .new-group-input:focus { border-color: var(--primary); }
+  .btn-add-group {
+    padding: 7px 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: var(--transition);
+  }
+  .btn-add-group:hover { background: var(--primary-dark); }
+  .btn-add-group .material-icons { font-size: 16px; }
+  .group-list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--stroke);
+    margin-bottom: 8px;
+    background: #fff;
+    transition: var(--transition);
+  }
+  .group-list-item:hover { background: var(--card-bg); }
+  .group-name-display { flex: 1; font-size: 0.88rem; font-weight: 700; }
+  .group-name-input {
+    flex: 1;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    padding: 3px 8px;
+    outline: none;
+    display: none;
+  }
+  .group-key-count { font-size: 0.76rem; color: #888; }
+  .btn-icon {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    transition: var(--transition);
+  }
+  .btn-icon:hover { background: var(--stroke); color: var(--body-text); }
+  .btn-icon.delete:hover { color: var(--error); background: #ffeaea; }
+  .btn-icon .material-icons { font-size: 17px; }
+  .masked-id { font-family: monospace; font-size: 0.85rem; color: #888; }
+
+  /* ── Page Titles ───────────────────────────────────────────── */
+  .page-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--heading);
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 22px;
+  }
+
+  /* ── Responsive ────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .header-top { padding: 0 14px; }
+    .header-tabs { padding: 0 8px; }
+    .tab-btn { padding: 9px 12px; font-size: 0.78rem; }
+    .last-refreshed, .header-key-indicator, .tz-select, .refresh-btn span.refresh-label { display: none; }
+    .screen { padding: 16px; }
+    .cards-row { grid-template-columns: 1fr; gap: 12px; }
+    .km-layout { grid-template-columns: 1fr; }
+    .summary-card .card-value { font-size: 1.6rem; }
+    .setup-card { padding: 32px 24px; }
+  }
+  @media (max-width: 480px) {
+    .header-brand span.brand-text { display: none; }
+    .tab-btn { padding: 9px 8px; }
+  }
+
+  /* ── Toast ─────────────────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #222;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.28s, transform 0.28s;
+    pointer-events: none;
+    z-index: 999;
+    max-width: 320px;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { background: var(--success); }
+  #toast.error   { background: var(--error); }
+
+  /* ── Skeleton loader ───────────────────────────────────────── */
+  .sk { animation: shimmer 1.5s ease infinite; }
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+
+  /* ── Legend ────────────────────────────────────────────────── */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    color: var(--body-text);
+  }
+  .legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SETUP SCREEN ══════════════════════════ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <span class="material-icons">insights</span>
+      <h1>Claude API Spend</h1>
+    </div>
+    <p class="subtitle">Connect your Anthropic Admin API key to start tracking spend across all API keys and teams.</p>
+
+    <div class="form-group">
+      <label for="api-key-input">Admin API Key</label>
+      <input type="text" id="api-key-input" placeholder="sk-ant-admin-…"
+        oninput="handleKeyInput(this)"
+        onblur="maskKeyInput(this)"
+        onfocus="unmaskKeyInput(this)"
+        autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="remember-key" checked>
+      <label for="remember-key">Remember this key (Windows Credential Manager)</label>
+    </div>
+
+    <button class="btn-primary" id="connect-btn" onclick="validateAndConnect()">
+      <span class="material-icons" style="font-size:18px;">vpn_key</span>
+      Validate &amp; Connect
+    </button>
+
+    <div class="divider">— or —</div>
+
+    <button class="btn-secondary" onclick="loadDemoMode()">
+      <span class="material-icons" style="font-size:18px;">play_circle_outline</span>
+      Use Demo Mode
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MAIN APP ══════════════════════════════ -->
+<div id="main-app">
+  <!-- Header -->
+  <div id="app-header">
+    <div class="header-top">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="header-brand">
+          <span class="material-icons">insights</span>
+          <span class="brand-text">Claude API Spend</span>
+        </div>
+        <div class="header-key-indicator" onclick="disconnectKey()" title="Click to disconnect">
+          <span class="material-icons">key</span>
+          <span id="key-indicator-text">Key: ••••xK7f</span>
+          <span class="material-icons">link_off</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <select class="tz-select" id="tz-select" onchange="changeTz(this.value)">
+          <option value="CT">US Central ✓</option>
+          <option value="UTC">UTC</option>
+        </select>
+        <button class="refresh-btn" id="refresh-btn" onclick="refreshData()">
+          <span class="material-icons" id="refresh-icon">refresh</span>
+          <span class="refresh-label">Refresh</span>
+        </button>
+        <div class="last-refreshed" id="last-refreshed">Apr 17, 2026 10:32 AM CT</div>
+      </div>
+    </div>
+    <div class="header-tabs">
+      <button class="tab-btn active" onclick="switchTab(0)" data-tab="0">Overview</button>
+      <button class="tab-btn" onclick="switchTab(1)" data-tab="1">By Key</button>
+      <button class="tab-btn" onclick="switchTab(2)" data-tab="2">Groups</button>
+      <button class="tab-btn" onclick="switchTab(3)" data-tab="3">Key Management</button>
+    </div>
+  </div>
+
+  <!-- Demo Banner -->
+  <div id="demo-banner" style="display:none;">
+    <span class="material-icons">science</span>
+    Demo Mode — Using synthetic data. No API calls are made.
+  </div>
+
+  <!-- ─────────── SCREEN 1: OVERVIEW ─────────── -->
+  <div class="screen active" id="screen-0">
+    <div class="page-title">Company Overview</div>
+    <div class="page-subtitle">Last 30 days · All API keys</div>
+
+    <div class="cards-row" id="overview-cards"></div>
+
+    <div class="panel-card">
+      <h3><span class="material-icons">show_chart</span>Daily Spend Trend — Last 30 Days</h3>
+      <div class="chart-container">
+        <svg class="trend-svg" id="trend-svg" viewBox="0 0 800 200" preserveAspectRatio="none"></svg>
+        <div class="tooltip-box" id="trend-tooltip"></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3><span class="material-icons">table_chart</span>Top Keys by Spend</h3>
+      <table class="data-table" id="top-keys-table">
+        <thead>
+          <tr>
+            <th>Key Name</th>
+            <th>Group</th>
+            <th>Spend (30d)</th>
+            <th>% of Total</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─────────── SCREEN 2: BY KEY ─────────── -->
+  <div class="screen" id="screen-1">
+    <div class="page-title">Daily Spend by Key</div>
+    <div class="page-subtitle">Stacked daily spend per API key</div>
+
+    <div class="filter-row">
+      <span class="filter-label">Range:</span>
+      <div class="pill-group" id="range-pills-1">
+        <button class="pill" onclick="setRange(1,7)" data-days="7">7d</button>
+        <button class="pill active" onclick="setRange(1,30)" data-days="30">30d</button>
+        <button class="pill" onclick="setRange(1,90)" data-days="90">90d</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Keys:</span>
+      <div class="key-chips" id="key-chips-1"></div>
+    </div>
+
+    <div class="panel-card">
+      <h3><span class="material-icons">bar_chart</span>Spend by Key per Day</h3>
+      <div class="bar-chart-wrap">
+        <div class="bar-chart" id="bar-chart-1"></div>
+      </div>
+      <div class="chart-legend" id="legend-1"></div>
+    </div>
+  </div>
+
+  <!-- ─────────── SCREEN 3: GROUPS ─────────── -->
+  <div class="screen" id="screen-2">
+    <div class="page-title">Custom Groups View</div>
+    <div class="page-subtitle">Spend aggregated by team group</div>
+
+    <div class="filter-row">
+      <span class="filter-label">Range:</span>
+      <div class="pill-group" id="range-pills-2">
+        <button class="pill" onclick="setRange(2,7)" data-days="7">7d</button>
+        <button class="pill active" onclick="setRange(2,30)" data-days="30">30d</button>
+        <button class="pill" onclick="setRange(2,90)" data-days="90">90d</button>
+      </div>
+    </div>
+
+    <div class="group-tabs-strip" id="group-tab-strip"></div>
+    <div class="group-summary-card" id="group-summary-card">
+      <div>
+        <div class="gs-label">Group Total Spend</div>
+        <div class="gs-value" id="group-spend-value">$0.00</div>
+      </div>
+      <div class="gs-keys" id="group-keys-info">0 keys</div>
+    </div>
+
+    <div class="panel-card">
+      <h3><span class="material-icons">stacked_bar_chart</span>Daily Spend — Selected Group</h3>
+      <div class="bar-chart-wrap">
+        <div class="bar-chart" id="bar-chart-2"></div>
+      </div>
+      <div class="chart-legend" id="legend-2"></div>
+    </div>
+  </div>
+
+  <!-- ─────────── SCREEN 4: KEY MANAGEMENT ─────────── -->
+  <div class="screen" id="screen-3">
+    <div class="page-title">Key Management</div>
+    <div class="page-subtitle">Assign keys to groups, rename or delete groups</div>
+
+    <div class="km-layout">
+      <!-- Keys Table -->
+      <div class="panel-card" style="margin-bottom:0">
+        <h3><span class="material-icons">vpn_key</span>API Keys</h3>
+        <table class="data-table" id="km-keys-table">
+          <thead>
+            <tr>
+              <th>Key ID</th>
+              <th>Name</th>
+              <th>Group</th>
+              <th>Spend</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Groups Panel -->
+      <div class="panel-card" style="margin-bottom:0">
+        <div class="groups-panel-header">
+          <h3 style="margin-bottom:0"><span class="material-icons">folder</span>Groups</h3>
+        </div>
+        <div class="new-group-row">
+          <input type="text" class="new-group-input" id="new-group-input" placeholder="New group name…" onkeydown="if(event.key==='Enter') addGroup()">
+          <button class="btn-add-group" onclick="addGroup()">
+            <span class="material-icons">add</span> Add
+          </button>
+        </div>
+        <div id="groups-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-app -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════ JAVASCRIPT ════════════════════════════ -->
+<script>
+// ── Mock Data ────────────────────────────────────────────────────────
+const KEY_COLORS = ['#02519B','#F0682E','#2E7D32','#7B1FA2','#E65100','#0097A7'];
+
+function rng(seed) {
+  let s = seed;
+  return function() { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; };
+}
+
+function genDailySpend(seed, min, max, days) {
+  const r = rng(seed);
+  return Array.from({length: days}, (_, i) => {
+    const base = min + r() * (max - min);
+    const variation = 1 + (r() - 0.5) * 0.5;
+    return Math.round(base * variation * 100) / 100;
+  });
+}
+
+const MOCK_KEYS_TEMPLATE = [
+  { id: 'sk-ant-\u2026xK7f', name: 'Innovation Lab',    group: 'AID',             seed: 1, min: 8,  max: 22 },
+  { id: 'sk-ant-\u2026mP2r', name: 'AID Boot Camp A',   group: 'AID',             seed: 2, min: 6,  max: 18 },
+  { id: 'sk-ant-\u2026bN9s', name: 'Finance Pilot',     group: 'Business Pilots', seed: 3, min: 4,  max: 14 },
+  { id: 'sk-ant-\u2026vT4q', name: 'HR Chatbot',        group: 'Business Pilots', seed: 4, min: 3,  max: 11 },
+  { id: 'sk-ant-\u2026cL1e', name: 'IT Support Bot',    group: 'IT',              seed: 5, min: 5,  max: 16 },
+  { id: 'sk-ant-\u2026dR8w', name: 'Unassigned Dev Key',group: null,              seed: 6, min: 1,  max: 7  },
+];
+
+const DAYS = 90;
+const BASE_DATE = new Date('2026-01-17');
+
+let appState = {
+  keys: [],
+  groups: ['AID', 'IT', 'Business Pilots'],
+  selectedRange: { 1: 30, 2: 30 },
+  selectedGroup: 'AID',
+  activeKeys: { 1: null }, // null = all
+  isDemoMode: false,
+  tzLabel: 'CT',
+};
+
+function initMockData() {
+  appState.keys = MOCK_KEYS_TEMPLATE.map((k, idx) => ({
+    ...k,
+    dailySpend: genDailySpend(k.seed * 777, k.min, k.max, DAYS),
+    color: KEY_COLORS[idx],
+  }));
+}
+
+// ── Date Helpers ─────────────────────────────────────────────────────
+function getDateLabel(daysBack, tz) {
+  const d = new Date(BASE_DATE);
+  d.setDate(d.getDate() + daysBack);
+  const opts = { month: 'short', day: 'numeric', timeZone: tz === 'UTC' ? 'UTC' : 'America/Chicago' };
+  return d.toLocaleDateString('en-US', opts);
+}
+
+function getDayLabels(days, tz) {
+  return Array.from({length: days}, (_, i) => {
+    const d = new Date(BASE_DATE);
+    d.setDate(d.getDate() + (DAYS - days) + i);
+    const opts = { month: 'numeric', day: 'numeric', timeZone: tz === 'UTC' ? 'UTC' : 'America/Chicago' };
+    return d.toLocaleDateString('en-US', opts);
+  });
+}
+
+function getFullDateLabel(i, tz) {
+  const d = new Date(BASE_DATE);
+  d.setDate(d.getDate() + i);
+  const opts = { month: 'short', day: 'numeric', year: 'numeric', timeZone: tz === 'UTC' ? 'UTC' : 'America/Chicago' };
+  return d.toLocaleDateString('en-US', opts);
+}
+
+// ── Navigation ───────────────────────────────────────────────────────
+let currentTab = 0;
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.screen').forEach((s, i) => s.classList.toggle('active', i === idx));
+  currentTab = idx;
+  if (idx === 1) renderBarChart(1);
+  if (idx === 2) renderGroupsTab();
+  if (idx === 3) renderKeyManagement();
+}
+
+// ── API Key Input ─────────────────────────────────────────────────────
+let _rawKey = '';
+function handleKeyInput(el) {
+  _rawKey = el.value;
+}
+function maskKeyInput(el) {
+  if (_rawKey.length > 4) {
+    el.value = '••••••••••••' + _rawKey.slice(-4);
+  }
+}
+function unmaskKeyInput(el) {
+  el.value = _rawKey;
+}
+
+// ── Validate & Connect ────────────────────────────────────────────────
+function validateAndConnect() {
+  const btn = document.getElementById('connect-btn');
+  const key = _rawKey;
+  if (!key || key.length < 8) {
+    showToast('Please enter a valid API key.', 'error');
+    return;
+  }
+  const last4 = key.slice(-4);
+  btn.innerHTML = '<span class="spinner-inline"></span> Validating…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '<span class="material-icons" style="font-size:18px;">vpn_key</span> Validate &amp; Connect';
+    btn.disabled = false;
+    document.getElementById('key-indicator-text').textContent = 'Key: ••••' + last4;
+    showMainApp(false);
+    showToast('Connected! API key validated successfully.', 'success');
+  }, 1500);
+}
+
+// ── Demo Mode ─────────────────────────────────────────────────────────
+function loadDemoMode() {
+  appState.isDemoMode = true;
+  document.getElementById('key-indicator-text').textContent = 'Key: ••••xK7f';
+  showMainApp(true);
+}
+
+function showMainApp(demo) {
+  document.getElementById('setup-screen').style.display = 'none';
+  const app = document.getElementById('main-app');
+  app.style.display = 'flex';
+  app.style.flexDirection = 'column';
+  if (demo) {
+    document.getElementById('demo-banner').style.display = 'flex';
+  }
+  initMockData();
+  renderOverview();
+  renderBarChart(1);
+}
+
+// ── Disconnect ────────────────────────────────────────────────────────
+function disconnectKey() {
+  if (!confirm('Disconnect and return to the API key setup screen?')) return;
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('demo-banner').style.display = 'none';
+  document.getElementById('api-key-input').value = '';
+  _rawKey = '';
+  appState.isDemoMode = false;
+  switchTab(0);
+}
+
+// ── Refresh ───────────────────────────────────────────────────────────
+function refreshData() {
+  const btn = document.getElementById('refresh-btn');
+  const icon = document.getElementById('refresh-icon');
+  btn.disabled = true;
+  icon.style.animation = 'spin 0.6s linear infinite';
+  setTimeout(() => {
+    btn.disabled = false;
+    icon.style.animation = '';
+    const now = new Date('2026-04-17T10:32:00');
+    const tz = appState.tzLabel;
+    const label = now.toLocaleString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit',
+      timeZone: tz === 'UTC' ? 'UTC' : 'America/Chicago',
+    }) + ' ' + tz;
+    document.getElementById('last-refreshed').textContent = label;
+    showToast('Data refreshed.', 'success');
+  }, 2000);
+}
+
+// ── TZ Toggle ─────────────────────────────────────────────────────────
+function changeTz(val) {
+  appState.tzLabel = val;
+  const now = new Date('2026-04-17T10:32:00');
+  const label = now.toLocaleString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit',
+    timeZone: val === 'UTC' ? 'UTC' : 'America/Chicago',
+  }) + ' ' + val;
+  document.getElementById('last-refreshed').textContent = label;
+  if (currentTab === 0) renderOverview();
+  if (currentTab === 1) renderBarChart(1);
+  if (currentTab === 2) renderGroupsTab();
+}
+
+// ── Overview ──────────────────────────────────────────────────────────
+function renderOverview() {
+  const days30 = 30;
+  const total30 = appState.keys.reduce((s, k) => {
+    const slice = k.dailySpend.slice(DAYS - days30);
+    return s + slice.reduce((a, b) => a + b, 0);
+  }, 0);
+
+  const now = new Date(BASE_DATE);
+  const dom = now.getDate();
+  const mtd = appState.keys.reduce((s, k) => {
+    const slice = k.dailySpend.slice(DAYS - dom);
+    return s + slice.reduce((a, b) => a + b, 0);
+  }, 0);
+
+  const priorDays = new Date(BASE_DATE.getFullYear(), BASE_DATE.getMonth(), 0).getDate();
+  const prior = appState.keys.reduce((s, k) => {
+    const slice = k.dailySpend.slice(DAYS - days30 - priorDays, DAYS - days30);
+    return s + slice.reduce((a, b) => a + b, 0);
+  }, 0);
+
+  const cardsEl = document.getElementById('overview-cards');
+  cardsEl.innerHTML = `
+    <div class="summary-card">
+      <div class="card-label">Total Spend — Last 30d</div>
+      <div class="card-value">$${fmt(total30)}</div>
+      <div class="card-sub">Across all 6 API keys</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Month-to-Date</div>
+      <div class="card-value">$${fmt(mtd)}</div>
+      <div class="card-sub">April 1 – Apr 17</div>
+    </div>
+    <div class="summary-card">
+      <div class="card-label">Prior Month</div>
+      <div class="card-value">$${fmt(prior)}</div>
+      <div class="card-sub">March 2026 <span class="trend-up">▲${pctChange(mtd,prior)}%</span></div>
+    </div>
+  `;
+
+  renderTrendChart(total30);
+  renderTopKeysTable(days30, total30);
+}
+
+function fmt(n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pctChange(a, b) { return b === 0 ? '—' : Math.abs(Math.round((a - b) / b * 100)); }
+
+function renderTrendChart(total) {
+  const svg = document.getElementById('trend-svg');
+  const tooltip = document.getElementById('trend-tooltip');
+  const W = 800, H = 200, PAD = { top: 16, right: 16, bottom: 36, left: 56 };
+
+  const days = appState.keys[0].dailySpend.slice(DAYS - 30);
+  const dailyTotals = Array.from({length: 30}, (_, i) =>
+    appState.keys.reduce((s, k) => s + k.dailySpend[DAYS - 30 + i], 0)
+  );
+  const maxV = Math.max(...dailyTotals) * 1.1;
+  const minV = 0;
+  const chartW = W - PAD.left - PAD.right;
+  const chartH = H - PAD.top - PAD.bottom;
+
+  const px = (i) => PAD.left + (i / (dailyTotals.length - 1)) * chartW;
+  const py = (v) => PAD.top + (1 - (v - minV) / (maxV - minV)) * chartH;
+
+  // Grid lines
+  let grid = '';
+  const ticks = 5;
+  for (let t = 0; t <= ticks; t++) {
+    const v = (maxV / ticks) * t;
+    const y = py(v);
+    grid += `<line x1="${PAD.left}" y1="${y}" x2="${W - PAD.right}" y2="${y}" stroke="#E3E3E3" stroke-width="1" stroke-dasharray="4,4"/>`;
+    grid += `<text x="${PAD.left - 8}" y="${y + 4}" text-anchor="end" font-size="9" fill="#aaa" font-family="Lato">$${v.toFixed(0)}</text>`;
+  }
+
+  // X labels (every 5 days)
+  let xLabels = '';
+  dailyTotals.forEach((_, i) => {
+    if (i % 5 === 0) {
+      const x = px(i);
+      xLabels += `<text x="${x}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#aaa" font-family="Lato">${getDateLabel(DAYS - 30 + i, appState.tzLabel)}</text>`;
+    }
+  });
+
+  // Area fill
+  const pointsStr = dailyTotals.map((v, i) => `${px(i)},${py(v)}`).join(' ');
+  const areaPath = `M${px(0)},${py(dailyTotals[0])} ` +
+    dailyTotals.map((v, i) => `L${px(i)},${py(v)}`).join(' ') +
+    ` L${px(dailyTotals.length-1)},${PAD.top + chartH} L${px(0)},${PAD.top + chartH} Z`;
+
+  // Dots
+  let dots = '';
+  dailyTotals.forEach((v, i) => {
+    const x = px(i), y = py(v);
+    const dateStr = getFullDateLabel(DAYS - 30 + i, appState.tzLabel);
+    dots += `<circle cx="${x}" cy="${y}" r="4" fill="white" stroke="${KEY_COLORS[0]}" stroke-width="2" style="cursor:pointer" 
+      data-date="${dateStr}" data-val="${v.toFixed(2)}"
+      onmouseenter="showTrendTip(event, '${dateStr}', '${v.toFixed(2)}')"
+      onmouseleave="hideTrendTip()"/>`;
+  });
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${KEY_COLORS[0]}" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="${KEY_COLORS[0]}" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    ${xLabels}
+    <path d="${areaPath}" fill="url(#areaGrad)"/>
+    <polyline points="${pointsStr}" fill="none" stroke="${KEY_COLORS[0]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+  `;
+}
+
+function showTrendTip(e, date, val) {
+  const tip = document.getElementById('trend-tooltip');
+  const rect = e.target.closest('.chart-container').getBoundingClientRect();
+  const svgRect = e.target.closest('svg').getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  tip.innerHTML = `<strong>${date}</strong><br>Total: $${parseFloat(val).toFixed(2)}`;
+  tip.style.display = 'block';
+  tip.style.left = (x + 10) + 'px';
+  tip.style.top = (y - 42) + 'px';
+}
+function hideTrendTip() {
+  document.getElementById('trend-tooltip').style.display = 'none';
+}
+
+function renderTopKeysTable(days, total) {
+  const tbody = document.querySelector('#top-keys-table tbody');
+  const sorted = [...appState.keys].map(k => ({
+    ...k,
+    spend: k.dailySpend.slice(DAYS - days).reduce((a, b) => a + b, 0),
+  })).sort((a, b) => b.spend - a.spend);
+
+  tbody.innerHTML = sorted.map(k => {
+    const pct = total > 0 ? (k.spend / total * 100) : 0;
+    const grp = k.group || 'Ungrouped';
+    const grpClass = 'badge-' + grp.replace(/\s+/g,'');
+    return `<tr>
+      <td><strong>${k.name}</strong><br><span class="masked-id">${k.id}</span></td>
+      <td><span class="group-badge ${grpClass}">${grp}</span></td>
+      <td><strong>$${fmt(k.spend)}</strong></td>
+      <td>
+        <div class="pct-bar-wrap">
+          <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <span class="pct-label">${pct.toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Date Range Pills ──────────────────────────────────────────────────
+function setRange(screen, days) {
+  appState.selectedRange[screen] = days;
+  document.querySelectorAll(`#range-pills-${screen} .pill`).forEach(p => {
+    p.classList.toggle('active', parseInt(p.dataset.days) === days);
+  });
+  if (screen === 1) renderBarChart(1);
+  if (screen === 2) renderGroupsTab();
+}
+
+// ── Bar Chart (By Key) ────────────────────────────────────────────────
+function renderBarChart(screen) {
+  const days = appState.selectedRange[screen] || 30;
+  const chartEl = document.getElementById(`bar-chart-${screen}`);
+  const legendEl = document.getElementById(`legend-${screen}`);
+  if (!chartEl) return;
+
+  // Active key chips
+  let activeKeys;
+  if (screen === 1) {
+    const chips = document.querySelectorAll('#key-chips-1 .key-chip');
+    activeKeys = [...chips].filter(c => c.classList.contains('active')).map(c => c.dataset.key);
+    if (activeKeys.length === 0) activeKeys = appState.keys.map(k => k.id);
+    if (!document.querySelector('#key-chips-1 .key-chip')) {
+      renderKeyChips();
+      activeKeys = appState.keys.map(k => k.id);
+    }
+  } else {
+    // Groups screen — filter by selected group
+    const grp = appState.selectedGroup;
+    activeKeys = appState.keys.filter(k => (k.group || 'Ungrouped') === grp).map(k => k.id);
+  }
+
+  const filteredKeys = appState.keys.filter(k => activeKeys.includes(k.id));
+  const sliceStart = DAYS - days;
+
+  // Get daily totals per key for the slice
+  const dailyData = Array.from({length: days}, (_, i) =>
+    filteredKeys.map(k => ({ key: k, val: k.dailySpend[sliceStart + i] || 0 }))
+  );
+
+  const maxTotal = Math.max(...dailyData.map(d => d.reduce((s, x) => s + x.val, 0))) * 1.1 || 1;
+
+  const labels = getDayLabels(days, appState.tzLabel);
+
+  chartEl.innerHTML = dailyData.map((day, i) => {
+    const total = day.reduce((s, x) => s + x.val, 0);
+    const segments = day.map((x, ki) => {
+      const h = (x.val / maxTotal) * 180;
+      return `<div class="bar-segment" style="height:${h}px;background:${x.key.color};"></div>`;
+    }).join('');
+
+    const tipLines = day.map(x => `${x.key.name}: $${x.val.toFixed(2)}`).join('<br>');
+    const showLabel = days <= 30 || i % Math.ceil(days / 20) === 0;
+
+    return `<div class="bar-day">
+      ${segments}
+      <div class="bar-tooltip"><strong>${labels[i]}</strong><br>${tipLines}<br>Total: $${total.toFixed(2)}</div>
+      <div class="bar-day-label">${showLabel ? labels[i] : ''}</div>
+    </div>`;
+  }).join('');
+
+  legendEl.innerHTML = filteredKeys.map(k =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${k.color}"></div>${k.name}</div>`
+  ).join('');
+}
+
+function renderKeyChips() {
+  const container = document.getElementById('key-chips-1');
+  container.innerHTML = appState.keys.map(k =>
+    `<div class="key-chip active" data-key="${k.id}" style="border-color:${k.color};background:${k.color}20;"
+      onclick="toggleKeyChip(this,'${k.id}',1)">
+      <div class="chip-dot" style="background:${k.color}"></div>
+      ${k.name}
+    </div>`
+  ).join('');
+}
+
+function toggleKeyChip(el, keyId, screen) {
+  const allChips = document.querySelectorAll(`#key-chips-${screen} .key-chip`);
+  const activeCount = [...allChips].filter(c => c.classList.contains('active')).length;
+
+  if (el.classList.contains('active') && activeCount <= 1) {
+    // Re-activate all
+    allChips.forEach(c => { c.classList.add('active'); c.style.color = ''; });
+  } else {
+    el.classList.toggle('active');
+  }
+
+  // Style active/inactive
+  allChips.forEach(c => {
+    const color = appState.keys.find(k => k.id === c.dataset.key)?.color || '#aaa';
+    if (c.classList.contains('active')) {
+      c.style.background = color + '20';
+      c.style.borderColor = color;
+      c.style.color = '';
+    } else {
+      c.style.background = '#fff';
+      c.style.borderColor = '#E3E3E3';
+      c.style.color = '#aaa';
+    }
+  });
+
+  renderBarChart(screen);
+}
+
+// ── Groups Tab ────────────────────────────────────────────────────────
+function renderGroupsTab() {
+  const allGroups = [...appState.groups, 'Ungrouped'];
+  const strip = document.getElementById('group-tab-strip');
+  strip.innerHTML = allGroups.map(g =>
+    `<button class="group-tab-btn ${g === appState.selectedGroup ? 'active' : ''}" 
+      onclick="selectGroup('${g}')">${g}</button>`
+  ).join('');
+
+  const groupKeys = appState.keys.filter(k => (k.group || 'Ungrouped') === appState.selectedGroup);
+  const days = appState.selectedRange[2] || 30;
+  const total = groupKeys.reduce((s, k) => {
+    return s + k.dailySpend.slice(DAYS - days).reduce((a, b) => a + b, 0);
+  }, 0);
+
+  document.getElementById('group-spend-value').textContent = '$' + fmt(total);
+  document.getElementById('group-keys-info').textContent = `${groupKeys.length} key${groupKeys.length !== 1 ? 's' : ''} in ${appState.selectedGroup}`;
+
+  renderBarChart(2);
+}
+
+function selectGroup(g) {
+  appState.selectedGroup = g;
+  renderGroupsTab();
+}
+
+// ── Key Management ────────────────────────────────────────────────────
+function renderKeyManagement() {
+  renderGroupsList();
+  renderKmTable();
+}
+
+function renderKmTable() {
+  const tbody = document.querySelector('#km-keys-table tbody');
+  const allGroups = [...appState.groups];
+  const options = ['(none)', ...allGroups].map(g =>
+    `<option value="${g === '(none)' ? '' : g}">${g}</option>`
+  ).join('');
+
+  tbody.innerHTML = appState.keys.map((k, idx) => {
+    const spend = k.dailySpend.slice(DAYS - 30).reduce((a, b) => a + b, 0);
+    const currentGroup = k.group || '';
+    const selectOpts = ['(none)', ...allGroups].map(g => {
+      const val = g === '(none)' ? '' : g;
+      return `<option value="${val}" ${currentGroup === val ? 'selected' : ''}>${g}</option>`;
+    }).join('');
+    return `<tr>
+      <td class="masked-id">${k.id}</td>
+      <td><strong>${k.name}</strong></td>
+      <td>
+        <select class="inline-select" onchange="updateKeyGroup(${idx}, this.value)">
+          ${selectOpts}
+        </select>
+      </td>
+      <td>$${fmt(spend)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateKeyGroup(idx, newGroup) {
+  appState.keys[idx].group = newGroup || null;
+  renderGroupsList();
+  showToast(`Group updated for ${appState.keys[idx].name}`, 'success');
+}
+
+function renderGroupsList() {
+  const container = document.getElementById('groups-list');
+  container.innerHTML = appState.groups.map((g, idx) => {
+    const count = appState.keys.filter(k => k.group === g).length;
+    return `<div class="group-list-item" id="gli-${idx}">
+      <span class="group-name-display" id="gnd-${idx}">${g}</span>
+      <input class="group-name-input" id="gni-${idx}" value="${g}" 
+        onblur="commitRename(${idx})" 
+        onkeydown="if(event.key==='Enter') commitRename(${idx}); if(event.key==='Escape') cancelRename(${idx});">
+      <span class="group-key-count">${count} key${count !== 1 ? 's' : ''}</span>
+      <button class="btn-icon" onclick="startRename(${idx})" title="Rename">
+        <span class="material-icons">edit</span>
+      </button>
+      <button class="btn-icon delete" onclick="deleteGroup(${idx})" title="Delete">
+        <span class="material-icons">delete</span>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function startRename(idx) {
+  document.getElementById('gnd-' + idx).style.display = 'none';
+  const inp = document.getElementById('gni-' + idx);
+  inp.style.display = 'block';
+  inp.focus();
+  inp.select();
+}
+
+function commitRename(idx) {
+  const inp = document.getElementById('gni-' + idx);
+  const oldName = appState.groups[idx];
+  const newName = inp.value.trim();
+  if (!newName) { cancelRename(idx); return; }
+  if (newName !== oldName) {
+    appState.groups[idx] = newName;
+    appState.keys.forEach(k => { if (k.group === oldName) k.group = newName; });
+    if (appState.selectedGroup === oldName) appState.selectedGroup = newName;
+    showToast(`Group renamed to "${newName}"`, 'success');
+  }
+  renderGroupsList();
+  renderKmTable();
+}
+
+function cancelRename(idx) {
+  document.getElementById('gnd-' + idx).style.display = '';
+  document.getElementById('gni-' + idx).style.display = 'none';
+}
+
+function deleteGroup(idx) {
+  const name = appState.groups[idx];
+  const count = appState.keys.filter(k => k.group === name).length;
+  const msg = count > 0
+    ? `Delete group "${name}"? ${count} key${count !== 1 ? 's' : ''} will be moved to Ungrouped.`
+    : `Delete group "${name}"?`;
+  if (!confirm(msg)) return;
+  appState.keys.forEach(k => { if (k.group === name) k.group = null; });
+  appState.groups.splice(idx, 1);
+  if (appState.selectedGroup === name) appState.selectedGroup = appState.groups[0] || 'Ungrouped';
+  renderGroupsList();
+  renderKmTable();
+  showToast(`Group "${name}" deleted.`, '');
+}
+
+function addGroup() {
+  const inp = document.getElementById('new-group-input');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (appState.groups.includes(name)) {
+    showToast(`Group "${name}" already exists.`, 'error');
+    return;
+  }
+  appState.groups.push(name);
+  inp.value = '';
+  renderGroupsList();
+  renderKmTable();
+  showToast(`Group "${name}" added.`, 'success');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Screen 1 key chips rendered when entering the tab
+  document.querySelectorAll('[data-tab="1"]')[0].addEventListener('click', () => {
+    if (!document.querySelector('#key-chips-1 .key-chip')) renderKeyChips();
+  });
+});
+</script>
+</body>
+</html>

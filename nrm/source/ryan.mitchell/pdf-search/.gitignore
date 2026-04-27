@@ -1,0 +1,23 @@
+# Generated files
+meridian.db
+meridian.db-wal
+meridian.db-shm
+pdf_search.db
+pdf_search.db-wal
+pdf_search.db-shm
+.app_config.json
+meridian.log
+pdf_search.log
+
+# Uploaded PDFs
+_uploads/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+
+# IDE
+.vscode/
+.idea/

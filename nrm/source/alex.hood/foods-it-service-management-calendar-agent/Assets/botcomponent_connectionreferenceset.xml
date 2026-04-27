@@ -1,0 +1,14 @@
+<botcomponent_connectionreferenceset>
+  <botcomponent_connectionreference botcomponentid.schemaname="cr21a_itSupportCalendarManager.action.SharePoint-Createitem" connectionreferenceid.connectionreferencelogicalname="cr21a_itSupportCalendarManager.shared_sharepointonline.shared-sharepointonl-d20559da-8707-460e-8fed-6e424030a4f0">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+  <botcomponent_connectionreference botcomponentid.schemaname="cr21a_itSupportCalendarManager.action.SharePoint-Getitem" connectionreferenceid.connectionreferencelogicalname="cr21a_itSupportCalendarManager.shared_sharepointonline.shared-sharepointonl-d20559da-8707-460e-8fed-6e424030a4f0">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+  <botcomponent_connectionreference botcomponentid.schemaname="cr21a_itSupportCalendarManager.action.SharePoint-Getitems" connectionreferenceid.connectionreferencelogicalname="cr21a_itSupportCalendarManager.shared_sharepointonline.shared-sharepointonl-d20559da-8707-460e-8fed-6e424030a4f0">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+  <botcomponent_connectionreference botcomponentid.schemaname="cr21a_itSupportCalendarManager.action.SharePoint-Updateitem" connectionreferenceid.connectionreferencelogicalname="cr21a_itSupportCalendarManager.shared_sharepointonline.shared-sharepointonl-d20559da-8707-460e-8fed-6e424030a4f0">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+</botcomponent_connectionreferenceset>

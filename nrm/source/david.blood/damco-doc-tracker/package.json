@@ -1,0 +1,21 @@
+{
+  "name": "polaris-onboarding",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-service Polaris access request form with email notification to IT Service Desk",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:swa": "swa start http://localhost:5173 --api-devserver-url http://localhost:3001",
+    "setup": "npm run setup -w apps/api",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "^2.0.8"
+  }
+}

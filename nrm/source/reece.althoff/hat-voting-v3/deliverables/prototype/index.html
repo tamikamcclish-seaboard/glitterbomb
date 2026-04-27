@@ -1,0 +1,1527 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAT Voting V3 — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────── */
+    :root {
+      --primary:    #02519B;
+      --accent:     #F0682E;
+      --heading:    #000000;
+      --body:       #35353A;
+      --stroke:     #E3E3E3;
+      --header-bg:  #F7FAFF;
+      --page-bg:    #F6F6F6;
+      --card-bg:    #F3F9FF;
+      --success:    #2E7D32;
+      --error:      #C62828;
+      --warning:    #E65100;
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--page-bg);
+      color: var(--body);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    #app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+    #app-header .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    #app-header .header-right {
+      font-size: 13px;
+      color: var(--body);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    #app-header .signout-link {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* ── Page Wrapper ─────────────────────────────────────────── */
+    #page {
+      margin-top: 56px;
+      padding: 32px 24px;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--body);
+      margin-bottom: 10px;
+    }
+
+    /* ── Landing ──────────────────────────────────────────────── */
+    #view-landing {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 56px - 64px);
+    }
+    .landing-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(2,81,155,0.10);
+      padding: 40px 48px;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+    }
+    .landing-card .hat-icon { font-size: 48px; margin-bottom: 8px; }
+    .landing-card h1 { font-size: 26px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .landing-card .tagline { color: var(--body); font-size: 14px; margin-bottom: 28px; }
+    .btn-ms-signin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 20px;
+      background: #fff;
+      border: 1px solid #8C8C8C;
+      border-radius: 4px;
+      font-family: 'Segoe UI', 'Inter', sans-serif;
+      font-size: 15px;
+      color: #5E5E5E;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background 0.1s;
+    }
+    .btn-ms-signin:hover { background: #f3f3f3; }
+    .ms-signin-note { font-size: 12px; color: #888; margin-bottom: 16px; }
+    .ms-admin-link {
+      font-size: 13px;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:not(:disabled):hover { background: #013f7a; }
+    .btn-accent  { background: var(--accent);  color: #fff; }
+    .btn-accent:not(:disabled):hover  { background: #c8511f; }
+    .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-outline:not(:disabled):hover { background: #e6f0f9; }
+    .btn-danger  { background: var(--error); color: #fff; }
+    .btn-danger:not(:disabled):hover  { background: #991f1f; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-lg { padding: 14px 24px; font-size: 16px; width: 100%; }
+
+    /* ── Forms ────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--heading); }
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--body);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .form-error { color: var(--error); font-size: 13px; margin-top: 6px; }
+    .form-link { font-size: 13px; color: var(--primary); cursor: pointer; text-decoration: underline; background: none; border: none; font-family: inherit; }
+    .form-center { text-align: center; margin-top: 12px; }
+
+    /* ── Auth Cards ───────────────────────────────────────────── */
+    .auth-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 56px - 64px);
+    }
+    .auth-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(2,81,155,0.10);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .auth-card h2 { font-size: 20px; font-weight: 700; color: var(--heading); margin-bottom: 24px; }
+
+    /* ── Two-column Layout ────────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+      #page { padding: 20px 16px; }
+      .landing-card { padding: 32px 24px; }
+      .auth-card { padding: 28px 24px; }
+    }
+
+    /* ── Participant List ─────────────────────────────────────── */
+    .participant-list { list-style: none; }
+    .participant-list li {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--stroke);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .participant-list li:last-child { border-bottom: none; }
+    .empty-msg { color: #888; font-size: 13px; font-style: italic; }
+
+    /* ── Status Badges ────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-green  { background: #e8f5e9; color: var(--success); }
+    .badge-blue   { background: #e3f0fb; color: var(--primary); }
+    .badge-gray   { background: #eeeeee; color: #555; }
+    .badge-orange { background: #fff3e0; color: var(--warning); }
+    .badge-red    { background: #ffebee; color: var(--error); }
+
+    /* ── Voting Section ───────────────────────────────────────── */
+    .voting-category { margin-bottom: 24px; }
+    .voting-category h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--stroke);
+      background: #fff;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .radio-group label:has(input:checked) {
+      background: #e3f0fb;
+      border-color: var(--primary);
+    }
+    .radio-group label.disabled { opacity: 0.45; cursor: not-allowed; }
+    .voted-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: var(--success);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* ── Winners Card ─────────────────────────────────────────── */
+    .winners-banner {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .winner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--stroke);
+      font-size: 14px;
+    }
+    .winner-row:last-child { border-bottom: none; }
+    .winner-row .cat-name { font-weight: 600; color: var(--heading); }
+    .winner-row .winner-name { color: var(--primary); font-weight: 700; }
+    .winner-row .votes-count { font-size: 13px; color: #666; }
+
+    /* ── Waiting Card ─────────────────────────────────────────── */
+    .waiting-card {
+      background: #f5f5f5;
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      color: #888;
+    }
+    .waiting-card .wait-icon { font-size: 32px; margin-bottom: 8px; }
+    .waiting-card p { font-size: 14px; }
+
+    /* ── Admin Tabs ───────────────────────────────────────────── */
+    .admin-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--stroke);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .admin-tabs::-webkit-scrollbar { display: none; }
+    .admin-tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--body);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s;
+    }
+    .admin-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-bottom-color: var(--primary);
+    }
+    .admin-tab:hover:not(.active) { color: var(--primary); }
+
+    /* ── Draw Tab ─────────────────────────────────────────────── */
+    .status-bar {
+      background: #fff;
+      border: 1px solid var(--stroke);
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 24px;
+    }
+    .status-bar span { font-weight: 600; color: var(--primary); }
+    .draw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) { .draw-grid { grid-template-columns: 1fr; } }
+    .draw-section {
+      background: #fff;
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .draw-section h4 { font-size: 13px; font-weight: 700; color: var(--heading); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .draw-btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ── Voting Tab ───────────────────────────────────────────── */
+    .voting-mode-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .mode-radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--stroke);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      background: #fff;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .mode-radio-label:has(input:checked) { background: #e3f0fb; border-color: var(--primary); }
+    .action-btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tally-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tally-table th { text-align: left; padding: 8px 12px; background: #f0f4f8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tally-table td { padding: 8px 12px; border-bottom: 1px solid var(--stroke); }
+    .tally-table tr:last-child td { border-bottom: none; }
+    .participation-bar { font-size: 13px; color: #555; margin-bottom: 8px; font-weight: 600; }
+
+    /* ── Participants Table ────────────────────────────────────── */
+    .p-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .p-table th { text-align: left; padding: 8px 10px; background: #f0f4f8; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .p-table td { padding: 8px 10px; border-bottom: 1px solid var(--stroke); vertical-align: middle; }
+    .p-table tr:last-child td { border-bottom: none; }
+    .action-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* ── History ──────────────────────────────────────────────── */
+    .history-week { background: #fff; border: 1px solid var(--stroke); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+    .history-week h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+    .history-drawn-names { font-size: 13px; color: #555; margin-bottom: 12px; }
+    .h-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .h-table th { text-align: left; padding: 7px 10px; background: #f0f4f8; font-size: 12px; font-weight: 600; }
+    .h-table td { padding: 7px 10px; border-bottom: 1px solid var(--stroke); }
+
+    /* ── Week Management ──────────────────────────────────────── */
+    .section-label { font-size: 14px; font-weight: 700; color: var(--heading); margin-bottom: 12px; }
+    .danger-card { border: 2px solid var(--error); }
+    .danger-card h2 { color: var(--error); }
+    .wipe-warning { font-size: 13px; color: var(--error); margin-bottom: 14px; }
+
+    /* ── Modal ────────────────────────────────────────────────── */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+    #modal-overlay.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 32px;
+      max-width: 520px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--heading); }
+    .modal-summary { font-size: 14px; margin-bottom: 20px; line-height: 1.7; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-summary .summary-block { margin-bottom: 14px; }
+    .modal-summary .summary-block strong { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #555; margin-bottom: 4px; }
+
+    /* ── Confetti ─────────────────────────────────────────────── */
+    #confetti-container {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .confetti-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+    }
+
+    /* ── Checkbox ─────────────────────────────────────────────── */
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .checkbox-label input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+    /* ── Draw number badge ────────────────────────────────────── */
+    .draw-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── Add form row ─────────────────────────────────────────── */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--stroke);
+    }
+    .add-row .form-group { margin-bottom: 0; flex: 1; min-width: 140px; }
+
+    /* ── Section separator ────────────────────────────────────── */
+    .section-sep { border: none; border-top: 1px solid var(--stroke); margin: 20px 0; }
+
+    /* ── Tally inline ─────────────────────────────────────────── */
+    .tally-mini { font-size: 12px; color: #555; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     FIXED HEADER
+══════════════════════════════════════════════════════ -->
+<header id="app-header">
+  <span class="logo" id="header-logo">🎩 HAT Voting</span>
+  <div class="header-right" id="header-right"></div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE CONTENT
+══════════════════════════════════════════════════════ -->
+<div id="page">
+
+  <!-- ── Landing ──────────────────────────────────────────── -->
+  <div id="view-landing" style="display:none;">
+    <div class="landing-card">
+      <div class="hat-icon">🎩</div>
+      <h1>HAT Voting</h1>
+      <p class="tagline">Hackathon voting, live and real-time.</p>
+      <button class="btn-ms-signin" onclick="simulateMicrosoftSignIn()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21" aria-hidden="true">
+          <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+          <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+          <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+          <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+        </svg>
+        Sign in with Microsoft
+      </button>
+      <p class="ms-signin-note">(Demo: click to sign in as a participant)</p>
+      <button class="ms-admin-link" onclick="nav('adminlogin')">Admin? Sign in with Microsoft then enter admin password</button>
+    </div>
+  </div>
+
+  <!-- ── Participant Dashboard ─────────────────────────────── -->
+  <div id="view-participant" style="display:none;">
+    <div class="two-col">
+      <!-- LEFT -->
+      <div>
+        <div class="card">
+          <h2 id="pool-heading">Eligible Pool</h2>
+          <ul class="participant-list" id="pool-list"></ul>
+        </div>
+        <div class="card">
+          <h2 id="drawn-heading">Drawn</h2>
+          <ul class="participant-list" id="drawn-list"></ul>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div id="participant-right"></div>
+    </div>
+  </div>
+
+  <!-- ── Admin Login ───────────────────────────────────────── -->
+  <div id="view-adminlogin" style="display:none;">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <h2>🔒 Admin Login</h2>
+        <div class="form-group">
+          <label for="admin-pw">Password</label>
+          <input type="password" id="admin-pw" placeholder="••••••" autocomplete="off" />
+        </div>
+        <div id="admin-error" class="form-error" style="display:none;margin-bottom:12px;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="doAdminLogin()">Login</button>
+        <div class="form-center"><button class="form-link" onclick="nav('landing')" style="color:#888;">← Back to Landing</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Admin Dashboard ──────────────────────────────────── -->
+  <div id="view-admin" style="display:none;">
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="admin-tab" data-tab="draw"         onclick="setAdminTab('draw')">Draw</button>
+      <button class="admin-tab" data-tab="voting"       onclick="setAdminTab('voting')">Voting</button>
+      <button class="admin-tab" data-tab="categories"   onclick="setAdminTab('categories')">Categories</button>
+      <button class="admin-tab" data-tab="participants" onclick="setAdminTab('participants')">Participants</button>
+      <button class="admin-tab" data-tab="history"      onclick="setAdminTab('history')">History</button>
+      <button class="admin-tab" data-tab="weekmgmt"     onclick="setAdminTab('weekmgmt')">Week Management</button>
+    </div>
+
+    <!-- Tab: Draw -->
+    <div id="admin-tab-draw" style="display:none;">
+      <div class="status-bar">
+        <div>Eligible: <span id="draw-eligible-count">0</span></div>
+        <div>Drawn: <span id="draw-drawn-count">0</span></div>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="excl-prev" onchange="toggleExcludePrev(this.checked)" />
+        Exclude Previous Winners
+      </label>
+      <div class="draw-grid">
+        <div class="draw-section">
+          <h4>Eligible Pool</h4>
+          <ul class="participant-list" id="draw-pool-list"></ul>
+        </div>
+        <div class="draw-section" id="draw-excl-section">
+          <h4>Excluded Previous Winners</h4>
+          <ul class="participant-list" id="draw-excl-list"></ul>
+        </div>
+      </div>
+      <div class="draw-btn-row" style="margin-bottom:20px;">
+        <button class="btn btn-primary" onclick="drawOne()">🎩 Draw One</button>
+        <button class="btn btn-outline" onclick="drawAll()">Draw All</button>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <h2>Current Draw Order</h2>
+        <ul class="participant-list" id="draw-order-list"></ul>
+      </div>
+    </div>
+
+    <!-- Tab: Voting -->
+    <div id="admin-tab-voting" style="display:none;">
+      <div class="card">
+        <h2>Voting Mode</h2>
+        <div class="voting-mode-group">
+          <label class="mode-radio-label">
+            <input type="radio" name="vmode" value="cant_self_vote" onchange="setVotingMode('cant_self_vote')" /> Can't Self-Vote
+          </label>
+          <label class="mode-radio-label">
+            <input type="radio" name="vmode" value="drawn_cant_vote" onchange="setVotingMode('drawn_cant_vote')" /> Drawn Can't Vote
+          </label>
+          <label class="mode-radio-label">
+            <input type="radio" name="vmode" value="free_vote" onchange="setVotingMode('free_vote')" /> Free Vote
+          </label>
+        </div>
+        <h2 style="margin-bottom:12px;">Voting State</h2>
+        <div class="action-btn-row">
+          <button class="btn btn-primary btn-sm" id="btn-open-voting"    onclick="openVoting()">Open Voting</button>
+          <button class="btn btn-outline btn-sm" id="btn-close-voting"   onclick="closeVoting()">Close Voting</button>
+          <button class="btn btn-accent  btn-sm" id="btn-announce"       onclick="announceWinners()">Announce Winners</button>
+          <button class="btn btn-outline btn-sm" id="btn-hide-winners"   onclick="hideWinners()">Hide Winners</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <h2>Live Tally</h2>
+        <div id="live-tally"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Categories -->
+    <div id="admin-tab-categories" style="display:none;">
+      <div class="card">
+        <h2>Categories</h2>
+        <ul class="participant-list" id="cat-list"></ul>
+        <div class="add-row">
+          <div class="form-group">
+            <label for="cat-input">New Category</label>
+            <input type="text" id="cat-input" maxlength="100" placeholder="Category name" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addCategory()">+ Add</button>
+        </div>
+        <div id="cat-error" class="form-error" style="display:none;margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Participants -->
+    <div id="admin-tab-participants" style="display:none;">
+      <div class="card" style="overflow-x:auto;">
+        <h2>Participants</h2>
+        <table class="p-table" id="participants-table">
+          <thead><tr><th>Name</th><th>Status</th><th>Prev Winner</th><th>Actions</th></tr></thead>
+          <tbody id="participants-tbody"></tbody>
+        </table>
+        <div class="add-row">
+          <div class="form-group">
+            <label for="add-p-name">Name</label>
+            <input type="text" id="add-p-name" maxlength="50" placeholder="Full Name" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="add-p-pin">PIN</label>
+            <input type="text" id="add-p-pin" maxlength="4" placeholder="1234" autocomplete="off" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addParticipant()">+ Add</button>
+        </div>
+        <div id="add-p-error" class="form-error" style="display:none;margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab: History -->
+    <div id="admin-tab-history" style="display:none;">
+      <div id="history-content"></div>
+    </div>
+
+    <!-- Tab: Week Management -->
+    <div id="admin-tab-weekmgmt" style="display:none;">
+      <!-- Close Week -->
+      <div class="card">
+        <h2>Close Week &amp; Advance</h2>
+        <p style="font-size:14px;color:#555;margin-bottom:16px;">Saves this week's results to history, clears the draw, and increments the week counter.</p>
+        <button class="btn btn-primary" onclick="openCloseWeekModal()">Close Week &amp; Advance</button>
+      </div>
+
+      <!-- Reset Week -->
+      <div class="card">
+        <h2>Reset Week</h2>
+        <p style="font-size:14px;color:#555;margin-bottom:16px;">Clears the draw and votes. Does NOT save to history or increment the week counter.</p>
+        <button class="btn btn-outline" onclick="doResetWeek()">Reset Week</button>
+      </div>
+
+      <!-- Full Wipe -->
+      <div class="card danger-card">
+        <h2>Full Data Wipe</h2>
+        <p class="wipe-warning">Warning: This will permanently delete ALL data — participants, history, categories, and votes. This action cannot be undone.</p>
+        <label class="checkbox-label" style="margin-bottom:16px;">
+          <input type="checkbox" id="wipe-confirm-check" onchange="toggleWipeBtn(this.checked)" />
+          I understand this will delete ALL data and cannot be undone.
+        </label>
+        <button class="btn btn-danger" id="btn-wipe" disabled onclick="doWipeAll()">Wipe All Data</button>
+      </div>
+    </div>
+
+  </div><!-- /view-admin -->
+</div><!-- /page -->
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL — Close Week
+══════════════════════════════════════════════════════ -->
+<div id="modal-overlay">
+  <div class="modal-card">
+    <h3 id="modal-title">Close Week?</h3>
+    <div class="modal-summary" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmCloseWeek()">Confirm Close Week</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     CONFETTI
+══════════════════════════════════════════════════════ -->
+<div id="confetti-container"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     APPLICATION SCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────────────── */
+const DEFAULT_CATEGORIES = ['Most Creative', 'Best Execution', 'Most Impactful', 'Best Teamwork'];
+
+const state = {
+  currentView: 'landing',
+  currentUser: null,
+  adminTab: 'draw',
+  currentWeek: 2,
+  votingOpen: false,
+  winnersAnnounced: false,
+  votingMode: 'cant_self_vote',
+  excludePreviousWinners: true,
+  celebrationShown: false,
+  participants: [
+    { name: 'Alice Thompson', inHat: false, manualPrevWinner: false },
+    { name: 'Bob Chen',       inHat: false, manualPrevWinner: true  },
+    { name: 'Carol Martinez', inHat: false, manualPrevWinner: false },
+    { name: 'David Kim',      inHat: true,  manualPrevWinner: false },
+    { name: 'Eve Johnson',    inHat: true,  manualPrevWinner: false },
+    { name: 'Frank Lee',      inHat: true,  manualPrevWinner: false },
+  ],
+  drawn: ['Alice Thompson', 'Bob Chen', 'Carol Martinez'],
+  categories: ['Most Creative', 'Best Execution', 'Most Impactful', 'Best Teamwork'],
+  votes: {
+    'Most Creative':  { 'David Kim': 'Alice Thompson', 'Eve Johnson': 'Carol Martinez' },
+    'Best Execution': { 'Frank Lee': 'Bob Chen' },
+    'Most Impactful': {},
+    'Best Teamwork':  {}
+  },
+  history: [
+    {
+      week: 1,
+      drawn: ['Bob Chen', 'Alice Thompson'],
+      results: {
+        'Most Creative':  { winner: 'Bob Chen',       votes: 3, tally: { 'Bob Chen': 3, 'Alice Thompson': 1 } },
+        'Best Execution': { winner: 'Alice Thompson', votes: 2, tally: { 'Alice Thompson': 2, 'Bob Chen': 2 } },
+        'Most Impactful': { winner: 'Bob Chen',       votes: 3, tally: { 'Bob Chen': 3, 'Alice Thompson': 1 } },
+        'Best Teamwork':  { winner: 'Alice Thompson', votes: 2, tally: { 'Alice Thompson': 2, 'Bob Chen': 2 } }
+      }
+    }
+  ]
+};
+
+/* ──────────────────────────────────────────────────────
+   HELPERS
+────────────────────────────────────────────────────── */
+function getHistoryWinners() {
+  const winners = new Set();
+  state.history.forEach(week => {
+    Object.values(week.results).forEach(r => winners.add(r.winner));
+  });
+  return winners;
+}
+
+function isPrevWinner(name) {
+  if (state.participants.find(p => p.name === name && p.manualPrevWinner)) return true;
+  return getHistoryWinners().has(name);
+}
+
+function getEligiblePool() {
+  return state.participants.filter(p => {
+    if (!p.inHat) return false;
+    if (state.excludePreviousWinners && isPrevWinner(p.name)) return false;
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function getExcludedPrevWinners() {
+  return state.participants.filter(p => p.inHat && isPrevWinner(p.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function getTallies() {
+  // Returns { category: { candidateName: voteCount } }
+  const tallies = {};
+  state.categories.forEach(cat => {
+    tallies[cat] = {};
+    const catVotes = state.votes[cat] || {};
+    Object.values(catVotes).forEach(candidate => {
+      tallies[cat][candidate] = (tallies[cat][candidate] || 0) + 1;
+    });
+  });
+  return tallies;
+}
+
+function getWinners() {
+  const tallies = getTallies();
+  const winners = {};
+  state.categories.forEach(cat => {
+    const tally = tallies[cat];
+    let maxVotes = 0;
+    let winner = null;
+    Object.entries(tally).forEach(([name, votes]) => {
+      if (votes > maxVotes) { maxVotes = votes; winner = name; }
+    });
+    winners[cat] = { winner, votes: maxVotes, tally };
+  });
+  return winners;
+}
+
+function getParticipantStatus(p) {
+  if (state.drawn.includes(p.name)) return 'Drawn';
+  if (p.inHat) return 'In Pool';
+  return 'Out';
+}
+
+function getTotalEligibleVoters() {
+  // eligible = not drawn (if drawn_cant_vote) else all participants
+  if (state.votingMode === 'drawn_cant_vote') {
+    return state.participants.filter(p => !state.drawn.includes(p.name)).length;
+  }
+  return state.participants.length;
+}
+
+function getTotalVotesCast() {
+  // Count unique voters across all categories
+  const voters = new Set();
+  state.categories.forEach(cat => {
+    Object.keys(state.votes[cat] || {}).forEach(v => voters.add(v));
+  });
+  return voters.size;
+}
+
+/* ──────────────────────────────────────────────────────
+   NAVIGATION
+────────────────────────────────────────────────────── */
+function nav(view) {
+  state.currentView = view;
+  render();
+}
+
+function setAdminTab(tab) {
+  state.adminTab = tab;
+  render();
+}
+
+/* ──────────────────────────────────────────────────────
+   AUTH ACTIONS
+────────────────────────────────────────────────────── */
+function simulateMicrosoftSignIn() {
+  state.currentUser = { name: 'David Kim', isAdmin: false };
+  nav('participant');
+}
+
+function doAdminLogin() {
+  const pwEl  = document.getElementById('admin-pw');
+  const errEl = document.getElementById('admin-error');
+  errEl.style.display = 'none';
+
+  if (pwEl.value !== 'admin') { showError(errEl, 'Incorrect password.'); return; }
+
+  state.currentUser = { name: 'Admin', isAdmin: true };
+  nav('admin');
+}
+
+function signOut() {
+  state.currentUser = null;
+  nav('landing');
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+/* ──────────────────────────────────────────────────────
+   DRAW ACTIONS
+────────────────────────────────────────────────────── */
+function toggleExcludePrev(val) {
+  state.excludePreviousWinners = val;
+  render();
+}
+
+function drawOne() {
+  const pool = getEligiblePool();
+  if (pool.length === 0) { alert('No eligible participants remaining.'); return; }
+  const idx = Math.floor(Math.random() * pool.length);
+  const drawn = pool[idx];
+  drawn.inHat = false;
+  state.drawn.push(drawn.name);
+  render();
+}
+
+function drawAll() {
+  const pool = getEligiblePool();
+  if (pool.length === 0) { alert('No eligible participants remaining.'); return; }
+  pool.forEach(p => { p.inHat = false; state.drawn.push(p.name); });
+  render();
+}
+
+/* ──────────────────────────────────────────────────────
+   VOTING ACTIONS
+────────────────────────────────────────────────────── */
+function setVotingMode(mode) {
+  state.votingMode = mode;
+  render();
+}
+
+function openVoting() {
+  state.votingOpen = true;
+  render();
+}
+
+function closeVoting() {
+  state.votingOpen = false;
+  render();
+}
+
+function announceWinners() {
+  const wasAnnounced = state.winnersAnnounced;
+  state.winnersAnnounced = true;
+  if (!wasAnnounced) {
+    state.celebrationShown = false; // allow re-trigger
+  }
+  render();
+}
+
+function hideWinners() {
+  state.winnersAnnounced = false;
+  state.celebrationShown = false;
+  render();
+}
+
+function castVote(category, candidate) {
+  const voter = state.currentUser.name;
+  if (!state.votes[category]) state.votes[category] = {};
+  if (state.votes[category][voter]) return; // already voted — radio handles visual; votes are locked on first cast
+  state.votes[category][voter] = candidate;
+  render();
+}
+
+/* ──────────────────────────────────────────────────────
+   CATEGORY ACTIONS
+────────────────────────────────────────────────────── */
+function addCategory() {
+  const el  = document.getElementById('cat-input');
+  const err = document.getElementById('cat-error');
+  err.style.display = 'none';
+  const val = el.value.trim();
+  if (!val) { showError(err, 'Category name is required.'); return; }
+  if (val.length > 100) { showError(err, 'Category name must be 100 characters or fewer.'); return; }
+  if (state.categories.map(c => c.toLowerCase()).includes(val.toLowerCase())) {
+    showError(err, 'That category already exists.'); return;
+  }
+  state.categories.push(val);
+  if (!state.votes[val]) state.votes[val] = {};
+  el.value = '';
+  render();
+}
+
+function deleteCategory(cat) {
+  state.categories = state.categories.filter(c => c !== cat);
+  delete state.votes[cat];
+  render();
+}
+
+/* ──────────────────────────────────────────────────────
+   PARTICIPANT ACTIONS
+────────────────────────────────────────────────────── */
+function addParticipant() {
+  const nameEl = document.getElementById('add-p-name');
+  const pinEl  = document.getElementById('add-p-pin');
+  const err    = document.getElementById('add-p-error');
+  err.style.display = 'none';
+  const name = nameEl.value.trim();
+  const pin  = pinEl.value.trim();
+  if (!name) { showError(err, 'Name is required.'); return; }
+  if (name.length > 50) { showError(err, 'Name must be 50 chars or fewer.'); return; }
+  if (!/^\d{4}$/.test(pin)) { showError(err, 'PIN must be exactly 4 digits.'); return; }
+  if (state.participants.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+    showError(err, 'A participant with that name already exists.'); return;
+  }
+  state.participants.push({ name, inHat: true, manualPrevWinner: false });
+  nameEl.value = ''; pinEl.value = '';
+  render();
+}
+
+function deleteParticipant(name) {
+  if (!confirm(`Remove "${name}" from all data?`)) return;
+  state.participants = state.participants.filter(p => p.name !== name);
+  state.drawn = state.drawn.filter(d => d !== name);
+  state.categories.forEach(cat => {
+    delete state.votes[cat][name];
+    Object.keys(state.votes[cat]).forEach(voter => {
+      if (state.votes[cat][voter] === name) delete state.votes[cat][voter];
+    });
+  });
+  render();
+}
+
+function returnToPool(name) {
+  const p = state.participants.find(p => p.name === name);
+  if (!p) return;
+  p.inHat = true;
+  state.drawn = state.drawn.filter(d => d !== name);
+  state.categories.forEach(cat => {
+    delete state.votes[cat][name]; // remove their votes cast as voter
+  });
+  render();
+}
+
+function toggleManualPrevWinner(name) {
+  const p = state.participants.find(p => p.name === name);
+  if (!p) return;
+  p.manualPrevWinner = !p.manualPrevWinner;
+  render();
+}
+
+/* ──────────────────────────────────────────────────────
+   WEEK MANAGEMENT
+────────────────────────────────────────────────────── */
+function openCloseWeekModal() {
+  const winners = getWinners();
+  document.getElementById('modal-title').textContent = `Close Week ${state.currentWeek}?`;
+
+  let body = `<div class="summary-block"><strong>Drawn Participants</strong>`;
+  if (state.drawn.length === 0) {
+    body += '<em>Nobody was drawn this week.</em>';
+  } else {
+    body += state.drawn.map(d => `<div>• ${escHtml(d)}</div>`).join('');
+  }
+  body += '</div><div class="summary-block"><strong>Per-Category Winners</strong>';
+  state.categories.forEach(cat => {
+    const w = winners[cat];
+    const winnerText = w && w.winner ? `${escHtml(w.winner)} (${w.votes} vote${w.votes !== 1 ? 's' : ''})` : '<em>No votes cast</em>';
+    body += `<div><b>${escHtml(cat)}:</b> ${winnerText}</div>`;
+  });
+  body += '</div>';
+
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function confirmCloseWeek() {
+  const winners = getWinners();
+  const results = {};
+  state.categories.forEach(cat => {
+    const w = winners[cat];
+    results[cat] = { winner: w.winner || null, votes: w.votes, tally: w.tally };
+  });
+
+  state.history.push({
+    week: state.currentWeek,
+    drawn: [...state.drawn],
+    results
+  });
+
+  state.drawn = [];
+  state.votes = {};
+  state.categories.forEach(cat => state.votes[cat] = {});
+  state.votingOpen = false;
+  state.winnersAnnounced = false;
+  state.currentWeek++;
+  state.celebrationShown = false;
+  state.participants.forEach(p => p.inHat = true);
+
+  closeModal();
+  render();
+}
+
+function doResetWeek() {
+  if (!confirm(`Reset Week ${state.currentWeek}? This will clear the draw and all votes. No history will be saved.`)) return;
+  state.drawn = [];
+  state.votes = {};
+  state.categories.forEach(cat => state.votes[cat] = {});
+  state.votingOpen = false;
+  state.celebrationShown = false;
+  state.participants.forEach(p => p.inHat = true);
+  render();
+}
+
+function toggleWipeBtn(checked) {
+  document.getElementById('btn-wipe').disabled = !checked;
+}
+
+function doWipeAll() {
+  if (!confirm('Are you absolutely sure? ALL data will be deleted and cannot be recovered.')) return;
+  state.currentWeek = 1;
+  state.votingOpen = false;
+  state.winnersAnnounced = false;
+  state.votingMode = 'cant_self_vote';
+  state.excludePreviousWinners = true;
+  state.celebrationShown = false;
+  state.participants = [];
+  state.drawn = [];
+  state.categories = [...DEFAULT_CATEGORIES];
+  state.votes = {};
+  state.categories.forEach(cat => state.votes[cat] = {});
+  state.history = [];
+  state.currentUser = null;
+  nav('landing');
+}
+
+/* ──────────────────────────────────────────────────────
+   CONFETTI
+────────────────────────────────────────────────────── */
+const CONFETTI_COLORS = ['#02519B','#F0682E','#2E7D32','#FDD835','#E91E63','#00BCD4','#9C27B0','#FF9800'];
+
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'confetti-dot';
+    dot.style.left = Math.random() * 100 + 'vw';
+    dot.style.top = '-20px';
+    dot.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+    dot.style.animationDuration = (2 + Math.random() * 2) + 's';
+    dot.style.animationDelay = (Math.random() * 0.8) + 's';
+    dot.style.width  = (8 + Math.random() * 8) + 'px';
+    dot.style.height = (8 + Math.random() * 8) + 'px';
+    container.appendChild(dot);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+/* ──────────────────────────────────────────────────────
+   UTILITY
+────────────────────────────────────────────────────── */
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ──────────────────────────────────────────────────────
+   RENDER — HEADER
+────────────────────────────────────────────────────── */
+function renderHeader() {
+  const logo = el('header-logo');
+  const right = el('header-right');
+
+  if (state.currentView === 'admin') {
+    logo.textContent = `🎩 HAT Voting — Admin — Week ${state.currentWeek}`;
+  } else if (state.currentView === 'participant') {
+    logo.textContent = `🎩 HAT Voting — Week ${state.currentWeek}`;
+  } else {
+    logo.textContent = '🎩 HAT Voting';
+  }
+
+  if (state.currentUser && state.currentView === 'participant') {
+    right.innerHTML = `<span>Signed in as <b>${escHtml(state.currentUser.name)}</b> <span style="color:#aaa;font-weight:400;font-size:12px;">(simulated)</span></span>
+      <button class="signout-link" onclick="signOut()">Sign Out</button>`;
+  } else if (state.currentUser && state.currentView === 'admin') {
+    right.innerHTML = `<span>Admin</span>
+      <button class="signout-link" onclick="signOut()">Sign Out</button>`;
+  } else {
+    right.innerHTML = '';
+  }
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — PARTICIPANT DASHBOARD
+────────────────────────────────────────────────────── */
+function renderParticipant() {
+  const eligible = state.participants.filter(p => {
+    if (!p.inHat) return false;
+    if (state.excludePreviousWinners && isPrevWinner(p.name)) return false;
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+
+  // Pool list
+  el('pool-heading').textContent = `Eligible Pool (${eligible.length} eligible)`;
+  const poolUl = el('pool-list');
+  if (eligible.length === 0) {
+    poolUl.innerHTML = '<li><span class="empty-msg">No eligible participants</span></li>';
+  } else {
+    poolUl.innerHTML = eligible.map(p =>
+      `<li><span class="badge badge-green">In Pool</span> ${escHtml(p.name)}</li>`
+    ).join('');
+  }
+
+  // Drawn list
+  el('drawn-heading').textContent = `Drawn (${state.drawn.length})`;
+  const drawnUl = el('drawn-list');
+  if (state.drawn.length === 0) {
+    drawnUl.innerHTML = '<li><span class="empty-msg">(nobody drawn yet)</span></li>';
+  } else {
+    drawnUl.innerHTML = state.drawn.map((name, i) =>
+      `<li><span class="draw-number">${i+1}</span> ${escHtml(name)}</li>`
+    ).join('');
+  }
+
+  // Right column
+  const right = el('participant-right');
+  const user = state.currentUser;
+  const isDrawn = state.drawn.includes(user.name);
+
+  if (state.winnersAnnounced) {
+    // Celebration
+    if (!state.celebrationShown) {
+      state.celebrationShown = true;
+      launchConfetti();
+    }
+    const winners = getWinners();
+    let html = `<div class="card">
+      <div class="winners-banner">🏆 Week ${state.currentWeek} Winners Announced!</div>`;
+    state.categories.forEach(cat => {
+      const w = winners[cat];
+      html += `<div class="winner-row">
+        <span class="cat-name">${escHtml(cat)}</span>
+        <span class="winner-name">${w.winner ? escHtml(w.winner) : '—'}</span>
+        <span class="votes-count">${w.votes} vote${w.votes !== 1 ? 's' : ''}</span>
+      </div>`;
+    });
+    html += '</div>';
+    right.innerHTML = html;
+
+  } else if (state.votingOpen) {
+    if (state.votingMode === 'drawn_cant_vote' && isDrawn) {
+      right.innerHTML = `<div class="card"><div class="waiting-card">
+        <div class="wait-icon">🎩</div>
+        <p>You were drawn — sit back and see what your peers think!</p>
+      </div></div>`;
+    } else {
+      let html = `<div class="card"><h2>Cast Your Votes</h2>`;
+      state.categories.forEach(cat => {
+        const existing = state.votes[cat] && state.votes[cat][user.name];
+        html += `<div class="voting-category"><h3>${escHtml(cat)}</h3>`;
+        if (existing) {
+          html += `<div class="voted-badge">✓ You voted for: ${escHtml(existing)}</div>`;
+        } else {
+          html += `<div class="radio-group">`;
+          state.drawn.forEach(candidate => {
+            const selfVote = state.votingMode === 'cant_self_vote' && candidate === user.name;
+            const disabled = selfVote ? 'disabled' : '';
+            const disabledClass = selfVote ? 'class="disabled"' : '';
+            html += `<label ${disabledClass}>
+              <input type="radio" name="vote-${escHtml(cat)}" value="${escHtml(candidate)}" ${disabled}
+                onchange="castVote('${escHtml(cat)}', '${escHtml(candidate)}')" />
+              ${escHtml(candidate)}${selfVote ? ' <span style="color:#aaa;font-size:12px;">(you)</span>' : ''}
+            </label>`;
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+      });
+      html += '</div>';
+      right.innerHTML = html;
+    }
+  } else {
+    right.innerHTML = `<div class="waiting-card" style="margin-top:0;">
+      <div class="wait-icon">⏳</div>
+      <p>Waiting for voting to open...</p>
+    </div>`;
+  }
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — ADMIN DRAW TAB
+────────────────────────────────────────────────────── */
+function renderAdminDraw() {
+  const pool = getEligiblePool();
+  const excl = getExcludedPrevWinners();
+
+  el('draw-eligible-count').textContent = pool.length;
+  el('draw-drawn-count').textContent = state.drawn.length;
+  el('excl-prev').checked = state.excludePreviousWinners;
+
+  // Pool list
+  const poolUl = el('draw-pool-list');
+  poolUl.innerHTML = pool.length === 0
+    ? '<li><span class="empty-msg">(empty)</span></li>'
+    : pool.map(p => `<li><span class="badge badge-green">•</span> ${escHtml(p.name)}</li>`).join('');
+
+  // Excluded list
+  const exclSection = el('draw-excl-section');
+  if (state.excludePreviousWinners) {
+    exclSection.style.display = '';
+    const exclUl = el('draw-excl-list');
+    exclUl.innerHTML = excl.length === 0
+      ? '<li><span class="empty-msg">(none)</span></li>'
+      : excl.map(p => `<li><span class="badge badge-orange">★ Prev</span> ${escHtml(p.name)}</li>`).join('');
+  } else {
+    exclSection.style.display = 'none';
+  }
+
+  // Draw order
+  const orderUl = el('draw-order-list');
+  orderUl.innerHTML = state.drawn.length === 0
+    ? '<li><span class="empty-msg">(nobody drawn yet)</span></li>'
+    : state.drawn.map((name, i) =>
+        `<li><span class="draw-number">${i+1}</span> ${escHtml(name)}</li>`
+      ).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — ADMIN VOTING TAB
+────────────────────────────────────────────────────── */
+function renderAdminVoting() {
+  // Mode radios
+  document.querySelectorAll('input[name="vmode"]').forEach(r => {
+    r.checked = r.value === state.votingMode;
+  });
+
+  // Buttons
+  el('btn-open-voting').disabled   = state.votingOpen;
+  el('btn-close-voting').disabled  = !state.votingOpen;
+  el('btn-announce').disabled      = state.winnersAnnounced;
+  el('btn-hide-winners').disabled  = !state.winnersAnnounced;
+
+  // Live tally
+  const totalVoters = getTotalEligibleVoters();
+  const totalVotes  = getTotalVotesCast();
+  const tallies = getTallies();
+  let html = `<div class="participation-bar">Participation: ${totalVotes} / ${totalVoters} voters</div>`;
+
+  state.categories.forEach(cat => {
+    const tally = tallies[cat];
+    const candidates = state.drawn;
+    html += `<div style="margin-bottom:20px;">
+      <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:6px;">${escHtml(cat)}</div>
+      <table class="tally-table"><thead><tr><th>Candidate</th><th>Votes</th></tr></thead><tbody>`;
+    if (candidates.length === 0) {
+      html += `<tr><td colspan="2" class="empty-msg">No candidates drawn yet</td></tr>`;
+    } else {
+      candidates.forEach(c => {
+        html += `<tr><td>${escHtml(c)}</td><td>${tally[c] || 0}</td></tr>`;
+      });
+    }
+    html += `</tbody></table></div>`;
+  });
+
+  el('live-tally').innerHTML = html;
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — ADMIN CATEGORIES TAB
+────────────────────────────────────────────────────── */
+function renderAdminCategories() {
+  const ul = el('cat-list');
+  ul.innerHTML = state.categories.length === 0
+    ? '<li><span class="empty-msg">No categories defined.</span></li>'
+    : state.categories.map(cat =>
+        `<li>
+          <span style="flex:1;">${escHtml(cat)}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteCategory('${escHtml(cat).replace(/'/g,"\\'")}')">Delete</button>
+        </li>`
+      ).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — ADMIN PARTICIPANTS TAB
+────────────────────────────────────────────────────── */
+function renderAdminParticipants() {
+  const tbody = el('participants-tbody');
+  if (state.participants.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">No participants yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.participants.map(p => {
+    const status = getParticipantStatus(p);
+    let statusBadge;
+    if (status === 'In Pool') statusBadge = '<span class="badge badge-green">In Pool</span>';
+    else if (status === 'Drawn') statusBadge = '<span class="badge badge-blue">Drawn</span>';
+    else statusBadge = '<span class="badge badge-gray">Out</span>';
+
+    const prevBadge = isPrevWinner(p.name) ? '<span class="badge badge-orange">★ Prev Winner</span>' : '—';
+
+    const safeName = escHtml(p.name);
+    const safeNameJs = p.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    let actions = `<button class="btn btn-danger btn-sm" onclick="deleteParticipant('${safeNameJs}')">Delete</button>`;
+    if (status === 'Drawn') {
+      actions += ` <button class="btn btn-outline btn-sm" onclick="returnToPool('${safeNameJs}')">Return to Pool</button>`;
+    }
+    const markLabel = p.manualPrevWinner ? 'Unmark Prev' : '★ Mark Prev';
+    actions += ` <button class="btn btn-sm" style="background:#fff3e0;color:var(--warning);border:1px solid var(--warning);" 
+      onclick="toggleManualPrevWinner('${safeNameJs}')">${markLabel}</button>`;
+
+    return `<tr>
+      <td>${safeName}</td>
+      <td>${statusBadge}</td>
+      <td>${prevBadge}</td>
+      <td><div class="action-cell">${actions}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — ADMIN HISTORY TAB
+────────────────────────────────────────────────────── */
+function renderAdminHistory() {
+  const container = el('history-content');
+  if (state.history.length === 0) {
+    container.innerHTML = '<div class="empty-msg" style="padding:20px;">(No history yet)</div>';
+    return;
+  }
+  const reversed = [...state.history].reverse();
+  container.innerHTML = reversed.map(week => {
+    let html = `<div class="history-week">
+      <h3>Week ${week.week}</h3>
+      <div class="history-drawn-names">Drawn: ${week.drawn.map(d => escHtml(d)).join(', ') || '(none)'}</div>
+      <table class="h-table">
+        <thead><tr><th>Category</th><th>Winner</th><th>Votes</th><th>Full Tally</th></tr></thead>
+        <tbody>`;
+    Object.entries(week.results).forEach(([cat, r]) => {
+      const tallyStr = r.tally
+        ? Object.entries(r.tally).sort((a,b) => b[1]-a[1]).map(([n,v]) => `${escHtml(n)}: ${v}`).join(', ')
+        : '—';
+      html += `<tr>
+        <td>${escHtml(cat)}</td>
+        <td><b>${r.winner ? escHtml(r.winner) : '—'}</b></td>
+        <td>${r.votes}</td>
+        <td class="tally-mini">${tallyStr}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+    return html;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   RENDER — MAIN
+────────────────────────────────────────────────────── */
+function render() {
+  // Show/hide views
+  const views = ['landing','participant','adminlogin','admin'];
+  views.forEach(v => {
+    el(`view-${v}`).style.display = state.currentView === v ? '' : 'none';
+  });
+
+  renderHeader();
+
+  if (state.currentView === 'participant') renderParticipant();
+
+  if (state.currentView === 'admin') {
+    // Tab highlighting
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === state.adminTab);
+    });
+    // Tab content visibility
+    const tabs = ['draw','voting','categories','participants','history','weekmgmt'];
+    tabs.forEach(t => {
+      el(`admin-tab-${t}`).style.display = state.adminTab === t ? '' : 'none';
+    });
+
+    if (state.adminTab === 'draw')         renderAdminDraw();
+    if (state.adminTab === 'voting')       renderAdminVoting();
+    if (state.adminTab === 'categories')   renderAdminCategories();
+    if (state.adminTab === 'participants') renderAdminParticipants();
+    if (state.adminTab === 'history')      renderAdminHistory();
+    // weekmgmt is static except for the wipe button state
+    if (state.adminTab === 'weekmgmt') {
+      const wipeChk = el('wipe-confirm-check');
+      if (wipeChk) wipeChk.checked = false;
+      el('btn-wipe').disabled = true;
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────────
+   BOOT
+────────────────────────────────────────────────────── */
+// Ensure votes object is initialised for all categories
+state.categories.forEach(cat => {
+  if (!state.votes[cat]) state.votes[cat] = {};
+});
+
+render();
+</script>
+</body>
+</html>

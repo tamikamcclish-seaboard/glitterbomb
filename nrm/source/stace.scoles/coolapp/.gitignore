@@ -1,0 +1,11 @@
+.vscode/
+memories/
+node_modules/
+*.db
+source/task-tracker/backend/data/
+source/task-tracker/backend/.env
+.env
+dist/
+build/
+
+*.png

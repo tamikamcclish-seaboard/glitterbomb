@@ -1,0 +1,2 @@
+cd c:\Users\frank.kelemen\Source\Repos\Innovation\source\Linker
+npm run dev

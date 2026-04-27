@@ -1,0 +1,175 @@
+.wrapper {
+  width: 100%;
+}
+
+/* ── Table ── */
+.tableWrap {
+  overflow-x: auto;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table thead tr th {
+  background: #F3F9FF;
+  color: #02519B;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 2px solid #d1d5db;
+  white-space: nowrap;
+}
+
+.totalRateHeader {
+  color: #F0682E !important;
+}
+
+.rowEven {
+  background: #ffffff;
+}
+
+.rowOdd {
+  background: #F3F9FF;
+}
+
+.table tbody tr td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #d1d5db;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.totalRateCell {
+  background: #dbeafe;
+}
+
+.originId {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.originLabel {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ── Lane level badges ── */
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgeGreen {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badgeYellow {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.badgeOrange {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.badgeRed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badgeGray {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+/* ── Formula footnote ── */
+.formula {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+/* ── What-If Override row ── */
+.override {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #d1d5db;
+}
+
+.overrideLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.overrideInput {
+  width: 100px;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #1a1a1a;
+}
+
+.overrideInput:disabled {
+  opacity: 0.6;
+}
+
+.unit {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.recalcBtn {
+  background: #02519B;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.recalcBtn:hover:not(:disabled) {
+  background: #023f7a;
+}
+
+.recalcBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.recalcBtn:focus-visible {
+  outline: 2px solid #02519B;
+  outline-offset: 2px;
+}
+
+.overrideNote {
+  font-size: 12px;
+  font-style: italic;
+  color: #F0682E;
+}

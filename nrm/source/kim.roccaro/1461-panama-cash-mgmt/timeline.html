@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>High Level Timeline</title>
+<style>
+  :root {
+    --bg-dark: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-row: #0f3460;
+    --bg-row-alt: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border: #2a2a4a;
+    --today: #ff4757;
+    --bar-color: #4a90d9;
+    --bar-progress: #64b5f6;
+    --baseline-color: #e88c30;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ── Tab Navigation ── */
+  .tab-nav {
+    display: flex;
+    background: #0a0a1a;
+    border-bottom: 2px solid #2a2a4a;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #444 #0a0a1a;
+  }
+  .tab-nav::-webkit-scrollbar { height: 4px; }
+  .tab-nav::-webkit-scrollbar-track { background: #0a0a1a; }
+  .tab-nav::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .tab-link {
+    padding: 10px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .tab-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .tab-link.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+    padding: 20px 30px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* ── Gantt Container ── */
+  .gantt-wrapper {
+    display: flex;
+    height: calc(100vh - 110px);
+    overflow: hidden;
+  }
+
+  /* Left panel: project labels + detail columns */
+  .gantt-left {
+    flex-shrink: 0;
+    overflow-y: auto;
+    border-right: 2px solid var(--border);
+    background: var(--bg-dark);
+  }
+  .gantt-left::-webkit-scrollbar { width: 4px; }
+  .gantt-left::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+
+  .left-header {
+    display: grid;
+    grid-template-columns: minmax(200px, auto) 80px 90px 90px 90px 60px;
+    background: #0a0a1a;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .left-header .col-hdr {
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .left-row {
+    display: grid;
+    grid-template-columns: minmax(200px, auto) 80px 90px 90px 90px 60px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .left-row:hover { background: rgba(100, 181, 246, 0.08); }
+  .left-row:nth-child(even) { background: var(--bg-row-alt); }
+  .left-row:nth-child(even):hover { background: rgba(100, 181, 246, 0.12); }
+
+  .left-row .cell {
+    padding: 10px 10px;
+    font-size: 12px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .left-row .cell.name {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .left-row .cell.pct { justify-content: center; }
+  .left-row .cell.variance {
+    justify-content: center;
+    font-weight: 600;
+  }
+  .left-row .cell.variance.positive { color: #ef5350; }
+  .left-row .cell.variance.negative { color: #66bb6a; }
+  .left-row .cell.variance.zero { color: var(--text-secondary); }
+
+  /* Right panel: Gantt bars */
+  .gantt-right {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+  }
+
+  .gantt-canvas {
+    position: relative;
+    min-width: 100%;
+  }
+
+  /* Time axis header */
+  .time-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0a0a1a;
+    border-bottom: 2px solid var(--border);
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .time-month {
+    position: absolute;
+    top: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    border-right: 1px solid var(--border);
+  }
+
+  .bar-area {
+    position: relative;
+  }
+
+  .bar-row {
+    position: relative;
+    height: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-row:nth-child(even) { background: rgba(26, 26, 62, 0.5); }
+
+  /* Today line */
+  .today-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--today);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .today-label {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--today);
+    background: #0a0a1a;
+    padding: 1px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    z-index: 4;
+  }
+
+  /* Month grid lines */
+  .grid-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(42, 42, 74, 0.5);
+    z-index: 0;
+  }
+
+  /* Bars */
+  .gantt-bar {
+    position: absolute;
+    height: 18px;
+    top: 11px;
+    border-radius: 3px;
+    background: var(--bar-color);
+    z-index: 1;
+    transition: opacity 0.15s;
+  }
+  .gantt-bar:hover { opacity: 0.85; }
+  .gantt-bar.behind { background: rgba(239, 83, 80, 0.45); }
+
+  .gantt-bar-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 3px 0 0 3px;
+    background: var(--bar-progress);
+  }
+  .gantt-bar-progress.full { border-radius: 3px; }
+
+  .gantt-bar-label {
+    position: absolute;
+    left: 100%;
+    margin-left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    z-index: 2;
+  }
+
+  /* Baseline marker (diamond) */
+  .baseline-marker {
+    position: absolute;
+    top: 15px;
+    width: 10px;
+    height: 10px;
+    background: var(--baseline-color);
+    transform: translateX(-5px) rotate(45deg);
+    z-index: 2;
+    opacity: 0.9;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 0 10px;
+    margin-left: auto;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .legend-diamond {
+    width: 10px;
+    height: 10px;
+    transform: rotate(45deg);
+  }
+
+  /* Health badges */
+  .health {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .health.green { background: #4CAF50; }
+  .health.yellow { background: #FFC107; }
+  .health.red { background: #F44336; }
+  .health.not-started { background: #888; }
+  .health.complete { background: #2196F3; }
+
+  /* Tooltip */
+  .tooltip {
+    display: none;
+    position: fixed;
+    background: #1e1e3e;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 12px 16px;
+    z-index: 100;
+    font-size: 12px;
+    max-width: 320px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+  .tooltip.visible { display: block; }
+  .tooltip h4 { margin-bottom: 8px; color: #64b5f6; font-size: 13px; }
+  .tooltip .row { display: flex; justify-content: space-between; gap: 16px; margin: 3px 0; }
+  .tooltip .lbl { color: var(--text-secondary); }
+
+  .loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+    font-size: 18px;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav" id="tabNav">
+  <a class="tab-link" href="portfolio.html">Portfolio Overview</a>
+  <a class="tab-link active" href="timeline.html">High Level Timeline</a>
+</nav>
+
+<div class="header" style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;">
+  <div>
+    <h1>High Level Timeline</h1>
+    <div class="subtitle" id="subtitleText">Loading projects&hellip;</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--bar-color);"></div>Scheduled</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--bar-progress);"></div>Progress</div>
+    <div class="legend-item"><div class="legend-diamond" style="background:var(--baseline-color);"></div>Baseline Finish</div>
+    <div class="legend-item"><div style="width:2px;height:14px;background:var(--today);"></div>Today</div>
+  </div>
+</div>
+
+<div class="gantt-wrapper">
+  <!-- Left: project labels & details -->
+  <div class="gantt-left" id="ganttLeft">
+    <div class="left-header">
+      <div class="col-hdr">Project</div>
+      <div class="col-hdr">% Done</div>
+      <div class="col-hdr">Start</div>
+      <div class="col-hdr">Finish</div>
+      <div class="col-hdr">BL Finish</div>
+      <div class="col-hdr">Var</div>
+    </div>
+    <div id="leftRows"></div>
+  </div>
+
+  <!-- Right: Gantt bars -->
+  <div class="gantt-right" id="ganttRight">
+    <div class="gantt-canvas" id="ganttCanvas">
+      <div class="time-header" id="timeHeader"></div>
+      <div class="bar-area" id="barArea"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const HEALTH_CLASS = { 'Green':'green', 'Yellow':'yellow', 'Amber':'yellow', 'Red':'red', 'Not Started':'not-started', 'Complete':'complete' };
+
+/* ──────────── Data Loading ──────────── */
+let PROJECTS = [];                // aggregated timeline data
+let PROJECT_PAGES = [];           // for tab building
+let PORTFOLIO_DATA = [];          // for tab labels
+
+async function loadData() {
+  const [pagesResp, portfolioResp] = await Promise.all([
+    fetch('/api/project-pages'),
+    fetch('portfolio-data.json')
+  ]);
+  PROJECT_PAGES = await pagesResp.json();
+  PORTFOLIO_DATA = await portfolioResp.json();
+
+  // Load every project JSON in parallel
+  const fetches = PROJECT_PAGES.map(pid =>
+    fetch('projects/' + pid + '.json').then(r => r.ok ? r.json() : null).catch(() => null)
+  );
+  const results = await Promise.all(fetches);
+
+  results.forEach((data, i) => {
+    if (!data) return;
+    const pid = PROJECT_PAGES[i];
+    const tasks = data.tasks || [];
+
+    // Find project-level summary task (type === 'project')
+    const projTask = tasks.find(t => t.type === 'project') || {};
+    const start = data.projectStart || projTask.start || minField(tasks, 'start');
+    const end = data.projectEnd || projTask.end || maxField(tasks, 'end');
+    const pct = projTask.pct != null ? projTask.pct : avgField(tasks, 'pct');
+    const blFinish = projTask.bEnd || maxField(tasks, 'bEnd');
+    const health = (data.status && data.status.projectHealth) || '';
+
+    PROJECTS.push({
+      id: pid,
+      name: data.projectName || 'Project ' + pid,
+      start: start,
+      end: end,
+      pct: Math.round(pct),
+      baselineFinish: blFinish,
+      health: health,
+      variance: computeVariance(end, blFinish)
+    });
+  });
+
+  // Sort by start date
+  PROJECTS.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+
+  document.getElementById('subtitleText').textContent =
+    PROJECTS.length + ' projects \u2022 Data Date: ' + formatDate(new Date());
+
+  buildTabs();
+  render();
+}
+
+function minField(tasks, key) {
+  let m = null;
+  tasks.forEach(t => { if (t[key] && (!m || t[key] < m)) m = t[key]; });
+  return m;
+}
+function maxField(tasks, key) {
+  let m = null;
+  tasks.forEach(t => { if (t[key] && (!m || t[key] > m)) m = t[key]; });
+  return m;
+}
+function avgField(tasks, key) {
+  let s = 0, c = 0;
+  tasks.forEach(t => { if (t[key] != null) { s += t[key]; c++; } });
+  return c ? s / c : 0;
+}
+
+function computeVariance(endStr, blStr) {
+  if (!endStr || !blStr) return null;
+  const a = new Date(endStr), b = new Date(blStr);
+  if (isNaN(a) || isNaN(b)) return null;
+  // Count business days between baseline and actual finish (positive = late)
+  let count = 0;
+  const sign = a > b ? 1 : -1;
+  const lo = sign > 0 ? new Date(b) : new Date(a);
+  const hi = sign > 0 ? new Date(a) : new Date(b);
+  const d = new Date(lo);
+  d.setDate(d.getDate() + 1);
+  while (d <= hi) {
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) count++;
+    d.setDate(d.getDate() + 1);
+  }
+  return count * sign;
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  if (typeof d === 'string') d = new Date(d);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function shortDate(s) {
+  if (!s) return '\u2014';
+  const d = new Date(s);
+  if (isNaN(d)) return '\u2014';
+  const m = d.toLocaleDateString('en-US', { month: 'short' });
+  return m + ' ' + d.getDate() + ', ' + String(d.getFullYear()).slice(2);
+}
+
+/* ──────────── Tab Building ──────────── */
+function buildTabs() {
+  const nav = document.getElementById('tabNav');
+  nav.innerHTML = '';
+
+  const portfolioTab = document.createElement('a');
+  portfolioTab.className = 'tab-link';
+  portfolioTab.href = 'portfolio.html';
+  portfolioTab.textContent = 'Portfolio Overview';
+  nav.appendChild(portfolioTab);
+
+  const timelineTab = document.createElement('a');
+  timelineTab.className = 'tab-link active';
+  timelineTab.href = 'timeline.html';
+  timelineTab.textContent = 'High Level Timeline';
+  nav.appendChild(timelineTab);
+
+  const tadTab = document.createElement('a');
+  tadTab.className = 'tab-link';
+  tadTab.href = 'weekly-tad.html';
+  tadTab.textContent = 'Weekly TAD';
+  nav.appendChild(tadTab);
+
+  const resourceTab = document.createElement('a');
+  resourceTab.className = 'tab-link';
+  resourceTab.href = 'resource.html';
+  resourceTab.textContent = 'Resource';
+  nav.appendChild(resourceTab);
+
+  PROJECT_PAGES.forEach(pid => {
+    const proj = PORTFOLIO_DATA.find(p => (p['Project Id'] || '').trim() === pid);
+    const label = proj ? proj['Project'] : 'Project ' + pid;
+    const shortLabel = label.length > 30 ? label.substring(0, 28) + '\u2026' : label;
+    const a = document.createElement('a');
+    a.className = 'tab-link';
+    a.href = 'project.html?id=' + encodeURIComponent(pid);
+    a.textContent = shortLabel;
+    a.title = label;
+    nav.appendChild(a);
+  });
+}
+
+/* ──────────── Rendering ──────────── */
+const ROW_HEIGHT = 40;
+const PX_PER_DAY = 3.2;
+
+function render() {
+  if (!PROJECTS.length) {
+    document.getElementById('leftRows').innerHTML = '<div style="padding:30px;color:var(--text-secondary);">No projects found.</div>';
+    return;
+  }
+
+  // Compute global date range (with padding)
+  let globalMin = null, globalMax = null;
+  PROJECTS.forEach(p => {
+    if (p.start) { const d = new Date(p.start); if (!globalMin || d < globalMin) globalMin = new Date(d); }
+    if (p.end) { const d = new Date(p.end); if (!globalMax || d < globalMax) globalMax = new Date(d); }
+    if (p.baselineFinish) { const d = new Date(p.baselineFinish); if (!globalMax || d > globalMax) globalMax = new Date(d); }
+  });
+
+  // Pad 30 days on each side
+  globalMin.setDate(globalMin.getDate() - 30);
+  globalMax.setDate(globalMax.getDate() + 60);
+
+  // Snap to first of month
+  globalMin.setDate(1);
+
+  const totalDays = Math.ceil((globalMax - globalMin) / 86400000);
+  const canvasWidth = totalDays * PX_PER_DAY;
+
+  function dateToX(dateStr) {
+    const d = new Date(dateStr);
+    const days = (d - globalMin) / 86400000;
+    return days * PX_PER_DAY;
+  }
+
+  // ── Left rows ──
+  const leftRowsEl = document.getElementById('leftRows');
+  leftRowsEl.innerHTML = '';
+  PROJECTS.forEach(p => {
+    const healthCls = HEALTH_CLASS[p.health] || 'not-started';
+    const varText = p.variance != null ? (p.variance > 0 ? '+' + p.variance : (p.variance < 0 ? String(p.variance) : '0')) : '\u2014';
+    const varCls = p.variance > 0 ? 'positive' : (p.variance < 0 ? 'negative' : 'zero');
+
+    const row = document.createElement('div');
+    row.className = 'left-row';
+    row.innerHTML =
+      '<div class="cell name"><span class="health ' + healthCls + '"></span>' + escHtml(p.name) + '</div>' +
+      '<div class="cell pct">' + p.pct + '%</div>' +
+      '<div class="cell">' + shortDate(p.start) + '</div>' +
+      '<div class="cell">' + shortDate(p.end) + '</div>' +
+      '<div class="cell">' + shortDate(p.baselineFinish) + '</div>' +
+      '<div class="cell variance ' + varCls + '">' + varText + '</div>';
+    row.addEventListener('click', () => {
+      window.location.href = 'project.html?id=' + encodeURIComponent(p.id);
+    });
+    leftRowsEl.appendChild(row);
+  });
+
+  // ── Time header (months) ──
+  const timeHeader = document.getElementById('timeHeader');
+  timeHeader.innerHTML = '';
+  timeHeader.style.width = canvasWidth + 'px';
+
+  const gridLines = [];
+  const mCursor = new Date(globalMin);
+  while (mCursor <= globalMax) {
+    const x = dateToX(mCursor.toISOString().slice(0, 10));
+    const nextMonth = new Date(mCursor.getFullYear(), mCursor.getMonth() + 1, 1);
+    const x2 = dateToX(nextMonth.toISOString().slice(0, 10));
+    const label = mCursor.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    const div = document.createElement('div');
+    div.className = 'time-month';
+    div.style.left = x + 'px';
+    div.style.width = (x2 - x) + 'px';
+    div.textContent = label;
+    timeHeader.appendChild(div);
+    gridLines.push(x);
+    mCursor.setMonth(mCursor.getMonth() + 1);
+  }
+
+  // ── Bar area ──
+  const barArea = document.getElementById('barArea');
+  barArea.innerHTML = '';
+  barArea.style.width = canvasWidth + 'px';
+  barArea.style.height = (PROJECTS.length * ROW_HEIGHT) + 'px';
+
+  // Grid lines
+  gridLines.forEach(x => {
+    const line = document.createElement('div');
+    line.className = 'grid-line';
+    line.style.left = x + 'px';
+    barArea.appendChild(line);
+  });
+
+  // Today line
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayX = dateToX(todayStr);
+  if (todayX > 0 && todayX < canvasWidth) {
+    const tl = document.createElement('div');
+    tl.className = 'today-line';
+    tl.style.left = todayX + 'px';
+    barArea.appendChild(tl);
+
+    const tlabel = document.createElement('div');
+    tlabel.className = 'today-label';
+    tlabel.style.left = todayX + 'px';
+    tlabel.textContent = 'Today';
+    barArea.appendChild(tlabel);
+  }
+
+  // Bars + baseline markers
+  PROJECTS.forEach((p, idx) => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'bar-row';
+    barArea.appendChild(rowDiv);
+
+    if (!p.start || !p.end) return;
+
+    const x1 = dateToX(p.start);
+    const x2 = dateToX(p.end);
+    const w = Math.max(x2 - x1, 4);
+
+    // Main bar
+    const isBehind = p.variance != null && p.variance > 0;
+    const bar = document.createElement('div');
+    bar.className = 'gantt-bar' + (isBehind ? ' behind' : '');
+    bar.style.left = x1 + 'px';
+    bar.style.width = w + 'px';
+    bar.dataset.idx = idx;
+
+    // Progress fill
+    if (p.pct > 0) {
+      const prog = document.createElement('div');
+      prog.className = 'gantt-bar-progress' + (p.pct >= 100 ? ' full' : '');
+      prog.style.width = Math.min(p.pct, 100) + '%';
+      bar.appendChild(prog);
+    }
+
+    // Percent label on bar
+    const lbl = document.createElement('div');
+    lbl.className = 'gantt-bar-label';
+    lbl.textContent = p.pct + '%';
+    bar.appendChild(lbl);
+
+    bar.addEventListener('mouseenter', e => showTooltip(e, p));
+    bar.addEventListener('mousemove', e => moveTooltip(e));
+    bar.addEventListener('mouseleave', hideTooltip);
+    bar.addEventListener('click', () => {
+      window.location.href = 'project.html?id=' + encodeURIComponent(p.id);
+    });
+
+    rowDiv.appendChild(bar);
+
+    // Baseline finish marker (diamond)
+    if (p.baselineFinish) {
+      const bx = dateToX(p.baselineFinish);
+      const diamond = document.createElement('div');
+      diamond.className = 'baseline-marker';
+      diamond.style.left = bx + 'px';
+      diamond.title = 'Baseline Finish: ' + shortDate(p.baselineFinish);
+      rowDiv.appendChild(diamond);
+    }
+  });
+
+  // Canvas sizing
+  document.getElementById('ganttCanvas').style.width = canvasWidth + 'px';
+
+  // Sync left/right scroll
+  const ganttRight = document.getElementById('ganttRight');
+  const ganttLeft = document.getElementById('ganttLeft');
+  ganttRight.addEventListener('scroll', () => {
+    ganttLeft.scrollTop = ganttRight.scrollTop;
+  });
+  ganttLeft.addEventListener('scroll', () => {
+    ganttRight.scrollTop = ganttLeft.scrollTop;
+  });
+
+  // Auto-scroll to today
+  if (todayX > 200) {
+    ganttRight.scrollLeft = todayX - 200;
+  }
+}
+
+/* ──────────── Tooltip ──────────── */
+const tooltipEl = document.getElementById('tooltip');
+
+function showTooltip(e, p) {
+  const varText = p.variance != null ? (p.variance > 0 ? '+' + p.variance + ' days (late)' : (p.variance < 0 ? p.variance + ' days (early)' : '0 days')) : 'N/A';
+  tooltipEl.innerHTML =
+    '<h4>' + escHtml(p.name) + '</h4>' +
+    '<div class="row"><span class="lbl">Start</span><span>' + formatDate(p.start) + '</span></div>' +
+    '<div class="row"><span class="lbl">Finish</span><span>' + formatDate(p.end) + '</span></div>' +
+    '<div class="row"><span class="lbl">Baseline Finish</span><span>' + (p.baselineFinish ? formatDate(p.baselineFinish) : 'N/A') + '</span></div>' +
+    '<div class="row"><span class="lbl">Progress</span><span>' + p.pct + '%</span></div>' +
+    '<div class="row"><span class="lbl">Variance (NWD)</span><span>' + varText + '</span></div>' +
+    '<div class="row"><span class="lbl">Health</span><span>' + (p.health || 'N/A') + '</span></div>';
+  tooltipEl.classList.add('visible');
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  tooltipEl.style.left = (e.clientX + 14) + 'px';
+  tooltipEl.style.top = (e.clientY + 14) + 'px';
+}
+function hideTooltip() {
+  tooltipEl.classList.remove('visible');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ──────────── Init ──────────── */
+loadData();
+</script>
+</body>
+</html>

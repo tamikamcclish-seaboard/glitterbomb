@@ -1,0 +1,151 @@
+# =============================================================================
+# Path Guard — PR Validation Pipeline
+# =============================================================================
+# Enforces: developers may only modify files under source/{their-username}/
+# Blocks PRs that touch files outside the developer's own folder.
+# Approvers listed in the APPROVERS variable bypass this check entirely,
+# allowing them to merge PRs that touch any developer's folder.
+#
+# Setup:
+#   1. Create this pipeline in Azure DevOps (Pipelines → New → Existing YAML)
+#   2. Add it as a Build Validation policy on the 'dev' branch
+#      (Project Settings → Repos → Policies → dev → Build Validation)
+#   3. Set trigger: Automatic, Policy requirement: Required
+# =============================================================================
+
+trigger: none  # Only runs as PR validation — never on push
+
+pr:
+  branches:
+    include:
+      - dev
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+  - script: |
+      set -euo pipefail
+
+      echo "========================================="
+      echo "  Path Guard — Folder Ownership Check"
+      echo "========================================="
+
+      # ---------------------------------------------------------------
+      # 1. Determine the PR author's folder name
+      #    Azure DevOps sets BUILD_REQUESTEDFOREMAIL on PR builds.
+      #    We extract the username prefix (e.g. "stace.scoles" from
+      #    "stace.scoles@seaboardfoods.com").
+      # ---------------------------------------------------------------
+      AUTHOR_EMAIL="${BUILD_REQUESTEDFOREMAIL:-}"
+      if [ -z "$AUTHOR_EMAIL" ]; then
+        echo "##[error] BUILD_REQUESTEDFOREMAIL is not set. Cannot identify PR author."
+        exit 1
+      fi
+
+      # ---------------------------------------------------------------
+      # 1a. Approver bypass
+      #     Members of the approval group may merge PRs that touch any
+      #     developer's folder. Add emails (lowercase) separated by |.
+      # ---------------------------------------------------------------
+      APPROVERS="stace.scoles@seaboardfoods.com"
+
+      AUTHOR_LOWER=$(echo "$AUTHOR_EMAIL" | tr '[:upper:]' '[:lower:]')
+      if echo "$APPROVERS" | tr '|' '\n' | grep -qxF "$AUTHOR_LOWER"; then
+        echo "========================================="
+        echo "  PATH GUARD — APPROVER BYPASS"
+        echo "  $AUTHOR_EMAIL is a recognized approver."
+        echo "  Skipping folder ownership check."
+        echo "========================================="
+        exit 0
+      fi
+
+      # Extract username from email (part before @)
+      AUTHOR_FOLDER=$(echo "$AUTHOR_EMAIL" | cut -d'@' -f1 | tr '[:upper:]' '[:lower:]')
+      echo "PR author email : $AUTHOR_EMAIL"
+      echo "Expected folder : source/$AUTHOR_FOLDER/"
+
+      # ---------------------------------------------------------------
+      # 2. Get the list of files changed in this PR
+      #    Compare the PR source branch against the target (dev).
+      # ---------------------------------------------------------------
+      TARGET_BRANCH="origin/${SYSTEM_PULLREQUEST_TARGETBRANCH##refs/heads/}"
+      SOURCE_COMMIT="${SYSTEM_PULLREQUEST_SOURCECOMMITID:-HEAD}"
+
+      echo "Target branch   : $TARGET_BRANCH"
+      echo "Source commit    : $SOURCE_COMMIT"
+      echo ""
+
+      CHANGED_FILES=$(git diff --name-only "$TARGET_BRANCH"..."$SOURCE_COMMIT" 2>/dev/null || \
+                      git diff --name-only "$TARGET_BRANCH"..HEAD)
+
+      if [ -z "$CHANGED_FILES" ]; then
+        echo "No changed files detected. Nothing to validate."
+        exit 0
+      fi
+
+      echo "Changed files:"
+      echo "$CHANGED_FILES"
+      echo ""
+
+      # ---------------------------------------------------------------
+      # 3. Validate every changed file
+      #    ALLOWED paths:
+      #      - source/{author-folder}/**  (their own project folder)
+      #    BLOCKED paths:
+      #      - source/{someone-else}/**   (another developer's folder)
+      #      - Any root-level files        (pipelines, wiki, etc.)
+      # ---------------------------------------------------------------
+      VIOLATIONS=""
+      VIOLATION_COUNT=0
+
+      while IFS= read -r file; do
+        # Skip empty lines
+        [ -z "$file" ] && continue
+
+        # Check if file is under source/{author}/
+        ALLOWED_PREFIX="source/${AUTHOR_FOLDER}/"
+
+        if [[ "$file" == ${ALLOWED_PREFIX}* ]]; then
+          echo "  ✅ $file"
+        else
+          echo "  ❌ $file  (BLOCKED — outside your folder)"
+          VIOLATIONS="${VIOLATIONS}\n  - ${file}"
+          VIOLATION_COUNT=$((VIOLATION_COUNT + 1))
+        fi
+      done <<< "$CHANGED_FILES"
+
+      echo ""
+
+      # ---------------------------------------------------------------
+      # 4. Pass or fail
+      # ---------------------------------------------------------------
+      if [ "$VIOLATION_COUNT" -gt 0 ]; then
+        echo "========================================="
+        echo "##[error] PATH GUARD FAILED"
+        echo "========================================="
+        echo ""
+        echo "You ($AUTHOR_EMAIL) may only modify files under:"
+        echo "  source/$AUTHOR_FOLDER/"
+        echo ""
+        echo "The following $VIOLATION_COUNT file(s) are outside your folder:"
+        echo -e "$VIOLATIONS"
+        echo ""
+        echo "If you need to modify shared files (pipelines, wiki, etc.),"
+        echo "contact a project admin to submit the change."
+        exit 1
+      else
+        echo "========================================="
+        echo "  PATH GUARD PASSED"
+        echo "  All changes are within source/$AUTHOR_FOLDER/"
+        echo "========================================="
+        exit 0
+      fi
+    displayName: 'Validate PR changes are within author folder'
+    env:
+      BUILD_REQUESTEDFOREMAIL: $(Build.RequestedForEmail)
+      SYSTEM_PULLREQUEST_TARGETBRANCH: $(System.PullRequest.TargetBranch)
+      SYSTEM_PULLREQUEST_SOURCECOMMITID: $(System.PullRequest.SourceCommitId)

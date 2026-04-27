@@ -1,0 +1,867 @@
+/* LCARS Enhanced - Star Trek: TNG Bridge Aesthetics */
+/* Flat segmented design with asymmetric bands and authentic LCARS structure */
+
+/* ============================================================================
+   SECTION HEADERS - Flat color bands, no boxes
+   ============================================================================ */
+
+.tracker-header::before,
+.tracker-toolbar::before,
+.tracker-table-shell::before,
+.tracker-detail-panel::before {
+  content: none;
+}
+
+.tracker-header::after,
+.tracker-detail-panel::after,
+.tracker-table-shell::after {
+  content: none;
+}
+
+/* Make sections position relative for layouts */
+.tracker-header,
+.tracker-toolbar,
+.tracker-table-shell,
+.tracker-detail-panel {
+  position: relative;
+  padding-top: 0;
+  padding-left: 20px;
+  border: none;
+  box-shadow: none;
+}
+
+.tracker-header {
+  margin-bottom: 24px;
+  padding: 20px;
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 6, 20, 0.60) 0%,
+      rgba(0, 10, 30, 0.42) 40%,
+      rgba(0, 10, 30, 0.42) 60%,
+      rgba(0, 6, 20, 0.60) 100%
+    ),
+    url('/milkyway.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #0066FF;
+}
+
+.tracker-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #FFFF00;
+  text-shadow: none;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tracker-title::after {
+  content: none;
+}
+
+/* ============================================================================
+   TOOLBAR - Flat band, asymmetric
+   ============================================================================ */
+
+.tracker-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 24px 0;
+  padding: 12px 20px;
+  border: none;
+  background: #0a2a52;
+  border-bottom: 1px solid #0066FF;
+}
+
+.tracker-toolbar::before {
+  content: none;
+}
+
+/* ============================================================================
+   DETAIL PANEL - Flat field, left-aligned wide band
+   ============================================================================ */
+
+.tracker-detail-panel {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: none;
+  background: linear-gradient(to bottom, #0f1a2e 0%, #0a1218 100%);
+  border-left: 4px solid #0066FF;
+}
+
+.tracker-detail-panel::after {
+  content: none;
+}
+
+.tracker-detail-panel__eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #99CCFF;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-detail-panel__eyebrow::before {
+  content: none;
+}
+
+.tracker-detail-panel__title {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #FFFF00;
+  text-shadow: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   GRID LAYOUT - Panel Organization
+   ============================================================================ */
+
+.tracker-app {
+  flex: 1;
+  padding: 20px;
+  color: var(--color-body);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 20px;
+  background: var(--color-page-bg);
+  min-height: 100vh;
+}
+
+@media (min-width: 1400px) {
+  .tracker-app {
+    grid-template-columns: 300px 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  
+  .tracker-header {
+    grid-column: 1 / -1;
+  }
+  
+  .tracker-toolbar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ============================================================================
+   DETAIL PANEL ENHANCEMENT - Command Center
+   ============================================================================ */
+
+.tracker-detail-panel {
+  margin-bottom: 16px;
+  padding: 20px 20px 20px 50px;
+  border: 3px solid var(--lcars-blue);
+  border-radius: 0;
+  background: var(--color-card-bg);
+  box-shadow: 
+    0 0 20px rgba(0, 102, 255, 0.2), 
+    inset 0 0 15px rgba(0, 102, 255, 0.05),
+    -15px 0 0 -8px var(--lcars-blue);
+  position: relative;
+}
+
+.tracker-detail-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--lcars-blue);
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 50px 0;
+}
+
+.tracker-detail-panel__eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--lcars-cyan);
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-detail-panel__eyebrow::before {
+  content: '▶';
+  color: var(--lcars-blue);
+}
+
+.tracker-detail-panel__title {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--lcars-yellow);
+  text-shadow: 0 0 12px rgba(255, 255, 0, 0.5);
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   TABLE SHELL - Flat panel, no box
+   ============================================================================ */
+
+.tracker-table-shell {
+  overflow: auto;
+  border: none;
+  border-left: 4px solid #00FFFF;
+  background: var(--color-card-bg);
+  box-shadow: none;
+  position: relative;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+/* ============================================================================
+   COMMAND BUTTONS - LCARS pill segments, solid fills
+   ============================================================================ */
+
+.tracker-button {
+  min-height: 40px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-shadow: none;
+  position: relative;
+}
+
+.tracker-button::before {
+  content: none;
+}
+
+.tracker-button:focus-visible {
+  outline: 2px solid rgba(0, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.tracker-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* LCARS Primary Button - Yellow pill */
+.tracker-button--primary {
+  background: #FFFF00;
+  color: #000000;
+  border: none;
+  box-shadow: none;
+}
+
+.tracker-button--primary:hover:not(:disabled) {
+  background: #FFFF33;
+}
+
+/* LCARS Secondary Button - Blue pill */
+.tracker-button--secondary {
+  background: #0066FF;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: none;
+}
+
+.tracker-button--secondary:hover:not(:disabled) {
+  background: #0088FF;
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+  .tracker-app {
+    grid-template-columns: 1fr;
+  }
+  
+  .tracker-header::before,
+  .tracker-toolbar::before,
+  .tracker-table-shell::before,
+  .tracker-detail-panel::before {
+    width: 30px;
+    height: 30px;
+    border-radius: 30px 0 0 0;
+  }
+  
+  .tracker-header,
+  .tracker-toolbar,
+  .tracker-table-shell,
+  .tracker-detail-panel {
+    padding-left: 16px;
+    margin-left: 0;
+  }
+  
+  .tracker-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tracker-app {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .tracker-header {
+    padding: 16px;
+  }
+
+  .tracker-title {
+    font-size: 18px;
+  }
+
+  .tracker-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tracker-toolbar__search,
+  .tracker-toolbar__select {
+    width: 100%;
+  }
+
+  .evidence-chips {
+    flex-wrap: wrap;
+  }
+}
+
+/* ============================================================================
+   EVIDENCE ARTIFACTS — LCARS Segmented Tab Bar
+   ============================================================================ */
+
+.evidence-chips {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: nowrap;
+    padding: 12px 0 16px;
+    border-bottom: 1px solid #0066FF;
+    margin-bottom: 16px;
+  }
+
+  .evidence-chips__label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #666666;
+    opacity: 1;
+    white-space: nowrap;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Inactive tab segment */
+  .evidence-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 16px;
+    background: #1A2B33;
+    border: none;
+    border-radius: 0;
+    color: #E0E0E0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 32px;
+    flex: 0 0 auto;
+    position: relative;
+  }
+
+  /* Inactive hover state */
+  .evidence-chip:hover:not(:disabled):not(.evidence-chip--active) {
+    background: #254555;
+    color: #FFFFFF;
+  }
+
+  /* Active tab segment — LCARS gold with dark text */
+  .evidence-chip--active {
+    background: #FFCC00;
+    color: #050608;
+    border: none;
+    padding: 9px 18px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    position: relative;
+  }
+
+  /* Active tab left accent bar */
+  .evidence-chip--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #0066FF;
+  }
+
+  /* Disabled tab segment (if data unavailable) */
+  .evidence-chip:disabled {
+    background: #2a3a42;
+    color: #7A7A7A;
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* Remove dot indicator animation */
+  .evidence-chip__dot {
+    font-size: 8px;
+    line-height: 1;
+    color: inherit;
+    animation: none;
+  }
+
+  /* ============================================================================
+     EVIDENCE DRAWER — In-Panel Slide-In
+     ============================================================================ */
+
+  /* Panel must clip the drawer to its bounds */
+  .tracker-detail-panel {
+    overflow: hidden;
+  }
+
+  /* Drawer: absolutely positioned on the right edge of the center panel */
+  .evidence-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    min-width: 280px;
+    max-width: 480px;
+    background: #0f1a2e;
+    border-left: 2px solid #0066FF;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+    overflow: hidden;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Drawer open state - triggered when parent has --drawer-open modifier */
+  .tracker-detail-panel--drawer-open .evidence-drawer {
+    transform: translateX(0);
+  }
+
+  /* Drawer header strip */
+  .evidence-drawer__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 14px 10px 16px;
+    border-bottom: 1px solid #0066FF;
+    background: #0a1218;
+    flex-shrink: 0;
+  }
+
+  .evidence-drawer__header-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .evidence-drawer__header-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #666666;
+    opacity: 1;
+  }
+
+  .evidence-drawer__header-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFFF00;
+    text-shadow: none;
+  }
+
+  /* Close button */
+  .evidence-drawer__close {
+    background: none;
+    border: 1px solid #0066FF;
+    color: #99CCFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 3px;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .evidence-drawer__close:hover {
+    background: #003d80;
+    border-color: #00FFFF;
+  }
+
+  /* Record reference strip */
+  .evidence-drawer__record-ref {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px 16px;
+    background: rgba(0, 102, 255, 0.06);
+    border-bottom: 1px solid rgba(0, 102, 255, 0.2);
+    flex-shrink: 0;
+  }
+
+  .evidence-drawer__record-id {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--lcars-blue);
+    text-transform: uppercase;
+  }
+
+  .evidence-drawer__record-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--lcars-yellow);
+    text-shadow: 0 0 6px rgba(255, 255, 0, 0.3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Scrollable content area */
+  .evidence-drawer__content {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--lcars-blue) transparent;
+  }
+
+  .evidence-drawer__content::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .evidence-drawer__content::-webkit-scrollbar-thumb {
+    background: var(--lcars-blue);
+    border-radius: 2px;
+  }
+
+  /* Drawer body padding */
+  .evidence-drawer__body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Subtab bar */
+  .evidence-drawer__subtab-bar {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 102, 255, 0.25);
+  }
+
+  .evidence-drawer__subtab {
+    background: none;
+    border: 1px solid rgba(0, 102, 255, 0.3);
+    color: rgba(0, 102, 255, 0.7);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-radius: 2px;
+  }
+
+  .evidence-drawer__subtab:hover {
+    background: rgba(0, 102, 255, 0.15);
+    color: var(--lcars-blue);
+  }
+
+  .evidence-drawer__subtab--active {
+    background: rgba(0, 102, 255, 0.2);
+    border-color: var(--lcars-blue);
+    color: var(--lcars-blue);
+    box-shadow: 0 0 8px rgba(0, 102, 255, 0.3);
+  }
+
+  /* Section labels */
+  .evidence-drawer__section-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lcars-orange);
+    margin: 0;
+  }
+
+  .evidence-drawer__section-label--spaced {
+    margin-top: 8px;
+  }
+
+  /* Field grid */
+  .evidence-drawer__field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .evidence-drawer__field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .evidence-drawer__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .evidence-drawer__field-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(200, 200, 200, 0.5);
+  }
+
+  .evidence-drawer__field-value {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--lcars-text-light);
+    word-break: break-word;
+  }
+
+  .evidence-drawer__field-value--highlight {
+    color: var(--lcars-yellow);
+    text-shadow: 0 0 6px rgba(255, 255, 0, 0.3);
+    font-weight: 700;
+  }
+
+  .evidence-drawer__field-value--status {
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .evidence-drawer__field-value--status-approved {
+    color: var(--lcars-green);
+    text-shadow: 0 0 6px rgba(0, 255, 136, 0.4);
+  }
+
+  .evidence-drawer__field-value--status-rejected {
+    color: var(--lcars-red);
+    text-shadow: 0 0 6px rgba(255, 80, 80, 0.4);
+  }
+
+  .evidence-drawer__field-value--status-pending-review,
+  .evidence-drawer__field-value--status-not-submitted,
+  .evidence-drawer__field-value--status-n-a {
+    color: var(--lcars-text-muted);
+  }
+
+  /* Action zone (document link) */
+  .evidence-drawer__action-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 102, 255, 0.2);
+  }
+
+  .evidence-drawer__link-btn {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  /* Placeholder zone */
+  .evidence-drawer__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 12px;
+    border: 1px dashed rgba(0, 102, 255, 0.25);
+    text-align: center;
+    color: var(--lcars-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .evidence-drawer__placeholder--sm {
+    padding: 12px;
+  }
+
+  .evidence-drawer__placeholder-icon {
+    font-size: 20px;
+    color: rgba(0, 102, 255, 0.35);
+  }
+
+  .evidence-drawer__placeholder-sub {
+    font-size: 9px;
+    opacity: 0.6;
+    margin: 0;
+  }
+
+  /* Line-items list */
+  .evidence-drawer__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .evidence-drawer__list-item {
+    padding: 8px 10px;
+    border: 1px solid rgba(0, 102, 255, 0.2);
+    background: rgba(0, 102, 255, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .evidence-drawer__list-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .evidence-drawer__list-item-id {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lcars-cyan);
+    letter-spacing: 0.06em;
+  }
+
+  .evidence-drawer__list-item-amount {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--lcars-yellow);
+    text-shadow: 0 0 5px rgba(255, 255, 0, 0.3);
+  }
+
+  .evidence-drawer__list-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--lcars-text-muted);
+  }
+
+  .evidence-drawer__list-item-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  /* Default badge (FINAL label on payment requests) */
+  .evidence-drawer__list-item-badge:not(.evidence-drawer__list-item-badge--approved):not(.evidence-drawer__list-item-badge--rejected) {
+    color: var(--lcars-cyan);
+    border-color: var(--lcars-cyan);
+    background: rgba(0, 255, 255, 0.08);
+  }
+
+  .evidence-drawer__list-item-badge--approved {
+    color: var(--lcars-green);
+    border-color: var(--lcars-green);
+    background: rgba(0, 255, 136, 0.08);
+  }
+
+  .evidence-drawer__list-item-badge--rejected {
+    color: var(--lcars-red);
+    border-color: var(--lcars-red);
+    background: rgba(255, 80, 80, 0.08);
+  }
+
+  .evidence-drawer__list-item-notes {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--lcars-text-muted);
+    margin: 0;
+    font-style: italic;
+  }
+
+/* ============================================================================
+   DRAWER FOOTER — Readiness banner area
+   ============================================================================ */
+
+.evidence-drawer__footer {
+  padding: 0;
+  border-top: 1px solid #0066FF;
+  background: #0a1218;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   RESPONSIVE — Drawer on narrow screens
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  .evidence-drawer {
+    width: 85%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .evidence-drawer__field-grid {
+    grid-template-columns: 1fr;
+  }
+}

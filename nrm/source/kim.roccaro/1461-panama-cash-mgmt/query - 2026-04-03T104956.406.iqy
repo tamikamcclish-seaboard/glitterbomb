@@ -1,0 +1,16 @@
+WEB
+1
+https://seaboardcorp.sharepoint.com/sites/FoodsITPMO/_vti_bin/owssvr.dll?XMLDATA=1&List=b73e20ec-5575-4fc5-b5a8-200df4f520f0&View=1F4FE49D-0DD4-4194-8C51-10B3DFC092F4&RowLimit=0&RootFolder=
+
+Selection=b73e20ec-5575-4fc5-b5a8-200df4f520f0-1F4FE49D-0DD4-4194-8C51-10B3DFC092F4
+EditWebPage=
+Formatting=None
+PreFormattedTextToColumns=True
+ConsecutiveDelimitersAsOne=True
+SingleBlockTextImport=False
+DisableDateRecognition=False
+DisableRedirections=False
+SharePointApplication=https://seaboardcorp.sharepoint.com/sites/FoodsITPMO/_vti_bin
+SharePointListView=1F4FE49D-0DD4-4194-8C51-10B3DFC092F4
+SharePointListName=b73e20ec-5575-4fc5-b5a8-200df4f520f0
+RootFolder=

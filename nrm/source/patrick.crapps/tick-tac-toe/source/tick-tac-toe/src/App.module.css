@@ -1,0 +1,15 @@
+.app {
+  min-height: 100vh;
+  background: #F6F6F6;
+  font-family: 'Lato', sans-serif;
+}
+
+.main {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}

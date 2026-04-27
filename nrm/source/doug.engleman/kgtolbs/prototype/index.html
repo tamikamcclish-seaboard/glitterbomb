@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KG→LBS Order Management — PoC</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  :root {
+    --blue: #02519B;
+    --blue-dark: #013d75;
+    --blue-light: #e8f0fb;
+    --orange: #F0682E;
+    --orange-light: #fff0eb;
+    --white: #ffffff;
+    --gray-50: #f8f9fa;
+    --gray-100: #f1f3f5;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-500: #adb5bd;
+    --gray-700: #495057;
+    --gray-900: #212529;
+    --green: #198754;
+    --green-light: #d1e7dd;
+    --red: #dc3545;
+    --red-light: #f8d7da;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.08);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --sidebar-w: 220px;
+    --header-h: 64px;
+    --transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Lato', sans-serif; background: var(--gray-50); color: var(--gray-900); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h); z-index: 1000;
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 60%, #0568c4 100%);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    box-shadow: 0 2px 12px rgba(2,81,155,.35);
+  }
+  .header-logo { display: flex; align-items: center; gap: 12px; }
+  .header-logo .logo-box {
+    width: 36px; height: 36px; background: var(--orange); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-logo .logo-box .material-icons { color: white; font-size: 20px; }
+  .header-title { color: white; font-size: 18px; font-weight: 700; letter-spacing: .3px; }
+  .header-subtitle { color: rgba(255,255,255,.65); font-size: 12px; font-weight: 400; }
+  .header-spacer { flex: 1; }
+  .header-precision-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px; padding: 4px 14px; color: white; font-size: 13px;
+    cursor: pointer; transition: var(--transition);
+  }
+  .header-precision-badge:hover { background: rgba(255,255,255,.25); }
+  .header-precision-badge .material-icons { font-size: 16px; color: var(--orange); }
+  .hamburger-btn {
+    display: none; background: none; border: none; color: white; cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger-btn .material-icons { font-size: 28px; }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    position: fixed; left: 0; top: var(--header-h); bottom: 0;
+    width: var(--sidebar-w); background: var(--white);
+    border-right: 1px solid var(--gray-200);
+    padding: 20px 0; overflow-y: auto; z-index: 900;
+    box-shadow: 2px 0 8px rgba(0,0,0,.04);
+    transition: transform 0.3s ease;
+  }
+  .sidebar-section { padding: 8px 16px 4px; font-size: 10px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 1px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; margin: 2px 8px; border-radius: var(--radius);
+    cursor: pointer; transition: var(--transition); color: var(--gray-700);
+    font-size: 14px; font-weight: 500; text-decoration: none;
+  }
+  .nav-item .material-icons { font-size: 20px; color: var(--gray-500); transition: var(--transition); }
+  .nav-item:hover { background: var(--blue-light); color: var(--blue); }
+  .nav-item:hover .material-icons { color: var(--blue); }
+  .nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 700; }
+  .nav-item.active .material-icons { color: var(--blue); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 8px; width: 3px; height: 32px;
+    background: var(--blue); border-radius: 2px;
+  }
+  .nav-item { position: relative; }
+  .sidebar-divider { border: none; border-top: 1px solid var(--gray-200); margin: 8px 16px; }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 32px; min-height: calc(100vh - var(--header-h)); }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-size: 26px; font-weight: 900; color: var(--gray-900); }
+  .page-header p { color: var(--gray-700); font-size: 14px; margin-top: 4px; }
+  .page-header .breadcrumb { font-size: 12px; color: var(--gray-500); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .page-header .breadcrumb .material-icons { font-size: 14px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+  .card-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-header h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); display: flex; align-items: center; gap: 8px; }
+  .card-header h3 .material-icons { font-size: 18px; color: var(--blue); }
+  .card-body { padding: 20px; }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* ─── PRECISION SELECTOR ─── */
+  .precision-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .precision-btn {
+    padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    border: 2px solid var(--gray-300); background: var(--white); cursor: pointer;
+    transition: var(--transition); color: var(--gray-700); font-family: 'Lato', sans-serif;
+  }
+  .precision-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .precision-btn.active { border-color: var(--blue); background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(2,81,155,.3); }
+  .precision-hint { font-size: 12px; color: var(--gray-500); margin-top: 6px; }
+
+  /* ─── CONVERSION CALCULATOR ─── */
+  .calc-widget {
+    background: linear-gradient(135deg, var(--blue-light) 0%, #f0f5ff 100%);
+    border: 1px solid rgba(2,81,155,.15); border-radius: var(--radius-lg); padding: 24px;
+  }
+  .calc-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .calc-field { flex: 1; min-width: 160px; }
+  .calc-field label { display: block; font-size: 12px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .calc-input {
+    width: 100%; padding: 12px 14px; border: 2px solid var(--gray-300); border-radius: var(--radius);
+    font-size: 18px; font-weight: 700; font-family: 'Lato', sans-serif; color: var(--gray-900);
+    transition: var(--transition); background: white;
+  }
+  .calc-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,81,155,.1); }
+  .calc-result {
+    background: var(--white); border: 2px solid var(--blue); border-radius: var(--radius);
+    padding: 12px 14px; font-size: 18px; font-weight: 700; color: var(--blue);
+    min-width: 200px; font-family: monospace;
+  }
+  .calc-arrow { font-size: 28px; color: var(--orange); padding-bottom: 10px; }
+  .calc-formula { margin-top: 12px; font-size: 12px; color: var(--gray-500); font-family: monospace; }
+  .calc-formula span { color: var(--orange); font-weight: 700; }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); color: white; }
+  thead th { padding: 12px 14px; text-align: left; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--gray-200); transition: background 0.15s; }
+  tbody tr:hover { background: var(--blue-light); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 12px 14px; }
+  tfoot tr { background: var(--gray-100); border-top: 2px solid var(--blue); }
+  tfoot td { padding: 12px 14px; font-weight: 700; }
+  .kg-col { font-family: monospace; color: var(--gray-700); }
+  .lbs-col { font-family: monospace; color: var(--blue); font-weight: 700; }
+  .lbs-total { font-family: monospace; color: var(--blue); font-weight: 900; font-size: 15px; }
+
+  /* ─── FORM CONTROLS ─── */
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .form-control {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--gray-300); border-radius: var(--radius);
+    font-size: 14px; font-family: 'Lato', sans-serif; color: var(--gray-900);
+    transition: var(--transition); background: white;
+  }
+  .form-control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,81,155,.1); }
+  .form-control.error { border-color: var(--red); }
+  .form-control:read-only { background: var(--gray-50); color: var(--blue); font-weight: 700; cursor: not-allowed; }
+  .error-msg { color: var(--red); font-size: 12px; margin-top: 4px; display: none; }
+  .error-msg.visible { display: block; }
+  .qty-input { width: 70px; padding: 8px 10px; border: 2px solid var(--gray-300); border-radius: var(--radius); font-family: 'Lato', sans-serif; text-align: center; font-size: 14px; transition: var(--transition); }
+  .qty-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,81,155,.1); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: var(--radius); border: none;
+    font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Lato', sans-serif;
+    transition: var(--transition); text-decoration: none;
+  }
+  .btn .material-icons { font-size: 18px; }
+  .btn-primary { background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(2,81,155,.3); }
+  .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 4px 16px rgba(2,81,155,.4); transform: translateY(-1px); }
+  .btn-orange { background: var(--orange); color: white; box-shadow: 0 2px 8px rgba(240,104,46,.3); }
+  .btn-orange:hover { background: #d4531f; transform: translateY(-1px); }
+  .btn-outline { background: white; color: var(--blue); border: 2px solid var(--blue); }
+  .btn-outline:hover { background: var(--blue-light); }
+  .btn-ghost { background: transparent; color: var(--gray-700); padding: 8px 12px; }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* ─── STATS CARDS ─── */
+  .stat-card {
+    background: var(--white); border-radius: var(--radius-lg); padding: 20px;
+    border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); transition: var(--transition);
+  }
+  .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .stat-card .stat-icon {
+    width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .stat-card .stat-icon.blue { background: var(--blue-light); }
+  .stat-card .stat-icon.blue .material-icons { color: var(--blue); }
+  .stat-card .stat-icon.orange { background: var(--orange-light); }
+  .stat-card .stat-icon.orange .material-icons { color: var(--orange); }
+  .stat-card .stat-icon.green { background: var(--green-light); }
+  .stat-card .stat-icon.green .material-icons { color: var(--green); }
+  .stat-card .stat-value { font-size: 26px; font-weight: 900; color: var(--gray-900); line-height: 1; }
+  .stat-card .stat-label { font-size: 12px; color: var(--gray-500); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ─── STATUS BADGES ─── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-gray { background: var(--gray-100); color: var(--gray-700); }
+
+  /* ─── EXPORT CARDS ─── */
+  .export-card {
+    background: var(--white); border-radius: var(--radius-lg); padding: 28px 24px;
+    border: 2px solid var(--gray-200); cursor: pointer; transition: var(--transition);
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  }
+  .export-card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .export-card .export-icon {
+    width: 64px; height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .export-card h4 { font-size: 16px; font-weight: 700; }
+  .export-card p { font-size: 13px; color: var(--gray-500); line-height: 1.5; }
+
+  /* ─── EDI PANEL ─── */
+  .edi-panel {
+    background: #1a1d2e; border-radius: var(--radius-lg); padding: 20px;
+    font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.7;
+    color: #a8ffb8; overflow-x: auto; max-height: 320px; overflow-y: auto;
+    border: 1px solid #2d3147;
+  }
+  .edi-panel::-webkit-scrollbar { width: 6px; height: 6px; }
+  .edi-panel::-webkit-scrollbar-track { background: #2d3147; border-radius: 3px; }
+  .edi-panel::-webkit-scrollbar-thumb { background: #555a7a; border-radius: 3px; }
+  .edi-segment-id { color: #7ec8f9; font-weight: bold; }
+  .edi-value-kg { color: #ffd166; }
+  .edi-value-lb { color: #a8ffb8; }
+  .edi-comment { color: #555a7a; }
+
+  /* ─── TOAST ─── */
+  .toast-container { position: fixed; top: 80px; right: 24px; z-index: 3000; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--white); border-radius: var(--radius); padding: 14px 18px;
+    box-shadow: var(--shadow-lg); border-left: 4px solid;
+    display: flex; align-items: center; gap: 12px; min-width: 280px; max-width: 380px;
+    animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-size: 14px; font-weight: 500;
+  }
+  .toast.success { border-color: var(--green); }
+  .toast.success .material-icons { color: var(--green); }
+  .toast.error { border-color: var(--red); }
+  .toast.error .material-icons { color: var(--red); }
+  .toast.info { border-color: var(--blue); }
+  .toast.info .material-icons { color: var(--blue); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    backdrop-filter: blur(4px); z-index: 2000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    animation: fadeOverlay .2s ease;
+  }
+  @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: white; border-radius: var(--radius-lg); width: 100%; max-width: 560px;
+    box-shadow: var(--shadow-lg); animation: springIn .35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes springIn { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ─── INFO BOX ─── */
+  .info-box { background: var(--blue-light); border: 1px solid rgba(2,81,155,.2); border-radius: var(--radius); padding: 12px 16px; font-size: 13px; color: var(--blue); display: flex; align-items: flex-start; gap: 8px; }
+  .info-box .material-icons { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+
+  /* ─── SETTINGS ─── */
+  .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--gray-200); }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label h4 { font-size: 14px; font-weight: 700; }
+  .settings-label p { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+  .factor-display { background: var(--gray-100); border-radius: var(--radius); padding: 10px 16px; font-family: monospace; font-size: 15px; font-weight: 700; color: var(--gray-900); border: 1px solid var(--gray-200); }
+
+  /* ─── SCROLLBAR (global) ─── */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--gray-100); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-500); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--gray-500); }
+  .empty-state .material-icons { font-size: 48px; color: var(--gray-300); margin-bottom: 12px; }
+  .empty-state h4 { font-size: 16px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; }
+
+  /* ─── MOBILE OVERLAY ─── */
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 800; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.open { display: block; }
+    .main { margin-left: 0; padding: 20px 16px; }
+    .hamburger-btn { display: block; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .header-subtitle { display: none; }
+    .calc-row { flex-direction: column; }
+    .btn-row { flex-direction: column; }
+    .btn-row .btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+    <span class="material-icons">menu</span>
+  </button>
+  <div class="header-logo">
+    <div class="logo-box"><span class="material-icons">swap_horiz</span></div>
+    <div>
+      <div class="header-title">KG → LBS Order Management</div>
+      <div class="header-subtitle">Canada PoC — Seaboard Foods</div>
+    </div>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-precision-badge" onclick="navigate('settings')" title="Change precision">
+    <span class="material-icons">tune</span>
+    <span id="headerPrecisionLabel">Full Precision</span>
+  </div>
+</header>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-section">Main</div>
+    <a class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+      <span class="material-icons">dashboard</span> Dashboard
+    </a>
+    <a class="nav-item" id="nav-order" onclick="navigate('order')">
+      <span class="material-icons">add_shopping_cart</span> New Order
+    </a>
+    <a class="nav-item" id="nav-review" onclick="navigate('review')">
+      <span class="material-icons">receipt_long</span> Order Review
+    </a>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">Output</div>
+    <a class="nav-item" id="nav-export" onclick="navigate('export')">
+      <span class="material-icons">file_download</span> Export
+    </a>
+    <a class="nav-item" id="nav-edi" onclick="navigate('edi')">
+      <span class="material-icons">cable</span> EDI Output
+    </a>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">Config</div>
+    <a class="nav-item" id="nav-settings" onclick="navigate('settings')">
+      <span class="material-icons">settings</span> Settings
+    </a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" role="main">
+
+    <!-- ════════════════ DASHBOARD ════════════════ -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> Dashboard</div>
+        <h1>Welcome Back</h1>
+        <p>Canada KG→LBS Order Management — Proof of Concept</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <div class="stat-icon blue"><span class="material-icons">straighten</span></div>
+          <div class="stat-value">2.20462</div>
+          <div class="stat-label">Conversion Factor (shortened)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><span class="material-icons">inventory_2</span></div>
+          <div class="stat-value">6</div>
+          <div class="stat-label">Catalog Items</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><span class="material-icons">check_circle</span></div>
+          <div class="stat-value" id="dashPrecision">Full</div>
+          <div class="stat-label">Active Precision</div>
+        </div>
+      </div>
+
+      <!-- Quick conversion calculator -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <h3><span class="material-icons">calculate</span> Quick Conversion Calculator</h3>
+          <span class="badge badge-blue" id="calcBadge">Full Precision</span>
+        </div>
+        <div class="card-body">
+          <!-- Precision selector -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:700;color:var(--gray-700);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Decimal Precision</div>
+            <div class="precision-group">
+              <button class="precision-btn" data-precision="4" onclick="setPrecision(4)">4 Decimal Places</button>
+              <button class="precision-btn" data-precision="6" onclick="setPrecision(6)">6 Decimal Places</button>
+              <button class="precision-btn active" data-precision="full" onclick="setPrecision('full')">Full Precision</button>
+            </div>
+            <div class="precision-hint" id="precisionHint">e.g. 1 kg = 2.20462262185 lbs</div>
+          </div>
+
+          <div class="calc-widget">
+            <div class="calc-row">
+              <div class="calc-field">
+                <label for="calcKg">Weight in Kilograms (KG)</label>
+                <input type="number" id="calcKg" class="calc-input" placeholder="Enter kg..." step="any" min="0" oninput="updateCalc()" aria-label="Weight in kilograms">
+              </div>
+              <div class="calc-arrow">→</div>
+              <div class="calc-field">
+                <label>Weight in Pounds (LBS)</label>
+                <div class="calc-result" id="calcResult" aria-live="polite">0</div>
+              </div>
+            </div>
+            <div class="calc-formula">Formula: <span>lbs = kg × 2.20462262185</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent orders -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="material-icons">history</span> Recent Orders</h3>
+          <button class="btn btn-primary btn-sm" onclick="navigate('order')" style="padding:6px 14px;font-size:13px;">
+            <span class="material-icons" style="font-size:16px;">add</span> New Order
+          </button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Order #</th><th>Customer</th><th>Date</th><th>Items</th>
+                <th>Total KG</th><th>Total LBS</th><th>Precision</th><th>Status</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>ORD-0001</strong></td>
+                  <td>Northern Protein Inc.</td>
+                  <td>Apr 13, 2026</td>
+                  <td>3</td>
+                  <td class="kg-col">35.75 kg</td>
+                  <td class="lbs-col">78.8153</td>
+                  <td><span class="badge badge-blue">Full</span></td>
+                  <td><span class="badge badge-orange">Draft</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ NEW ORDER ════════════════ -->
+    <div class="screen" id="screen-order">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> / New Order</div>
+        <h1>New Order</h1>
+        <p>Enter quantities for Northern Protein Inc. — weights are stored in KG and converted to LBS automatically.</p>
+      </div>
+
+      <!-- Order header -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Customer</label>
+              <select class="form-control" aria-label="Customer">
+                <option selected>Northern Protein Inc. (Canada)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Order Date</label>
+              <input type="date" class="form-control" id="orderDate" aria-label="Order date">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precision -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <h3><span class="material-icons">tune</span> Decimal Precision</h3>
+          <span class="badge badge-blue" id="orderPrecisionBadge">Full Precision</span>
+        </div>
+        <div class="card-body">
+          <div class="precision-group">
+            <button class="precision-btn" data-precision="4" onclick="setPrecision(4)">4 Decimal Places</button>
+            <button class="precision-btn" data-precision="6" onclick="setPrecision(6)">6 Decimal Places</button>
+            <button class="precision-btn active" data-precision="full" onclick="setPrecision('full')">Full Precision</button>
+          </div>
+          <div class="precision-hint" id="orderPrecisionHint">Full precision: e.g. 12.50 kg = 27.5577827731 lbs</div>
+          <div class="info-box" style="margin-top:12px;">
+            <span class="material-icons">info</span>
+            Precision selection applies to all LBS columns on screen, in exports, and in EDI files. Changing it refreshes all values instantly.
+          </div>
+        </div>
+      </div>
+
+      <!-- Order lines -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="material-icons">list_alt</span> Order Lines — Item Catalog</h3>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table id="orderTable">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Item #</th>
+                  <th>Description</th>
+                  <th style="min-width:90px;">Qty</th>
+                  <th>Unit Weight (KG)</th>
+                  <th>Unit Weight (LBS)</th>
+                  <th>Ext. Weight (KG)</th>
+                  <th>Ext. Weight (LBS)</th>
+                </tr>
+              </thead>
+              <tbody id="orderLines"></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="padding:16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--gray-200);">
+          <div id="orderValidationMsg" style="color:var(--red);font-size:13px;display:none;">
+            <span class="material-icons" style="vertical-align:middle;font-size:16px;">error</span>
+            Please enter a valid positive quantity for at least one item.
+          </div>
+          <div style="flex:1;"></div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn btn-outline" onclick="navigate('dashboard')">
+              <span class="material-icons">arrow_back</span> Back
+            </button>
+            <button class="btn btn-orange" onclick="completeOrder()">
+              <span class="material-icons">check_circle</span> Complete Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ ORDER REVIEW ════════════════ -->
+    <div class="screen" id="screen-review">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> / Order Review</div>
+        <h1>Order Review</h1>
+        <p>Read-only summary. Both KG (customer unit) and LBS (internal unit) shown for all lines.</p>
+      </div>
+
+      <!-- Order meta -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <div class="grid-3">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Customer</div>
+              <div style="font-weight:700;">Northern Protein Inc.</div>
+              <div style="font-size:12px;color:var(--gray-500);">Canada • CAD • KG inbound</div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Order Date</div>
+              <div style="font-weight:700;" id="reviewDate">Apr 13, 2026</div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Precision</div>
+              <div><span class="badge badge-blue" id="reviewPrecisionBadge">Full</span></div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Applies to all LBS values</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review table -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <h3><span class="material-icons">receipt_long</span> Order Lines</h3>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item #</th><th>Description</th>
+                  <th>Qty</th>
+                  <th>Unit KG</th><th>Unit LBS</th>
+                  <th>Ext. KG</th><th>Ext. LBS</th>
+                </tr>
+              </thead>
+              <tbody id="reviewLines"></tbody>
+              <tfoot id="reviewTotals"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="material-icons">file_download</span> Export &amp; EDI</h3>
+        </div>
+        <div class="card-body">
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="exportFile('xlsx')">
+              <span class="material-icons">table_view</span> Export Excel
+            </button>
+            <button class="btn btn-outline" onclick="exportFile('docx')">
+              <span class="material-icons">description</span> Export Word
+            </button>
+            <button class="btn btn-outline" onclick="exportFile('pdf')">
+              <span class="material-icons">picture_as_pdf</span> Export PDF
+            </button>
+            <div style="flex:1;"></div>
+            <button class="btn btn-primary" onclick="navigate('edi')">
+              <span class="material-icons">cable</span> Generate EDI
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ EXPORT ════════════════ -->
+    <div class="screen" id="screen-export">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> / Export</div>
+        <h1>Export Order Document</h1>
+        <p>Download the order in your preferred format. All values use the active precision setting.</p>
+      </div>
+
+      <div class="info-box" style="margin-bottom:24px;">
+        <span class="material-icons">info</span>
+        Active precision: <strong id="exportPrecisionNote" style="margin-left:4px;">Full Precision (2.20462262185)</strong>. All exported numeric values will match on-screen values exactly.
+      </div>
+
+      <div class="grid-3">
+        <div class="export-card" onclick="exportFile('xlsx')">
+          <div class="export-icon" style="background:#e8f5e9;font-size:36px;">🟢</div>
+          <h4>Excel Spreadsheet</h4>
+          <p>Full order data in columns — Item#, Description, Qty, KG columns, LBS columns, both units side by side.</p>
+          <div><span class="badge badge-green">.xlsx</span></div>
+          <button class="btn btn-success" style="width:100%;justify-content:center;">
+            <span class="material-icons">download</span> Download Excel
+          </button>
+        </div>
+        <div class="export-card" onclick="exportFile('docx')">
+          <div class="export-icon" style="background:#e3f2fd;font-size:36px;">🔵</div>
+          <h4>Word Document</h4>
+          <p>Formatted order document suitable for printing and sharing with the customer — shows KG and LBS values.</p>
+          <div><span class="badge badge-blue">.docx</span></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">
+            <span class="material-icons">download</span> Download Word
+          </button>
+        </div>
+        <div class="export-card" onclick="exportFile('pdf')">
+          <div class="export-icon" style="background:#fff3e0;font-size:36px;">🟠</div>
+          <h4>PDF Document</h4>
+          <p>Print-ready PDF for records, filing, or customer distribution. Both kg and lbs columns included.</p>
+          <div><span class="badge badge-orange">.pdf</span></div>
+          <button class="btn btn-orange" style="width:100%;justify-content:center;">
+            <span class="material-icons">download</span> Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <div class="card-header">
+          <h3><span class="material-icons">preview</span> Preview</h3>
+        </div>
+        <div class="card-body">
+          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:20px;font-family:monospace;font-size:13px;line-height:2;">
+            <div style="font-weight:700;font-size:15px;margin-bottom:8px;">ORDER DOCUMENT — Northern Protein Inc.</div>
+            <div style="color:var(--gray-500);">Date: April 13, 2026 | Precision: <span id="previewPrecision">Full</span></div>
+            <hr style="margin:10px 0;border-color:var(--gray-200);">
+            <div id="exportPreviewLines">No order lines. Please create an order first.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ EDI OUTPUT ════════════════ -->
+    <div class="screen" id="screen-edi">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> / EDI Output</div>
+        <h1>EDI Output</h1>
+        <p>Transmission-ready X12 EDI files — EDI 855 Order Acknowledgement and EDI 810 Invoice. Both KG and LBS included.</p>
+      </div>
+
+      <div class="info-box" style="margin-bottom:24px;">
+        <span class="material-icons">info</span>
+        These files are formatted to X12 standards. Weight appears in <strong>LBS</strong> (internal) and <strong>KG</strong> (customer) using MEA segments with respective unit qualifiers.
+      </div>
+
+      <!-- EDI 855 -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <h3><span class="material-icons">cable</span> EDI 855 — Purchase Order Acknowledgement</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-blue" id="edi855PrecisionBadge">Full</span>
+            <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="downloadEdi('855')">
+              <span class="material-icons" style="font-size:15px;">download</span> Download 855
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="edi-panel" id="edi855Content"></div>
+        </div>
+      </div>
+
+      <!-- EDI 810 -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="material-icons">request_quote</span> EDI 810 — Invoice</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-orange" id="edi810PrecisionBadge">Full</span>
+            <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="downloadEdi('810')">
+              <span class="material-icons" style="font-size:15px;">download</span> Download 810
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="edi-panel" id="edi810Content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ SETTINGS ════════════════ -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header">
+        <div class="breadcrumb"><span class="material-icons">home</span> / Settings</div>
+        <h1>Settings</h1>
+        <p>Configure default precision and review the authoritative conversion factor.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="material-icons">tune</span> Default Decimal Precision</h3>
+        </div>
+        <div class="card-body">
+          <div class="settings-row">
+            <div class="settings-label">
+              <h4>Precision Setting</h4>
+              <p>Controls decimal places in UI display, exports, and EDI weight fields</p>
+            </div>
+            <div class="precision-group">
+              <button class="precision-btn" id="set-prec-4" data-precision="4" onclick="setPrecision(4)">4 Decimal Places</button>
+              <button class="precision-btn" id="set-prec-6" data-precision="6" onclick="setPrecision(6)">6 Decimal Places</button>
+              <button class="precision-btn active" id="set-prec-full" data-precision="full" onclick="setPrecision('full')">Full Precision</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label">
+              <h4>Conversion Factor (read-only)</h4>
+              <p>Authoritative value — stored as a single named constant. Never hard-coded elsewhere.</p>
+            </div>
+            <div class="factor-display">1 kg = 2.20462262185 lbs</div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label">
+              <h4>Current Example</h4>
+              <p>How 12.50 kg renders at the selected precision</p>
+            </div>
+            <div class="factor-display" id="settingsExample">12.50 kg = 27.5577827731 lbs</div>
+          </div>
+        </div>
+        <div style="padding:16px 20px;border-top:1px solid var(--gray-200);">
+          <button class="btn btn-primary" onclick="saveSettings()">
+            <span class="material-icons">save</span> Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  CONSTANTS
+// ─────────────────────────────────────────────
+const KG_TO_LBS = 2.20462262185;
+
+const ITEMS = [
+  { id: '80137', desc: 'Pork Shoulder Blade, Bone-In',   kg: 12.50 },
+  { id: '80245', desc: 'Pork Loin, Centre Cut, Bone-In', kg: 8.75  },
+  { id: '80312', desc: 'Pork Belly, Skin-On',            kg: 5.00  },
+  { id: '80488', desc: 'Ground Pork, Extra Lean (90/10)',kg: 20.00 },
+  { id: '80521', desc: 'Pork Back Ribs, Full Rack',      kg: 3.25  },
+  { id: '80634', desc: 'Pork Tenderloin, Trimmed',       kg: 1.80  },
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let currentPrecision = 'full'; // '4' | '6' | 'full'
+let orderQtys = {}; // itemId -> qty
+
+// ─────────────────────────────────────────────
+//  CONVERSION
+// ─────────────────────────────────────────────
+function convertKgToLbs(kg) {
+  // Never convert a value that is already in lbs — single conversion enforced
+  return kg * KG_TO_LBS;
+}
+
+function formatLbs(lbs) {
+  if (currentPrecision === 4) return lbs.toFixed(4);
+  if (currentPrecision === 6) return lbs.toFixed(6);
+  // Full precision — use all significant digits of the conversion factor
+  // We use toPrecision then parseFloat to strip trailing zeros up to a max of 13 sig digits
+  let s = lbs.toPrecision(13);
+  // Remove trailing zeros after decimal but keep at least 4
+  s = s.replace(/(\.\d{4,}?)0+$/, '$1');
+  return s;
+}
+
+function formatKg(kg) {
+  // Always display kg at 4 decimal places
+  return parseFloat(kg).toFixed(4);
+}
+
+function getPrecisionLabel() {
+  if (currentPrecision === 4) return '4 Decimal Places';
+  if (currentPrecision === 6) return '6 Decimal Places';
+  return 'Full Precision';
+}
+
+function getPrecisionHint() {
+  if (currentPrecision === 4) return 'e.g. 1 kg = 2.2046 lbs';
+  if (currentPrecision === 6) return 'e.g. 1 kg = 2.204623 lbs';
+  return 'e.g. 1 kg = 2.20462262185 lbs';
+}
+
+// ─────────────────────────────────────────────
+//  PRECISION
+// ─────────────────────────────────────────────
+function setPrecision(p) {
+  currentPrecision = p === 'full' ? 'full' : parseInt(p);
+  // Update all precision buttons
+  document.querySelectorAll('.precision-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.precision === String(p));
+  });
+  // Update labels everywhere
+  const label = getPrecisionLabel();
+  const hint  = getPrecisionHint();
+  document.getElementById('headerPrecisionLabel').textContent = label;
+  document.getElementById('dashPrecision').textContent = p === 'full' ? 'Full' : p;
+  if (document.getElementById('calcBadge'))        document.getElementById('calcBadge').textContent = label;
+  if (document.getElementById('orderPrecisionBadge')) document.getElementById('orderPrecisionBadge').textContent = label;
+  if (document.getElementById('reviewPrecisionBadge')) document.getElementById('reviewPrecisionBadge').textContent = label;
+  if (document.getElementById('edi855PrecisionBadge')) document.getElementById('edi855PrecisionBadge').textContent = label;
+  if (document.getElementById('edi810PrecisionBadge')) document.getElementById('edi810PrecisionBadge').textContent = label;
+  if (document.getElementById('precisionHint'))    document.getElementById('precisionHint').textContent = hint;
+  if (document.getElementById('orderPrecisionHint')) document.getElementById('orderPrecisionHint').textContent = 'Selected: ' + label;
+  if (document.getElementById('exportPrecisionNote')) document.getElementById('exportPrecisionNote').textContent = label + ' (×' + KG_TO_LBS + ')';
+  if (document.getElementById('previewPrecision'))  document.getElementById('previewPrecision').textContent = label;
+  // Update settings example
+  const exampleLbs = convertKgToLbs(12.50);
+  if (document.getElementById('settingsExample')) document.getElementById('settingsExample').textContent = '12.50 kg = ' + formatLbs(exampleLbs) + ' lbs';
+  // Refresh calculator result
+  updateCalc();
+  // Refresh order table
+  renderOrderTable();
+  // Refresh review
+  renderReview();
+  // Refresh EDI
+  renderEdi();
+  // Refresh export preview
+  renderExportPreview();
+}
+
+// ─────────────────────────────────────────────
+//  CALCULATOR (Dashboard)
+// ─────────────────────────────────────────────
+function updateCalc() {
+  const input = document.getElementById('calcKg');
+  if (!input) return;
+  const val = parseFloat(input.value);
+  const resultEl = document.getElementById('calcResult');
+  if (!resultEl) return;
+  if (isNaN(val) || val < 0) {
+    resultEl.textContent = '—';
+    return;
+  }
+  if (val === 0) { resultEl.textContent = '0'; return; }
+  const lbs = convertKgToLbs(val);
+  resultEl.textContent = formatLbs(lbs) + ' lbs';
+}
+
+// ─────────────────────────────────────────────
+//  ORDER TABLE
+// ─────────────────────────────────────────────
+function renderOrderTable() {
+  const tbody = document.getElementById('orderLines');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id] || '';
+    const lbs = convertKgToLbs(item.kg);
+    const extKg  = qty ? (item.kg * qty).toFixed(4) : '—';
+    const extLbs = qty ? formatLbs(lbs * qty) : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <input type="checkbox" id="chk-${item.id}" onchange="toggleItem('${item.id}')"
+          ${qty ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;" aria-label="Select ${item.desc}">
+      </td>
+      <td><strong>${item.id}</strong></td>
+      <td>${item.desc}</td>
+      <td>
+        <input type="number" class="qty-input" id="qty-${item.id}" value="${qty}"
+          min="0" placeholder="0"
+          oninput="updateQty('${item.id}', this.value)"
+          aria-label="Quantity for ${item.desc}">
+      </td>
+      <td class="kg-col">${formatKg(item.kg)}</td>
+      <td class="lbs-col">${formatLbs(lbs)}</td>
+      <td class="kg-col">${extKg}</td>
+      <td class="lbs-col">${extLbs}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleItem(id) {
+  const chk = document.getElementById('chk-' + id);
+  const qtyInput = document.getElementById('qty-' + id);
+  if (!chk.checked) {
+    orderQtys[id] = '';
+    qtyInput.value = '';
+  } else {
+    if (!orderQtys[id]) {
+      orderQtys[id] = 1;
+      qtyInput.value = 1;
+    }
+  }
+  renderOrderTable();
+}
+
+function updateQty(id, val) {
+  const num = parseFloat(val);
+  if (!val || isNaN(num) || num < 0) {
+    orderQtys[id] = '';
+  } else {
+    orderQtys[id] = num;
+    document.getElementById('chk-' + id).checked = true;
+  }
+  renderOrderTable();
+}
+
+function completeOrder() {
+  // Validate: at least one item with qty > 0
+  const hasItems = Object.values(orderQtys).some(q => q > 0);
+  const validationMsg = document.getElementById('orderValidationMsg');
+  if (!hasItems) {
+    validationMsg.style.display = 'block';
+    setTimeout(() => validationMsg.style.display = 'none', 4000);
+    return;
+  }
+  validationMsg.style.display = 'none';
+  renderReview();
+  renderEdi();
+  renderExportPreview();
+  navigate('review');
+  showToast('Order completed. Review your order below.', 'success');
+}
+
+// ─────────────────────────────────────────────
+//  REVIEW
+// ─────────────────────────────────────────────
+function renderReview() {
+  const tbody = document.getElementById('reviewLines');
+  const tfoot = document.getElementById('reviewTotals');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  let totalKg = 0, totalLbs = 0;
+  const dateEl = document.getElementById('reviewDate');
+  if (dateEl) {
+    const od = document.getElementById('orderDate');
+    dateEl.textContent = od && od.value ? od.value : 'Apr 13, 2026';
+  }
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id];
+    if (!qty || qty <= 0) return;
+    const unitLbs = convertKgToLbs(item.kg);
+    const extKg  = item.kg * qty;
+    const extLbs = unitLbs * qty;
+    totalKg += extKg;
+    totalLbs += extLbs;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${item.id}</strong></td>
+      <td>${item.desc}</td>
+      <td><strong>${qty}</strong></td>
+      <td class="kg-col">${formatKg(item.kg)}</td>
+      <td class="lbs-col">${formatLbs(unitLbs)}</td>
+      <td class="kg-col">${formatKg(extKg)}</td>
+      <td class="lbs-col">${formatLbs(extLbs)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  if (tbody.innerHTML === '') {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state" style="padding:24px;"><span class="material-icons">inbox</span><h4>No items</h4><p>Go back to New Order and add items.</p></div></td></tr>';
+  }
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:right;font-weight:700;color:var(--gray-700);">TOTALS</td>
+        <td class="kg-col" style="font-weight:900;">${formatKg(totalKg)} kg</td>
+        <td class="lbs-total">${formatLbs(totalLbs)} lbs</td>
+      </tr>`;
+  }
+  // Update review precision badge
+  const badge = document.getElementById('reviewPrecisionBadge');
+  if (badge) badge.textContent = getPrecisionLabel();
+}
+
+// ─────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────
+function renderExportPreview() {
+  const el = document.getElementById('exportPreviewLines');
+  if (!el) return;
+  let lines = [];
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id];
+    if (!qty || qty <= 0) return;
+    const unitLbs = convertKgToLbs(item.kg);
+    const extKg   = item.kg * qty;
+    const extLbs  = unitLbs * qty;
+    lines.push(`${item.id} | ${item.desc.padEnd(35)} | Qty:${qty} | ${formatKg(item.kg)} kg | ${formatLbs(unitLbs)} lbs | Ext: ${formatKg(extKg)} kg / ${formatLbs(extLbs)} lbs`);
+  });
+  el.textContent = lines.length ? lines.join('\n') : '(No items in current order)';
+}
+
+function exportFile(type) {
+  // In the PoC, generate a downloadable text file as a demonstration
+  const labels = { xlsx: 'Excel (.xlsx)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' };
+  let content = `KG→LBS ORDER EXPORT — ${labels[type]}\n`;
+  content += `Customer: Northern Protein Inc. (Canada)\n`;
+  content += `Date: April 13, 2026\n`;
+  content += `Precision: ${getPrecisionLabel()}\n`;
+  content += `Conversion Factor: 1 kg = ${KG_TO_LBS} lbs\n\n`;
+  content += `${'Item#'.padEnd(8)} ${'Description'.padEnd(36)} ${'Qty'.padEnd(5)} ${'Unit KG'.padEnd(12)} ${'Unit LBS'.padEnd(16)} ${'Ext KG'.padEnd(12)} ${'Ext LBS'}\n`;
+  content += '─'.repeat(110) + '\n';
+  let totalKg = 0, totalLbs = 0;
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id];
+    if (!qty || qty <= 0) return;
+    const unitLbs = convertKgToLbs(item.kg);
+    const extKg   = item.kg * qty;
+    const extLbs  = unitLbs * qty;
+    totalKg += extKg; totalLbs += extLbs;
+    content += `${item.id.padEnd(8)} ${item.desc.substring(0,35).padEnd(36)} ${String(qty).padEnd(5)} ${(formatKg(item.kg)+' kg').padEnd(12)} ${(formatLbs(unitLbs)+' lbs').padEnd(16)} ${(formatKg(extKg)+' kg').padEnd(12)} ${formatLbs(extLbs)+' lbs'}\n`;
+  });
+  content += '─'.repeat(110) + '\n';
+  content += `${'TOTAL'.padEnd(57)} ${(' ').padEnd(5)} ${(' ').padEnd(12)} ${(' ').padEnd(16)} ${(formatKg(totalKg)+' kg').padEnd(12)} ${formatLbs(totalLbs)+' lbs'}\n`;
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `order-export.${type === 'xlsx' ? 'txt' : type === 'docx' ? 'txt' : 'txt'}`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`${labels[type]} export generated successfully!`, 'success');
+}
+
+// ─────────────────────────────────────────────
+//  EDI GENERATION
+// ─────────────────────────────────────────────
+function buildEdi855() {
+  const today = new Date();
+  const dt = today.toISOString().slice(0,10).replace(/-/g,'');
+  const tm = today.toTimeString().slice(0,5).replace(':','');
+  let segments = [];
+  // ISA envelope
+  segments.push(`ISA*00*          *00*          *ZZ*SEABOARD       *ZZ*NPI001         *${dt}*${tm}*^*00401*000000001*0*P*:`);
+  segments.push(`GS*PR*SEABOARD*NPI001*${dt}*${tm}*1*X*004010`);
+  segments.push(`ST*855*0001`);
+  segments.push(`BAK*00*AC*PO-2026-${dt}*${dt}**${dt}`);
+  segments.push(`N1*BY*Northern Protein Inc.*ZZ*NPI001`);
+  segments.push(`N1*SE*Seaboard Foods LLC*ZZ*SEABOARD`);
+  let lineNum = 1;
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id];
+    if (!qty || qty <= 0) return;
+    const unitLbs = convertKgToLbs(item.kg);
+    const extLbs  = unitLbs * qty;
+    const extKg   = item.kg * qty;
+    segments.push(`PO1*${lineNum}*${qty}*LB*0**VC*${item.id}*UA*${item.desc.substring(0,35)}`);
+    // MEA segment: lbs (internal)
+    segments.push(`MEA*WT*G*${formatLbs(extLbs)}*LB`);
+    // MEA segment: kg (customer-facing)
+    segments.push(`MEA*WT*G*${formatKg(extKg)}*KG`);
+    segments.push(`ACK*IA*${qty}*LB***${dt}`);
+    lineNum++;
+  });
+  segments.push(`CTT*${lineNum - 1}`);
+  segments.push(`SE*${segments.length - 1}*0001`);
+  segments.push(`GE*1*1`);
+  segments.push(`IEA*1*000000001`);
+  return segments;
+}
+
+function buildEdi810() {
+  const today = new Date();
+  const dt = today.toISOString().slice(0,10).replace(/-/g,'');
+  const tm = today.toTimeString().slice(0,5).replace(':','');
+  let segments = [];
+  segments.push(`ISA*00*          *00*          *ZZ*SEABOARD       *ZZ*NPI001         *${dt}*${tm}*^*00401*000000002*0*P*:`);
+  segments.push(`GS*IN*SEABOARD*NPI001*${dt}*${tm}*2*X*004010`);
+  segments.push(`ST*810*0001`);
+  segments.push(`BIG*${dt}*INV-${dt}-0001**PO-2026-${dt}***DR`);
+  segments.push(`REF*BM*PO-2026-${dt}`);
+  segments.push(`N1*BT*Northern Protein Inc.*ZZ*NPI001`);
+  segments.push(`N1*ST*Northern Protein Inc.*ZZ*NPI001`);
+  segments.push(`N1*SE*Seaboard Foods LLC*ZZ*SEABOARD`);
+  segments.push(`CUR*SE*USD`);
+  let lineNum = 1;
+  let totalLbs = 0;
+  ITEMS.forEach(item => {
+    const qty = orderQtys[item.id];
+    if (!qty || qty <= 0) return;
+    const unitLbs = convertKgToLbs(item.kg);
+    const extLbs  = unitLbs * qty;
+    const extKg   = item.kg * qty;
+    totalLbs += extLbs;
+    segments.push(`IT1*${lineNum}*${qty}*LB*0*PE*VC*${item.id}`);
+    // Both units for Canadian customer
+    segments.push(`MEA*WT*G*${formatLbs(extLbs)}*LB`);
+    segments.push(`MEA*WT*G*${formatKg(extKg)}*KG`);
+    segments.push(`PID*F****${item.desc.substring(0,35)}`);
+    lineNum++;
+  });
+  segments.push(`TDS*0`);
+  segments.push(`CAD*****PREPAID`);
+  segments.push(`CTT*${lineNum - 1}`);
+  segments.push(`SE*${segments.length - 1}*0001`);
+  segments.push(`GE*1*2`);
+  segments.push(`IEA*1*000000002`);
+  return segments;
+}
+
+function renderEdi() {
+  const el855 = document.getElementById('edi855Content');
+  const el810 = document.getElementById('edi810Content');
+  if (!el855 || !el810) return;
+
+  function renderSegments(segments) {
+    return segments.map(seg => {
+      const id = seg.split('*')[0];
+      const rest = seg.substring(id.length);
+      let html = `<span class="edi-segment-id">${id}</span>${rest}`;
+      // Highlight LB values
+      html = html.replace(/\*([0-9.]+)\*LB/g, '*<span class="edi-value-lb">$1</span>*LB');
+      // Highlight KG values
+      html = html.replace(/\*([0-9.]+)\*KG/g, '*<span class="edi-value-kg">$1</span>*KG');
+      return html;
+    }).join('\n');
+  }
+
+  const segs855 = buildEdi855();
+  const segs810 = buildEdi810();
+
+  if (segs855.length <= 10) {
+    el855.innerHTML = '<span style="color:#555a7a;">// No order items. Create an order first.</span>';
+  } else {
+    el855.innerHTML = renderSegments(segs855);
+  }
+  if (segs810.length <= 10) {
+    el810.innerHTML = '<span style="color:#555a7a;">// No order items. Create an order first.</span>';
+  } else {
+    el810.innerHTML = renderSegments(segs810);
+  }
+
+  // Update precision badges
+  const label = getPrecisionLabel();
+  ['edi855PrecisionBadge','edi810PrecisionBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  });
+}
+
+function downloadEdi(type) {
+  const segs = type === '855' ? buildEdi855() : buildEdi810();
+  const content = segs.join('\n');
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `EDI_${type}_NPI_${new Date().toISOString().slice(0,10)}.edi`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`EDI ${type} file downloaded — ready for transmission.`, 'success');
+}
+
+// ─────────────────────────────────────────────
+//  SETTINGS
+// ─────────────────────────────────────────────
+function saveSettings() {
+  showToast('Default precision updated to: ' + getPrecisionLabel(), 'success');
+}
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+function navigate(screenId) {
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  // Remove active from nav items
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  // Show target screen
+  const sc = document.getElementById('screen-' + screenId);
+  if (sc) sc.classList.add('active');
+  // Highlight nav item
+  const nav = document.getElementById('nav-' + screenId);
+  if (nav) nav.classList.add('active');
+  // Scroll to top
+  window.scrollTo(0, 0);
+  // Refresh screen-specific content
+  if (screenId === 'edi') renderEdi();
+  if (screenId === 'export') renderExportPreview();
+  if (screenId === 'review') renderReview();
+  // Close sidebar on mobile
+  closeSidebar();
+}
+
+// ─────────────────────────────────────────────
+//  SIDEBAR MOBILE
+// ─────────────────────────────────────────────
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ─────────────────────────────────────────────
+//  TOASTS
+// ─────────────────────────────────────────────
+function showToast(message, type = 'info') {
+  const icons = { success: 'check_circle', error: 'error', info: 'info' };
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `<span class="material-icons">${icons[type]}</span><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date in order form
+  const od = document.getElementById('orderDate');
+  if (od) od.valueAsDate = new Date();
+  // init precision
+  setPrecision('full');
+  // Init order table with default quantities
+  orderQtys['80137'] = 2;
+  orderQtys['80312'] = 3;
+  renderOrderTable();
+  // Init EDI with the default quantities so the EDI screen isn't empty on first load
+  renderEdi();
+  renderExportPreview();
+});
+</script>
+</body>
+</html>

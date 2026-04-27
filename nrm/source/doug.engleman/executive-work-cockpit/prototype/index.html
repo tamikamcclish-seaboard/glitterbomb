@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Work Cockpit</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  :root {
+    --primary: #02519B;
+    --primary-dark: #01397a;
+    --accent: #F0682E;
+    --body-text: #35353A;
+    --heading: #000000;
+    --stroke: #E3E3E3;
+    --header-bg: #F7FAFF;
+    --page-bg: #F6F6F6;
+    --card-bg: #F3F9FF;
+    --info: #2196F3;
+    --success: #4CAF50;
+    --error: #F44336;
+    --warning: #FF9800;
+    --status-new: #607D8B;
+    --status-active: #4CAF50;
+    --status-delegated: #2196F3;
+    --status-waiting: #FF9800;
+    --status-onhold: #9C27B0;
+    --status-blocked: #F44336;
+    --status-completed: #388E3C;
+    --status-cancelled: #9E9E9E;
+    --band-green: #4CAF50;
+    --band-yellow: #FFC107;
+    --band-orange: #FF9800;
+    --band-red: #F44336;
+    --sidebar-width: 240px;
+    --sidebar-collapsed: 60px;
+    --header-height: 60px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.08);
+    --shadow-xl: 0 20px 50px rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.10);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Lato', sans-serif; font-size: 14px; color: var(--body-text); background: var(--page-bg); overflow: hidden; }
+
+  /* ── SCROLLBARS ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ── HEADER ── */
+  .app-header {
+    height: var(--header-height);
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    display: flex; align-items: center; padding: 0 16px 0 0;
+    gap: 12px; z-index: 100; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(1,57,122,0.3);
+  }
+  .header-brand {
+    width: var(--sidebar-width); display: flex; align-items: center; gap: 10px;
+    padding: 0 16px; color: white; font-weight: 900; font-size: 15px;
+    letter-spacing: -0.3px; white-space: nowrap; overflow: hidden;
+    transition: width 0.2s var(--smooth);
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  .header-brand .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .header-brand .brand-icon .material-icons { font-size: 18px; color: white; }
+  .brand-text { transition: opacity 0.15s; }
+  .sidebar-collapsed .header-brand { width: var(--sidebar-collapsed); }
+  .sidebar-collapsed .brand-text { opacity: 0; pointer-events: none; }
+  .header-search {
+    flex: 1; position: relative; max-width: 400px;
+  }
+  .header-search input {
+    width: 100%; padding: 7px 14px 7px 36px; border: none; border-radius: 20px;
+    background: rgba(255,255,255,0.15); color: white; font-family: 'Lato', sans-serif;
+    font-size: 13px; outline: none; backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.2s var(--smooth);
+  }
+  .header-search input::placeholder { color: rgba(255,255,255,0.6); }
+  .header-search input:focus { background: rgba(255,255,255,0.25); }
+  .header-search .material-icons {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; color: rgba(255,255,255,0.7);
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .header-btn {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    color: white; padding: 6px 14px; border-radius: 20px;
+    font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s var(--smooth); white-space: nowrap;
+  }
+  .header-btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+  .header-btn .material-icons { font-size: 16px; }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #c0481e);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 13px; font-weight: 700; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+    transition: transform 0.2s var(--smooth);
+  }
+  .user-avatar:hover { transform: scale(1.05); }
+  .hamburger-btn {
+    display: none; background: none; border: none; color: white; cursor: pointer;
+    padding: 8px; border-radius: 8px; transition: background 0.2s;
+  }
+  .hamburger-btn:hover { background: rgba(255,255,255,0.1); }
+  .hamburger-btn .material-icons { font-size: 22px; }
+
+  /* ── BODY ── */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-width); background: white; flex-shrink: 0;
+    border-right: 1px solid var(--stroke); overflow-y: auto; overflow-x: hidden;
+    transition: width 0.2s var(--smooth); z-index: 50;
+    display: flex; flex-direction: column;
+  }
+  .sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+  .sidebar-toggle {
+    padding: 12px; display: flex; justify-content: flex-end; border-bottom: 1px solid var(--stroke);
+    flex-shrink: 0;
+  }
+  .sidebar-toggle-btn {
+    background: none; border: none; cursor: pointer; padding: 4px; border-radius: 6px;
+    color: #666; transition: all 0.2s var(--smooth);
+  }
+  .sidebar-toggle-btn:hover { background: var(--card-bg); color: var(--primary); }
+  .sidebar-toggle-btn .material-icons { font-size: 20px; display: block; }
+  .nav-section { padding: 8px 0; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+    color: #aaa; padding: 6px 16px 4px; white-space: nowrap; overflow: hidden;
+    transition: opacity 0.15s;
+  }
+  .sidebar-collapsed .nav-section-label { opacity: 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 9px 16px;
+    cursor: pointer; border-radius: 0; color: var(--body-text);
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    transition: all 0.15s var(--smooth); position: relative;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: var(--card-bg); color: var(--primary); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(2,81,155,0.08), transparent);
+    color: var(--primary); border-left-color: var(--primary); font-weight: 700;
+  }
+  .nav-item .material-icons { font-size: 20px; flex-shrink: 0; }
+  .nav-item .nav-label { transition: opacity 0.15s; }
+  .sidebar-collapsed .nav-item .nav-label { opacity: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--error); color: white;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px;
+    min-width: 18px; text-align: center; flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .sidebar-collapsed .nav-badge { opacity: 0; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content { flex: 1; overflow-y: auto; padding: 24px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 20px; }
+  .page-title { font-size: 22px; font-weight: 900; color: var(--heading); letter-spacing: -0.5px; }
+  .page-subtitle { font-size: 13px; color: #666; margin-top: 3px; }
+  .page-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .kpi-card {
+    flex: 1; min-width: 130px; background: white; border-radius: var(--radius-md);
+    padding: 14px 16px; box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: all 0.2s var(--smooth); border: 1px solid var(--stroke);
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--kpi-color, var(--primary));
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .kpi-card .kpi-icon {
+    width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; margin-bottom: 10px;
+    background: color-mix(in srgb, var(--kpi-color, var(--primary)) 12%, transparent);
+  }
+  .kpi-card .kpi-icon .material-icons { font-size: 20px; color: var(--kpi-color, var(--primary)); }
+  .kpi-card .kpi-count { font-size: 28px; font-weight: 900; color: var(--heading); letter-spacing: -1px; line-height: 1; }
+  .kpi-card .kpi-label { font-size: 12px; color: #666; margin-top: 4px; font-weight: 600; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-select {
+    padding: 7px 12px; border: 1px solid var(--stroke); border-radius: var(--radius-sm);
+    background: white; font-family: 'Lato', sans-serif; font-size: 13px; color: var(--body-text);
+    cursor: pointer; outline: none; transition: border-color 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .filter-select:focus { border-color: var(--primary); }
+  .filter-clear { color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .filter-results { margin-left: auto; font-size: 12px; color: #888; }
+
+  /* ── WORK ITEM TABLE ── */
+  .work-table-wrap { background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; border: 1px solid var(--stroke); }
+  .work-table { width: 100%; border-collapse: collapse; }
+  .work-table thead th {
+    background: var(--header-bg); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+    color: #666; border-bottom: 1px solid var(--stroke); white-space: nowrap;
+  }
+  .work-table tbody tr {
+    border-bottom: 1px solid var(--stroke); cursor: pointer;
+    transition: background 0.12s var(--smooth); position: relative;
+  }
+  .work-table tbody tr:last-child { border-bottom: none; }
+  .work-table tbody tr:hover td { background: rgba(2,81,155,0.03); }
+  .work-table tbody td {
+    padding: 11px 14px; font-size: 13px; vertical-align: middle;
+  }
+  .work-table tbody td:first-child {
+    padding-left: 0; position: relative;
+  }
+  .aging-bar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    border-radius: 0 2px 2px 0;
+  }
+  .item-title { font-weight: 700; color: var(--heading); font-size: 13px; padding-left: 16px; }
+  .item-source { font-size: 11px; color: #888; padding-left: 16px; margin-top: 2px; }
+  .day-badge { font-size: 12px; color: #555; white-space: nowrap; }
+  .day-badge.overdue { color: var(--error); font-weight: 700; }
+
+  /* ── STATUS / PRIORITY CHIPS ── */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+    border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    cursor: pointer; transition: all 0.15s var(--smooth); border: 1px solid transparent;
+  }
+  .chip:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .chip-new       { background: rgba(96,125,139,0.12); color: #455a64; border-color: rgba(96,125,139,0.25); }
+  .chip-active    { background: rgba(76,175,80,0.12);  color: #2e7d32; border-color: rgba(76,175,80,0.25); }
+  .chip-delegated { background: rgba(33,150,243,0.12); color: #0d47a1; border-color: rgba(33,150,243,0.25); }
+  .chip-waiting   { background: rgba(255,152,0,0.12);  color: #e65100; border-color: rgba(255,152,0,0.25); }
+  .chip-onhold    { background: rgba(156,39,176,0.12); color: #6a1b9a; border-color: rgba(156,39,176,0.25); }
+  .chip-blocked   { background: rgba(244,67,54,0.12);  color: #b71c1c; border-color: rgba(244,67,54,0.25); }
+  .chip-completed { background: rgba(56,142,60,0.12);  color: #1b5e20; border-color: rgba(56,142,60,0.25); }
+  .chip-cancelled { background: rgba(158,158,158,0.12);color: #424242; border-color: rgba(158,158,158,0.25); }
+  .chip-high   { background: rgba(244,67,54,0.10);  color: #b71c1c; border-color: rgba(244,67,54,0.2); }
+  .chip-medium { background: rgba(255,152,0,0.10);  color: #e65100; border-color: rgba(255,152,0,0.2); }
+  .chip-low    { background: rgba(76,175,80,0.10);  color: #2e7d32; border-color: rgba(76,175,80,0.2); }
+
+  /* ── RISK FLAG CHIPS ── */
+  .risk-flags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .flag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .flag-blocked { background: rgba(244,67,54,0.15); color: #b71c1c; }
+  .flag-decay { background: rgba(240,104,46,0.15); color: #bf360c; }
+  .flag-hold { background: rgba(156,39,176,0.15); color: #6a1b9a; }
+
+  /* ── ASSIGNEE ── */
+  .assignee-cell { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .avatar-sm {
+    width: 26px; height: 26px; border-radius: 50%; font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    color: white;
+  }
+  .no-assignee { color: #aaa; font-size: 12px; }
+
+  /* ── SLIDE-OVER PANEL ── */
+  .overlay-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(4px); z-index: 200; opacity: 0;
+    pointer-events: none; transition: opacity 0.25s var(--smooth);
+  }
+  .overlay-backdrop.open { opacity: 1; pointer-events: all; }
+  .slide-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 620px; max-width: 95vw;
+    background: white; z-index: 201; overflow-y: auto;
+    transform: translateX(100%); transition: transform 0.3s var(--smooth);
+    box-shadow: var(--shadow-xl);
+  }
+  .slide-panel.open { transform: translateX(0); }
+  .panel-header {
+    padding: 20px 20px 16px; border-bottom: 1px solid var(--stroke);
+    position: sticky; top: 0; background: white; z-index: 10;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel-header-top { display: flex; align-items: flex-start; gap: 12px; }
+  .panel-title { font-size: 17px; font-weight: 900; color: var(--heading); flex: 1; line-height: 1.3; }
+  .panel-close {
+    background: none; border: none; cursor: pointer; padding: 4px; border-radius: 6px;
+    color: #888; transition: all 0.15s; flex-shrink: 0;
+  }
+  .panel-close:hover { background: #f0f0f0; color: #333; }
+  .panel-close .material-icons { font-size: 20px; display: block; }
+  .panel-chips { display: flex; gap: 8px; align-items: center; }
+  .panel-source { font-size: 12px; color: #888; }
+  .panel-actions { display: flex; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--stroke); }
+  .btn-primary {
+    background: var(--primary); color: white; border: none; padding: 8px 18px;
+    border-radius: var(--radius-sm); font-family: 'Lato', sans-serif; font-size: 13px;
+    font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s var(--smooth); box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-primary .material-icons { font-size: 16px; }
+  .btn-secondary {
+    background: white; color: var(--primary); border: 1.5px solid var(--primary);
+    padding: 8px 18px; border-radius: var(--radius-sm); font-family: 'Lato', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s var(--smooth);
+  }
+  .btn-secondary:hover { background: var(--card-bg); transform: translateY(-1px); }
+  .btn-secondary .material-icons { font-size: 16px; }
+  .btn-icon {
+    background: none; border: 1px solid var(--stroke); color: #555; padding: 7px 10px;
+    border-radius: var(--radius-sm); cursor: pointer; font-family: 'Lato', sans-serif;
+    font-size: 13px; transition: all 0.15s; display: flex; align-items: center;
+  }
+  .btn-icon:hover { border-color: var(--primary); color: var(--primary); background: var(--card-bg); }
+  .btn-icon .material-icons { font-size: 18px; }
+  .panel-body { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+  .panel-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #888; margin-bottom: 10px; }
+
+  /* ── AGING METRICS GRID ── */
+  .aging-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .aging-metric {
+    background: var(--card-bg); border-radius: var(--radius-sm); padding: 12px;
+    border: 1px solid var(--stroke); text-align: center;
+    transition: all 0.2s var(--smooth);
+  }
+  .aging-metric:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .aging-metric .metric-value { font-size: 22px; font-weight: 900; color: var(--primary); }
+  .aging-metric .metric-label { font-size: 10px; color: #888; margin-top: 2px; font-weight: 600; }
+
+  /* ── UPDATE LOG ── */
+  .update-log { display: flex; flex-direction: column; gap: 0; }
+  .log-entry { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--stroke); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; margin-top: 2px; }
+  .log-avatar.system { background: #607D8B; }
+  .log-content { flex: 1; }
+  .log-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .log-author { font-size: 13px; font-weight: 700; color: var(--heading); }
+  .log-time { font-size: 11px; color: #999; }
+  .log-type { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+  .log-type-status   { background: rgba(2,81,155,0.10); color: var(--primary); }
+  .log-type-update   { background: rgba(76,175,80,0.10); color: #2e7d32; }
+  .log-type-hold     { background: rgba(156,39,176,0.10); color: #6a1b9a; }
+  .log-type-system   { background: rgba(96,125,139,0.10); color: #455a64; }
+  .log-text { font-size: 13px; color: var(--body-text); line-height: 1.5; }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px); z-index: 300; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: white; border-radius: var(--radius-lg); width: 100%; max-width: 500px;
+    box-shadow: var(--shadow-xl); overflow: hidden;
+    animation: modalSpring 0.35s var(--spring) forwards;
+  }
+  @keyframes modalSpring { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-header { padding: 20px 20px 14px; border-bottom: 1px solid var(--stroke); }
+  .modal-title { font-size: 17px; font-weight: 900; color: var(--heading); }
+  .modal-subtitle { font-size: 13px; color: #666; margin-top: 4px; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--stroke); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ── FORM FIELDS ── */
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--body-text); }
+  .field-label span.req { color: var(--error); }
+  .field-input {
+    padding: 9px 12px; border: 1.5px solid var(--stroke); border-radius: var(--radius-sm);
+    font-family: 'Lato', sans-serif; font-size: 13px; color: var(--body-text);
+    outline: none; transition: border-color 0.15s var(--smooth); background: white;
+  }
+  .field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,81,155,0.1); }
+  .field-textarea { resize: vertical; min-height: 90px; }
+  .field-hint { font-size: 11px; color: #999; }
+  .char-counter { font-size: 11px; color: #aaa; text-align: right; }
+  .char-counter.warn { color: var(--warning); }
+  .char-counter.error { color: var(--error); }
+
+  /* ── PRIORITY SELECTOR ── */
+  .priority-chips { display: flex; gap: 8px; }
+  .priority-chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    cursor: pointer; border: 1.5px solid var(--stroke); transition: all 0.15s var(--smooth);
+    background: white;
+  }
+  .priority-chip.selected.high   { background: rgba(244,67,54,0.1);  color: #b71c1c; border-color: #F44336; }
+  .priority-chip.selected.medium { background: rgba(255,152,0,0.1);  color: #e65100; border-color: #FF9800; }
+  .priority-chip.selected.low    { background: rgba(76,175,80,0.1);   color: #2e7d32; border-color: #4CAF50; }
+  .priority-chip:not(.selected):hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ── STATUS DROPDOWN ── */
+  .status-dropdown {
+    position: absolute; z-index: 400; background: white; border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl); width: 240px; overflow: hidden;
+    border: 1px solid var(--stroke);
+    animation: dropIn 0.2s var(--spring) forwards;
+  }
+  @keyframes dropIn { from { opacity: 0; transform: scale(0.9) translateY(-6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .status-dropdown-group { padding: 6px 0; border-bottom: 1px solid var(--stroke); }
+  .status-dropdown-group:last-child { border-bottom: none; }
+  .status-dropdown-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #aaa; padding: 4px 14px; }
+  .status-dropdown-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+    cursor: pointer; transition: background 0.1s; font-size: 13px;
+  }
+  .status-dropdown-item:hover { background: var(--card-bg); }
+  .status-dropdown-item.current { color: var(--primary); font-weight: 700; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-desc { font-size: 11px; color: #888; margin-top: 1px; }
+
+  /* ── CONTEXT SNAPSHOT BOX ── */
+  .snapshot-box {
+    background: var(--card-bg); border: 1px solid var(--stroke); border-left: 3px solid var(--primary);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .snapshot-box .material-icons { font-size: 16px; color: var(--primary); flex-shrink: 0; margin-top: 1px; }
+  .snapshot-text { font-size: 12px; color: #555; line-height: 1.5; }
+
+  /* ── DECAY VIEW ── */
+  .decay-hero {
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2); border: 1px solid #FFB74D;
+    border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .decay-hero .material-icons { font-size: 28px; color: var(--accent); }
+  .decay-hero-text h3 { font-size: 17px; font-weight: 900; color: #bf360c; }
+  .decay-hero-text p { font-size: 13px; color: #e65100; margin-top: 3px; }
+
+  /* ── TOASTS ── */
+  #toast-container {
+    position: fixed; top: 16px; right: 16px; z-index: 500;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+    font-size: 13px; font-weight: 600; min-width: 260px; pointer-events: all;
+    animation: slideInToast 0.3s var(--spring) forwards;
+    border-left: 4px solid var(--success);
+  }
+  .toast.info { border-left-color: var(--info); }
+  .toast.warning { border-left-color: var(--warning); }
+  @keyframes slideInToast { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes fadeOutToast { from { opacity: 1; } to { opacity: 0; transform: translateX(60px); } }
+  .toast .material-icons { font-size: 18px; color: var(--success); flex-shrink: 0; }
+  .toast.info .material-icons { color: var(--info); }
+  .toast.warning .material-icons { color: var(--warning); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-state .material-icons { font-size: 48px; color: #d0d0d0; display: block; margin: 0 auto 14px; }
+  .empty-state h3 { font-size: 17px; font-weight: 700; color: #555; }
+  .empty-state p { font-size: 13px; color: #888; margin-top: 6px; }
+
+  /* ── ON HOLD VIEW ── */
+  .hold-days-ok { color: #555; }
+  .hold-days-warn { color: var(--error); font-weight: 700; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    :root { --sidebar-width: 240px; }
+    .sidebar { position: fixed; top: var(--header-height); left: 0; bottom: 0; z-index: 150; transform: translateX(-100%); transition: transform 0.25s var(--smooth); width: var(--sidebar-width) !important; }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .sidebar-collapsed .sidebar { transform: translateX(-100%); }
+    .hamburger-btn { display: flex; }
+    .main-content { padding: 14px; }
+    .kpi-strip { display: grid; grid-template-columns: 1fr 1fr; }
+    .kpi-strip .kpi-card:last-child { grid-column: span 1; }
+    .col-hide-mobile { display: none; }
+    .slide-panel { width: 100%; }
+    .aging-grid { grid-template-columns: repeat(2, 1fr); }
+    .header-brand .brand-text { display: none; }
+    .header-search { display: none; }
+  }
+  @media (min-width: 901px) {
+    .hamburger-btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <header class="app-header">
+    <button class="hamburger-btn" onclick="toggleMobileSidebar()">
+      <span class="material-icons">menu</span>
+    </button>
+    <div class="header-brand">
+      <div class="brand-icon"><span class="material-icons">dashboard_customize</span></div>
+      <span class="brand-text">Work Cockpit</span>
+    </div>
+    <div class="header-search">
+      <span class="material-icons">search</span>
+      <input type="text" placeholder="Search work items...">
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="openModal('quick-add-modal')">
+        <span class="material-icons">add</span>
+        <span>New Work Item</span>
+      </button>
+      <div class="user-avatar" title="Executive">DE</div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-toggle">
+        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse sidebar">
+          <span class="material-icons" id="sidebar-toggle-icon">chevron_left</span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Main</div>
+        <div class="nav-item active" onclick="showView('dashboard')">
+          <span class="material-icons">home</span>
+          <span class="nav-label">Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showView('work-items')">
+          <span class="material-icons">list_alt</span>
+          <span class="nav-label">Work Items</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Risk</div>
+        <div class="nav-item" onclick="showView('decay')">
+          <span class="material-icons">warning_amber</span>
+          <span class="nav-label">Delegation Decay</span>
+          <span class="nav-badge">3</span>
+        </div>
+        <div class="nav-item" onclick="showView('on-hold')">
+          <span class="material-icons">pause_circle</span>
+          <span class="nav-label">On Hold Review</span>
+          <span class="nav-badge">2</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Archive</div>
+        <div class="nav-item" onclick="showView('closed')">
+          <span class="material-icons">check_circle</span>
+          <span class="nav-label">Closed Items</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">System</div>
+        <div class="nav-item" onclick="showView('settings')">
+          <span class="material-icons">settings</span>
+          <span class="nav-label">Settings</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <!-- DASHBOARD VIEW -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header-row">
+          <div class="page-header">
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle">Work accountability overview — April 7, 2026</div>
+          </div>
+        </div>
+
+        <!-- KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-card" style="--kpi-color:#02519B" onclick="filterByFlag('all')">
+            <div class="kpi-icon"><span class="material-icons">inbox</span></div>
+            <div class="kpi-count">13</div>
+            <div class="kpi-label">Total Open</div>
+          </div>
+          <div class="kpi-card" style="--kpi-color:#F44336" onclick="filterByStatus('Blocked')" title="Click to filter Blocked items">
+            <div class="kpi-icon"><span class="material-icons">block</span></div>
+            <div class="kpi-count">1</div>
+            <div class="kpi-label">Blocked</div>
+          </div>
+          <div class="kpi-card" style="--kpi-color:#F0682E" onclick="showView('decay')" title="Click to open Delegation Decay view">
+            <div class="kpi-icon"><span class="material-icons">timer_off</span></div>
+            <div class="kpi-count">3</div>
+            <div class="kpi-label">Delegation Decay</div>
+          </div>
+          <div class="kpi-card" style="--kpi-color:#9C27B0" onclick="showView('on-hold')" title="Click to open On Hold Review">
+            <div class="kpi-icon"><span class="material-icons">pause_circle</span></div>
+            <div class="kpi-count">2</div>
+            <div class="kpi-label">Overdue On Hold</div>
+          </div>
+          <div class="kpi-card" style="--kpi-color:#7B1FA2" onclick="filterByPriority('High')">
+            <div class="kpi-icon"><span class="material-icons">priority_high</span></div>
+            <div class="kpi-count">5</div>
+            <div class="kpi-label">High Priority</div>
+          </div>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar">
+          <select class="filter-select" id="filter-status" onchange="applyFilters()">
+            <option value="">All Statuses</option>
+            <option>Blocked</option>
+            <option>Active</option>
+            <option>Delegated</option>
+            <option>Waiting</option>
+            <option>On Hold</option>
+            <option>New</option>
+          </select>
+          <select class="filter-select" id="filter-priority" onchange="applyFilters()">
+            <option value="">All Priorities</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <select class="filter-select" id="filter-flag" onchange="applyFilters()">
+            <option value="">All Risk Flags</option>
+            <option value="BLOCKED">Blocked</option>
+            <option value="DECAY">Delegation Decay</option>
+            <option value="OVERDUE HOLD">Overdue On Hold</option>
+          </select>
+          <span class="filter-clear" onclick="clearFilters()">Clear filters</span>
+          <span class="filter-results" id="filter-results">Showing 13 items</span>
+        </div>
+
+        <!-- WORK ITEM TABLE -->
+        <div class="work-table-wrap">
+          <table class="work-table">
+            <thead>
+              <tr>
+                <th>Title / Source</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assignee</th>
+                <th class="col-hide-mobile">Age</th>
+                <th class="col-hide-mobile">Active Time</th>
+                <th class="col-hide-mobile">Last Update</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="work-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WORK ITEMS VIEW (same as dashboard table) -->
+      <div class="view" id="view-work-items">
+        <div class="page-header">
+          <div class="page-title">All Work Items</div>
+          <div class="page-subtitle">All open items across all statuses</div>
+        </div>
+        <div class="work-table-wrap" style="margin-top:16px">
+          <table class="work-table">
+            <thead>
+              <tr>
+                <th>Title / Source</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assignee</th>
+                <th class="col-hide-mobile">Age</th>
+                <th class="col-hide-mobile">Active Time</th>
+                <th class="col-hide-mobile">Last Update</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="all-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DELEGATION DECAY VIEW -->
+      <div class="view" id="view-decay">
+        <div class="page-header">
+          <div class="page-title">Delegation Decay</div>
+          <div class="page-subtitle">Delegated items where assignees have missed their update cadence</div>
+        </div>
+        <div class="decay-hero">
+          <span class="material-icons">warning_amber</span>
+          <div class="decay-hero-text">
+            <h3>3 items need your attention</h3>
+            <p>These delegated items have not been updated within the expected cadence. Take action below.</p>
+          </div>
+        </div>
+        <div class="work-table-wrap">
+          <table class="work-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Assignee</th>
+                <th>Expected Cadence</th>
+                <th>Days Since Update</th>
+                <th>Overdue By</th>
+                <th>Delegation Age</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="decay-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ON HOLD REVIEW VIEW -->
+      <div class="view" id="view-on-hold">
+        <div class="page-header">
+          <div class="page-title">On Hold Review</div>
+          <div class="page-subtitle">Items currently on hold — 2 items exceeding the 14-day threshold</div>
+        </div>
+        <div class="work-table-wrap" style="margin-top:16px">
+          <table class="work-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Assignee</th>
+                <th>Hold Reason</th>
+                <th>Days On Hold</th>
+                <th>Age</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="on-hold-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CLOSED ITEMS VIEW -->
+      <div class="view" id="view-closed">
+        <div class="page-header">
+          <div class="page-title">Closed Items</div>
+          <div class="page-subtitle">Completed and cancelled work items</div>
+        </div>
+        <div class="work-table-wrap" style="margin-top:16px">
+          <table class="work-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Age</th>
+                <th>Active Time</th>
+                <th>Closure Note</th>
+              </tr>
+            </thead>
+            <tbody id="closed-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div class="view" id="view-settings">
+        <div class="page-header">
+          <div class="page-title">Settings</div>
+          <div class="page-subtitle">Configure your Work Cockpit preferences</div>
+        </div>
+        <div style="margin-top:16px; background:white; border-radius:var(--radius-md); padding:24px; border:1px solid var(--stroke); box-shadow:var(--shadow-sm);">
+          <div style="font-size:15px;font-weight:700;margin-bottom:16px;">Default Configuration</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="field-group">
+              <label class="field-label">Hold Threshold (days before "Overdue On Hold" flag)</label>
+              <input type="number" class="field-input" value="14" style="max-width:100px;">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Default Update Cadence (days)</label>
+              <input type="number" class="field-input" value="7" style="max-width:100px;">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Notification Channel</label>
+              <select class="field-input" style="max-width:200px;">
+                <option>In-App Only (v1)</option>
+                <option disabled>Email (v2)</option>
+                <option disabled>Microsoft Teams (v2)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" style="margin-top:20px;" onclick="showToast('Settings saved','check_circle','success')">Save Settings</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- OVERLAY BACKDROP -->
+<div class="overlay-backdrop" id="overlay-backdrop" onclick="closePanel()"></div>
+
+<!-- WORK ITEM DETAIL SLIDE-OVER -->
+<div class="slide-panel" id="detail-panel">
+  <div class="panel-header">
+    <div class="panel-header-top">
+      <div class="panel-title" id="panel-title">Loading...</div>
+      <button class="panel-close" onclick="closePanel()"><span class="material-icons">close</span></button>
+    </div>
+    <div id="panel-chips" class="panel-chips"></div>
+    <div id="panel-source" class="panel-source"></div>
+  </div>
+  <div class="panel-actions">
+    <button class="btn-primary" onclick="openUpdateModal()"><span class="material-icons">edit_note</span>Log Update</button>
+    <button class="btn-secondary" id="panel-status-btn" onclick="openStatusDropdownPanel()"><span class="material-icons">swap_horiz</span>Change Status</button>
+    <button class="btn-icon" title="More actions"><span class="material-icons">more_horiz</span></button>
+  </div>
+  <div class="panel-body">
+    <div>
+      <div class="panel-section-title">Aging Metrics</div>
+      <div class="aging-grid" id="panel-aging-grid"></div>
+    </div>
+    <div id="panel-assignee-section">
+      <div class="panel-section-title">Assignee &amp; Delegation</div>
+      <div id="panel-assignee-content"></div>
+    </div>
+    <div id="panel-description-section">
+      <div class="panel-section-title">Description</div>
+      <div id="panel-description" style="font-size:13px;color:var(--body-text);line-height:1.6;background:var(--card-bg);padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--stroke);"></div>
+    </div>
+    <div>
+      <div class="panel-section-title">Update Log</div>
+      <div class="update-log" id="panel-update-log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS DROPDOWN PORTAL -->
+<div id="status-dropdown-portal" style="display:none;position:fixed;z-index:400;"></div>
+
+<!-- QUICK ADD MODAL -->
+<div class="modal-backdrop" id="quick-add-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">New Work Item</div>
+      <div class="modal-subtitle">Capture something that needs accountability</div>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Title <span class="req">*</span></label>
+        <input type="text" class="field-input" id="qa-title" placeholder="Describe the work item concisely..." oninput="checkQuickAddValid()">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Priority</label>
+        <div class="priority-chips">
+          <div class="priority-chip high" onclick="selectPriority('High',this)">High</div>
+          <div class="priority-chip medium selected" onclick="selectPriority('Medium',this)">Medium</div>
+          <div class="priority-chip low" onclick="selectPriority('Low',this)">Low</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Source / Origin</label>
+        <input type="text" class="field-input" id="qa-source" placeholder="e.g. Board meeting 4/7, Email from CEO...">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Description</label>
+        <textarea class="field-input field-textarea" id="qa-desc" placeholder="Optional context, constraints, or desired outcome..."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Assignee</label>
+        <input type="text" class="field-input" id="qa-assignee" placeholder="Search by name..." oninput="toggleCadence()">
+      </div>
+      <div class="field-group" id="cadence-field" style="display:none">
+        <label class="field-label">Expected Update Cadence (days)</label>
+        <input type="number" class="field-input" id="qa-cadence" value="7" min="1" max="30" style="max-width:100px;">
+        <span class="field-hint">How often should the assignee provide an update?</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('quick-add-modal')">Cancel</button>
+      <button class="btn-primary" id="qa-submit" disabled onclick="submitQuickAdd()">
+        <span class="material-icons">add</span>Create Item
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HOLD REASON MODAL -->
+<div class="modal-backdrop" id="hold-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Place on Hold</div>
+      <div class="modal-subtitle" id="hold-item-title" style="font-weight:700;color:var(--body-text);"></div>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Hold Reason <span class="req">*</span></label>
+        <textarea class="field-input field-textarea" id="hold-reason" placeholder="Describe why this item is being paused (10–500 characters)..." oninput="checkHoldValid()"></textarea>
+        <div class="char-counter" id="hold-char-count">0 / 500</div>
+      </div>
+      <div class="snapshot-box">
+        <span class="material-icons">photo_camera</span>
+        <div class="snapshot-text">We'll capture a snapshot of the current state — assignee, description, and priority — at the time of hold. This snapshot will be visible when you resume the item.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('hold-modal')">Cancel</button>
+      <button class="btn-primary" id="hold-submit" disabled onclick="submitHold()">
+        <span class="material-icons">pause_circle</span>Confirm Hold
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG UPDATE MODAL -->
+<div class="modal-backdrop" id="update-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Log Update</div>
+      <div class="modal-subtitle" id="update-item-title" style="font-weight:700;color:var(--body-text);"></div>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Update <span class="req">*</span></label>
+        <textarea class="field-input field-textarea" id="update-text" style="min-height:110px" placeholder="Describe the current state, any progress, or blockers..." oninput="checkUpdateValid()"></textarea>
+        <div class="char-counter" id="update-char-count">0 / 2000</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Change Status (optional)</label>
+        <select class="field-input" id="update-status-select">
+          <option value="">— Keep current status —</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('update-modal')">Cancel</button>
+      <button class="btn-primary" id="update-submit" disabled onclick="submitUpdate()">
+        <span class="material-icons">send</span>Submit Update
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+let selectedPriority = 'Medium';
+let activeItemId = null;
+let statusDropdownOpen = false;
+
+const workItems = [
+  { id:1,  title:"ERP Migration Phase 2 — Kickoff Gate",        status:"Blocked",   priority:"High",   assignee:"VP of Technology",     age:62, activeTime:58, lastUpdate:"3 days ago",  cadence:5,  holdCycles:0, flags:["BLOCKED"],        agingBand:"red",    source:"IT Infrastructure roadmap Q1 2026",   description:"Vendor contract is currently held in Legal review for the Tier 1 ERP implementation. Gate cannot proceed until contract is executed." },
+  { id:2,  title:"Q2 Capital Budget Approval",                   status:"Delegated", priority:"High",   assignee:"CFO",                  age:30, activeTime:30, lastUpdate:"12 days ago", cadence:7,  holdCycles:0, flags:["DECAY"],           agingBand:"orange", source:"CFO quarterly review",                 description:"Q2 capital budget requires executive approval before CFO can finalize departmental allocations. Submitted for review 30 days ago." },
+  { id:3,  title:"New Carrier Contract Negotiation",             status:"Delegated", priority:"High",   assignee:"VP Logistics",         age:21, activeTime:21, lastUpdate:"15 days ago", cadence:5,  holdCycles:0, flags:["DECAY"],           agingBand:"orange", source:"Logistics strategy session",           description:"Negotiate new multi-year carrier contract for freight services. VP Logistics leading negotiation with 3 carrier candidates." },
+  { id:4,  title:"Annual Benefits Enrollment System Review",     status:"Delegated", priority:"Medium", assignee:"HR Director",          age:45, activeTime:45, lastUpdate:"1 day ago",   cadence:10, holdCycles:0, flags:[],                   agingBand:"orange", source:"HR annual planning",                   description:"Annual review of benefits enrollment platform for 2026 open enrollment period. HR Director coordinating with Benefits vendor." },
+  { id:5,  title:"Data Center Lease Renewal — East Campus",      status:"On Hold",   priority:"Medium", assignee:"Facilities Director",  age:38, activeTime:13, lastUpdate:"25 days ago", cadence:null,holdCycles:1, flags:["OVERDUE HOLD"],   agingBand:"yellow", source:"Real estate portfolio review",         description:"Lease renewal for primary east campus data center facility. Renewal terms require legal counsel review before signing.", holdReason:"Waiting for real estate counsel opinion on lease terms — counsel estimate 3 more weeks" },
+  { id:6,  title:"IT Security Incident Response Plan Update",    status:"On Hold",   priority:"High",   assignee:"CISO",                 age:32, activeTime:10, lastUpdate:"22 days ago", cadence:null,holdCycles:1, flags:["OVERDUE HOLD"],   agingBand:"yellow", source:"Security compliance audit",            description:"Annual update to incident response plan required for compliance certification. CISO is the designated author and owner.", holdReason:"CISO on extended leave — resuming upon return, estimated 2 weeks" },
+  { id:7,  title:"Customer Portal Launch — Executive Sign-Off",  status:"Active",    priority:"High",   assignee:null,                   age:12, activeTime:12, lastUpdate:"Today",       cadence:null,holdCycles:0, flags:[],                   agingBand:"green",  source:"Digital transformation initiative",    description:"Final executive sign-off required before customer portal go-live. Legal, security, and QA reviews all completed. Ready for approval." },
+  { id:8,  title:"AI Pilot Project — Scope Definition",          status:"New",       priority:"Medium", assignee:null,                   age:2,  activeTime:0,  lastUpdate:"2 days ago",  cadence:null,holdCycles:0, flags:[],                   agingBand:"green",  source:"Innovation committee",                 description:"Define scope and success criteria for AI pilot project targeting supply chain demand forecasting. Innovation committee has proposed initial parameters." },
+  { id:9,  title:"IBMi AS/400 Decommission Planning",            status:"Delegated", priority:"Medium", assignee:"Enterprise Architect", age:90, activeTime:88, lastUpdate:"8 days ago",  cadence:7,  holdCycles:1, flags:["DECAY"],            agingBand:"red",    source:"Technology modernization roadmap",     description:"Plan and execute decommission of legacy IBM iSeries / AS/400 systems. Migration path to modern ERP is prerequisite. Enterprise Arch leading discovery phase.", holdReason:"Waiting for hardware inventory audit completion" },
+  { id:10, title:"Sustainability Reporting Dashboard",           status:"Active",    priority:"Medium", assignee:null,                   age:18, activeTime:16, lastUpdate:"4 days ago",  cadence:null,holdCycles:0, flags:[],                   agingBand:"yellow", source:"ESG initiative",                       description:"Build executive-facing dashboard for sustainability KPIs required for annual ESG report. Data team leading design, executive review of metrics." },
+  { id:11, title:"New Distribution Center — Site Selection",     status:"Waiting",   priority:"High",   assignee:null,                   age:35, activeTime:20, lastUpdate:"7 days ago",  cadence:null,holdCycles:3, flags:[],                   agingBand:"orange", source:"Supply chain expansion",               description:"Evaluate and select site for new distribution center in the midwest region. Board approval of site selection in next meeting is expected." },
+  { id:12, title:"Annual IT Budget Review FY2026",               status:"Delegated", priority:"Low",    assignee:"VP of IT",             age:14, activeTime:14, lastUpdate:"1 day ago",   cadence:10, holdCycles:0, flags:[],                   agingBand:"yellow", source:"Annual planning cycle",                description:"VP of IT to present consolidated FY2026 IT budget for executive review. Includes capital and operational budget across all IT departments." },
+  { id:13, title:"Board Presentation — Q2 Strategy Update",      status:"Completed", priority:"High",   assignee:null,                   age:18, activeTime:14, lastUpdate:"5 days ago",  cadence:null,holdCycles:0, flags:[],                   agingBand:"green",  source:"Board calendar",                       description:"Prepare and deliver Q2 strategy update to the Board of Directors.", closureNote:"Presented 4/2, well received by all board members." },
+  { id:14, title:"Vendor Security Assessment — TechSupply Inc.", status:"Cancelled", priority:"Low",    assignee:null,                   age:35, activeTime:5,  lastUpdate:"30 days ago", cadence:null,holdCycles:0, flags:[],                   agingBand:"green",  source:"Procurement compliance",               description:"Security assessment of TechSupply Inc before approving new vendor relationship.", closureNote:"Vendor relationship ended — assessment no longer required." },
+  { id:15, title:"Executive Offsite Logistics Review",           status:"Active",    priority:"Medium", assignee:null,                   age:7,  activeTime:7,  lastUpdate:"1 day ago",   cadence:null,holdCycles:0, flags:[],                   agingBand:"green",  source:"Executive calendar",                   description:"Review and confirm logistics for Q2 executive leadership offsite — venue, agenda, travel, and AV coordination." }
+];
+
+const validTransitions = {
+  "New":      ["Active","Delegated","Completed","Cancelled"],
+  "Active":   ["Waiting","Blocked","On Hold","Delegated","Completed","Cancelled"],
+  "Delegated":["Waiting","Blocked","Active","Completed","Cancelled"],
+  "Waiting":  ["Active","Delegated","Blocked","On Hold","Completed","Cancelled"],
+  "On Hold":  ["Active","Delegated","Waiting","Completed","Cancelled"],
+  "Blocked":  ["Active","Delegated","Waiting","Completed","Cancelled"]
+};
+
+const statusMeta = {
+  "New":       { color:"#607D8B", cls:"chip-new",       dot:"#607D8B", icon:"fiber_new",     desc:"Just captured, no action yet" },
+  "Active":    { color:"#4CAF50", cls:"chip-active",    dot:"#4CAF50", icon:"play_circle",   desc:"Actively being worked" },
+  "Delegated": { color:"#2196F3", cls:"chip-delegated", dot:"#2196F3", icon:"person_pin",    desc:"Owned by an assignee" },
+  "Waiting":   { color:"#FF9800", cls:"chip-waiting",   dot:"#FF9800", icon:"hourglass_top", desc:"Waiting on external input" },
+  "On Hold":   { color:"#9C27B0", cls:"chip-onhold",    dot:"#9C27B0", icon:"pause_circle",  desc:"Paused with a reason" },
+  "Blocked":   { color:"#F44336", cls:"chip-blocked",   dot:"#F44336", icon:"block",         desc:"Cannot proceed — needs resolution" },
+  "Completed": { color:"#388E3C", cls:"chip-completed", dot:"#388E3C", icon:"check_circle",  desc:"Done" },
+  "Cancelled": { color:"#9E9E9E", cls:"chip-cancelled", dot:"#9E9E9E", icon:"cancel",        desc:"No longer needed" }
+};
+
+const agingBandColors = { green:"#4CAF50", yellow:"#FFC107", orange:"#FF9800", red:"#F44336" };
+const avatarColors = ["#02519B","#F0682E","#7B1FA2","#00695C","#1565C0","#AD1457","#2E7D32","#4527A0"];
+
+function avatarColor(name) {
+  if (!name) return "#999";
+  let h = 0; for (let c of name) h = (h * 31 + c.charCodeAt(0)) & 0xffffffff;
+  return avatarColors[Math.abs(h) % avatarColors.length];
+}
+function initials(name) {
+  if (!name) return "?";
+  return name.split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+}
+
+// ══════════════════════════════════════════
+// RENDER HELPERS
+// ══════════════════════════════════════════
+function statusChip(status, clickable=false, itemId=null) {
+  const m = statusMeta[status] || {};
+  const onclick = clickable && itemId ? `openStatusDropdown(event,${itemId})` : '';
+  return `<span class="chip ${m.cls||''}" ${onclick?`onclick="${onclick}"`:''}><span class="chip-dot" style="background:${m.dot}"></span>${status}</span>`;
+}
+function priorityChip(priority) {
+  const m = {High:'chip-high',Medium:'chip-medium',Low:'chip-low'};
+  return `<span class="chip ${m[priority]||''}">${priority}</span>`;
+}
+function riskFlags(flags) {
+  if (!flags?.length) return '';
+  return flags.map(f => {
+    if (f==="BLOCKED")     return `<span class="flag flag-blocked">⛔ BLOCKED</span>`;
+    if (f==="DECAY")       return `<span class="flag flag-decay">⚡ DECAY</span>`;
+    if (f==="OVERDUE HOLD") return `<span class="flag flag-hold">⏸ OVERDUE HOLD</span>`;
+    return '';
+  }).join('');
+}
+function assigneeCell(name) {
+  if (!name) return `<span class="no-assignee">—</span>`;
+  return `<div class="assignee-cell"><div class="avatar-sm" style="background:${avatarColor(name)}">${initials(name)}</div><span>${name}</span></div>`;
+}
+function riskSort(a,b) {
+  const score = i => {
+    let s=0;
+    if(i.flags?.includes("BLOCKED")) s+=1000;
+    if(i.flags?.includes("DECAY")) s+=500;
+    if(i.flags?.includes("OVERDUE HOLD")) s+=400;
+    if(i.priority==="High") s+=100;
+    s+=i.activeTime;
+    return s;
+  };
+  return score(b)-score(a);
+}
+
+function renderWorkItemRow(item) {
+  const bc = agingBandColors[item.agingBand] || "#999";
+  return `<tr onclick="openPanel(${item.id})">
+    <td style="position:relative">
+      <div class="aging-bar" style="background:${bc}"></div>
+      <div class="item-title">${item.title}</div>
+      <div class="item-source">${item.source||''}</div>
+    </td>
+    <td>${statusChip(item.status, true, item.id)}</td>
+    <td>${priorityChip(item.priority)}</td>
+    <td>${assigneeCell(item.assignee)}</td>
+    <td class="day-badge col-hide-mobile">${item.age}d</td>
+    <td class="day-badge col-hide-mobile ${item.activeTime>=60?'overdue':''}">${item.activeTime}d</td>
+    <td class="day-badge col-hide-mobile">${item.lastUpdate}</td>
+    <td><div class="risk-flags">${riskFlags(item.flags)}</div></td>
+  </tr>`;
+}
+
+function renderTable(tbodyId, items) {
+  const tbody = document.getElementById(tbodyId);
+  if (!items.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="material-icons">inbox</span><h3>No items match</h3><p>Try adjusting your filters.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = items.map(renderWorkItemRow).join('');
+}
+
+function init() {
+  const open = workItems.filter(i => !["Completed","Cancelled"].includes(i.status));
+  const sorted = [...open].sort(riskSort);
+  renderTable('work-items-tbody', sorted);
+  renderTable('all-items-tbody', sorted);
+
+  // decay view
+  const decayItems = workItems.filter(i => i.flags?.includes("DECAY")).sort((a,b)=>{
+    const overdueA = a.lastUpdate.match(/(\d+)/)?.[1]*1 - a.cadence;
+    const overdueB = b.lastUpdate.match(/(\d+)/)?.[1]*1 - b.cadence;
+    return overdueB - overdueA;
+  });
+  const decayData = [
+    {id:3, overdue:10, cadence:5, daysSince:15, delegationAge:21, assignee:"VP Logistics"},
+    {id:2, overdue:5,  cadence:7, daysSince:12, delegationAge:30, assignee:"CFO"},
+    {id:9, overdue:1,  cadence:7, daysSince:8,  delegationAge:90, assignee:"Enterprise Arch."},
+  ];
+  document.getElementById('decay-tbody').innerHTML = decayData.map(d => {
+    const item = workItems.find(i=>i.id===d.id);
+    return `<tr>
+      <td onclick="openPanel(${d.id})" style="cursor:pointer"><div style="font-weight:700;color:var(--heading)">${item.title}</div></td>
+      <td>${assigneeCell(d.assignee)}</td>
+      <td class="day-badge">${d.cadence} days</td>
+      <td class="day-badge">${d.daysSince} days</td>
+      <td class="day-badge overdue">+${d.overdue} days</td>
+      <td class="day-badge">${d.delegationAge} days</td>
+      <td style="white-space:nowrap">
+        <button class="btn-secondary" style="padding:5px 10px;font-size:12px;margin-right:6px" onclick="event.stopPropagation();nudge('${d.assignee}')">
+          <span class="material-icons" style="font-size:14px">notifications</span>Nudge
+        </button>
+        <button class="btn-icon" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();openPanel(${d.id})">View</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // on hold view
+  const holdItems = workItems.filter(i=>i.status==="On Hold");
+  const holdDays = {5:25, 6:22};
+  document.getElementById('on-hold-tbody').innerHTML = holdItems.map(item => {
+    const days = holdDays[item.id]||0;
+    const warn = days>14;
+    return `<tr onclick="openPanel(${item.id})" style="cursor:pointer">
+      <td><div style="font-weight:700;color:var(--heading)">${item.title}</div></td>
+      <td>${priorityChip(item.priority)}</td>
+      <td>${assigneeCell(item.assignee)}</td>
+      <td style="font-size:12px;color:#555;max-width:200px">${item.holdReason||'—'}</td>
+      <td class="hold-days-${warn?'warn':'ok'}">${warn?'⚠ ':''}${days} days${warn?' (overdue)':''}</td>
+      <td class="day-badge">${item.age}d</td>
+      <td><button class="btn-secondary" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();openPanel(${item.id})">View</button></td>
+    </tr>`;
+  }).join('');
+
+  // closed view
+  const closed = workItems.filter(i=>["Completed","Cancelled"].includes(i.status));
+  document.getElementById('closed-tbody').innerHTML = closed.map(item => `<tr onclick="openPanel(${item.id})" style="cursor:pointer">
+    <td style="font-weight:700;color:var(--heading)">${item.title}</td>
+    <td>${statusChip(item.status)}</td>
+    <td>${priorityChip(item.priority)}</td>
+    <td class="day-badge">${item.age}d</td>
+    <td class="day-badge">${item.activeTime}d</td>
+    <td style="font-size:12px;color:#555;font-style:italic">${item.closureNote||'—'}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const view = document.getElementById('view-'+viewId);
+  if (view) view.classList.add('active');
+  const navMap = {'dashboard':'home','work-items':'list_alt','decay':'warning_amber','on-hold':'pause_circle','closed':'check_circle','settings':'settings'};
+  document.querySelectorAll('.nav-item').forEach(n => {
+    const icons = n.querySelectorAll('.material-icons');
+    if (icons[0]?.textContent === navMap[viewId]) n.classList.add('active');
+  });
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+function toggleSidebar() {
+  const app = document.getElementById('app');
+  const collapsed = app.classList.toggle('sidebar-collapsed');
+  document.getElementById('sidebar-toggle-icon').textContent = collapsed ? 'chevron_right' : 'chevron_left';
+}
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+// ══════════════════════════════════════════
+// PANEL
+// ══════════════════════════════════════════
+const updateLogs = {
+  1: [
+    { time:"Today",     author:"System",    type:"Status Change", typeClass:"log-type-status", text:"Status changed: Active → Blocked. Reason: Vendor contract held in Legal review." },
+    { time:"3 days ago",author:"Executive", type:"User Update",   typeClass:"log-type-update", text:"Following up with Legal team directly. Expect resolution within the week." },
+    { time:"7 days ago",author:"System",    type:"Status Change", typeClass:"log-type-status", text:"Status changed: New → Active." }
+  ],
+  7: [
+    { time:"Today",      author:"Executive", type:"User Update",  typeClass:"log-type-update", text:"Legal and security sign-offs complete. Final QA passed. Ready to sign off on go-live." },
+    { time:"4 days ago", author:"System",    type:"Status Change",typeClass:"log-type-status", text:"Status changed: New → Active." }
+  ],
+  9: [
+    { time:"8 days ago",  author:"Enterprise Architect",type:"User Update",   typeClass:"log-type-update", text:"Hardware inventory phase complete. Beginning migration architecture design." },
+    { time:"22 days ago", author:"System",               type:"Hold Resumed",  typeClass:"log-type-hold",   text:"Hold lifted. Resuming from On Hold. Previously on hold for 14 days." },
+    { time:"36 days ago", author:"System",               type:"Hold Set",      typeClass:"log-type-hold",   text:"Item placed on hold. Reason: Waiting for hardware inventory audit completion." },
+    { time:"90 days ago", author:"System",               type:"Status Change", typeClass:"log-type-status", text:"Status changed: New → Delegated. Assigned to Enterprise Architect." }
+  ]
+};
+
+function openPanel(itemId) {
+  activeItemId = itemId;
+  const item = workItems.find(i=>i.id===itemId);
+  if (!item) return;
+
+  document.getElementById('panel-title').textContent = item.title;
+  document.getElementById('panel-source').textContent = item.source ? `Source: ${item.source}` : '';
+
+  const chips = document.getElementById('panel-chips');
+  chips.innerHTML = statusChip(item.status, true, item.id) + ' ' + priorityChip(item.priority);
+
+  // aging metrics
+  const grid = document.getElementById('panel-aging-grid');
+  grid.innerHTML = `
+    <div class="aging-metric"><div class="metric-value">${item.age}</div><div class="metric-label">Total Lifecycle (days)</div></div>
+    <div class="aging-metric"><div class="metric-value" style="color:${agingBandColors[item.agingBand]}">${item.activeTime}</div><div class="metric-label">Total Active Time (days)</div></div>
+    <div class="aging-metric"><div class="metric-value">${item.age - item.activeTime}</div><div class="metric-label">Time Paused (days)</div></div>
+    <div class="aging-metric"><div class="metric-value">${item.holdCycles}</div><div class="metric-label">Hold Cycles</div></div>`;
+
+  // assignee
+  const aSection = document.getElementById('panel-assignee-content');
+  if (item.assignee) {
+    const decay = item.flags?.includes("DECAY");
+    aSection.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="avatar-sm" style="background:${avatarColor(item.assignee)};width:36px;height:36px;font-size:13px">${initials(item.assignee)}</div>
+        <div><div style="font-weight:700">${item.assignee}</div><div style="font-size:12px;color:#888">Assignee</div></div>
+        ${decay?`<span class="flag flag-decay" style="margin-left:auto">⚡ DECAY</span>`:''}
+      </div>
+      ${item.cadence ? `<div style="font-size:12px;color:#555">Expected cadence: every <strong>${item.cadence} days</strong> · Last update: <strong>${item.lastUpdate}</strong></div>` : ''}
+    `;
+  } else {
+    aSection.innerHTML = `<div style="font-size:13px;color:#aaa;font-style:italic">No assignee — executive is tracking directly.</div>`;
+  }
+
+  // description
+  document.getElementById('panel-description').textContent = item.description || 'No description provided.';
+
+  // update log
+  const log = document.getElementById('panel-update-log');
+  const entries = updateLogs[itemId] || [
+    { time:"Recently", author:"System", type:"Status Change", typeClass:"log-type-status", text:`Status changed to ${item.status}.` }
+  ];
+  log.innerHTML = entries.map(e => `
+    <div class="log-entry">
+      <div class="log-avatar system">${initials(e.author)}</div>
+      <div class="log-content">
+        <div class="log-header">
+          <span class="log-author">${e.author}</span>
+          <span class="log-time">${e.time}</span>
+          <span class="log-type ${e.typeClass}">${e.type}</span>
+        </div>
+        <div class="log-text">${e.text}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('overlay-backdrop').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('overlay-backdrop').classList.remove('open');
+  document.getElementById('detail-panel').classList.remove('open');
+  closeStatusDropdown();
+}
+
+// ══════════════════════════════════════════
+// STATUS DROPDOWN
+// ══════════════════════════════════════════
+function openStatusDropdown(event, itemId) {
+  event.stopPropagation();
+  closeStatusDropdown();
+  activeItemId = itemId;
+  const item = workItems.find(i=>i.id===itemId);
+  if (!item) return;
+  const transitions = validTransitions[item.status] || [];
+
+  const groups = [
+    { label:"Active States", states:["Active","Delegated","Blocked"] },
+    { label:"Paused",        states:["Waiting","On Hold"] },
+    { label:"Closed",        states:["Completed","Cancelled"] }
+  ];
+
+  let html = '';
+  groups.forEach(g => {
+    const relevantCurrent = g.states.includes(item.status);
+    const relevantTransitions = g.states.filter(s => s===item.status || transitions.includes(s));
+    if (!relevantTransitions.length && !relevantCurrent) return;
+    html += `<div class="status-dropdown-group"><div class="status-dropdown-label">${g.label}</div>`;
+    g.states.forEach(s => {
+      const m = statusMeta[s];
+      const isCurrent = s === item.status;
+      const isAllowed = transitions.includes(s);
+      if (!isCurrent && !isAllowed) return;
+      html += `<div class="status-dropdown-item ${isCurrent?'current':''}" onclick="selectStatus('${s}')">
+        <span class="status-dot" style="background:${m.dot}"></span>
+        <div><div>${s}${isCurrent?' ✓':''}</div><div class="status-desc">${m.desc}</div></div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  const portal = document.getElementById('status-dropdown-portal');
+  portal.innerHTML = `<div class="status-dropdown">${html}</div>`;
+  const rect = event.target.getBoundingClientRect();
+  portal.style.display = 'block';
+  portal.style.left = rect.left + 'px';
+  portal.style.top = (rect.bottom + 4) + 'px';
+  statusDropdownOpen = true;
+
+  setTimeout(() => document.addEventListener('click', closeStatusDropdown, {once:true}), 50);
+}
+
+function openStatusDropdownPanel() {
+  if (!activeItemId) return;
+  const btn = document.getElementById('panel-status-btn');
+  const item = workItems.find(i=>i.id===activeItemId);
+  if (!item) return;
+  const transitions = validTransitions[item.status] || [];
+  const groups = [
+    { label:"Active States", states:["Active","Delegated","Blocked"] },
+    { label:"Paused",        states:["Waiting","On Hold"] },
+    { label:"Closed",        states:["Completed","Cancelled"] }
+  ];
+  let html = '';
+  groups.forEach(g => {
+    const available = g.states.filter(s => s===item.status || transitions.includes(s));
+    if (!available.length) return;
+    html += `<div class="status-dropdown-group"><div class="status-dropdown-label">${g.label}</div>`;
+    available.forEach(s => {
+      const m = statusMeta[s];
+      const isCurrent = s === item.status;
+      html += `<div class="status-dropdown-item ${isCurrent?'current':''}" onclick="selectStatus('${s}')">
+        <span class="status-dot" style="background:${m.dot}"></span>
+        <div><div>${s}${isCurrent?' ✓':''}</div><div class="status-desc">${m.desc}</div></div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  const portal = document.getElementById('status-dropdown-portal');
+  portal.innerHTML = `<div class="status-dropdown">${html}</div>`;
+  const rect = btn.getBoundingClientRect();
+  portal.style.display = 'block';
+  portal.style.left = rect.left + 'px';
+  portal.style.top = (rect.bottom + 4) + 'px';
+  statusDropdownOpen = true;
+  setTimeout(() => document.addEventListener('click', closeStatusDropdown, {once:true}), 50);
+}
+
+function closeStatusDropdown() {
+  document.getElementById('status-dropdown-portal').style.display = 'none';
+  statusDropdownOpen = false;
+}
+
+function selectStatus(newStatus) {
+  closeStatusDropdown();
+  if (newStatus === "On Hold") {
+    openHoldModal();
+    return;
+  }
+  if (activeItemId) {
+    const item = workItems.find(i=>i.id===activeItemId);
+    if (item) {
+      item.status = newStatus;
+      showToast(`Status updated to ${newStatus}`, 'swap_horiz', 'success');
+      init();
+      if (document.getElementById('detail-panel').classList.contains('open')) {
+        openPanel(activeItemId);
+      }
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('open'); el.querySelector('.modal').style.animation='none'; void el.querySelector('.modal').offsetHeight; el.querySelector('.modal').style.animation=''; }
+}
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+
+function openHoldModal() {
+  if (!activeItemId) return;
+  const item = workItems.find(i=>i.id===activeItemId);
+  document.getElementById('hold-item-title').textContent = item?.title || '';
+  document.getElementById('hold-reason').value = '';
+  document.getElementById('hold-char-count').textContent = '0 / 500';
+  document.getElementById('hold-submit').disabled = true;
+  openModal('hold-modal');
+}
+function checkHoldValid() {
+  const val = document.getElementById('hold-reason').value;
+  document.getElementById('hold-char-count').textContent = `${val.length} / 500`;
+  document.getElementById('hold-submit').disabled = val.length < 10 || val.length > 500;
+}
+function submitHold() {
+  if (!activeItemId) return;
+  const item = workItems.find(i=>i.id===activeItemId);
+  if (item) { item.status = "On Hold"; item.holdCycles = (item.holdCycles||0)+1; item.flags = item.flags?.filter(f=>f!=="BLOCKED"); }
+  closeModal('hold-modal');
+  showToast('Item placed on hold', 'pause_circle', 'warning');
+  init();
+  if (document.getElementById('detail-panel').classList.contains('open')) openPanel(activeItemId);
+}
+
+function openUpdateModal() {
+  if (!activeItemId) return;
+  const item = workItems.find(i=>i.id===activeItemId);
+  document.getElementById('update-item-title').textContent = item?.title || '';
+  document.getElementById('update-text').value = '';
+  document.getElementById('update-char-count').textContent = '0 / 2000';
+  document.getElementById('update-submit').disabled = true;
+  const sel = document.getElementById('update-status-select');
+  sel.innerHTML = '<option value="">— Keep current status —</option>';
+  if (item) {
+    const trans = validTransitions[item.status] || [];
+    trans.forEach(s => { const opt = document.createElement('option'); opt.value=s; opt.textContent=s; sel.appendChild(opt); });
+  }
+  openModal('update-modal');
+}
+function checkUpdateValid() {
+  const val = document.getElementById('update-text').value;
+  document.getElementById('update-char-count').textContent = `${val.length} / 2000`;
+  document.getElementById('update-submit').disabled = val.length < 10 || val.length > 2000;
+}
+function submitUpdate() {
+  const newStatus = document.getElementById('update-status-select').value;
+  if (newStatus && activeItemId) {
+    const item = workItems.find(i=>i.id===activeItemId);
+    if (item) item.status = newStatus;
+  }
+  closeModal('update-modal');
+  showToast('Update logged successfully', 'check_circle', 'success');
+  init();
+  if (document.getElementById('detail-panel').classList.contains('open') && activeItemId) openPanel(activeItemId);
+}
+
+// ══════════════════════════════════════════
+// QUICK ADD
+// ══════════════════════════════════════════
+function selectPriority(p, el) {
+  selectedPriority = p;
+  document.querySelectorAll('.priority-chip').forEach(c => c.classList.remove('selected','high','medium','low'));
+  el.classList.add('selected', p.toLowerCase());
+}
+function toggleCadence() {
+  const val = document.getElementById('qa-assignee').value.trim();
+  document.getElementById('cadence-field').style.display = val ? 'flex' : 'none';
+}
+function checkQuickAddValid() {
+  const title = document.getElementById('qa-title').value.trim();
+  document.getElementById('qa-submit').disabled = !title;
+}
+function submitQuickAdd() {
+  const title = document.getElementById('qa-title').value.trim();
+  if (!title) return;
+  const newItem = {
+    id: workItems.length + 1,
+    title, status:"New", priority: selectedPriority,
+    assignee: document.getElementById('qa-assignee').value.trim() || null,
+    age:0, activeTime:0, lastUpdate:"Just now", cadence:null, holdCycles:0, flags:[],
+    agingBand:"green", source: document.getElementById('qa-source').value.trim() || "Quick capture",
+    description: document.getElementById('qa-desc').value.trim() || ""
+  };
+  workItems.unshift(newItem);
+  document.getElementById('qa-title').value = '';
+  document.getElementById('qa-source').value = '';
+  document.getElementById('qa-desc').value = '';
+  document.getElementById('qa-assignee').value = '';
+  closeModal('quick-add-modal');
+  showToast(`"${title.slice(0,40)}..." created`, 'check_circle', 'success');
+  init();
+}
+
+// ══════════════════════════════════════════
+// FILTERS
+// ══════════════════════════════════════════
+function applyFilters() {
+  const fs = document.getElementById('filter-status').value;
+  const fp = document.getElementById('filter-priority').value;
+  const ff = document.getElementById('filter-flag').value;
+  let items = workItems.filter(i => !["Completed","Cancelled"].includes(i.status));
+  if (fs) items = items.filter(i=>i.status===fs);
+  if (fp) items = items.filter(i=>i.priority===fp);
+  if (ff) items = items.filter(i=>i.flags?.includes(ff));
+  items = items.sort(riskSort);
+  renderTable('work-items-tbody', items);
+  document.getElementById('filter-results').textContent = `Showing ${items.length} item${items.length!==1?'s':''}`;
+}
+function filterByStatus(s) {
+  document.getElementById('filter-status').value = s;
+  applyFilters();
+  showView('dashboard');
+}
+function filterByPriority(p) {
+  document.getElementById('filter-priority').value = p;
+  applyFilters();
+  showView('dashboard');
+}
+function filterByFlag(flag) {
+  if (flag==='all') clearFilters();
+  else { document.getElementById('filter-flag').value = flag; applyFilters(); }
+}
+function clearFilters() {
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-priority').value = '';
+  document.getElementById('filter-flag').value = '';
+  applyFilters();
+}
+
+// ══════════════════════════════════════════
+// NUDGE
+// ══════════════════════════════════════════
+function nudge(name) {
+  showToast(`Nudge sent to ${name}`, 'notifications', 'info');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg, icon='check_circle', type='success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="material-icons">${icon}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'fadeOutToast 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ══════════════════════════════════════════
+// CLOSE ON BACKDROP CLICK
+// ══════════════════════════════════════════
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', function(e) { if(e.target===this) closeModal(this.id); });
+});
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+.card {
+  background: #F3F9FF;
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leftPanel,
+.rightPanel {
+  min-height: 260px;
+}
+
+.panelLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.pillRow {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pill {
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1.5px solid #02519B;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.pill:hover:not(.pillActive) {
+  background: #e8f0fb;
+}
+
+.pillActive {
+  background: #02519B;
+  color: #fff;
+  border-color: #02519B;
+}
+
+/* Matches prototype — mirrors pill row height so both SVGs start at same Y */
+.spacer {
+  height: 34px;
+}
+
+.svgContainer {
+  position: relative;
+  width: 100%;
+}
+
+.tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+  line-height: 1.5;
+  z-index: 10;
+}

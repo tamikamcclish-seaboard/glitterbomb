@@ -1,0 +1,4 @@
+# SQLite dev database (created by local dev fallback)
+starlog-dev.db
+starlog-dev.db-shm
+starlog-dev.db-wal

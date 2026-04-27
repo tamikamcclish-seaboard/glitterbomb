@@ -1,0 +1,10 @@
+{
+  "tenant_id": "YOUR_TENANT_ID_HERE",
+  "client_id": "YOUR_CLIENT_ID_HERE",
+  "sharepoint_site_hostname": "seaboardcorp.sharepoint.com",
+  "sharepoint_site_path": "sites/FoodsITPMO",
+  "sharepoint_folder_path": "PMO Documents/Weekly PMO Reports",
+  "token_cache_path": ".token_cache.bin",
+  "output_dir": "output",
+  "history_dir": "history"
+}

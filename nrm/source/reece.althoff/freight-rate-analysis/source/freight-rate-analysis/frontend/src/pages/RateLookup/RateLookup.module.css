@@ -1,0 +1,304 @@
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 8px;
+}
+
+.subtext {
+  color: #555;
+  font-size: 14px;
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+/* === Search Row === */
+.searchRow {
+  display: flex;
+  gap: 8px;
+  max-width: 400px;
+  margin: 0 auto 16px;
+}
+
+/* When results are showing, shift search row to left */
+.searchRowCompact {
+  margin: 0 0 16px;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #c0cfe0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: 'Lato', sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.searchInput:focus {
+  border-color: #02519B;
+}
+
+.searchInput:disabled {
+  background: #f3f3f3;
+  color: #999;
+}
+
+.lookupBtn {
+  padding: 8px 20px;
+  background: #02519B;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.lookupBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lookupBtn:not(:disabled):hover {
+  opacity: 0.88;
+}
+
+.errorMsg {
+  color: var(--error, #c0392b);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+/* === Loading Spinner === */
+.spinnerWrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #dce9f5;
+  border-top-color: #02519B;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* === No History Card === */
+.noHistoryCard {
+  background: #F3F9FF;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  color: #444;
+  font-size: 14px;
+  margin-top: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.noHistoryCard p {
+  margin: 0 0 12px;
+}
+
+.lookupAnotherLink {
+  background: none;
+  border: none;
+  color: #02519B;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* === Mid Row: 60/40 grid === */
+.midRow {
+  display: grid;
+  grid-template-columns: 60fr 40fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .midRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chartCol,
+.detailCol {
+  background: #F3F9FF;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  min-width: 0;
+}
+
+/* === Tab Bar === */
+.tabBar {
+  display: flex;
+  border-bottom: 1px solid #dce9f5;
+  margin-bottom: 12px;
+}
+
+.tabBtn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+  color: #666;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tabBtn:hover {
+  color: #02519B;
+}
+
+.tabActive {
+  color: #02519B;
+  border-bottom-color: #02519B;
+}
+
+/* === Detail Tables === */
+.tabContent {
+  overflow-x: auto;
+}
+
+.detailTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.detailTable th {
+  text-align: left;
+  padding: 6px 10px;
+  background: #eaf2fb;
+  color: #1a1a1a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.detailTable td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #eef3f8;
+  color: #333;
+  white-space: nowrap;
+}
+
+.detailTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.noRecords {
+  color: #888;
+  font-size: 13px;
+  padding: 12px 0;
+  margin: 0;
+}
+
+/* === Rate Card spacing === */
+.rateCardWrap {
+  margin-top: 16px;
+}
+
+/* === Additional Info === */
+.additionalInfoWrap {
+  margin-top: 0;
+}
+.additionalInfoDivider {
+  border-top: 1px solid #e3e3e3;
+  margin: 16px 0 12px;
+}
+.additionalInfoToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #02519B;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: 'Lato', sans-serif;
+}
+.additionalInfoToggle:hover {
+  background: #f0f4f8;
+}
+.additionalInfoChevron {
+  font-size: 11px;
+}
+.additionalInfoPanel {
+  margin-top: 12px;
+}
+.varianceTitle {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #555;
+  margin-bottom: 6px;
+}
+.varianceSubtext {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 10px;
+}
+.varianceTableWrap {
+  overflow-x: auto;
+}
+.varianceTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.varianceTable th,
+.varianceTable td {
+  padding: 6px 10px;
+  text-align: right;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+.varianceTable th:first-child,
+.varianceTable td:first-child {
+  text-align: left;
+}
+.varianceTable th {
+  background: #f8fafc;
+  font-weight: 600;
+  font-size: 11px;
+  color: #555;
+}
+.varNeg {
+  color: #c0392b;
+}
+.varPos {
+  color: #27ae60;
+}

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KC BBQ Farkle</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Merriweather:wght@400;700&display=swap');
+
+    :root {
+      --bg: #1c0f07;
+      --surface: #2e1a0e;
+      --accent: #c0392b;
+      --accent-hover: #e74c3c;
+      --green: #6b8e23;
+      --green-hover: #556b2f;
+      --gold: #d4a017;
+      --text: #f5e6d3;
+      --muted: #a08060;
+      --die-bg: #f5e6d3;
+      --die-selected: #f0c27f;
+      --die-locked: #a3c585;
+      --die-dot: #2e1a0e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Merriweather', Georgia, serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(192,57,43,0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(212,160,23,0.1) 0%, transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-family: 'Alfa Slab One', Impact, serif;
+      margin: 24px 0 4px;
+      font-size: 2.4rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #1c0f07, 0 0 20px rgba(192,57,43,0.4);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: flex;
+      gap: 16px;
+      margin: 12px 0 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 14px 28px;
+      text-align: center;
+      min-width: 160px;
+      transition: border-color 0.3s;
+    }
+
+    .player-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(192, 57, 43, 0.45);
+    }
+
+    .player-card .name { font-weight: 700; font-size: 1.1rem; }
+    .player-card .score { font-size: 2rem; color: var(--gold); margin-top: 4px; }
+
+    /* Game area */
+    .game-area {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px 32px;
+      width: min(95vw, 560px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .turn-info {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .turn-score {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .turn-score span { color: var(--gold); }
+
+    /* Dice grid */
+    .dice-tray {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .die {
+      width: 72px;
+      height: 72px;
+      background: var(--die-bg);
+      border-radius: 10px;
+      border: 2px solid #8b6914;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      gap: 2px;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+      user-select: none;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .die:hover:not(.locked):not(.disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+    }
+
+    .die.selected {
+      background: var(--die-selected);
+      box-shadow: 0 0 0 3px var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .die.locked {
+      background: var(--die-locked);
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .die.disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .die.rolling {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg) scale(1.05); }
+      40% { transform: rotate(10deg) scale(0.95); }
+      60% { transform: rotate(-6deg) scale(1.02); }
+      80% { transform: rotate(4deg); }
+    }
+
+    .dot {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+    }
+
+    .dot.visible {
+      background: var(--die-dot);
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-roll { background: var(--accent); color: #fff; font-family: 'Alfa Slab One', Impact, serif; letter-spacing: 1px; }
+    .btn-roll:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-score { background: var(--green); color: #fff; font-family: 'Alfa Slab One', Impact, serif; letter-spacing: 1px; }
+    .btn-score:hover:not(:disabled) { background: var(--green-hover); }
+
+    .btn-bank { background: var(--gold); color: #1c0f07; font-family: 'Alfa Slab One', Impact, serif; letter-spacing: 1px; }
+    .btn-bank:hover:not(:disabled) { background: #e8b828; }
+
+    /* Message */
+    .message {
+      min-height: 28px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .message.farkle { color: var(--accent); }
+    .message.hot { color: var(--green); }
+    .message.win { color: var(--gold); font-size: 1.4rem; font-family: 'Alfa Slab One', Impact, serif; }
+
+    /* Rules toggle */
+    .rules-toggle {
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .rules-toggle:hover { color: var(--text); }
+
+    .rules {
+      display: none;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 20px 24px;
+      width: min(95vw, 560px);
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .rules.open { display: block; }
+    .rules h3 { color: var(--gold); margin-bottom: 8px; font-family: 'Alfa Slab One', Impact, serif; }
+    .rules table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .rules td { padding: 4px 8px; border-bottom: 1px solid #2a2a4a; }
+    .rules td:last-child { text-align: right; color: var(--gold); }
+
+    /* New game button */
+    .btn-new {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--muted);
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 16px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-new:hover { color: var(--text); border-color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <h1>&#x1F525; Farkle &#x1F356;</h1>
+  <p class="subtitle">"Low &amp; Slow to 10,000" &mdash; Kansas City Style</p>
+
+  <div class="scoreboard">
+    <div class="player-card active" id="card-0">
+      <div class="name">&#x1F969; Pitmaster</div>
+      <div class="score" id="score-0">0</div>
+    </div>
+    <div class="player-card" id="card-1">
+      <div class="name">&#x1F356; Sauceboss</div>
+      <div class="score" id="score-1">0</div>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="turn-info" id="turn-info">&#x1F969; Pitmaster's turn</div>
+    <div class="turn-score">Turn points: <span id="turn-points">0</span></div>
+    <div class="message" id="message">&nbsp;</div>
+
+    <div class="dice-tray" id="dice-tray"></div>
+
+    <div class="actions">
+      <button class="btn btn-roll" id="btn-roll" onclick="rollDice()">&#x1F525; Roll</button>
+      <button class="btn btn-score" id="btn-score" onclick="scoreDice()" disabled>&#x1F944; Set Aside</button>
+      <button class="btn btn-bank" id="btn-bank" onclick="bankPoints()" disabled>&#x1F3E6; Bank It</button>
+    </div>
+  </div>
+
+  <div class="rules-toggle" onclick="toggleRules()">&#9660; The BBQ Scoring Menu</div>
+  <div class="rules" id="rules">
+    <h3>&#x1F969; The Smoker Menu</h3>
+    <table>
+      <tr><td>Single 1 &mdash; <em>Burnt End</em></td><td>100</td></tr>
+      <tr><td>Single 5 &mdash; <em>Pickle Chip</em></td><td>50</td></tr>
+      <tr><td>Three 1s &mdash; <em>Full Brisket</em></td><td>1,000</td></tr>
+      <tr><td>Three 2s &mdash; <em>Pulled Pork Plate</em></td><td>200</td></tr>
+      <tr><td>Three 3s &mdash; <em>Rib Tips</em></td><td>300</td></tr>
+      <tr><td>Three 4s &mdash; <em>Half Rack</em></td><td>400</td></tr>
+      <tr><td>Three 5s &mdash; <em>Full Rack</em></td><td>500</td></tr>
+      <tr><td>Three 6s &mdash; <em>KC Strip Combo</em></td><td>600</td></tr>
+      <tr><td>Four of a kind &mdash; <em>Meat Sweats</em></td><td>2&times; triple</td></tr>
+      <tr><td>Five of a kind &mdash; <em>Pitmaster's Pride</em></td><td>4&times; triple</td></tr>
+      <tr><td>Six of a kind &mdash; <em>The Whole Hog</em></td><td>8&times; triple</td></tr>
+      <tr><td>Straight 1–6 &mdash; <em>Full Spread</em></td><td>1,500</td></tr>
+      <tr><td>Three pairs &mdash; <em>Three Sides</em></td><td>1,500</td></tr>
+      <tr><td>Two triplets &mdash; <em>Double Smoker</em></td><td>2,500</td></tr>
+    </table>
+    <p style="margin-top:12px;">
+      &#x1F525; <strong>Farkle (Burnt to a Crisp!):</strong> Roll with no scoring dice and you lose all points that turn. Oversmoked!<br>
+      &#x1F4A8; <strong>Hot Dice (On Fire!):</strong> All 6 dice score? Roll 'em all again — the smoker's runnin' hot!
+    </p>
+  </div>
+
+  <button class="btn-new" onclick="newGame()">&#x1F525; Fire Up a New Cook</button>
+
+  <script>
+    /* ------------------------------------------------------------------ */
+    /*  State                                                              */
+    /* ------------------------------------------------------------------ */
+    const WINNING_SCORE = 10000;
+    const PLAYER_NAMES = ['\u{1F969} Pitmaster', '\u{1F356} Sauceboss'];
+    const NUM_DICE = 6;
+
+    let scores = [0, 0];
+    let currentPlayer = 0;
+    let turnPoints = 0;           // banked within-turn points from previous set-asides
+    let dice = [];                // { value, state: 'active'|'selected'|'locked' }
+    let gameOver = false;
+    let firstRoll = true;         // true = haven't rolled yet this turn
+
+    function initDice() {
+      dice = Array.from({ length: NUM_DICE }, () => ({ value: 1, state: 'active' }));
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Dice rendering                                                     */
+    /* ------------------------------------------------------------------ */
+    //  Dot positions on a 3×3 grid (indices 0-8, row-major)
+    const DOT_MAP = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8],
+    };
+
+    initDice();
+    renderDice();
+
+    function renderDice() {
+      const tray = document.getElementById('dice-tray');
+      tray.innerHTML = '';
+      dice.forEach((d, i) => {
+        const el = document.createElement('div');
+        el.className = 'die';
+        if (d.state === 'selected') el.classList.add('selected');
+        if (d.state === 'locked') el.classList.add('locked');
+        if (firstRoll) el.classList.add('disabled');
+
+        for (let pos = 0; pos < 9; pos++) {
+          const dot = document.createElement('div');
+          dot.className = 'dot' + (DOT_MAP[d.value].includes(pos) ? ' visible' : '');
+          el.appendChild(dot);
+        }
+
+        el.addEventListener('click', () => toggleSelect(i));
+        tray.appendChild(el);
+      });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Toggle selection                                                   */
+    /* ------------------------------------------------------------------ */
+    function toggleSelect(i) {
+      if (gameOver || firstRoll) return;
+      const d = dice[i];
+      if (d.state === 'locked') return;
+      d.state = d.state === 'selected' ? 'active' : 'selected';
+      updateButtons();
+      renderDice();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Scoring helpers                                                    */
+    /* ------------------------------------------------------------------ */
+    function countValues(values) {
+      const c = [0, 0, 0, 0, 0, 0, 0]; // index 0 unused
+      values.forEach(v => c[v]++);
+      return c;
+    }
+
+    function scoreGroup(values) {
+      if (values.length === 0) return 0;
+      const counts = countValues(values);
+
+      // Straight 1-6
+      if (values.length === 6 && counts.slice(1).every(c => c === 1)) return 1500;
+
+      // Three pairs
+      if (values.length === 6) {
+        const pairs = counts.slice(1).filter(c => c === 2).length;
+        if (pairs === 3) return 1500;
+      }
+
+      // Two triplets
+      if (values.length === 6) {
+        const trips = counts.slice(1).filter(c => c >= 3).length;
+        if (trips === 2) return 2500;
+      }
+
+      let score = 0;
+      for (let face = 1; face <= 6; face++) {
+        let n = counts[face];
+        if (n >= 3) {
+          const base = face === 1 ? 1000 : face * 100;
+          const mult = n === 3 ? 1 : n === 4 ? 2 : n === 5 ? 4 : 8;
+          score += base * mult;
+          n -= (n >= 3 ? n : 0);   // consumed
+        } else {
+          // singles
+          if (face === 1) score += n * 100;
+          else if (face === 5) score += n * 50;
+          else if (n > 0) return 0;  // non-scoring die included
+        }
+      }
+      return score;
+    }
+
+    /** Can ANY subset of the given values produce a score? (Farkle check) */
+    function hasScoringDice(values) {
+      if (values.length === 0) return false;
+      const counts = countValues(values);
+      if (counts[1] > 0 || counts[5] > 0) return true;
+      for (let f = 1; f <= 6; f++) if (counts[f] >= 3) return true;
+      // straight / three pairs / two triplets also save you
+      if (values.length === 6) {
+        if (counts.slice(1).every(c => c === 1)) return true;
+        if (counts.slice(1).filter(c => c === 2).length === 3) return true;
+      }
+      return false;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Roll                                                               */
+    /* ------------------------------------------------------------------ */
+    function rollDice() {
+      if (gameOver) return;
+      const msg = document.getElementById('message');
+      msg.innerHTML = '&nbsp;';
+      msg.className = 'message';
+
+      // Determine which dice to roll (active ones)
+      const rollIndices = [];
+      dice.forEach((d, i) => {
+        if (d.state === 'active') rollIndices.push(i);
+      });
+
+      // On first roll of a turn, roll all
+      if (firstRoll) {
+        initDice();
+        dice.forEach(d => d.state = 'active');
+        rollIndices.length = 0;
+        dice.forEach((_, i) => rollIndices.push(i));
+      }
+
+      // Roll
+      rollIndices.forEach(i => {
+        dice[i].value = Math.floor(Math.random() * 6) + 1;
+        dice[i].state = 'active';
+      });
+
+      firstRoll = false;
+
+      // Animate
+      renderDice();
+      document.querySelectorAll('.die:not(.locked)').forEach(el => el.classList.add('rolling'));
+      setTimeout(() => {
+        document.querySelectorAll('.die.rolling').forEach(el => el.classList.remove('rolling'));
+      }, 400);
+
+      // Check for Farkle
+      const activeValues = dice.filter(d => d.state === 'active').map(d => d.value);
+      if (!hasScoringDice(activeValues)) {
+        msg.textContent = '\u{1F525} BURNT TO A CRISP! No scoring dice \u2014 turn lost!';
+        msg.className = 'message farkle';
+        turnPoints = 0;
+        document.getElementById('turn-points').textContent = '0';
+        disableAll();
+        setTimeout(() => endTurn(), 1800);
+        return;
+      }
+
+      updateButtons();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Set Aside (score selected dice)                                    */
+    /* ------------------------------------------------------------------ */
+    function scoreDice() {
+      if (gameOver) return;
+      const selectedValues = dice.filter(d => d.state === 'selected').map(d => d.value);
+      if (selectedValues.length === 0) return;
+
+      const pts = scoreGroup(selectedValues);
+      const msg = document.getElementById('message');
+
+      if (pts === 0) {
+        msg.textContent = 'That\'s not on the menu! Those dice don\'t score.';
+        msg.className = 'message farkle';
+        return;
+      }
+
+      // Lock selected dice
+      dice.forEach(d => { if (d.state === 'selected') d.state = 'locked'; });
+      turnPoints += pts;
+      document.getElementById('turn-points').textContent = turnPoints.toLocaleString();
+      msg.innerHTML = `+${pts.toLocaleString()} points!`;
+      msg.className = 'message';
+
+      // Hot dice check
+      if (dice.every(d => d.state === 'locked')) {
+        msg.textContent = '\u{1F4A8} HOT SMOKER! All dice scored \u2014 roll again!';
+        msg.className = 'message hot';
+        dice.forEach(d => d.state = 'active');
+      }
+
+      renderDice();
+      updateButtons();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Bank                                                               */
+    /* ------------------------------------------------------------------ */
+    function bankPoints() {
+      if (gameOver || turnPoints === 0) return;
+      scores[currentPlayer] += turnPoints;
+      document.getElementById('score-' + currentPlayer).textContent = scores[currentPlayer].toLocaleString();
+
+      const msg = document.getElementById('message');
+      if (scores[currentPlayer] >= WINNING_SCORE) {
+        msg.textContent = `${PLAYER_NAMES[currentPlayer]} wins with ${scores[currentPlayer].toLocaleString()} points! That's championship BBQ!`;
+        msg.className = 'message win';
+        gameOver = true;
+        disableAll();
+        return;
+      }
+
+      msg.textContent = `Banked ${turnPoints.toLocaleString()} points! That\u2019s good eatin\u2019!`;
+      msg.className = 'message';
+
+      endTurn();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Turn management                                                    */
+    /* ------------------------------------------------------------------ */
+    function endTurn() {
+      turnPoints = 0;
+      currentPlayer = 1 - currentPlayer;
+      firstRoll = true;
+      document.getElementById('turn-points').textContent = '0';
+      document.getElementById('turn-info').textContent = `${PLAYER_NAMES[currentPlayer]}'s turn`;
+
+      document.querySelectorAll('.player-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('card-' + currentPlayer).classList.add('active');
+
+      initDice();
+      renderDice();
+      updateButtons();
+    }
+
+    function disableAll() {
+      document.getElementById('btn-roll').disabled = true;
+      document.getElementById('btn-score').disabled = true;
+      document.getElementById('btn-bank').disabled = true;
+    }
+
+    function updateButtons() {
+      const hasActive = dice.some(d => d.state === 'active');
+      const hasSelected = dice.some(d => d.state === 'selected');
+
+      document.getElementById('btn-roll').disabled = firstRoll ? false : (!hasActive || hasSelected);
+      document.getElementById('btn-score').disabled = !hasSelected;
+      document.getElementById('btn-bank').disabled = turnPoints === 0 && !hasSelected;
+
+      // Allow bank if we already have locked points this turn
+      if (turnPoints > 0 && !hasSelected && !firstRoll) {
+        document.getElementById('btn-bank').disabled = false;
+        document.getElementById('btn-roll').disabled = false;
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  New game                                                           */
+    /* ------------------------------------------------------------------ */
+    function newGame() {
+      scores = [0, 0];
+      currentPlayer = 0;
+      turnPoints = 0;
+      gameOver = false;
+      firstRoll = true;
+      document.getElementById('score-0').textContent = '0';
+      document.getElementById('score-1').textContent = '0';
+      document.getElementById('turn-points').textContent = '0';
+      document.getElementById('turn-info').textContent = '\u{1F969} Pitmaster\'s turn';
+      const msg = document.getElementById('message');
+      msg.innerHTML = '&nbsp;';
+      msg.className = 'message';
+
+      document.querySelectorAll('.player-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('card-0').classList.add('active');
+
+      initDice();
+      renderDice();
+      updateButtons();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Rules toggle                                                       */
+    /* ------------------------------------------------------------------ */
+    function toggleRules() {
+      document.getElementById('rules').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

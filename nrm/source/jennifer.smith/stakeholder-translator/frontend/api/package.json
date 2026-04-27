@@ -1,0 +1,17 @@
+{
+  "name": "stakeholder-translator-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/openai": "^1.0.0-beta.12"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "~5.5.0"
+  }
+}

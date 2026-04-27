@@ -1,0 +1,69 @@
+# Pipeline: Sync Engineering Standards markdowns to Innovation.wiki
+# Triggers when any file under wiki/markdowns/ changes on main.
+# Publishes those files under Home > Markdowns in the project wiki
+# so that all project members (including Stakeholders) can read them.
+#
+# Wiki structure:
+#   Innovation.wiki (branch: wikiMaster)
+#   └── Home/
+#       └── Markdowns/   <-- files sync here
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - 'wiki/markdowns/**'
+
+resources:
+  repositories:
+    - repository: wiki
+      type: git
+      name: Innovation/Innovation.wiki
+      ref: wikiMaster
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+  - checkout: wiki
+    persistCredentials: true
+
+  - script: |
+      set -euo pipefail
+
+      SOURCE_DIR="$(Build.SourcesDirectory)/Innovation/wiki/markdowns"
+      WIKI_DIR="$(Build.SourcesDirectory)/Innovation.wiki"
+      WIKI_DEST="$WIKI_DIR/Home/Markdowns"
+
+      echo "=== Configuring git ==="
+      git config --global user.email "pipeline@seaboardfoods.com"
+      git config --global user.name "Wiki Sync Pipeline"
+
+      echo "=== Source files ==="
+      ls -la "$SOURCE_DIR/"
+
+      echo "=== Syncing markdowns to Home/Markdowns ==="
+      mkdir -p "$WIKI_DEST"
+
+      # Mirror all markdown files and assets (including .order files and subfolders)
+      rsync -av --delete \
+        "$SOURCE_DIR/" \
+        "$WIKI_DEST/"
+
+      echo "=== Pushing to wiki ==="
+      cd "$WIKI_DIR"
+      git add -A
+      if git diff --cached --quiet; then
+        echo "No changes to publish."
+      else
+        git status
+        git commit -m "Sync Engineering Standards markdowns - Build $(Build.BuildNumber)"
+        git push origin HEAD:wikiMaster
+        echo "Wiki updated successfully."
+      fi
+    displayName: 'Sync Markdowns to Innovation Wiki'

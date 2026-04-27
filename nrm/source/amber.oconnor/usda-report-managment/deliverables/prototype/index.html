@@ -1,0 +1,2090 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USDA Report Manager ΓÇö Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM TOKENS ΓÇö Seaboard Foods v1.0 Feb 2026
+    ============================================================ */
+    :root {
+      --color-primary: #02519B;
+      --color-accent: #F0682E;
+      --color-page-bg: #F6F6F6;
+      --color-header-bg: #F7FAFF;
+      --color-card-bg: #F3F9FF;
+      --color-body: #35353A;
+      --color-stroke: #E3E3E3;
+      --color-success: #4CAF50;
+      --color-error: #F44336;
+      --color-info: #2196F3;
+      --color-warning: #FF9800;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-card: 0 2px 8px rgba(0,0,0,0.07), 0 8px 24px rgba(2,81,155,0.05);
+      --shadow-card-hover: 0 4px 16px rgba(0,0,0,0.12), 0 12px 32px rgba(2,81,155,0.1);
+      --shadow-modal: 0 16px 48px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.12);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A0AEC0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      color: var(--color-body);
+      background: var(--color-page-bg);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       APP HEADER
+    ============================================================ */
+    .app-header {
+      background: linear-gradient(135deg, #013d76 0%, #02519B 100%);
+      color: white;
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(1,61,118,0.35);
+      z-index: 200;
+      position: relative;
+    }
+
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-logo-icon .material-icons {
+      font-size: 18px;
+      color: white;
+    }
+
+    .app-logo-text {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: white;
+    }
+
+    .app-logo-text span {
+      color: rgba(255,255,255,0.55);
+      font-weight: 300;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(255,255,255,0.22);
+    }
+
+    .header-subtitle {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.72);
+      font-weight: 400;
+      letter-spacing: 0.1px;
+    }
+
+    .app-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.8);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      padding: 4px 14px 4px 4px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .user-chip:hover { background: rgba(255,255,255,0.22); }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F0682E, #e05020);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.9);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       APP BODY LAYOUT
+    ============================================================ */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       SIDEBAR
+    ============================================================ */
+    .sidebar {
+      width: 240px;
+      background: white;
+      border-right: 1px solid var(--color-stroke);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.04);
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px 12px;
+      border-bottom: 1px solid var(--color-stroke);
+    }
+
+    .sidebar-app-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--color-primary);
+      letter-spacing: -0.3px;
+      margin-bottom: 2px;
+    }
+
+    .sidebar-app-env {
+      font-size: 10px;
+      color: #9AA5B4;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-section-label {
+      padding: 18px 16px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #A0AEC0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px 10px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: #6B7280;
+      font-size: 13px;
+      font-weight: 600;
+      border-left: 3px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: #F0F4FF;
+      color: var(--color-primary);
+      border-left-color: rgba(2,81,155,0.3);
+    }
+
+    .nav-item:hover .material-icons { color: var(--color-primary); }
+
+    .nav-item.active {
+      background: var(--color-primary);
+      color: white;
+      border-left-color: var(--color-accent);
+    }
+
+    .nav-item.active .material-icons,
+    .nav-item.active .nav-badge { color: white; }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .nav-item .material-icons {
+      font-size: 20px;
+      color: #B0BEC5;
+      transition: color 0.18s;
+      flex-shrink: 0;
+    }
+
+    .nav-label { flex: 1; }
+
+    .nav-badge {
+      background: rgba(2,81,155,0.08);
+      color: var(--color-primary);
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--color-stroke);
+      font-size: 11px;
+      color: #B0BEC5;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       MAIN CONTENT
+    ============================================================ */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px;
+      background: var(--color-page-bg);
+      position: relative;
+    }
+
+    /* ============================================================
+       PAGE HEADER
+    ============================================================ */
+    .page-header {
+      margin-bottom: 22px;
+    }
+
+    .page-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title-group {}
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0A0A0A;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title-badge {
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(2,81,155,0.1);
+      color: var(--color-primary);
+      border-radius: 20px;
+      padding: 3px 10px;
+      vertical-align: middle;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: #6B7280;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    /* ============================================================
+       TOOLBAR
+    ============================================================ */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: white;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-stroke);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #B0BEC5;
+      font-size: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1.5px solid var(--color-stroke);
+      border-radius: var(--radius-sm);
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      color: var(--color-body);
+      background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+      background: white;
+    }
+
+    .search-input::placeholder { color: #B0BEC5; }
+
+    .toolbar-spacer { flex: 1; }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      outline: none;
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .btn .material-icons { font-size: 16px; }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(2,81,155,0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-accent);
+      box-shadow: 0 4px 12px rgba(240,104,46,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-primary);
+      border: 1.5px solid var(--color-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(2,81,155,0.05);
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .btn-danger {
+      background: var(--color-error);
+      color: white;
+      box-shadow: 0 2px 6px rgba(244,67,54,0.3);
+    }
+
+    .btn-danger:hover {
+      background: #C62828;
+      box-shadow: 0 4px 12px rgba(198,40,40,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--color-error);
+      border: 1.5px solid rgba(244,67,54,0.4);
+      font-size: 12px;
+      padding: 5px 12px;
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(244,67,54,0.06);
+      border-color: var(--color-error);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 12px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ============================================================
+       DATA TABLE CARD
+    ============================================================ */
+    .table-card {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-stroke);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #FAFBFF;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6B7280;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid var(--color-stroke);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    thead th:hover { background: #F0F4FF; color: var(--color-primary); }
+
+    thead th .sort-icon {
+      font-size: 14px;
+      vertical-align: middle;
+      color: #D0D8E0;
+      margin-left: 3px;
+    }
+
+    thead th.sorted-asc .sort-icon,
+    thead th.sorted-desc .sort-icon {
+      color: var(--color-primary);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #F5F5F5;
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody tr:hover { background: #F7FBFF; }
+
+    tbody tr:nth-child(even) { background: #FAFCFF; }
+    tbody tr:nth-child(even):hover { background: #F0F6FF; }
+
+    tbody td {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--color-body);
+      vertical-align: middle;
+    }
+
+    .td-name {
+      font-weight: 700;
+      color: #1A1A2E;
+    }
+
+    .td-url {
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .td-url a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .td-url a:hover { color: var(--color-accent); text-decoration: underline; }
+
+    .td-reason {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      color: #6B7280;
+      cursor: pointer;
+    }
+
+    .td-reason:hover { color: var(--color-primary); }
+
+    .td-date { font-size: 12px; color: #6B7280; white-space: nowrap; }
+    .td-user { font-size: 12px; color: #6B7280; }
+
+    .table-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--color-stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAFBFF;
+    }
+
+    .table-footer-count {
+      font-size: 12px;
+      color: #9AA5B4;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       CHIPS / STATUS PILLS
+    ============================================================ */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chip-mpr {
+      background: rgba(33,150,243,0.1);
+      color: #1565C0;
+      border: 1px solid rgba(33,150,243,0.3);
+    }
+
+    .chip-mars {
+      background: rgba(76,175,80,0.1);
+      color: #2E7D32;
+      border: 1px solid rgba(76,175,80,0.3);
+    }
+
+    .chip-frequency {
+      background: rgba(103,58,183,0.08);
+      color: #4527A0;
+      border: 1px solid rgba(103,58,183,0.25);
+    }
+
+    .chip-inactive {
+      background: rgba(244,67,54,0.08);
+      color: #B71C1C;
+      border: 1px solid rgba(244,67,54,0.25);
+    }
+
+    /* ============================================================
+       EMPTY STATE
+    ============================================================ */
+    .empty-state {
+      text-align: center;
+      padding: 56px 32px;
+    }
+
+    .empty-state .material-icons {
+      font-size: 52px;
+      color: #D0D8E0;
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #9AA5B4;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-sub {
+      font-size: 13px;
+      color: #B0BEC5;
+    }
+
+    /* ============================================================
+       SCREEN VIEWS
+    ============================================================ */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ============================================================
+       MODAL BACKDROP + CONTAINER
+    ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,20,40,0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      width: 620px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.35s var(--easing-spring), opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--color-stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: white;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title-icon.blue {
+      background: rgba(2,81,155,0.1);
+    }
+
+    .modal-title-icon.red {
+      background: rgba(244,67,54,0.1);
+    }
+
+    .modal-title-icon .material-icons {
+      font-size: 20px;
+    }
+
+    .modal-title-icon.blue .material-icons { color: var(--color-primary); }
+    .modal-title-icon.red .material-icons { color: var(--color-error); }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0A0A0A;
+      letter-spacing: -0.3px;
+    }
+
+    .modal-title-sub {
+      font-size: 12px;
+      color: #9AA5B4;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #B0BEC5;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .modal-close:hover {
+      background: #FFF0EE;
+      color: var(--color-error);
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--color-stroke);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+      background: #FAFBFF;
+    }
+
+    /* ============================================================
+       FORM FIELDS
+    ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4A5568;
+      letter-spacing: 0.2px;
+    }
+
+    .form-label .req { color: var(--color-error); margin-left: 2px; }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      padding: 9px 12px;
+      border: 1.5px solid var(--color-stroke);
+      border-radius: var(--radius-sm);
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      color: var(--color-body);
+      background: white;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      width: 100%;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+    }
+
+    .form-input.error,
+    .form-select.error,
+    .form-textarea.error {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 3px rgba(244,67,54,0.1);
+    }
+
+    .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    .form-error-msg {
+      font-size: 11.5px;
+      color: var(--color-error);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .form-error-msg .material-icons { font-size: 13px; }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: #9AA5B4;
+    }
+
+    .char-counter {
+      font-size: 11.5px;
+      color: #9AA5B4;
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .char-counter.warn { color: var(--color-warning); }
+    .char-counter.ok { color: var(--color-success); }
+
+    /* ============================================================
+       RUN OPTIONS (after save modal)
+    ============================================================ */
+    .run-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .run-option-card {
+      border: 1.5px solid var(--color-stroke);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s var(--easing-spring);
+      background: white;
+    }
+
+    .run-option-card:hover {
+      border-color: var(--color-primary);
+      background: var(--color-card-bg);
+      transform: translateY(-2px);
+    }
+
+    .run-option-card.selected {
+      border-color: var(--color-primary);
+      background: var(--color-card-bg);
+      box-shadow: 0 0 0 3px rgba(2,81,155,0.1);
+    }
+
+    .run-option-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(2,81,155,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .run-option-icon .material-icons {
+      font-size: 18px;
+      color: var(--color-primary);
+    }
+
+    .run-option-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1A1A2E;
+      margin-bottom: 4px;
+    }
+
+    .run-option-desc {
+      font-size: 11.5px;
+      color: #6B7280;
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       MODAL SECTION DIVIDER
+    ============================================================ */
+    .modal-section {
+      margin-bottom: 20px;
+    }
+
+    .modal-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9AA5B4;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-stroke);
+    }
+
+    /* ============================================================
+       WARNING / INFO BANNERS
+    ============================================================ */
+    .banner {
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .banner.warning {
+      background: rgba(255,152,0,0.08);
+      border-left: 4px solid var(--color-warning);
+    }
+
+    .banner.warning .material-icons { color: var(--color-warning); flex-shrink: 0; font-size: 20px; }
+
+    .banner-text {
+      font-size: 13px;
+      color: #5D4037;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .inactivate-report-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1A1A2E;
+      background: rgba(2,81,155,0.06);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-left: 3px solid var(--color-primary);
+    }
+
+    /* ============================================================
+       NOTIFICATION / TOAST
+    ============================================================ */
+    .notification-container {
+      position: fixed;
+      top: 72px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .notification {
+      background: rgba(20,30,20,0.94);
+      backdrop-filter: blur(8px);
+      color: white;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      pointer-events: all;
+      min-width: 320px;
+      max-width: 440px;
+      transform: translateX(120%);
+      transition: transform 0.4s var(--easing-spring), opacity 0.3s ease;
+      opacity: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .notification::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .notification.success::before { background: var(--color-success); }
+    .notification.error::before { background: var(--color-error); }
+    .notification.warning::before { background: var(--color-warning); }
+    .notification.info::before { background: var(--color-info); }
+
+    .notification-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .notification.success .notification-icon { color: var(--color-success); }
+    .notification.error .notification-icon { color: var(--color-error); }
+    .notification.warning .notification-icon { color: var(--color-warning); }
+    .notification.info .notification-icon { color: var(--color-info); }
+
+    .notification-body { flex: 1; }
+
+    .notification-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 3px;
+    }
+
+    .notification-message {
+      font-size: 12px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.4;
+    }
+
+    .notification-dismiss {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      padding: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .notification-dismiss:hover { color: white; }
+
+    /* ============================================================
+       BULK ACTION BAR
+    ============================================================ */
+    .bulk-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #EFF6FF;
+      border: 1.5px solid rgba(2,81,155,0.25);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      animation: fadeUp 0.22s ease;
+      gap: 12px;
+    }
+
+    .bulk-action-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .bulk-action-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-deactivate-bulk {
+      background: transparent;
+      color: #C62828;
+      border: 1.5px solid rgba(198,40,40,0.45);
+      font-size: 12px;
+      padding: 5px 12px;
+    }
+
+    .btn-deactivate-bulk:hover {
+      background: rgba(244,67,54,0.06);
+      border-color: var(--color-error);
+      color: var(--color-error);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       MOBILE RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      .sidebar { width: 56px; }
+      .sidebar-top, .sidebar-section-label, .nav-label, .nav-badge,
+      .sidebar-footer, .sidebar-app-name, .sidebar-app-env { display: none; }
+      .nav-item { justify-content: center; padding: 12px; }
+      .nav-item .material-icons { margin: 0; }
+      .app-logo-text span, .header-subtitle, .header-badge { display: none; }
+      .main-content { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .run-options { grid-template-columns: 1fr; }
+      .modal { width: 96vw; }
+      .page-header-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       APP HEADER
+  ============================================================ -->
+  <header class="app-header">
+    <div class="app-header-left">
+      <div class="app-logo-icon">
+        <span class="material-icons">agriculture</span>
+      </div>
+      <div class="app-logo-text">USDA Report<span> Manager</span></div>
+      <div class="header-divider"></div>
+      <div class="header-subtitle">Fabric Data Catalog</div>
+    </div>
+    <div class="app-header-right">
+      <div class="header-badge">PROTOTYPE</div>
+      <div class="user-chip">
+        <div class="user-avatar">AO</div>
+        <span class="user-name">A. O'Connor</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       APP BODY
+  ============================================================ -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-app-name">Report Catalog</div>
+        <div class="sidebar-app-env">Sales Hub Workspace</div>
+      </div>
+
+      <div class="sidebar-section-label">Navigation</div>
+
+      <div class="nav-item active" id="nav-active" onclick="showScreen('active')">
+        <span class="material-icons">task_alt</span>
+        <span class="nav-label">Active Reports</span>
+        <span class="nav-badge" id="nav-active-badge">5</span>
+      </div>
+
+      <div class="nav-item" id="nav-inactive" onclick="showScreen('inactive')">
+        <span class="material-icons">archive</span>
+        <span class="nav-label">Inactive Reports</span>
+        <span class="nav-badge" id="nav-inactive-badge">3</span>
+      </div>
+
+      <div class="sidebar-footer">
+        Data System of Record: Azure SQL<br>
+        Fabric Workspace: sales-hub-workspace-dev
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <!-- ===== SCREEN 1: ACTIVE REPORTS ===== -->
+      <div class="screen active" id="screen-active">
+
+        <div class="page-header">
+          <div class="page-header-row">
+            <div class="page-title-group">
+              <div class="page-title">
+                Active Reports
+                <span class="page-title-badge" id="active-count-badge">5 reports</span>
+              </div>
+              <div class="page-subtitle">Currently sourced USDA reports ΓÇö system of record: Azure SQL (<code>usda_reports</code>)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrapper">
+            <span class="material-icons search-icon">search</span>
+            <input type="text" class="search-input" id="active-search" placeholder="Search by report name, category, or report IDΓÇª" oninput="filterTable('active-tbody', this.value, 'active-count-badge', 'active-empty')">
+          </div>
+          <div class="toolbar-spacer"></div>
+          <button class="btn btn-primary" onclick="openModal('add-modal')">
+            <span class="material-icons">add</span>
+            Add Report
+          </button>
+        </div>
+
+        <div class="bulk-action-bar" id="bulk-action-bar" style="display:none;">
+          <div class="bulk-action-left">
+            <span class="material-icons" style="color:#02519B;font-size:18px;">check_box</span>
+            <span class="bulk-selected-label" id="bulk-selected-label">0 reports selected</span>
+          </div>
+          <div class="bulk-action-right">
+            <button class="btn btn-secondary btn-sm" onclick="bulkRunManually()">
+              <span class="material-icons">play_circle</span>
+              Run Selected
+            </button>
+            <button class="btn btn-sm btn-deactivate-bulk" onclick="bulkDeactivate()">
+              <span class="material-icons">block</span>
+              Deactivate Selected
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="clearSelection()" style="margin-left:8px;">
+              <span class="material-icons">close</span>
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table id="active-table">
+              <thead>
+                <tr>
+                  <th style="width:40px;"><input type="checkbox" id="select-all-active" onchange="toggleSelectAll(this)" style="cursor:pointer;"></th>
+                  <th>Report ID</th>
+                  <th onclick="sortTable('active-tbody', 2, this)">Report Name <span class="material-icons sort-icon">unfold_more</span></th>
+                  <th>Program</th>
+                  <th>USDA Category</th>
+                  <th>Frequency</th>
+                  <th>Source URL</th>
+                  <th onclick="sortTable('active-tbody', 7, this)">Date Added <span class="material-icons sort-icon">unfold_more</span></th>
+                </tr>
+              </thead>
+              <tbody id="active-tbody">
+                <tr data-id="1" data-name="Cattle Slaughter ΓÇö Weekly Report" data-program="MPR" data-category="Meat &amp; Livestock" data-freq="Weekly" data-url="https://mpr.datamart.ams.usda.gov/cattle/slaughter" data-added="2024-01-15" data-slug-id="SL-3457" data-slug-num="#0001">
+                  <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="1" style="cursor:pointer;"></td>
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">SL-3457</div><div style="font-size:10.5px;color:#9AA5B4;">#0001</div></div></td>
+                  <td class="td-name">Cattle Slaughter ΓÇö Weekly Report</td>
+                  <td><span class="chip chip-mpr">MPR</span></td>
+                  <td>Meat &amp; Livestock</td>
+                  <td><span class="chip chip-frequency">Weekly</span></td>
+                  <td class="td-url"><a href="https://mpr.datamart.ams.usda.gov/cattle/slaughter" target="_blank" rel="noopener noreferrer" title="https://mpr.datamart.ams.usda.gov/cattle/slaughter">mpr.datamart.ams.usda.gov/ΓÇª</a></td>
+                  <td class="td-date">Jan 15, 2024</td>
+                </tr>
+                <tr data-id="2" data-name="Hog Prices ΓÇö Weekly Report" data-program="MPR" data-category="Meat &amp; Livestock" data-freq="Weekly" data-url="https://mpr.datamart.ams.usda.gov/hogs" data-added="2024-01-15" data-slug-id="HP-2891" data-slug-num="#0002">
+                  <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="2" style="cursor:pointer;"></td>
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">HP-2891</div><div style="font-size:10.5px;color:#9AA5B4;">#0002</div></div></td>
+                  <td class="td-name">Hog Prices ΓÇö Weekly Report</td>
+                  <td><span class="chip chip-mpr">MPR</span></td>
+                  <td>Meat &amp; Livestock</td>
+                  <td><span class="chip chip-frequency">Weekly</span></td>
+                  <td class="td-url"><a href="https://mpr.datamart.ams.usda.gov/hogs" target="_blank" rel="noopener noreferrer" title="https://mpr.datamart.ams.usda.gov/hogs">mpr.datamart.ams.usda.gov/ΓÇª</a></td>
+                  <td class="td-date">Jan 15, 2024</td>
+                </tr>
+                <tr data-id="3" data-name="Boxed Beef Cuts ΓÇö Daily Report" data-program="MPR" data-category="Beef Products" data-freq="Daily" data-url="https://mpr.datamart.ams.usda.gov/beef/boxed-cuts" data-added="2024-02-01" data-slug-id="BB-1124" data-slug-num="#0003">
+                  <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="3" style="cursor:pointer;"></td>
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">BB-1124</div><div style="font-size:10.5px;color:#9AA5B4;">#0003</div></div></td>
+                  <td class="td-name">Boxed Beef Cuts ΓÇö Daily Report</td>
+                  <td><span class="chip chip-mpr">MPR</span></td>
+                  <td>Beef Products</td>
+                  <td><span class="chip chip-frequency">Daily</span></td>
+                  <td class="td-url"><a href="https://mpr.datamart.ams.usda.gov/beef/boxed-cuts" target="_blank" rel="noopener noreferrer" title="https://mpr.datamart.ams.usda.gov/beef/boxed-cuts">mpr.datamart.ams.usda.gov/ΓÇª</a></td>
+                  <td class="td-date">Feb 1, 2024</td>
+                </tr>
+                <tr data-id="4" data-name="Dairy Products ΓÇö Monthly Survey" data-program="MARS" data-category="Dairy" data-freq="Monthly" data-url="https://apps.ams.usda.gov/mars/dairy" data-added="2024-01-15" data-slug-id="DP-4403" data-slug-num="#0004">
+                  <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="4" style="cursor:pointer;"></td>
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">DP-4403</div><div style="font-size:10.5px;color:#9AA5B4;">#0004</div></div></td>
+                  <td class="td-name">Dairy Products ΓÇö Monthly Survey</td>
+                  <td><span class="chip chip-mars">MARS</span></td>
+                  <td>Dairy</td>
+                  <td><span class="chip chip-frequency">Monthly</span></td>
+                  <td class="td-url"><a href="https://apps.ams.usda.gov/mars/dairy" target="_blank" rel="noopener noreferrer" title="https://apps.ams.usda.gov/mars/dairy">apps.ams.usda.gov/mars/ΓÇª</a></td>
+                  <td class="td-date">Jan 15, 2024</td>
+                </tr>
+                <tr data-id="5" data-name="Poultry Markets ΓÇö Weekly Report" data-program="MARS" data-category="Poultry" data-freq="Weekly" data-url="https://apps.ams.usda.gov/poultrymarketnews" data-added="2024-03-01" data-slug-id="PM-0771" data-slug-num="#0005">
+                  <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="5" style="cursor:pointer;"></td>
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">PM-0771</div><div style="font-size:10.5px;color:#9AA5B4;">#0005</div></div></td>
+                  <td class="td-name">Poultry Markets ΓÇö Weekly Report</td>
+                  <td><span class="chip chip-mars">MARS</span></td>
+                  <td>Poultry</td>
+                  <td><span class="chip chip-frequency">Weekly</span></td>
+                  <td class="td-url"><a href="https://apps.ams.usda.gov/poultrymarketnews" target="_blank" rel="noopener noreferrer" title="https://apps.ams.usda.gov/poultrymarketnews">apps.ams.usda.gov/ΓÇª</a></td>
+                  <td class="td-date">Mar 1, 2024</td>
+                </tr>
+              </tbody>
+            </table>
+            <div id="active-empty" class="empty-state" style="display:none;">
+              <span class="material-icons">search_off</span>
+              <div class="empty-state-title">No reports found</div>
+              <div class="empty-state-sub">Try a different search term or clear the filter.</div>
+            </div>
+          </div>
+          <div class="table-footer">
+            <span class="table-footer-count" id="active-table-footer">Showing all 5 active reports</span>
+          </div>
+        </div>
+
+      </div><!-- /screen-active -->
+
+      <!-- ===== SCREEN 4: INACTIVE REPORTS ===== -->
+      <div class="screen" id="screen-inactive">
+
+        <div class="page-header">
+          <div class="page-header-row">
+            <div class="page-title-group">
+              <div class="page-title">
+                Inactive Reports
+                <span class="page-title-badge" id="inactive-count-badge">3 reports</span>
+              </div>
+              <div class="page-subtitle">Deactivated USDA report sources ΓÇö permanent audit log. Read-only view.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrapper">
+            <span class="material-icons search-icon">search</span>
+            <input type="text" class="search-input" id="inactive-search" placeholder="Search by report name or categoryΓÇª" oninput="filterTable('inactive-tbody', this.value, 'inactive-count-badge', 'inactive-empty')">
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table id="inactive-table">
+              <thead>
+                <tr>
+                  <th>Report ID</th>
+                  <th onclick="sortTable('inactive-tbody', 1, this)">Report Name <span class="material-icons sort-icon">unfold_more</span></th>
+                  <th>Program</th>
+                  <th>USDA Category</th>
+                  <th>Frequency</th>
+                  <th onclick="sortTable('inactive-tbody', 5, this)">Data Range (Active Period) <span class="material-icons sort-icon">unfold_more</span></th>
+                  <th>Inactivated By</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="inactive-tbody">
+                <tr data-id="101" data-name="Grain Price Bulletin" data-program="MPR" data-category="Grain &amp; Oilseeds" data-slug-id="GP-0088" data-slug-num="#0019" data-start-date="11/20/2019" data-inactivated-date="11/01/2025">
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">GP-0088</div><div style="font-size:10.5px;color:#9AA5B4;">#0019</div></div></td>
+                  <td class="td-name">Grain Price Bulletin</td>
+                  <td><span class="chip chip-mpr">MPR</span></td>
+                  <td>Grain &amp; Oilseeds</td>
+                  <td><span class="chip chip-frequency">Weekly</span></td>
+                  <td class="td-date" style="white-space:nowrap; font-size:12px;"><div>11/20/2019</div><div style="color:#9AA5B4; font-size:11px;">ΓÇö 11/01/2025</div></td>
+                  <td class="td-user">j.smith@seaboardfoods.com</td>
+                  <td class="td-reason" title="USDA discontinued this report series as of Q4 2025. Data moved to NASS.">USDA discontinued this report series as of Q4 2025ΓÇª</td>
+                  <td><span class="chip chip-inactive">Inactive</span></td>
+                </tr>
+                <tr data-id="102" data-name="Cotton Reports ΓÇö Monthly" data-program="MARS" data-category="Fiber Crops" data-slug-id="CT-2256" data-slug-num="#0031" data-start-date="03/15/2021" data-inactivated-date="08/15/2025">
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">CT-2256</div><div style="font-size:10.5px;color:#9AA5B4;">#0031</div></div></td>
+                  <td class="td-name">Cotton Reports ΓÇö Monthly</td>
+                  <td><span class="chip chip-mars">MARS</span></td>
+                  <td>Fiber Crops</td>
+                  <td><span class="chip chip-frequency">Monthly</span></td>
+                  <td class="td-date" style="white-space:nowrap; font-size:12px;"><div>03/15/2021</div><div style="color:#9AA5B4; font-size:11px;">ΓÇö 08/15/2025</div></td>
+                  <td class="td-user">a.johnson@seaboardfoods.com</td>
+                  <td class="td-reason" title="Not relevant to current sourcing strategy. Data needs reassessed in FY2026.">Not relevant to current sourcing strategyΓÇª</td>
+                  <td><span class="chip chip-inactive">Inactive</span></td>
+                </tr>
+                <tr data-id="103" data-name="Specialty Crops Weekly" data-program="MARS" data-category="Specialty Crops" data-slug-id="SC-1893" data-slug-num="#0027" data-start-date="07/01/2020" data-inactivated-date="12/20/2025">
+                  <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">SC-1893</div><div style="font-size:10.5px;color:#9AA5B4;">#0027</div></div></td>
+                  <td class="td-name">Specialty Crops Weekly</td>
+                  <td><span class="chip chip-mars">MARS</span></td>
+                  <td>Specialty Crops</td>
+                  <td><span class="chip chip-frequency">Weekly</span></td>
+                  <td class="td-date" style="white-space:nowrap; font-size:12px;"><div>07/01/2020</div><div style="color:#9AA5B4; font-size:11px;">ΓÇö 12/20/2025</div></td>
+                  <td class="td-user">m.davis@seaboardfoods.com</td>
+                  <td class="td-reason" title="Source URL changed and data format no longer compatible with the current Bronze ingestion template.">Source URL changed and data format no longer compatibleΓÇª</td>
+                  <td><span class="chip chip-inactive">Inactive</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div id="inactive-empty" class="empty-state" style="display:none;">
+              <span class="material-icons">search_off</span>
+              <div class="empty-state-title">No records found</div>
+              <div class="empty-state-sub">Adjust your search filter to find archived reports.</div>
+            </div>
+          </div>
+          <div class="table-footer">
+            <span class="table-footer-count" id="inactive-table-footer">Showing all 3 inactive reports</span>
+          </div>
+        </div>
+
+      </div><!-- /screen-inactive -->
+
+    </main>
+  </div><!-- /app-body -->
+
+
+  <!-- ============================================================
+       MODAL: ADD REPORT (Screen 2)
+  ============================================================ -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-title-icon blue">
+            <span class="material-icons">add_circle_outline</span>
+          </div>
+          <div>
+            <div class="modal-title">Add New Report</div>
+            <div class="modal-title-sub">Register a USDA report for Fabric ingestion</div>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal('add-modal')">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body" id="add-modal-body">
+        <!-- Step 1: form fields -->
+        <div id="add-form-step">
+          <div class="modal-section-label">Report Details</div>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label class="form-label">Report Name<span class="req">*</span></label>
+              <input type="text" class="form-input" id="f-name" placeholder="e.g., Cattle Slaughter ΓÇö Weekly Report">
+            </div>
+            <div class="form-field">
+              <label class="form-label">Report Program<span class="req">*</span></label>
+              <select class="form-select" id="f-program">
+                <option value="">Select programΓÇª</option>
+                <option value="MPR">MPR ΓÇö Mandatory Price Reporting</option>
+                <option value="MARS">MARS ΓÇö Market Ag Reporting</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label">USDA Category / Series<span class="req">*</span></label>
+              <input type="text" class="form-input" id="f-category" placeholder="e.g., Meat &amp; Livestock">
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Source URL<span class="req">*</span></label>
+              <input type="url" class="form-input error" id="f-url" placeholder="https://mpr.datamart.ams.usda.gov/ΓÇª" value="not-a-valid-url">
+              <div class="form-error-msg">
+                <span class="material-icons">error_outline</span>
+                Please enter a valid URL starting with https://
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Reporting Frequency<span class="req">*</span></label>
+              <select class="form-select" id="f-freq">
+                <option value="">Select frequencyΓÇª</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Quarterly">Quarterly</option>
+                <option value="Annual">Annual</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Data Start Date<span class="req">*</span></label>
+              <input type="date" class="form-input" id="f-start-date">
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Description <span style="color:#9AA5B4;font-weight:400;">(optional)</span></label>
+              <textarea class="form-textarea" id="f-desc" placeholder="Brief description of what this report contains and how data will be usedΓÇª" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Run options (shown after save) -->
+        <div id="add-run-step" style="display:none;">
+          <div style="text-align:center;margin-bottom:20px;">
+            <div style="width:52px;height:52px;background:rgba(76,175,80,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+              <span class="material-icons" style="color:#4CAF50;font-size:28px;">check_circle</span>
+            </div>
+            <div style="font-size:16px;font-weight:900;color:#1A1A2E;margin-bottom:4px;">Report saved successfully!</div>
+            <div style="font-size:13px;color:#6B7280;">Choose how to trigger the Bronze ingest notebook.</div>
+          </div>
+          <div class="modal-section-label" style="margin-top:0;">Notebook Trigger</div>
+          <div class="run-options">
+            <div class="run-option-card" id="opt-run-now" onclick="selectRunOption('run-now')">
+              <div class="run-option-icon"><span class="material-icons">play_circle</span></div>
+              <div class="run-option-title">Run Now</div>
+              <div class="run-option-desc">Immediately trigger <strong>nb_usda_mpr_bronze_ingest</strong> in sales-hub-workspace-dev for this report only.</div>
+            </div>
+            <div class="run-option-card" id="opt-schedule" onclick="selectRunOption('schedule')">
+              <div class="run-option-icon"><span class="material-icons">schedule</span></div>
+              <div class="run-option-title">Schedule with Next Run</div>
+              <div class="run-option-desc">No immediate trigger. Report will be picked up on the next scheduled notebook execution.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" id="add-modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-modal')">Cancel</button>
+        <button class="btn btn-primary" id="add-save-btn" onclick="handleSaveReport()">
+          <span class="material-icons">save</span>
+          Save &amp; Choose Run Option
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       MODAL: INACTIVATE CONFIRMATION (Screen 3)
+  ============================================================ -->
+  <div class="modal-backdrop" id="inactivate-modal">
+    <div class="modal" style="width:560px;">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-title-icon red">
+            <span class="material-icons">warning_amber</span>
+          </div>
+          <div>
+            <div class="modal-title">Inactivate Report</div>
+            <div class="modal-title-sub">This action is permanent and cannot be undone</div>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal('inactivate-modal')">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div style="font-size:13px;color:#4A5568;font-weight:600;">You are about to inactivate:</div>
+        <div class="inactivate-report-name" id="inactivate-report-name">Cattle Slaughter ΓÇö Monthly Report</div>
+
+        <div class="banner warning">
+          <span class="material-icons">warning_amber</span>
+          <div class="banner-text">This action cannot be undone. The report will be removed from active sourcing and added to the permanent audit log.</div>
+        </div>
+
+        <div class="form-field" style="margin-top:4px;">
+          <label class="form-label">Reason for Inactivation<span class="req">*</span></label>
+          <textarea
+            class="form-textarea"
+            id="inactivate-reason"
+            placeholder="Describe why this report is no longer needed (minimum 10 characters)ΓÇª"
+            rows="4"
+            maxlength="500"
+            oninput="updateCharCounter(this)"
+          ></textarea>
+          <div class="char-counter" id="char-counter">0 / 500</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('inactivate-modal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-inactivate-btn" onclick="confirmInactivation()">
+          <span class="material-icons">block</span>
+          Confirm Inactivation
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       NOTIFICATION CONTAINER
+  ============================================================ -->
+  <div class="notification-container" id="notification-container"></div>
+
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    // ΓöÇΓöÇ State ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    let activeReportCount = 5;
+    let inactiveReportCount = 3;
+    let pendingInactivateRow = null;
+    let selectedRunOption = null;
+    let addFormSaved = false;
+    let newReportCounter = 100;
+    let sortStates = {};
+
+    // ΓöÇΓöÇ Screen Navigation ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+    }
+
+    // ΓöÇΓöÇ Checkbox select-all ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function toggleSelectAll(masterCb) {
+      document.querySelectorAll('#active-tbody .row-select').forEach(cb => {
+        cb.checked = masterCb.checked;
+      });
+      updateBulkBar();
+    }
+
+    function runReportManually(row) {
+      const name = row.getAttribute('data-name');
+      const slugId = row.getAttribute('data-slug-id') || 'N/A';
+      showNotification('info', 'Notebook Trigger Sent', `"${name}" (${slugId}) ΓÇö triggering nb_usda_mpr_bronze_ingest in sales-hub-workspace-dev. Run ID: FAB-${Math.floor(Math.random()*90000+10000)}`);
+    }
+
+    // ΓöÇΓöÇ Modal ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+      if (id === 'add-modal') resetAddModal();
+      if (id === 'inactivate-modal') {
+        document.getElementById('inactivate-reason').value = '';
+        document.getElementById('char-counter').textContent = '0 / 500';
+        document.getElementById('char-counter').className = 'char-counter';
+        pendingInactivateRow = null;
+      }
+    }
+
+    // Close backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', function(e) {
+        if (e.target === this) closeModal(this.id);
+      });
+    });
+
+    // ΓöÇΓöÇ Add Report Modal ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function resetAddModal() {
+      addFormSaved = false;
+      selectedRunOption = null;
+      document.getElementById('add-form-step').style.display = 'block';
+      document.getElementById('add-run-step').style.display = 'none';
+      document.getElementById('add-save-btn').style.display = 'inline-flex';
+      document.getElementById('add-save-btn').textContent = '';
+      // Rebuild save button
+      const btn = document.getElementById('add-save-btn');
+      btn.innerHTML = '<span class="material-icons">save</span> Save &amp; Choose Run Option';
+      btn.onclick = handleSaveReport;
+      btn.disabled = false;
+
+      // Reset fields
+      ['f-name','f-category','f-url','f-desc','f-start-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.classList.remove('error'); }
+      });
+      document.getElementById('f-program').value = '';
+      document.getElementById('f-freq').value = '';
+
+      // Remove error messages added dynamically
+      document.querySelectorAll('.dynamic-error').forEach(e => e.remove());
+
+      // Reset URL field back to showing the validation demo
+      const urlField = document.getElementById('f-url');
+      urlField.value = 'not-a-valid-url';
+      urlField.classList.add('error');
+    }
+
+    function handleSaveReport() {
+      // Simple validation: check name, program, category, frequency
+      let valid = true;
+      const name = document.getElementById('f-name').value.trim();
+      const program = document.getElementById('f-program').value;
+      const category = document.getElementById('f-category').value.trim();
+      const freq = document.getElementById('f-freq').value;
+      const urlVal = document.getElementById('f-url').value.trim();
+
+      // Remove dynamic errors
+      document.querySelectorAll('.dynamic-error').forEach(e => e.remove());
+
+      if (!name) { markFieldError('f-name', 'Report name is required.'); valid = false; }
+      if (!program) { markFieldError('f-program', 'Report program is required.'); valid = false; }
+      if (!category) { markFieldError('f-category', 'USDA Category is required.'); valid = false; }
+      if (!freq) { markFieldError('f-freq', 'Reporting frequency is required.'); valid = false; }
+      const urlOk = urlVal.startsWith('https://') || urlVal.startsWith('http://');
+      if (!urlOk) {
+        document.getElementById('f-url').classList.add('error');
+        valid = false;
+      } else {
+        document.getElementById('f-url').classList.remove('error');
+      }
+
+      if (!valid) return;
+
+      // Transition to run step
+      addFormSaved = true;
+      document.getElementById('add-form-step').style.display = 'none';
+      document.getElementById('add-run-step').style.display = 'block';
+
+      // Update footer
+      const footer = document.getElementById('add-modal-footer');
+      footer.innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal('add-modal')">Cancel</button>
+        <button class="btn btn-primary" id="confirm-run-btn" onclick="confirmRunOption()" disabled>
+          <span class="material-icons">check</span>
+          Confirm &amp; Close
+        </button>
+      `;
+    }
+
+    function markFieldError(id, msg) {
+      const el = document.getElementById(id);
+      el.classList.add('error');
+      const err = document.createElement('div');
+      err.className = 'form-error-msg dynamic-error';
+      err.innerHTML = `<span class="material-icons">error_outline</span>${msg}`;
+      el.parentNode.appendChild(err);
+    }
+
+    function selectRunOption(option) {
+      selectedRunOption = option;
+      document.querySelectorAll('.run-option-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(option === 'run-now' ? 'opt-run-now' : 'opt-schedule').classList.add('selected');
+      const confirmBtn = document.getElementById('confirm-run-btn');
+      if (confirmBtn) confirmBtn.disabled = false;
+    }
+
+    function confirmRunOption() {
+      const name = document.getElementById('f-name').value.trim() || 'New Report';
+      const program = document.getElementById('f-program').value;
+      const category = document.getElementById('f-category').value.trim() || 'ΓÇö';
+      const freq = document.getElementById('f-freq').value || 'Weekly';
+      const urlVal = document.getElementById('f-url').value.trim();
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+
+      // Add new row to active table
+      addActiveRow(name, program, category, freq, urlVal, dateStr);
+
+      closeModal('add-modal');
+      showScreen('active');
+
+      const notif = selectedRunOption === 'run-now'
+        ? 'Report added. Notebook trigger sent to sales-hub-workspace-dev (run ID: FAB-' + Math.floor(Math.random()*90000+10000) + ').'
+        : 'Report added successfully. Scheduled for next notebook run.';
+
+      showNotification('success', 'Report Added Successfully', notif);
+    }
+
+    function addActiveRow(name, program, category, freq, url, dateStr) {
+      const tbody = document.getElementById('active-tbody');
+      const displayUrl = url.length > 30 ? url.substring(0, 32) + 'ΓÇª' : url;
+      const chipClass = program === 'MPR' ? 'chip-mpr' : 'chip-mars';
+      const tr = document.createElement('tr');
+      ++newReportCounter;
+      const slugId = `NW-${newReportCounter}`;
+      const slugNum = `#${String(newReportCounter).padStart(4, '0')}`;
+      tr.setAttribute('data-id', newReportCounter);
+      tr.setAttribute('data-name', name);
+      tr.setAttribute('data-program', program);
+      tr.setAttribute('data-category', category);
+      tr.setAttribute('data-freq', freq);
+      tr.setAttribute('data-url', url);
+      tr.setAttribute('data-added', dateStr);
+      tr.setAttribute('data-slug-id', slugId);
+      tr.setAttribute('data-slug-num', slugNum);
+      tr.innerHTML = `
+        <td style="text-align:center;"><input type="checkbox" class="row-select" data-row-id="${newReportCounter}" style="cursor:pointer;"></td>
+        <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">${escHtml(slugId)}</div><div style="font-size:10.5px;color:#9AA5B4;">${escHtml(slugNum)}</div></div></td>
+        <td class="td-name">${escHtml(name)}</td>
+        <td><span class="chip ${chipClass}">${escHtml(program)}</span></td>
+        <td>${escHtml(category)}</td>
+        <td><span class="chip chip-frequency">${escHtml(freq)}</span></td>
+        <td class="td-url"><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(url)}">${escHtml(displayUrl)}</a></td>
+        <td class="td-date">${escHtml(dateStr)}</td>
+      `;
+      tbody.appendChild(tr);
+      tr.querySelector('.row-select').addEventListener('change', updateBulkBar);
+      activeReportCount++;
+      updateCounts();
+    }
+
+    // ΓöÇΓöÇ Inactivate Modal ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function openInactivate(rowEl) {
+      pendingInactivateRow = rowEl;
+      const name = pendingInactivateRow.getAttribute('data-name');
+      document.getElementById('inactivate-report-name').textContent = name;
+      document.getElementById('inactivate-reason').value = '';
+      document.getElementById('char-counter').textContent = '0 / 500';
+      document.getElementById('char-counter').className = 'char-counter';
+      openModal('inactivate-modal');
+    }
+
+    function updateCharCounter(textarea) {
+      const len = textarea.value.length;
+      const counter = document.getElementById('char-counter');
+      counter.textContent = len + ' / 500';
+      if (len >= 10) {
+        counter.className = 'char-counter ok';
+      } else {
+        counter.className = 'char-counter';
+      }
+    }
+
+    function confirmInactivation() {
+      const reason = document.getElementById('inactivate-reason').value.trim();
+      if (reason.length < 10) {
+        const ta = document.getElementById('inactivate-reason');
+        ta.classList.add('error');
+        ta.focus();
+        showNotification('error', 'Reason Required', 'Please enter at least 10 characters explaining why this report is being inactivated.');
+        return;
+      }
+      document.getElementById('inactivate-reason').classList.remove('error');
+
+      if (!pendingInactivateRow) return;
+
+      const name = pendingInactivateRow.getAttribute('data-name');
+      const program = pendingInactivateRow.getAttribute('data-program');
+      const category = pendingInactivateRow.getAttribute('data-category');
+      const freq = pendingInactivateRow.getAttribute('data-freq');
+      const slugId = pendingInactivateRow.getAttribute('data-slug-id') || ('NW-' + newReportCounter);
+      const slugNum = pendingInactivateRow.getAttribute('data-slug-num') || ('#' + String(newReportCounter).padStart(4, '0'));
+
+      // Move to inactive table
+      addInactiveRow(name, program, category, freq, reason, slugId, slugNum);
+
+      // Remove from active table
+      pendingInactivateRow.remove();
+      activeReportCount--;
+      inactiveReportCount++;
+      updateCounts();
+
+      closeModal('inactivate-modal');
+      showScreen('active');
+      showNotification('success', 'Report Inactivated', `"${name}" has been removed from active sourcing and added to the audit log.`);
+    }
+
+    function addInactiveRow(name, program, category, freq, reason, slugId, slugNum) {
+      const tbody = document.getElementById('inactive-tbody');
+      const chipClass = program === 'MPR' ? 'chip-mpr' : 'chip-mars';
+      const today = new Date();
+      const inactDateStr = today.toLocaleDateString('en-US', { month:'2-digit', day:'2-digit', year:'numeric' });
+      const truncReason = reason.length > 55 ? reason.substring(0, 55) + 'ΓÇª' : reason;
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-name', name);
+      tr.setAttribute('data-program', program);
+      tr.setAttribute('data-category', category);
+      tr.setAttribute('data-slug-id', slugId || '');
+      tr.setAttribute('data-slug-num', slugNum || '');
+      tr.innerHTML = `
+        <td><div style="line-height:1.3;"><div style="font-size:11.5px;font-weight:700;color:#1A1A2E;font-family:monospace;">${escHtml(slugId || 'ΓÇö')}</div><div style="font-size:10.5px;color:#9AA5B4;">${escHtml(slugNum || 'ΓÇö')}</div></div></td>
+        <td class="td-name">${escHtml(name)}</td>
+        <td><span class="chip ${chipClass}">${escHtml(program)}</span></td>
+        <td>${escHtml(category)}</td>
+        <td><span class="chip chip-frequency">${escHtml(freq)}</span></td>
+        <td class="td-date" style="white-space:nowrap; font-size:12px;"><div>ΓÇö</div><div style="color:#9AA5B4; font-size:11px;">ΓÇö ${escHtml(inactDateStr)}</div></td>
+        <td class="td-user">a.oconnor@seaboardfoods.com</td>
+        <td class="td-reason" title="${escHtml(reason)}">${escHtml(truncReason)}</td>
+        <td><span class="chip chip-inactive">Inactive</span></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // ΓöÇΓöÇ Search / Filter ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function filterTable(tbodyId, query, badgeId, emptyId) {
+      const tbody = document.getElementById(tbodyId);
+      const rows = tbody.querySelectorAll('tr');
+      const q = query.toLowerCase().trim();
+      let visible = 0;
+
+      rows.forEach(row => {
+        const name = (row.getAttribute('data-name') || '').toLowerCase();
+        const cat = (row.getAttribute('data-category') || '').toLowerCase();
+        const prog = (row.getAttribute('data-program') || '').toLowerCase();
+        const slugId = (row.getAttribute('data-slug-id') || '').toLowerCase();
+        const match = !q || name.includes(q) || cat.includes(q) || prog.includes(q) || slugId.includes(q);
+        row.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+
+      const badge = document.getElementById(badgeId);
+      const emptyState = document.getElementById(emptyId);
+
+      if (badge) {
+        if (tbodyId === 'active-tbody') {
+          badge.textContent = visible + (visible === 1 ? ' report' : ' reports');
+          document.getElementById('active-table-footer').textContent =
+            q ? `Showing ${visible} of ${activeReportCount} reports` : `Showing all ${activeReportCount} active reports`;
+        } else {
+          badge.textContent = visible + (visible === 1 ? ' report' : ' reports');
+          document.getElementById('inactive-table-footer').textContent =
+            q ? `Showing ${visible} of ${inactiveReportCount} reports` : `Showing all ${inactiveReportCount} inactive reports`;
+        }
+      }
+
+      if (emptyState) {
+        emptyState.style.display = visible === 0 ? 'block' : 'none';
+      }
+    }
+
+    // ΓöÇΓöÇ Sort ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function sortTable(tbodyId, colIndex, th) {
+      const tbody = document.getElementById(tbodyId);
+      const table = tbody.closest('table');
+      const allTh = table.querySelectorAll('thead th');
+
+      const key = tbodyId + '-' + colIndex;
+      const current = sortStates[key] || 'none';
+      const next = current === 'asc' ? 'desc' : 'asc';
+      sortStates[key] = next;
+
+      // Reset other headers
+      allTh.forEach(h => {
+        h.classList.remove('sorted-asc', 'sorted-desc');
+        const icon = h.querySelector('.sort-icon');
+        if (icon) icon.textContent = 'unfold_more';
+      });
+
+      th.classList.add('sorted-' + next);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = next === 'asc' ? 'arrow_upward' : 'arrow_downward';
+
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        const aVal = a.querySelectorAll('td')[colIndex].textContent.trim().toLowerCase();
+        const bVal = b.querySelectorAll('td')[colIndex].textContent.trim().toLowerCase();
+        return next === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+
+    // ΓöÇΓöÇ Update Counts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function updateCounts() {
+      document.getElementById('nav-active-badge').textContent = activeReportCount;
+      document.getElementById('nav-inactive-badge').textContent = inactiveReportCount;
+      document.getElementById('active-count-badge').textContent = activeReportCount + ' report' + (activeReportCount !== 1 ? 's' : '');
+      document.getElementById('inactive-count-badge').textContent = inactiveReportCount + ' report' + (inactiveReportCount !== 1 ? 's' : '');
+      document.getElementById('active-table-footer').textContent = 'Showing all ' + activeReportCount + ' active reports';
+      document.getElementById('inactive-table-footer').textContent = 'Showing all ' + inactiveReportCount + ' inactive reports';
+    }
+
+    // ΓöÇΓöÇ Notifications ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function showNotification(type, title, message) {
+      const icons = { success: 'check_circle', error: 'error', warning: 'warning', info: 'info' };
+      const container = document.getElementById('notification-container');
+
+      const notif = document.createElement('div');
+      notif.className = 'notification ' + type;
+      notif.innerHTML = `
+        <span class="material-icons notification-icon">${icons[type] || 'info'}</span>
+        <div class="notification-body">
+          <div class="notification-title">${escHtml(title)}</div>
+          <div class="notification-message">${escHtml(message)}</div>
+        </div>
+        <button class="notification-dismiss" onclick="dismissNotification(this.parentNode)">
+          <span class="material-icons" style="font-size:18px;">close</span>
+        </button>
+      `;
+
+      container.appendChild(notif);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => notif.classList.add('show'));
+      });
+
+      setTimeout(() => dismissNotification(notif), 5000);
+    }
+
+    function dismissNotification(el) {
+      if (!el) return;
+      el.classList.remove('show');
+      setTimeout(() => el && el.parentNode && el.parentNode.removeChild(el), 350);
+    }
+
+    // ΓöÇΓöÇ Utilities ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ΓöÇΓöÇ Bulk Action Bar ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    function wireRowCheckboxes() {
+      document.querySelectorAll('#active-tbody .row-select').forEach(cb => {
+        cb.addEventListener('change', updateBulkBar);
+      });
+    }
+    wireRowCheckboxes();
+
+    function updateBulkBar() {
+      const checked = document.querySelectorAll('#active-tbody .row-select:checked');
+      const bar = document.getElementById('bulk-action-bar');
+      const label = document.getElementById('bulk-selected-label');
+      const count = checked.length;
+      if (count > 0) {
+        bar.style.display = 'flex';
+        label.textContent = count + ' report' + (count !== 1 ? 's' : '') + ' selected';
+      } else {
+        bar.style.display = 'none';
+        const master = document.getElementById('select-all-active');
+        if (master) master.checked = false;
+      }
+    }
+
+    function clearSelection() {
+      document.querySelectorAll('#active-tbody .row-select').forEach(cb => cb.checked = false);
+      const master = document.getElementById('select-all-active');
+      if (master) master.checked = false;
+      updateBulkBar();
+    }
+
+    function bulkRunManually() {
+      const checked = Array.from(document.querySelectorAll('#active-tbody .row-select:checked'));
+      if (checked.length === 0) return;
+      const names = checked.map(cb => {
+        const row = cb.closest('tr');
+        const slugId = row.getAttribute('data-slug-id') || 'N/A';
+        return slugId;
+      });
+      const runId = 'FAB-' + Math.floor(Math.random() * 90000 + 10000);
+      showNotification(
+        'info',
+        'Notebook Trigger Sent',
+        checked.length + ' report(s) queued ΓÇö ' + names.join(', ') + ' ΓÇö triggering nb_usda_mpr_bronze_ingest in sales-hub-workspace-dev. Run ID: ' + runId
+      );
+      clearSelection();
+    }
+
+    function bulkDeactivate() {
+      const checked = Array.from(document.querySelectorAll('#active-tbody .row-select:checked'));
+      if (checked.length === 0) return;
+      if (checked.length === 1) {
+        const row = checked[0].closest('tr');
+        clearSelection();
+        openInactivate(row);
+      } else {
+        showNotification(
+          'warning',
+          'Individual Reason Required',
+          'Deactivation requires a reason per report. Please deactivate reports one at a time. Select a single report and choose Deactivate Selected.'
+        );
+      }
+    }
+
+    // ΓöÇΓöÇ Initial demo notification ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    window.addEventListener('load', () => {
+      wireRowCheckboxes();
+      setTimeout(() => {
+        showNotification(
+          'success',
+          'Report Added Successfully',
+          'Notebook trigger sent to sales-hub-workspace-dev (run ID: FAB-83421).'
+        );
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

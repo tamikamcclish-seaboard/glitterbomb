@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>LegalLens</title><style>body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #fafafa; }
+    #loading-indicator {
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; height: 100vh; color: #616161;
+    }
+    #loading-indicator .spinner {
+      width: 32px; height: 32px; border: 3px solid #E1DFDD;
+      border-top-color: #0078D4; border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-msg { color: #D13438; padding: 20px; text-align: center; font-size: 13px; word-break: break-word; }</style><script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" async></script><script>// Global error handler to catch any unhandled errors and display them
+    window.onerror = function(msg, url, line, col, err) {
+      var el = document.getElementById('loading-indicator');
+      if (el) {
+        el.innerHTML = '<div class="error-msg"><b>Error:</b><br>' +
+          String(msg) + '<br><br><small>' + (url||'') + ':' + (line||'') + '</small></div>';
+      }
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      var el = document.getElementById('loading-indicator');
+      if (el) {
+        el.innerHTML = '<div class="error-msg"><b>Promise Error:</b><br>' +
+          String(e.reason) + '</div>';
+      }
+    });
+    // Safety timeout: if spinner is still visible after 15 seconds, show message
+    setTimeout(function() {
+      var el = document.getElementById('loading-indicator');
+      if (el) {
+        var statusDiv = document.createElement('div');
+        statusDiv.style.cssText = 'color:#835C00;margin-top:12px;font-size:12px';
+        statusDiv.textContent = 'Still loading... check Dev Tools console (F12) for errors.';
+        el.appendChild(statusDiv);
+      }
+    }, 15000);</script><script defer="defer" src="taskpane/taskpane.js"></script></head><body><div id="root"><div id="loading-indicator"><div class="spinner"></div><div>Loading LegalLens...</div></div></div></body></html>

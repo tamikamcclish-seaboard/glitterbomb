@@ -1,0 +1,10 @@
+.vscode/
+.env
+*.db
+cache.json
+node_modules/
+dist/
+build/
+backend/data/cache.db
+backend/data/cache.json
+backend/data/groups.json

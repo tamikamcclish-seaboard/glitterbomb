@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Responsibility Review</title>
+<style>
+  :root {
+    --bg-dark: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-row: #0f3460;
+    --bg-row-alt: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border: #2a2a4a;
+    --accent: #64b5f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ── Tab Navigation ── */
+  .tab-nav {
+    display: flex;
+    background: #0a0a1a;
+    border-bottom: 2px solid #2a2a4a;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #444 #0a0a1a;
+  }
+  .tab-nav::-webkit-scrollbar { height: 4px; }
+  .tab-nav::-webkit-scrollbar-track { background: #0a0a1a; }
+  .tab-nav::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .tab-link {
+    padding: 10px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .tab-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .tab-link.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+    padding: 16px 30px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ── Filters ── */
+  .filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .multi-select { position: relative; min-width: 140px; text-align: left; }
+  .multi-select .ms-btn { background: #0a0a1a; border: 1px solid var(--border); color: var(--text-primary); padding: 5px 28px 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; display: block; position: relative; text-align: left; width: 100%; }
+  .multi-select .ms-btn::after { content: '\25BC'; font-size: 9px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+  .multi-select .ms-btn:hover { border-color: #64b5f6; }
+  .multi-select .ms-dropdown { display: none; position: absolute; top: 100%; left: 0; z-index: 50; background: #0a0a1a; border: 1px solid var(--border); border-radius: 4px; max-height: 260px; overflow-y: auto; min-width: 100%; margin-top: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: left; }
+  .multi-select.open .ms-dropdown { display: block; }
+  .multi-select .ms-dropdown label { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; font-size: 12px; color: #e0e0e0; cursor: pointer; transition: background 0.1s; justify-content: flex-start; text-align: left; }
+  .multi-select .ms-dropdown label:hover { background: rgba(255,255,255,0.08); }
+  .multi-select .ms-dropdown input[type="checkbox"] { accent-color: #64b5f6; width: 14px; height: 14px; }
+  .ms-clear { font-size: 10px; color: var(--text-secondary); cursor: pointer; padding: 4px 12px; display: block; border-top: 1px solid var(--border); text-align: left; }
+  .ms-clear:hover { color: var(--text-primary); }
+
+  /* ── Summary Cards ── */
+  .summary-row {
+    display: flex;
+    gap: 16px;
+    padding: 12px 30px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-card {
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    min-width: 140px;
+  }
+  .summary-card .value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .summary-card .label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* ── Chart section ── */
+  .chart-section {
+    padding: 20px 30px;
+    border-bottom: 1px solid var(--border);
+  }
+  .chart-section h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 2px 0;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .bar-row:hover { background: rgba(255,255,255,0.06); }
+  .bar-row.selected { background: rgba(100,181,246,0.15); }
+  .bar-row.selected .bar-fill { background: #42a5f5; }
+  .bar-row.dimmed { opacity: 0.35; }
+  .bar-label {
+    width: 180px;
+    min-width: 180px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: width 0.4s;
+    min-width: 2px;
+  }
+  .bar-value {
+    width: 36px;
+    min-width: 36px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  /* ── Table ── */
+  .table-container {
+    overflow: auto;
+    max-height: calc(100vh - 220px);
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th {
+    background: #0a0a1a;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text-primary); }
+  th .sort-arrow { font-size: 9px; margin-left: 4px; }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 420px;
+  }
+  tr:nth-child(even) { background: var(--bg-row-alt); }
+  tr:hover { background: rgba(100, 181, 246, 0.08); }
+  td.task-name {
+    white-space: normal;
+    word-break: break-word;
+    max-width: 420px;
+    min-width: 200px;
+  }
+
+  /* Progress bar */
+  .pct-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pct-bar-track {
+    width: 50px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .pct-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #64b5f6;
+    transition: width 0.3s;
+  }
+  .pct-bar-fill.done { background: #66bb6a; }
+  .pct-bar-fill.zero { background: #555; }
+
+  .empty-state {
+    padding: 60px 30px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* ── Detail panel (selected resource) ── */
+  .detail-panel {
+    display: none;
+    padding: 16px 30px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .detail-panel.visible { display: block; }
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .detail-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .detail-header .clear-btn {
+    font-size: 11px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    padding: 3px 12px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .detail-header .clear-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+
+  /* ── Weekly Gantt ── */
+  .weekly-gantt {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 360px;
+    position: relative;
+  }
+  .wg-grid {
+    display: grid;
+    min-width: 100%;
+    gap: 0;
+  }
+  .wg-header {
+    display: contents;
+  }
+  .wg-header-cell {
+    background: #0a0a1a;
+    padding: 6px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-align: center;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .wg-header-cell.label-col {
+    text-align: left;
+    padding-left: 8px;
+    min-width: 220px;
+  }
+  .wg-row {
+    display: contents;
+  }
+  .wg-cell {
+    padding: 3px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    position: relative;
+    min-height: 28px;
+  }
+  .wg-cell.label-col {
+    font-size: 11px;
+    color: var(--text-primary);
+    padding: 5px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+  .wg-cell.label-col .wg-project {
+    font-size: 9px;
+    color: var(--text-secondary);
+    display: block;
+    margin-top: 1px;
+  }
+  .wg-bar {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    border-radius: 3px;
+    background: var(--accent);
+    opacity: 0.85;
+    min-width: 4px;
+  }
+  .wg-bar.done { background: #66bb6a; }
+  .wg-bar.in-progress { background: #42a5f5; }
+  .wg-bar.not-started { background: #555; }
+  .wg-week-col { border-right: 1px solid rgba(255,255,255,0.04); }
+  .wg-week-col.today-week { background: rgba(100,181,246,0.06); }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav" id="tabNav">
+  <a class="tab-link" href="portfolio.html">Portfolio Overview</a>
+  <a class="tab-link" href="timeline.html">High Level Timeline</a>
+  <a class="tab-link" href="weekly-tad.html">Weekly TAD</a>
+  <a class="tab-link active" href="resource.html">Resource</a>
+</nav>
+
+<div class="header">
+  <div>
+    <h1>Resource Responsibility Review</h1>
+    <div class="subtitle" id="subtitleText">Loading&hellip;</div>
+  </div>
+  <div class="filters">
+    <div class="filter-group">
+      <label>Project</label>
+      <div class="multi-select" id="projectFilter" data-label="All Projects"></div>
+    </div>
+    <div class="filter-group">
+      <label>Resource</label>
+      <div class="multi-select" id="resourceFilter" data-label="All Resources"></div>
+    </div>
+    <div class="filter-group">
+      <label>Phase</label>
+      <div class="multi-select" id="phaseFilter" data-label="All Phases"></div>
+    </div>
+    <div class="filter-group">
+      <label>Category</label>
+      <div class="multi-select" id="categoryFilter" data-label="All Categories"></div>
+    </div>
+    <div class="filter-group">
+      <label>Progress</label>
+      <div class="multi-select" id="progressFilter" data-label="All Progress"></div>
+    </div>
+  </div>
+</div>
+
+<div class="summary-row" id="summaryRow">
+  <div class="summary-card"><div class="value" id="countResources">-</div><div class="label">Resources</div></div>
+  <div class="summary-card"><div class="value" id="countTasks">-</div><div class="label">Total Activities</div></div>
+  <div class="summary-card"><div class="value" id="countProjects">-</div><div class="label">Projects</div></div>
+  <div class="summary-card"><div class="value" id="avgTasks">-</div><div class="label">Avg Tasks / Resource</div></div>
+</div>
+
+<div class="chart-section">
+  <h2>Tasks per Resource <span style="font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:8px;">(click a bar to drill in)</span></h2>
+  <div class="bar-chart" id="barChart"></div>
+</div>
+
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <h2 id="detailTitle"></h2>
+    <button class="clear-btn" onclick="clearSelection()">&#x2715; Clear Selection</button>
+  </div>
+  <div class="weekly-gantt" id="weeklyGantt"></div>
+</div>
+
+<div class="table-container" id="tableContainer">
+  <table>
+    <thead>
+      <tr>
+        <th data-col="resource">Resource <span class="sort-arrow"></span></th>
+        <th data-col="projectName">Project <span class="sort-arrow"></span></th>
+        <th data-col="activityCategory">Category <span class="sort-arrow"></span></th>
+        <th data-col="name">Activity <span class="sort-arrow"></span></th>
+        <th data-col="duration">Duration <span class="sort-arrow"></span></th>
+        <th data-col="start">Start <span class="sort-arrow"></span></th>
+        <th data-col="end">Finish <span class="sort-arrow"></span></th>
+        <th data-col="pct">% Complete <span class="sort-arrow"></span></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+/* ── Multi-select component ── */
+function buildMultiSelect(container, options, onChange) {
+  const label = container.dataset.label || 'All';
+  let html = '<button class="ms-btn" type="button">' + label + '</button><div class="ms-dropdown">';
+  options.forEach(function(o) {
+    const val = typeof o === 'string' ? o : o.value;
+    const txt = typeof o === 'string' ? o : o.label;
+    html += '<label><input type="checkbox" value="' + val + '"> ' + txt + '</label>';
+  });
+  html += '<span class="ms-clear">Clear all</span></div>';
+  container.innerHTML = html;
+  const btn = container.querySelector('.ms-btn');
+  btn.addEventListener('click', function(e) { e.stopPropagation(); container.classList.toggle('open'); });
+  container.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+    cb.addEventListener('change', function() { updateMsLabel(container, label); if (onChange) onChange(); });
+  });
+  container.querySelector('.ms-clear').addEventListener('click', function() {
+    container.querySelectorAll('input[type="checkbox"]').forEach(function(cb) { cb.checked = false; });
+    updateMsLabel(container, label); if (onChange) onChange();
+  });
+}
+function updateMsLabel(container, defaultLabel) {
+  const checked = Array.from(container.querySelectorAll('input:checked'));
+  const btn = container.querySelector('.ms-btn');
+  if (checked.length === 0) btn.textContent = defaultLabel;
+  else if (checked.length === 1) btn.textContent = checked[0].parentElement.textContent.trim();
+  else btn.textContent = checked.length + ' selected';
+}
+function getSelectedValues(containerId) {
+  return Array.from(document.getElementById(containerId).querySelectorAll('input:checked')).map(function(cb) { return cb.value; });
+}
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.multi-select.open').forEach(function(ms) { if (!ms.contains(e.target)) ms.classList.remove('open'); });
+});
+
+/* ── Date helpers ── */
+function parseDate(s) {
+  if (!s) return null;
+  var parts = s.split('-').map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+function fmtDate(s) {
+  if (!s) return '\u2014';
+  var d = parseDate(s);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+}
+function calcDuration(startStr, endStr) {
+  var s = parseDate(startStr), e = parseDate(endStr);
+  if (!s || !e) return 0;
+  var days = 0, cur = new Date(s);
+  while (cur <= e) {
+    var dow = cur.getDay();
+    if (dow !== 0 && dow !== 6) days++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return days;
+}
+function escapeHtml(s) {
+  var d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+/* ── Globals ── */
+var ALL_ROWS = [];
+var PROJECT_PAGES = [];
+var PORTFOLIO_DATA = [];
+var sortCol = 'resource';
+var sortAsc = true;
+var selectedBarResource = null;
+
+/* ── Phase name map ── */
+var PHASE_NAMES = {
+  discovery: 'Phase 1: Discovery',
+  requirements: 'Phase 2: Requirements',
+  design: 'Phase 3: Design',
+  build: 'Phase 4: Build',
+  test: 'Phase 5: Test',
+  close: 'Phase 6: Close'
+};
+
+/* ── Load all project data ── */
+async function loadData() {
+  var pagesResp = await fetch('/api/project-pages');
+  PROJECT_PAGES = await pagesResp.json();
+
+  var portfolioResp = await fetch('portfolio-data.json');
+  PORTFOLIO_DATA = await portfolioResp.json();
+
+  var fetches = PROJECT_PAGES.map(function(pid) {
+    return fetch('projects/' + encodeURIComponent(pid) + '.json')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+  });
+
+  var results = await Promise.all(fetches);
+
+  var allProjects = new Set();
+  var allResources = new Set();
+  var allPhases = new Set();
+  var allCategories = new Set();
+
+  results.forEach(function(data, i) {
+    if (!data) return;
+    var pid = PROJECT_PAGES[i];
+    var projectName = data.projectName || ('Project ' + pid);
+    var tasks = data.tasks || [];
+
+    tasks.forEach(function(t) {
+      if (t.type === 'project' || t.type === 'phase' || t.type === 'summary' || t.type === 'milestone') return;
+
+      var resource = (t.resource || t.responsible || '').trim();
+      if (!resource) return;
+
+      var phase = t.phase || '';
+      var category = t.activityCategory || '';
+      var duration = calcDuration(t.start, t.end);
+
+      allProjects.add(projectName);
+      if (phase) allPhases.add(phase);
+      if (category) allCategories.add(category);
+
+      // Split multi-resource tasks into one row per resource
+      resource.split(',').forEach(function(r) {
+        var name = r.trim();
+        if (!name) return;
+        allResources.add(name);
+        ALL_ROWS.push({
+          resource: name,
+          projectId: pid,
+          projectName: projectName,
+          name: t.name,
+          phase: phase,
+          phaseName: PHASE_NAMES[phase] || phase,
+          activityCategory: category,
+          start: t.start,
+          end: t.end,
+          duration: duration,
+          pct: t.pct || 0
+        });
+      });
+    });
+  });
+
+  // Build filters
+  buildMultiSelect(document.getElementById('projectFilter'), Array.from(allProjects).sort(), render);
+  buildMultiSelect(document.getElementById('resourceFilter'), Array.from(allResources).sort(), render);
+
+  var phaseOptions = Array.from(allPhases).sort().map(function(p) {
+    return { value: p, label: PHASE_NAMES[p] || p };
+  });
+  buildMultiSelect(document.getElementById('phaseFilter'), phaseOptions, render);
+  buildMultiSelect(document.getElementById('categoryFilter'), Array.from(allCategories).sort(), render);
+  buildMultiSelect(document.getElementById('progressFilter'), [
+    { value: 'complete', label: 'Complete (100%)' },
+    { value: 'in-progress', label: 'In Progress (1\u201399%)' },
+    { value: 'not-started', label: 'Not Started (0%)' },
+    { value: 'incomplete', label: 'Incomplete (< 100%)' }
+  ], render);
+
+  document.getElementById('subtitleText').textContent =
+    ALL_ROWS.length + ' assignments across ' + allResources.size + ' resources \u2022 ' + allProjects.size + ' projects';
+
+  buildTabs();
+  render();
+}
+
+/* ── Filtering ── */
+function getFilteredRows() {
+  var selProjects = getSelectedValues('projectFilter');
+  var selResources = getSelectedValues('resourceFilter');
+  var selPhases = getSelectedValues('phaseFilter');
+  var selCategories = getSelectedValues('categoryFilter');
+  var selProgress = getSelectedValues('progressFilter');
+
+  return ALL_ROWS.filter(function(r) {
+    if (selProjects.length > 0 && selProjects.indexOf(r.projectName) === -1) return false;
+    if (selResources.length > 0 && selResources.indexOf(r.resource) === -1) return false;
+    if (selPhases.length > 0 && selPhases.indexOf(r.phase) === -1) return false;
+    if (selCategories.length > 0 && selCategories.indexOf(r.activityCategory) === -1) return false;
+    if (selProgress.length > 0) {
+      var match = selProgress.some(function(sp) {
+        if (sp === 'complete') return r.pct >= 100;
+        if (sp === 'in-progress') return r.pct > 0 && r.pct < 100;
+        if (sp === 'not-started') return r.pct === 0;
+        if (sp === 'incomplete') return r.pct < 100;
+        return false;
+      });
+      if (!match) return false;
+    }
+    return true;
+  });
+}
+
+/* ── Sorting ── */
+function sortRows(rows) {
+  var col = sortCol;
+  var dir = sortAsc ? 1 : -1;
+  return rows.sort(function(a, b) {
+    var va = a[col], vb = b[col];
+    if (col === 'pct' || col === 'duration') return (va - vb) * dir;
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return 0;
+  });
+}
+
+/* ── Week helpers ── */
+function getWeekEnding(dateStr) {
+  var d = parseDate(dateStr);
+  if (!d) return null;
+  var day = d.getDay();
+  var diff = day === 0 ? 0 : 7 - day; // Sunday = end of week
+  // Actually use Friday as week-ending (business week)
+  diff = 5 - day;
+  if (diff < 0) diff += 7;
+  var fri = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diff);
+  return fri;
+}
+function weekKey(d) {
+  var mm = String(d.getMonth() + 1).padStart(2, '0');
+  var dd = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+function weekLabel(d) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/* ── Bar click handler ── */
+function selectResource(name) {
+  if (selectedBarResource === name) {
+    selectedBarResource = null;
+  } else {
+    selectedBarResource = name;
+  }
+  render();
+}
+function clearSelection() {
+  selectedBarResource = null;
+  render();
+}
+
+/* ── Render ── */
+function render() {
+  var filtered = sortRows(getFilteredRows());
+
+  // If a bar resource is selected, apply it as an extra filter for table/detail
+  var detailRows = filtered;
+  if (selectedBarResource) {
+    detailRows = filtered.filter(function(r) { return r.resource === selectedBarResource; });
+  }
+
+  // Summary — always based on full filtered set (not bar selection)
+  var uniqueRes = new Set(filtered.map(function(r) { return r.resource; }));
+  var uniqueProj = new Set(filtered.map(function(r) { return r.projectName; }));
+  document.getElementById('countResources').textContent = uniqueRes.size;
+  document.getElementById('countTasks').textContent = filtered.length;
+  document.getElementById('countProjects').textContent = uniqueProj.size;
+  document.getElementById('avgTasks').textContent = uniqueRes.size > 0 ? (filtered.length / uniqueRes.size).toFixed(1) : '\u2014';
+
+  // Bar chart — count per resource
+  var countMap = {};
+  filtered.forEach(function(r) {
+    countMap[r.resource] = (countMap[r.resource] || 0) + 1;
+  });
+  var entries = Object.keys(countMap).map(function(k) { return { name: k, count: countMap[k] }; });
+  entries.sort(function(a, b) { return b.count - a.count; });
+  var maxCount = entries.length > 0 ? entries[0].count : 1;
+
+  var chartHtml = '';
+  entries.forEach(function(e) {
+    var pct = Math.round((e.count / maxCount) * 100);
+    var cls = 'bar-row';
+    if (selectedBarResource) {
+      cls += e.name === selectedBarResource ? ' selected' : ' dimmed';
+    }
+    chartHtml += '<div class="' + cls + '" data-resource="' + escapeHtml(e.name) + '">' +
+      '<div class="bar-label" title="' + escapeHtml(e.name) + '">' + escapeHtml(e.name) + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="bar-value">' + e.count + '</div>' +
+      '</div>';
+  });
+  document.getElementById('barChart').innerHTML = chartHtml || '<div class="empty-state">No data</div>';
+
+  // Attach click handlers via delegation
+  document.getElementById('barChart').querySelectorAll('.bar-row').forEach(function(row) {
+    row.addEventListener('click', function() {
+      selectResource(row.getAttribute('data-resource'));
+    });
+  });
+
+  // Detail panel — weekly Gantt
+  var detailPanel = document.getElementById('detailPanel');
+  if (selectedBarResource && detailRows.length > 0) {
+    detailPanel.classList.add('visible');
+    document.getElementById('detailTitle').textContent = selectedBarResource + ' \u2014 ' + detailRows.length + ' Activities';
+    renderWeeklyGantt(detailRows);
+  } else {
+    detailPanel.classList.remove('visible');
+  }
+
+  // Table — shows selected resource rows, or all filtered rows
+  var tableRows = selectedBarResource ? detailRows : filtered;
+  var tbody = document.getElementById('tableBody');
+  if (tableRows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No activities match the current filters.</td></tr>';
+    updateSortArrows();
+    return;
+  }
+
+  var html = '';
+  tableRows.forEach(function(r) {
+    var pctClass = r.pct >= 100 ? 'done' : (r.pct === 0 ? 'zero' : '');
+    html += '<tr>' +
+      '<td>' + escapeHtml(r.resource) + '</td>' +
+      '<td>' + escapeHtml(r.projectName) + '</td>' +
+      '<td>' + escapeHtml(r.activityCategory) + '</td>' +
+      '<td class="task-name">' + escapeHtml(r.name) + '</td>' +
+      '<td>' + r.duration + 'd</td>' +
+      '<td>' + fmtDate(r.start) + '</td>' +
+      '<td>' + fmtDate(r.end) + '</td>' +
+      '<td><div class="pct-bar"><div class="pct-bar-track"><div class="pct-bar-fill ' + pctClass + '" style="width:' + r.pct + '%"></div></div>' + r.pct + '%</div></td>' +
+      '</tr>';
+  });
+  tbody.innerHTML = html;
+  updateSortArrows();
+}
+
+/* ── Weekly Gantt ── */
+function renderWeeklyGantt(rows) {
+  // Determine the week range from the task dates
+  var minDate = null, maxDate = null;
+  rows.forEach(function(r) {
+    var s = parseDate(r.start), e = parseDate(r.end);
+    if (s && (!minDate || s < minDate)) minDate = s;
+    if (e && (!maxDate || e > maxDate)) maxDate = e;
+  });
+  if (!minDate || !maxDate) {
+    document.getElementById('weeklyGantt').innerHTML = '<div class="empty-state">No date data</div>';
+    return;
+  }
+
+  // Generate week-ending Fridays spanning the range
+  var weeks = [];
+  var cur = getWeekEnding(weekKey(minDate));
+  // Go one week before min to ensure coverage
+  cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() - 7);
+  var limitDate = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate() + 14);
+  while (cur <= limitDate) {
+    weeks.push(new Date(cur));
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7);
+  }
+
+  // Today's week
+  var now = new Date();
+  var todayWeekEnd = getWeekEnding(weekKey(now));
+  var todayWk = weekKey(todayWeekEnd);
+
+  var numWeeks = weeks.length;
+  var colCount = 1 + numWeeks; // label + week columns
+
+  // Sort rows by start date
+  var sorted = rows.slice().sort(function(a, b) {
+    if (a.start < b.start) return -1;
+    if (a.start > b.start) return 1;
+    return 0;
+  });
+
+  // Build grid
+  var gridCols = 'minmax(220px, 280px) ' + ('minmax(50px, 1fr) ').repeat(numWeeks);
+  var html = '<div class="wg-grid" style="grid-template-columns: ' + gridCols + ';">';
+
+  // Header row
+  html += '<div class="wg-header">';
+  html += '<div class="wg-header-cell label-col">Activity</div>';
+  weeks.forEach(function(w) {
+    var wk = weekKey(w);
+    var todayCls = wk === todayWk ? ' today-week' : '';
+    html += '<div class="wg-header-cell wg-week-col' + todayCls + '">' + weekLabel(w) + '</div>';
+  });
+  html += '</div>';
+
+  // Data rows
+  sorted.forEach(function(r) {
+    var s = parseDate(r.start), e = parseDate(r.end);
+    html += '<div class="wg-row">';
+
+    // Label cell
+    html += '<div class="wg-cell label-col" title="' + escapeHtml(r.name) + '">' +
+      escapeHtml(r.name) +
+      '<span class="wg-project">' + escapeHtml(r.projectName) + '</span></div>';
+
+    // Week cells — draw bar spanning the activity
+    weeks.forEach(function(w, wi) {
+      var wk = weekKey(w);
+      var todayCls = wk === todayWk ? ' today-week' : '';
+      var weekStart = new Date(w.getFullYear(), w.getMonth(), w.getDate() - 6); // Mon
+      var weekEnd = w; // Fri
+
+      // Check overlap: task [s, e] vs week [weekStart, weekEnd]
+      var cellHtml = '';
+      if (s && e && s <= weekEnd && e >= weekStart) {
+        // Calculate portion of bar within this week cell
+        var barStart = Math.max(s.getTime(), weekStart.getTime());
+        var barEnd = Math.min(e.getTime(), weekEnd.getTime());
+        var weekSpan = weekEnd.getTime() - weekStart.getTime();
+        if (weekSpan <= 0) weekSpan = 1;
+        var leftPct = Math.round(((barStart - weekStart.getTime()) / weekSpan) * 100);
+        var rightPct = Math.round(((weekEnd.getTime() - barEnd) / weekSpan) * 100);
+        var barCls = 'wg-bar';
+        if (r.pct >= 100) barCls += ' done';
+        else if (r.pct > 0) barCls += ' in-progress';
+        else barCls += ' not-started';
+        cellHtml = '<div class="' + barCls + '" style="left:' + leftPct + '%;right:' + rightPct + '%;"></div>';
+      }
+      html += '<div class="wg-cell wg-week-col' + todayCls + '">' + cellHtml + '</div>';
+    });
+
+    html += '</div>';
+  });
+
+  html += '</div>';
+  document.getElementById('weeklyGantt').innerHTML = html;
+}
+
+function updateSortArrows() {
+  document.querySelectorAll('th[data-col]').forEach(function(th) {
+    var arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.col === sortCol) {
+      arrow.textContent = sortAsc ? '\u25B2' : '\u25BC';
+    } else {
+      arrow.textContent = '';
+    }
+  });
+}
+
+/* ── Tab Building ── */
+function buildTabs() {
+  var nav = document.getElementById('tabNav');
+  nav.innerHTML = '';
+
+  var portfolioTab = document.createElement('a');
+  portfolioTab.className = 'tab-link';
+  portfolioTab.href = 'portfolio.html';
+  portfolioTab.textContent = 'Portfolio Overview';
+  nav.appendChild(portfolioTab);
+
+  var timelineTab = document.createElement('a');
+  timelineTab.className = 'tab-link';
+  timelineTab.href = 'timeline.html';
+  timelineTab.textContent = 'High Level Timeline';
+  nav.appendChild(timelineTab);
+
+  var tadTab = document.createElement('a');
+  tadTab.className = 'tab-link';
+  tadTab.href = 'weekly-tad.html';
+  tadTab.textContent = 'Weekly TAD';
+  nav.appendChild(tadTab);
+
+  var resourceTab = document.createElement('a');
+  resourceTab.className = 'tab-link active';
+  resourceTab.href = 'resource.html';
+  resourceTab.textContent = 'Resource';
+  nav.appendChild(resourceTab);
+
+  PROJECT_PAGES.forEach(function(pid) {
+    var proj = PORTFOLIO_DATA.find(function(p) { return (p['Project Id'] || '').trim() === pid; });
+    var label = proj ? proj['Project'] : 'Project ' + pid;
+    var shortLabel = label.length > 30 ? label.substring(0, 28) + '\u2026' : label;
+    var a = document.createElement('a');
+    a.className = 'tab-link';
+    a.href = 'project.html?id=' + encodeURIComponent(pid);
+    a.textContent = shortLabel;
+    a.title = label;
+    nav.appendChild(a);
+  });
+}
+
+/* ── Events ── */
+document.querySelectorAll('th[data-col]').forEach(function(th) {
+  th.addEventListener('click', function() {
+    var col = th.dataset.col;
+    if (sortCol === col) {
+      sortAsc = !sortAsc;
+    } else {
+      sortCol = col;
+      sortAsc = true;
+    }
+    render();
+  });
+});
+
+loadData();
+</script>
+</body>
+</html>

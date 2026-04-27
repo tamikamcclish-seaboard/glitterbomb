@@ -1,0 +1,30 @@
+﻿# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+*.vs/
+*.DotSettings.user
+
+# Node.js
+**/node_modules/
+**/dist/
+**/dist-ssr/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test artifacts
+**/test-results/
+**/playwright-report/
+**/TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.sw?

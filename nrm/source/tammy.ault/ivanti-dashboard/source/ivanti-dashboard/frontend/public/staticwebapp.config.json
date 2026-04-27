@@ -1,0 +1,15 @@
+{
+  "routes": [
+    { "route": "/.auth/*", "allowedRoles": ["anonymous"] },
+    { "route": "/api/*", "allowedRoles": ["it-leadership"] },
+    { "route": "/*", "allowedRoles": ["it-leadership"] }
+  ],
+  "responseOverrides": {
+    "401": { "redirect": "/.auth/login/aad", "statusCode": 302 },
+    "403": { "rewrite": "/unauthorized.html" }
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/api/*", "/assets/*", "/*.ico", "/*.svg", "/*.png"]
+  }
+}

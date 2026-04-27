@@ -1,0 +1,15 @@
+{
+  "name": "polaris-onboarding",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "^2.0.8"
+  },
+  "dependencies": {
+    "mysql2": "^3.20.0"
+  }
+}

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT PMO Portfolio Overview</title>
+<style>
+  :root {
+    --phase-discovery: #2196F3;
+    --phase-requirements: #4CAF50;
+    --phase-design: #FF9800;
+    --phase-build: #9C27B0;
+    --phase-test: #F44336;
+    --phase-close: #607D8B;
+    --milestone-color: #FFD700;
+    --bg-dark: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-row: #0f3460;
+    --bg-row-alt: #1a1a3e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border: #2a2a4a;
+    --today: #ff4757;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    direction: ltr !important;
+  }
+
+  .tab-nav {
+    display: flex;
+    background: #0a0a1a;
+    border-bottom: 2px solid #2a2a4a;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #444 #0a0a1a;
+  }
+  .tab-nav::-webkit-scrollbar { height: 4px; }
+  .tab-nav::-webkit-scrollbar-track { background: #0a0a1a; }
+  .tab-nav::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+
+  .tab-link {
+    padding: 10px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .tab-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .tab-link.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+  .tab-link .tab-count { font-size: 10px; color: var(--text-secondary); margin-left: 4px; opacity: 0.7; }
+
+  .header {
+    background: linear-gradient(135deg, #0f3460, #533483);
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .header h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+  .summary-bar {
+    display: flex;
+    gap: 24px;
+    padding: 16px 32px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .summary-stat { text-align: center; }
+  .summary-stat .value { font-size: 24px; font-weight: 700; color: #64b5f6; }
+  .summary-stat .label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .filters-bar {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    padding: 12px 30px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .filters-bar input {
+    background: #0a0a1a;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    min-width: 220px;
+    outline: none;
+  }
+
+  .filters-bar input:focus { border-color: #64b5f6; }
+  .filters-bar input::placeholder { color: var(--text-secondary); }
+
+  .multi-select { position: relative; min-width: 140px; text-align: left; }
+  .multi-select .ms-btn { background: #0a0a1a; border: 1px solid var(--border); color: var(--text-primary); padding: 5px 28px 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; display: block; position: relative; text-align: left; width: 100%; }
+  .multi-select .ms-btn::after { content: '\25BC'; font-size: 9px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+  .multi-select .ms-btn:hover { border-color: #64b5f6; }
+  .multi-select .ms-dropdown { display: none; position: absolute; top: 100%; left: 0; z-index: 50; background: #0a0a1a; border: 1px solid var(--border); border-radius: 4px; max-height: 260px; overflow-y: auto; min-width: 100%; margin-top: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: left; }
+  .multi-select.open .ms-dropdown { display: block; }
+  .multi-select .ms-dropdown label { display: flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 12px; color: #e0e0e0; cursor: pointer; transition: background 0.1s; justify-content: flex-start; text-align: left; }
+  .multi-select .ms-dropdown label:hover { background: rgba(255,255,255,0.08); }
+  .multi-select .ms-dropdown input[type="checkbox"] { accent-color: #64b5f6; width: 14px; height: 14px; margin: 0; padding: 0; flex-shrink: 0; }
+  .ms-clear { font-size: 10px; color: var(--text-secondary); cursor: pointer; padding: 4px 12px; display: block; border-top: 1px solid var(--border); text-align: left; }
+  .ms-clear:hover { color: var(--text-primary); }
+
+  .table-container {
+    overflow-x: auto;
+    padding: 0 16px 32px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #0d1b36;
+    padding: 10px 8px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  thead th:hover { color: var(--text-primary); }
+  thead th .sort-arrow { margin-left: 4px; font-size: 10px; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+  tbody tr:hover { background: rgba(255,255,255,0.06); }
+  tbody tr.selected { background: rgba(100,181,246,0.15); }
+  tbody tr.clickable { cursor: pointer; }
+
+  td { padding: 8px 8px; vertical-align: top; }
+
+  .health-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .health-dot.green { background: #4CAF50; box-shadow: 0 0 6px #4CAF50; }
+  .health-dot.yellow { background: #FF9800; box-shadow: 0 0 6px #FF9800; }
+  .health-dot.red { background: #F44336; box-shadow: 0 0 6px #F44336; }
+  .health-dot.not-started { background: #64b5f6; box-shadow: 0 0 6px #64b5f6; }
+  .health-dot.complete { background: #4CAF50; box-shadow: 0 0 6px #4CAF50; }
+  .health-dot.cancelled { background: #888; box-shadow: 0 0 6px #888; }
+
+  .status-comments { max-width: 280px; }
+  .project-name { white-space: nowrap; }
+
+  a.project-link { color: #64b5f6; text-decoration: none; }
+  a.project-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav" id="tabNav">
+  <!-- Portfolio tabs are auto-generated from portfolio data -->
+</nav>
+
+<div class="header">
+  <div>
+    <h1>Project Portfolio Overview</h1>
+    <div class="subtitle">Corp Vertical &bull; All Portfolios &bull; Project Portfolio Dashboard</div>
+  </div>
+  <div style="font-size: 11px; color: var(--text-secondary); opacity: 0.7;">v2.1 &mdash; April 3 2026</div>
+</div>
+
+<div class="summary-bar" id="summaryBar"></div>
+
+<div class="filters-bar">
+  <input type="text" id="searchBox" placeholder="Search by project name..." style="min-width: 220px;">
+  <div class="multi-select" id="filterStatus" data-label="All Statuses"></div>
+  <div class="multi-select" id="filterHealth" data-label="All Health"></div>
+  <div class="multi-select" id="filterVertical" data-label="All Verticals"></div>
+  <div class="multi-select" id="filterPortfolio" data-label="All Portfolios"></div>
+  <div class="multi-select" id="filterPM" data-label="All PMs"></div>
+  <div class="multi-select" id="filterRoadmap" data-label="All Roadmap Years"></div>
+</div>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr id="headerRow"></tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+// ─── Dynamic data loading ───────────────────────────────────────────
+let RAW_DATA = [];
+let PROJECT_PAGES = [];  // project IDs that have detail pages in projects/
+
+async function loadData() {
+  const [portfolioResp, pagesResp] = await Promise.all([
+    fetch('portfolio-data.json'),
+    fetch('/api/project-pages')
+  ]);
+  RAW_DATA = await portfolioResp.json();
+  PROJECT_PAGES = await pagesResp.json();
+  buildTabs();
+  populateFilters();
+  render();
+}
+
+function buildTabs() {
+  const nav = document.getElementById('tabNav');
+  nav.innerHTML = '';
+
+  // Portfolio Overview tab (always first, always active on this page)
+  const portfolioTab = document.createElement('a');
+  portfolioTab.className = 'tab-link active';
+  portfolioTab.href = 'portfolio.html';
+  portfolioTab.textContent = 'Portfolio Overview';
+  nav.appendChild(portfolioTab);
+
+  // High Level Timeline tab
+  const timelineTab = document.createElement('a');
+  timelineTab.className = 'tab-link';
+  timelineTab.href = 'timeline.html';
+  timelineTab.textContent = 'High Level Timeline';
+  nav.appendChild(timelineTab);
+
+  // Weekly TAD tab
+  const tadTab = document.createElement('a');
+  tadTab.className = 'tab-link';
+  tadTab.href = 'weekly-tad.html';
+  tadTab.textContent = 'Weekly TAD';
+  nav.appendChild(tadTab);
+
+  // Resource tab
+  const resourceTab = document.createElement('a');
+  resourceTab.className = 'tab-link';
+  resourceTab.href = 'resource.html';
+  resourceTab.textContent = 'Resource';
+  nav.appendChild(resourceTab);
+
+  // One tab per project that has a JSON file in projects/
+  PROJECT_PAGES.forEach(pid => {
+    const proj = RAW_DATA.find(p => (p['Project Id'] || '').trim() === pid);
+    const label = proj ? proj['Project'] : 'Project ' + pid;
+    const shortLabel = label.length > 30 ? label.substring(0, 28) + '\u2026' : label;
+    const a = document.createElement('a');
+    a.className = 'tab-link';
+    a.href = 'project.html?id=' + encodeURIComponent(pid);
+    a.textContent = shortLabel;
+    a.title = label;
+    nav.appendChild(a);
+  });
+}
+
+function hasProjectPage(pid) {
+  return PROJECT_PAGES.includes(pid);
+}
+
+const STATUS_MAP = { 'A': 'Active', 'C': 'Complete', 'C=Completed': 'Complete', 'P': 'Pending', 'P=Pending Start': 'Pending', 'S': 'Scoping', 'X': 'Cancelled', 'H': 'On Hold', 'D': 'Deferred' };
+const HEALTH_CLASS = { 'Green': 'green', 'Yellow': 'yellow', 'Amber': 'yellow', 'Red': 'red', 'Not Started': 'not-started', 'Complete': 'complete', 'Cancelled': 'cancelled' };
+
+function parseDate(s) {
+  if (!s) return null;
+  const d = new Date(s.replace(' ', 'T'));
+  return isNaN(d) ? null : d;
+}
+
+function fmtDate(s) {
+  const d = parseDate(s);
+  if (!d) return '\u2014';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[d.getMonth()] + ' ' + String(d.getDate()).padStart(2,'0') + ', ' + d.getFullYear();
+}
+
+function statusLabel(s) { return STATUS_MAP[s] || s || '\u2014'; }
+function cleanPM(s) { return s ? s.replace(/;#\d+/g, '').trim() : '\u2014'; }
+function truncate(s, n) { if (!s) return '\u2014'; return s.length > n ? s.substring(0, n) + '\u2026' : s; }
+function escapeHtml(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+const COLS = [
+  { key: 'Project Id', label: 'Project Id', sortType: 'string' },
+  { key: 'Project', label: 'Project Name', sortType: 'string' },
+  { key: 'Planned/Actual Start', label: 'Start', sortType: 'date' },
+  { key: 'Planned/Actual Completion Date', label: 'Finish', sortType: 'date' },
+  { key: 'Project Health', label: 'Health', sortType: 'string' },
+  { key: 'Status', label: 'Status', sortType: 'string' },
+  { key: 'Current Phase', label: 'Current Phase', sortType: 'string' },
+  { key: 'PM', label: 'PM', sortType: 'string' },
+  { key: 'Status Comments', label: 'Status Comments', sortType: 'string' }
+];
+
+let sortCol = null, sortAsc = true, selectedRow = null;
+
+function buildSummary(filtered) {
+  const total = filtered.length;
+  const active = filtered.filter(p => statusLabel(p['Status']) === 'Active').length;
+  const complete = filtered.filter(p => statusLabel(p['Status']) === 'Complete').length;
+  const greenC = filtered.filter(p => p['Project Health'] === 'Green').length;
+  const yellowC = filtered.filter(p => p['Project Health'] === 'Yellow' || p['Project Health'] === 'Amber').length;
+  const redC = filtered.filter(p => p['Project Health'] === 'Red').length;
+  const nsC = filtered.filter(p => p['Project Health'] === 'Not Started').length;
+
+  document.getElementById('summaryBar').innerHTML =
+    '<div class="summary-stat"><div class="value">' + total + '</div><div class="label">Total Projects</div></div>' +
+    '<div class="summary-stat"><div class="value">' + active + '</div><div class="label">Active</div></div>' +
+    '<div class="summary-stat"><div class="value">' + complete + '</div><div class="label">Complete</div></div>' +
+    '<div class="summary-stat"><div class="value" style="color:#4CAF50">' + greenC + '</div><div class="label">Green</div></div>' +
+    '<div class="summary-stat"><div class="value" style="color:#FF9800">' + yellowC + '</div><div class="label">Yellow</div></div>' +
+    '<div class="summary-stat"><div class="value" style="color:#F44336">' + redC + '</div><div class="label">Red</div></div>' +
+    '<div class="summary-stat"><div class="value" style="color:#64b5f6">' + nsC + '</div><div class="label">Not Started</div></div>';
+}
+
+// Multi-select component
+function buildMultiSelect(container, options) {
+  const label = container.dataset.label;
+  let html = '<button class="ms-btn" type="button">' + label + '</button><div class="ms-dropdown">';
+  options.forEach(opt => {
+    html += '<label><input type="checkbox" value="' + escapeHtml(opt) + '">' + escapeHtml(opt) + '</label>';
+  });
+  html += '<span class="ms-clear">Clear all</span></div>';
+  container.innerHTML = html;
+
+  const btn = container.querySelector('.ms-btn');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.multi-select.open').forEach(ms => { if (ms !== container) ms.classList.remove('open'); });
+    container.classList.toggle('open');
+  });
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => { updateMsLabel(container, label); render(); });
+  });
+  container.querySelector('.ms-clear').addEventListener('click', (e) => {
+    e.stopPropagation();
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateMsLabel(container, label);
+    render();
+  });
+}
+
+function updateMsLabel(container, defaultLabel) {
+  const checked = [...container.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+  const btn = container.querySelector('.ms-btn');
+  if (checked.length === 0) btn.textContent = defaultLabel;
+  else if (checked.length === 1) btn.textContent = checked[0];
+  else btn.textContent = checked.length + ' selected';
+}
+
+function getSelectedValues(containerId) {
+  return [...document.getElementById(containerId).querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.multi-select.open').forEach(ms => { if (!ms.contains(e.target)) ms.classList.remove('open'); });
+});
+
+function populateFilters() {
+  const statuses = [...new Set(RAW_DATA.map(p => statusLabel(p['Status'])))].sort();
+  const healths = [...new Set(RAW_DATA.map(p => p['Project Health'] || '\u2014'))].sort();
+  const verticals = [...new Set(RAW_DATA.map(p => p['Vertical'] || '\u2014'))].sort();
+  const portfolios = [...new Set(RAW_DATA.map(p => p['Portfolio'] || '\u2014'))].sort();
+  const pms = [...new Set(RAW_DATA.map(p => cleanPM(p['PM']) || '\u2014'))].sort();
+  const roadmaps = [...new Set(RAW_DATA.map(p => p['Roadmap Year'] || '\u2014'))].sort();
+
+  buildMultiSelect(document.getElementById('filterStatus'), statuses);
+  buildMultiSelect(document.getElementById('filterHealth'), healths);
+  buildMultiSelect(document.getElementById('filterVertical'), verticals);
+  buildMultiSelect(document.getElementById('filterPortfolio'), portfolios);
+  buildMultiSelect(document.getElementById('filterPM'), pms);
+  buildMultiSelect(document.getElementById('filterRoadmap'), roadmaps);
+}
+
+function getFiltered() {
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const selStatus = getSelectedValues('filterStatus');
+  const selHealth = getSelectedValues('filterHealth');
+  const selVertical = getSelectedValues('filterVertical');
+  const selPortfolio = getSelectedValues('filterPortfolio');
+  const selPM = getSelectedValues('filterPM');
+  const selRoadmap = getSelectedValues('filterRoadmap');
+
+  return RAW_DATA.filter(p => {
+    if (search && !(p['Project'] || '').toLowerCase().includes(search)) return false;
+    if (selStatus.length && !selStatus.includes(statusLabel(p['Status']))) return false;
+    if (selHealth.length && !selHealth.includes(p['Project Health'] || '\u2014')) return false;
+    if (selVertical.length && !selVertical.includes(p['Vertical'] || '\u2014')) return false;
+    if (selPortfolio.length && !selPortfolio.includes(p['Portfolio'] || '\u2014')) return false;
+    if (selPM.length && !selPM.includes(cleanPM(p['PM']) || '\u2014')) return false;
+    if (selRoadmap.length && !selRoadmap.includes(p['Roadmap Year'] || '\u2014')) return false;
+    return true;
+  });
+}
+
+function buildHeader() {
+  const row = document.getElementById('headerRow');
+  row.innerHTML = '';
+  COLS.forEach((col, i) => {
+    const th = document.createElement('th');
+    let arrow = '';
+    if (sortCol === i) arrow = '<span class="sort-arrow">' + (sortAsc ? '\u25B2' : '\u25BC') + '</span>';
+    th.innerHTML = escapeHtml(col.label) + arrow;
+    th.addEventListener('click', () => {
+      if (sortCol === i) { sortAsc = !sortAsc; } else { sortCol = i; sortAsc = true; }
+      render();
+    });
+    row.appendChild(th);
+  });
+}
+
+function sortData(data) {
+  if (sortCol === null) return data;
+  const col = COLS[sortCol];
+  const key = col.key;
+  return [...data].sort((a, b) => {
+    let va, vb;
+    if (col.sortType === 'date') {
+      va = parseDate(a[key]); vb = parseDate(b[key]);
+      if (!va && !vb) return 0; if (!va) return 1; if (!vb) return -1;
+      return sortAsc ? va - vb : vb - va;
+    }
+    va = (key === 'Status' ? statusLabel(a[key]) : key === 'PM' ? cleanPM(a[key]) : (a[key] || '')).toLowerCase();
+    vb = (key === 'Status' ? statusLabel(b[key]) : key === 'PM' ? cleanPM(b[key]) : (b[key] || '')).toLowerCase();
+    if (va < vb) return sortAsc ? -1 : 1;
+    if (va > vb) return sortAsc ? 1 : -1;
+    return 0;
+  });
+}
+
+function render() {
+  buildHeader();
+  let data = getFiltered();
+  buildSummary(data);
+  data = sortData(data);
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  data.forEach(p => {
+    const tr = document.createElement('tr');
+    const pid = (p['Project Id'] || '').trim();
+    const hasPage = hasProjectPage(pid);
+    if (hasPage) tr.classList.add('clickable');
+
+    tr.addEventListener('click', () => {
+      if (selectedRow) selectedRow.classList.remove('selected');
+      tr.classList.add('selected');
+      selectedRow = tr;
+      if (hasPage) window.location.href = 'project.html?id=' + encodeURIComponent(pid);
+    });
+
+    const tdId = document.createElement('td');
+    tdId.textContent = pid || '\u2014';
+    tr.appendChild(tdId);
+
+    const tdName = document.createElement('td');
+    tdName.classList.add('project-name');
+    if (hasPage) {
+      const a = document.createElement('a');
+      a.href = 'project.html?id=' + encodeURIComponent(pid);
+      a.className = 'project-link';
+      a.textContent = p['Project'] || '\u2014';
+      tdName.appendChild(a);
+    } else {
+      tdName.textContent = p['Project'] || '\u2014';
+    }
+    tr.appendChild(tdName);
+
+    const tdStart = document.createElement('td');
+    tdStart.textContent = fmtDate(p['Planned/Actual Start']);
+    tdStart.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdStart);
+
+    const tdFinish = document.createElement('td');
+    tdFinish.textContent = fmtDate(p['Planned/Actual Completion Date']);
+    tdFinish.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdFinish);
+
+    const tdHealth = document.createElement('td');
+    const health = p['Project Health'] || '\u2014';
+    const hClass = HEALTH_CLASS[health] || '';
+    if (hClass) {
+      const dot = document.createElement('span');
+      dot.className = 'health-dot ' + hClass;
+      tdHealth.appendChild(dot);
+    }
+    const span = document.createElement('span');
+    span.textContent = health;
+    tdHealth.appendChild(span);
+    tdHealth.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdHealth);
+
+    const tdStatus = document.createElement('td');
+    tdStatus.textContent = statusLabel(p['Status']);
+    tdStatus.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdStatus);
+
+    const tdPhase = document.createElement('td');
+    tdPhase.textContent = p['Current Phase'] || '\u2014';
+    tdPhase.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdPhase);
+
+    const tdPM = document.createElement('td');
+    tdPM.textContent = cleanPM(p['PM']);
+    tdPM.style.whiteSpace = 'nowrap';
+    tr.appendChild(tdPM);
+
+    const tdComments = document.createElement('td');
+    tdComments.classList.add('status-comments');
+    const comments = p['Status Comments'] || '';
+    tdComments.textContent = truncate(comments, 80);
+    if (comments.length > 80) tdComments.title = comments;
+    tr.appendChild(tdComments);
+
+    tbody.appendChild(tr);
+  });
+}
+
+loadData();
+
+document.getElementById('searchBox').addEventListener('input', render);
+</script>
+</body>
+</html>

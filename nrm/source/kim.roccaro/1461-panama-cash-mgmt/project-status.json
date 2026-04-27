@@ -1,0 +1,22 @@
+{
+  "Project Id": "1461",
+  "Project": "Cash Management Transformation - Panama",
+  "Commitment Type": "Business",
+  "Scope": "Implementation of the results from the rapid assessment completed by the Treasury team.  Specifically it will include: Account rationalization (close redundant accounts, implement target structure, update signatories), payment automation (system integration via APIs, automated approvals, straight-through processing), just-in-time funding (automated triggers, intercompany mechanism, balance optimization), just-in-time repatriation (automated triggers, tax-efficient routing, approval workflow), and real-time visibility (cash positions, payment queue, funding status, repatriation tracking).\n",
+  "Planned/Actual Start": "2026-03-16 00:00:00",
+  "Planned/Actual Completion Date": "2026-11-30 00:00:00",
+  "Status": "A",
+  "Status Comments": "2/25 Rapid Assessment is in progress and targeted to be completed by week ending 3/6. Treasury is targeting to start this project by 3/16..",
+  "Roadmap Year": "2026",
+  "Vertical": "Corp - HR - Legal",
+  "Portfolio": "Treasury",
+  "Project Health": "Not Started",
+  "IT Group": "NA",
+  "Project Sponsor": "Hoskins, Adriana;#78",
+  "PM": "Alsina, Matias;#74",
+  "Current Phase": "Pending Start",
+  "Modified By": "Roccaro, Kim",
+  "Modified": "2026-03-24 13:53:58",
+  "Item Type": "Item",
+  "Path": "sites/FoodsITPMO/Lists/Project Portfolio"
+}
