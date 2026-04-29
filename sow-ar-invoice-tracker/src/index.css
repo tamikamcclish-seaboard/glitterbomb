@@ -46,21 +46,21 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* LCARS Animation keyframes */
+/* LCARS Animation keyframes - subdued, authentic */
 @keyframes lcars-pulse {
-  0%, 100% { text-shadow: 0 0 10px rgba(255, 102, 0, 0.8); }
-  50% { text-shadow: 0 0 20px rgba(255, 102, 0, 1); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
 }
 
 @keyframes lcars-glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(0, 102, 255, 0.6), inset 0 0 10px rgba(0, 102, 255, 0.2); }
-  50% { box-shadow: 0 0 20px rgba(0, 102, 255, 0.9), inset 0 0 15px rgba(0, 102, 255, 0.4); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.95; }
 }
 
 @keyframes lcars-scan {
-  0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
-  50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
-  100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+  0% { opacity: 1; }
+  50% { opacity: 0.95; }
+  100% { opacity: 1; }
 }
 
 * {

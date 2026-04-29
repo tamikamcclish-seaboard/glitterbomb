@@ -1,67 +1,51 @@
 /* LCARS Enhanced - Star Trek: TNG Bridge Aesthetics */
-/* Adds curved elements, panel demarcation, and authentic workstation styling */
+/* Flat segmented design with asymmetric bands and authentic LCARS structure */
 
 /* ============================================================================
-   CURVED ACCENT ELEMENTS - Distinctive LCARS Design
+   SECTION HEADERS - Flat color bands, no boxes
    ============================================================================ */
 
-/* Curved top-left accent bar for sections */
 .tracker-header::before,
 .tracker-toolbar::before,
 .tracker-table-shell::before,
 .tracker-detail-panel::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 40px;
-  height: 40px;
-  border: 3px solid currentColor;
-  border-right: none;
-  border-bottom: none;
-  border-radius: 40px 0 0 0;
+  content: none;
 }
 
-.tracker-header::before {
-  color: var(--lcars-cyan);
+.tracker-header::after,
+.tracker-detail-panel::after,
+.tracker-table-shell::after {
+  content: none;
 }
 
-.tracker-toolbar::before {
-  color: var(--lcars-blue);
-}
-
-.tracker-table-shell::before {
-  color: var(--lcars-cyan);
-}
-
-.tracker-detail-panel::before {
-  color: var(--lcars-blue);
-}
-
-/* Make sections position relative for curved accents */
+/* Make sections position relative for layouts */
 .tracker-header,
 .tracker-toolbar,
 .tracker-table-shell,
 .tracker-detail-panel {
   position: relative;
-  padding-top: 16px;
+  padding-top: 0;
   padding-left: 20px;
+  border: none;
+  box-shadow: none;
 }
-
-/* ============================================================================
-   ENHANCED SECTION HEADERS with Accent Bar
-   ============================================================================ */
 
 .tracker-header {
   margin-bottom: 24px;
-  padding: 20px 20px 20px 40px;
-  border: 3px solid var(--lcars-cyan);
-  border-radius: 0;
-  background: var(--color-header-bg);
-  box-shadow: 
-    0 0 20px rgba(0, 255, 255, 0.3), 
-    inset 0 0 20px rgba(0, 255, 255, 0.05),
-    -10px 0 0 -8px var(--lcars-cyan);
+  padding: 20px;
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 6, 20, 0.60) 0%,
+      rgba(0, 10, 30, 0.42) 40%,
+      rgba(0, 10, 30, 0.42) 60%,
+      rgba(0, 6, 20, 0.60) 100%
+    ),
+    url('/milkyway.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #0066FF;
 }
 
 .tracker-title {
@@ -70,8 +54,8 @@
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--lcars-yellow);
-  text-shadow: 0 0 15px rgba(255, 255, 0, 0.6);
+  color: #FFFF00;
+  text-shadow: none;
   font-family: var(--font-mono);
   display: flex;
   align-items: center;
@@ -79,14 +63,11 @@
 }
 
 .tracker-title::after {
-  content: '●';
-  color: var(--lcars-cyan);
-  font-size: 20px;
-  animation: lcars-pulse 2s ease-in-out infinite;
+  content: none;
 }
 
 /* ============================================================================
-   TOOLBAR ENHANCEMENT - Command Panel Styling
+   TOOLBAR - Flat band, asymmetric
    ============================================================================ */
 
 .tracker-toolbar {
@@ -95,17 +76,57 @@
   align-items: center;
   flex-wrap: wrap;
   margin: 0 0 24px 0;
-  padding: 16px 20px 16px 50px;
-  border: 3px solid var(--lcars-blue);
-  border-radius: 0;
-  background: rgba(0, 102, 255, 0.05);
-  box-shadow: 
-    0 0 15px rgba(0, 102, 255, 0.2), 
-    inset 0 0 15px rgba(0, 102, 255, 0.05);
+  padding: 12px 20px;
+  border: none;
+  background: #0a2a52;
+  border-bottom: 1px solid #0066FF;
 }
 
 .tracker-toolbar::before {
-  left: 0;
+  content: none;
+}
+
+/* ============================================================================
+   DETAIL PANEL - Flat field, left-aligned wide band
+   ============================================================================ */
+
+.tracker-detail-panel {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: none;
+  background: linear-gradient(to bottom, #0f1a2e 0%, #0a1218 100%);
+  border-left: 4px solid #0066FF;
+}
+
+.tracker-detail-panel::after {
+  content: none;
+}
+
+.tracker-detail-panel__eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #99CCFF;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-detail-panel__eyebrow::before {
+  content: none;
+}
+
+.tracker-detail-panel__title {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #FFFF00;
+  text-shadow: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 /* ============================================================================
@@ -198,63 +219,29 @@
 }
 
 /* ============================================================================
-   TABLE SHELL ENHANCEMENT - Data Display Zone
+   TABLE SHELL - Flat panel, no box
    ============================================================================ */
 
 .tracker-table-shell {
   overflow: auto;
-  border: 3px solid var(--lcars-cyan);
-  border-radius: 0;
+  border: none;
+  border-left: 4px solid #00FFFF;
   background: var(--color-card-bg);
-  box-shadow: 
-    0 0 25px rgba(0, 255, 255, 0.4), 
-    inset 0 0 15px rgba(0, 255, 255, 0.08),
-    -15px 0 0 -8px var(--lcars-cyan);
+  box-shadow: none;
   position: relative;
   margin-bottom: 0;
-}
-
-.tracker-table-shell::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  right: 0;
-  width: 60px;
-  height: 60px;
-  border: 3px solid var(--lcars-cyan);
-  border-left: none;
-  border-top: none;
-  border-radius: 0 0 60px 0;
+  padding: 0;
 }
 
 /* ============================================================================
-   ENHANCED ANIMATIONS
-   ============================================================================ */
-
-@keyframes lcars-scan-left {
-  0% { left: -100%; }
-  100% { left: 100%; }
-}
-
-@keyframes lcars-flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.95; }
-}
-
-/* Apply scan animation to header on load */
-.tracker-header {
-  animation: lcars-flicker 3s ease-in-out infinite;
-}
-
-/* ============================================================================
-   COMMAND BUTTONS - Enhanced LCARS Styling
+   COMMAND BUTTONS - LCARS pill segments, solid fills
    ============================================================================ */
 
 .tracker-button {
   min-height: 40px;
-  padding: 10px 16px;
-  border: 2px solid;
-  border-radius: 4px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
   font: inherit;
   font-family: var(--font-mono);
   font-weight: 700;
@@ -263,50 +250,46 @@
   font-size: 11px;
   cursor: pointer;
   transition: all 0.15s ease;
-  text-shadow: 0 0 6px currentColor;
+  text-shadow: none;
   position: relative;
 }
 
 .tracker-button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 4px;
-  pointer-events: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  content: none;
 }
 
+.tracker-button:focus-visible {
+  outline: 2px solid rgba(0, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.tracker-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* LCARS Primary Button - Yellow pill */
 .tracker-button--primary {
-  background: rgba(255, 255, 0, 0.18);
-  color: var(--lcars-yellow);
-  border-color: var(--lcars-yellow);
-  box-shadow: 
-    0 0 12px rgba(255, 255, 0, 0.5), 
-    inset 0 0 12px rgba(255, 255, 0, 0.12);
+  background: #FFFF00;
+  color: #000000;
+  border: none;
+  box-shadow: none;
 }
 
 .tracker-button--primary:hover:not(:disabled) {
-  background: rgba(255, 255, 0, 0.3);
-  box-shadow: 
-    0 0 25px rgba(255, 255, 0, 0.8), 
-    inset 0 0 20px rgba(255, 255, 0, 0.25);
+  background: #FFFF33;
 }
 
+/* LCARS Secondary Button - Blue pill */
 .tracker-button--secondary {
-  background: rgba(0, 102, 255, 0.12);
-  color: var(--lcars-blue);
-  border-color: var(--lcars-blue);
-  box-shadow: 
-    0 0 12px rgba(0, 102, 255, 0.4), 
-    inset 0 0 12px rgba(0, 102, 255, 0.1);
+  background: #0066FF;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: none;
 }
 
 .tracker-button--secondary:hover:not(:disabled) {
-  background: rgba(0, 102, 255, 0.2);
-  border-color: var(--lcars-cyan);
-  box-shadow: 
-    0 0 20px rgba(0, 255, 255, 0.6), 
-    inset 0 0 15px rgba(0, 255, 255, 0.18);
+  background: #0088FF;
 }
 
 /* ============================================================================
@@ -345,91 +328,123 @@
     padding: 12px;
     gap: 12px;
   }
-  
+
   .tracker-header {
-    padding: 16px 16px 16px 32px;
+    padding: 16px;
   }
-  
+
   .tracker-title {
     font-size: 18px;
   }
-  
+
   .tracker-toolbar {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .tracker-toolbar__search,
   .tracker-toolbar__select {
     width: 100%;
-
-  /* ============================================================================
-     EVIDENCE CHIPS BAR
-     ============================================================================ */
+  }
 
   .evidence-chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================================
+   EVIDENCE ARTIFACTS — LCARS Segmented Tab Bar
+   ============================================================================ */
+
+.evidence-chips {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: nowrap;
     padding: 12px 0 16px;
-    border-bottom: 1px solid rgba(0, 102, 255, 0.25);
+    border-bottom: 1px solid #0066FF;
     margin-bottom: 16px;
   }
 
   .evidence-chips__label {
     font-family: var(--font-mono);
     font-size: 9px;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--lcars-cyan);
-    opacity: 0.7;
+    color: #666666;
+    opacity: 1;
     white-space: nowrap;
-    margin-right: 4px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
   }
 
+  /* Inactive tab segment */
   .evidence-chip {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 5px 14px;
-    background: rgba(0, 102, 255, 0.08);
-    border: 1px solid rgba(0, 102, 255, 0.4);
-    color: var(--lcars-blue);
+    padding: 8px 16px;
+    background: #1A2B33;
+    border: none;
+    border-radius: 0;
+    color: #E0E0E0;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.15s ease;
-    border-radius: 20px;
-    min-height: 28px;
+    transition: all 0.2s ease;
+    min-height: 32px;
+    flex: 0 0 auto;
+    position: relative;
   }
 
-  .evidence-chip:hover {
-    background: rgba(0, 102, 255, 0.2);
-    border-color: var(--lcars-cyan);
-    color: var(--lcars-cyan);
-    box-shadow: 0 0 10px rgba(0, 255, 255, 0.35);
+  /* Inactive hover state */
+  .evidence-chip:hover:not(:disabled):not(.evidence-chip--active) {
+    background: #254555;
+    color: #FFFFFF;
   }
 
+  /* Active tab segment — LCARS gold with dark text */
   .evidence-chip--active {
-    background: rgba(0, 255, 255, 0.12);
-    border-color: var(--lcars-cyan);
-    color: var(--lcars-cyan);
-    box-shadow:
-      0 0 14px rgba(0, 255, 255, 0.5),
-      inset 0 0 8px rgba(0, 255, 255, 0.12);
-    text-shadow: 0 0 6px rgba(0, 255, 255, 0.7);
+    background: #FFCC00;
+    color: #050608;
+    border: none;
+    padding: 9px 18px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    position: relative;
   }
 
+  /* Active tab left accent bar */
+  .evidence-chip--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #0066FF;
+  }
+
+  /* Disabled tab segment (if data unavailable) */
+  .evidence-chip:disabled {
+    background: #2a3a42;
+    color: #7A7A7A;
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* Remove dot indicator animation */
   .evidence-chip__dot {
     font-size: 8px;
     line-height: 1;
-    color: var(--lcars-cyan);
-    animation: lcars-pulse 1.5s ease-in-out infinite;
+    color: inherit;
+    animation: none;
   }
 
   /* ============================================================================
@@ -450,11 +465,9 @@
     width: 38%;
     min-width: 280px;
     max-width: 480px;
-    background: var(--color-card-bg);
-    border-left: 3px solid var(--lcars-cyan);
-    box-shadow:
-      -4px 0 20px rgba(0, 255, 255, 0.2),
-      inset 4px 0 12px rgba(0, 255, 255, 0.05);
+    background: #0f1a2e;
+    border-left: 2px solid #0066FF;
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     z-index: 20;
@@ -475,8 +488,8 @@
     justify-content: space-between;
     gap: 8px;
     padding: 14px 14px 10px 16px;
-    border-bottom: 2px solid var(--lcars-cyan);
-    background: rgba(0, 255, 255, 0.06);
+    border-bottom: 1px solid #0066FF;
+    background: #0a1218;
     flex-shrink: 0;
   }
 
@@ -489,28 +502,28 @@
   .evidence-drawer__header-eyebrow {
     font-family: var(--font-mono);
     font-size: 8px;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--lcars-cyan);
-    opacity: 0.7;
+    color: #666666;
+    opacity: 1;
   }
 
   .evidence-drawer__header-title {
     font-family: var(--font-mono);
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--lcars-cyan);
-    text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+    color: #FFFF00;
+    text-shadow: none;
   }
 
   /* Close button */
   .evidence-drawer__close {
     background: none;
-    border: 1px solid rgba(0, 255, 255, 0.3);
-    color: var(--lcars-cyan);
+    border: 1px solid #0066FF;
+    color: #99CCFF;
     font-family: var(--font-mono);
     font-size: 11px;
     cursor: pointer;
@@ -522,9 +535,8 @@
   }
 
   .evidence-drawer__close:hover {
-    background: rgba(0, 255, 255, 0.15);
-    border-color: var(--lcars-cyan);
-    box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    background: #003d80;
+    border-color: #00FFFF;
   }
 
   /* Record reference strip */
@@ -827,11 +839,14 @@
     font-style: italic;
   }
 
-/* Drawer footer — readiness banner area */
+/* ============================================================================
+   DRAWER FOOTER — Readiness banner area
+   ============================================================================ */
+
 .evidence-drawer__footer {
-  padding: 12px 16px;
-  border-top: 1px solid rgba(0, 102, 255, 0.25);
-  background: rgba(0, 102, 255, 0.04);
+  padding: 0;
+  border-top: 1px solid #0066FF;
+  background: #0a1218;
   flex-shrink: 0;
 }
 
@@ -839,9 +854,14 @@
    RESPONSIVE — Drawer on narrow screens
    ============================================================================ */
 
-    .evidence-drawer__field-grid {
-      grid-template-columns: 1fr;
-    }
+@media (max-width: 768px) {
+  .evidence-drawer {
+    width: 85%;
+    min-width: 0;
+    max-width: none;
   }
+
+  .evidence-drawer__field-grid {
+    grid-template-columns: 1fr;
   }
 }
