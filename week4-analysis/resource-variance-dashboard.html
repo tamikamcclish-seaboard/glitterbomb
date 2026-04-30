@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resource Variance Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --panel: #fffdf8;
+      --ink: #1b2328;
+      --muted: #5f6b73;
+      --actual: #156f56;
+      --htc: #d48b29;
+      --positive: #2d7a2d;
+      --negative: #c0463c;
+      --grid: #ddd4c8;
+      --border: #d8cfc2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(180deg, #f9f4e8 0%, var(--bg) 100%); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+    main { max-width: 1320px; margin: 0 auto; padding: 32px 24px 48px; }
+    .hero, .panel { background: rgba(255, 253, 248, 0.95); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 14px 34px rgba(79, 60, 28, 0.08); }
+    .hero { padding: 28px; margin-bottom: 20px; }
+    .panel { padding: 22px; margin-top: 20px; }
+    .nav { display: flex; gap: 12px; margin-bottom: 18px; font-family: Arial, sans-serif; font-size: 0.9rem; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--panel); }
+    .nav a:hover { color: var(--ink); border-color: #b0a090; }
+    .nav a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    h1, h2 { margin: 0 0 12px; line-height: 1.1; }
+    p { color: var(--muted); max-width: 940px; }
+    .controls { display: grid; grid-template-columns: minmax(260px, 1.2fr) minmax(280px, 2fr); gap: 14px; margin-top: 20px; align-items: end; }
+    label { display: block; font-family: Arial, sans-serif; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    select, input { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font: inherit; background: #fff; color: var(--ink); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .card-label { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .card-value { font-size: 1.8rem; font-weight: 700; }
+    .card-note { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.84rem; margin-top: 6px; }
+    .legend { display: flex; gap: 18px; margin-top: 10px; font-family: Arial, sans-serif; color: var(--muted); font-size: 0.92rem; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; }
+    .chart-wrap { overflow-x: auto; }
+    svg { width: 100%; height: auto; display: block; }
+    .axis { stroke: #847766; stroke-width: 1.5; }
+    .grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 4 5; }
+    .actual { fill: var(--actual); stroke: var(--actual); }
+    .htc { fill: var(--htc); stroke: var(--htc); }
+    .variance-positive { fill: var(--positive); }
+    .variance-negative { fill: var(--negative); }
+    .tick, .value, .label { font-family: Arial, sans-serif; fill: var(--ink); }
+    .tick, .value { font-size: 12px; }
+    .label { font-size: 11px; text-anchor: middle; }
+    table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; margin-top: 10px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .status { font-family: Arial, sans-serif; color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+    @media (max-width: 800px) { .controls { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="nav">
+      <a href="hours-dashboard.html">Weekly Summary</a>
+      <a href="project-variance-dashboard.html">By Project</a>
+      <a href="resource-variance-dashboard.html" class="active">By Resource</a>
+    </nav>
+
+    <section class="hero">
+      <h1>Resource Variance by Week</h1>
+      <p>Select a resource to compare their actual logged hours against the historical HTC estimate that existed before each week began. Estimated hours are pulled from the last HTC report published before the start of each work week — not from the current or most recent HTC file.</p>
+      <div class="controls">
+        <div>
+          <label for="resource-search">Filter resource list</label>
+          <input id="resource-search" type="text" placeholder="Type part of a name">
+        </div>
+        <div>
+          <label for="resource-select">Choose a resource</label>
+          <select id="resource-select"></select>
+        </div>
+      </div>
+      <div class="cards" id="summary-cards"></div>
+      <div class="status" id="status-note"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Actual vs Historical HTC</h2>
+      <p>Green bars are actual hours logged. Orange bars are the estimated hours from the historical HTC file for that week.</p>
+      <div class="chart-wrap" id="bars-chart"></div>
+      <div class="legend">
+        <span><span class="swatch" style="background: var(--actual);"></span>Actual</span>
+        <span><span class="swatch" style="background: var(--htc);"></span>Historical HTC Estimate</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Variance</h2>
+      <p>Positive variance (green) means actual hours exceeded the estimate. Negative variance (red) means the resource worked fewer hours than estimated.</p>
+      <div class="chart-wrap" id="variance-chart"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Detail</h2>
+      <p>Exact values for each week. Estimated hours come from the pre-week HTC file, not the current forecast.</p>
+      <div id="detail-table"></div>
+    </section>
+  </main>
+
+  <script>
+    const resources = [{"resource": "Kilkenny, Leah", "weeks": [{"label": "March 16-22, 2026", "actual": 29.0, "htc": 169.94, "variance": -140.94, "accuracy": 17.07}, {"label": "March 23-29, 2026", "actual": 36.0, "htc": 227.81, "variance": -191.81, "accuracy": 15.8}, {"label": "March 30-April 5, 2026", "actual": 24.0, "htc": 236.46, "variance": -212.46, "accuracy": 10.15}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 135.87, "variance": -95.87, "accuracy": 29.44}], "actualTotal": 129.0, "htcTotal": 770.07, "varianceTotal": -641.07, "accuracy": 16.75, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 641.07}, {"resource": "Bromley, Chris", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 187.17, "variance": -147.17, "accuracy": 21.37}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 346.45, "variance": -306.45, "accuracy": 11.55}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 47.7, "variance": -7.7, "accuracy": 83.86}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 53.01, "variance": -53.01, "accuracy": 0.0}], "actualTotal": 120.0, "htcTotal": 634.33, "varianceTotal": -514.33, "accuracy": 18.92, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 514.33}, {"resource": "McClish, Tamika", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 109.99, "variance": -69.99, "accuracy": 36.37}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 124.24, "variance": -84.24, "accuracy": 32.19}, {"label": "March 30-April 5, 2026", "actual": 37.0, "htc": 160.53, "variance": -123.53, "accuracy": 23.05}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 206.56, "variance": -166.56, "accuracy": 19.36}], "actualTotal": 157.0, "htcTotal": 601.32, "varianceTotal": -444.32, "accuracy": 26.11, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 444.32}, {"resource": "Wootton, Paul", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 179.01, "variance": -139.01, "accuracy": 22.34}, {"label": "March 23-29, 2026", "actual": 43.0, "htc": 315.33, "variance": -272.33, "accuracy": 13.64}, {"label": "March 30-April 5, 2026", "actual": 45.0, "htc": 57.34, "variance": -12.34, "accuracy": 78.48}, {"label": "April 6-12, 2026", "actual": 44.0, "htc": 62.01, "variance": -18.01, "accuracy": 70.95}], "actualTotal": 172.0, "htcTotal": 613.7, "varianceTotal": -441.7, "accuracy": 28.03, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 441.7}, {"resource": "Nguyen, Danny", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 113.08, "variance": -73.08, "accuracy": 35.37}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 196.85, "variance": -156.85, "accuracy": 20.32}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 184.6, "variance": -144.6, "accuracy": 21.67}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 87.08, "variance": -47.08, "accuracy": 45.93}], "actualTotal": 160.0, "htcTotal": 581.62, "varianceTotal": -421.62, "accuracy": 27.51, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 421.62}, {"resource": "Goyal, Shefali", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 56.46, "variance": -16.46, "accuracy": 70.85}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 159.65, "variance": -119.65, "accuracy": 25.06}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 117.26, "variance": -77.26, "accuracy": 34.11}, {"label": "April 6-12, 2026", "actual": 39.5, "htc": 210.77, "variance": -171.27, "accuracy": 18.74}], "actualTotal": 159.5, "htcTotal": 544.14, "varianceTotal": -384.64, "accuracy": 29.31, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 384.64}, {"resource": "Carter, Caleb", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 157.56, "variance": -117.56, "accuracy": 25.39}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 125.07, "variance": -85.07, "accuracy": 31.98}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 127.29, "variance": -87.29, "accuracy": 31.43}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 128.37, "variance": -88.37, "accuracy": 31.16}], "actualTotal": 160.0, "htcTotal": 538.29, "varianceTotal": -378.29, "accuracy": 29.72, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 378.29}, {"resource": "Madison, Gerald", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 151.67, "variance": -111.67, "accuracy": 26.37}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 256.95, "variance": -216.95, "accuracy": 15.57}, {"label": "March 30-April 5, 2026", "actual": 54.0, "htc": 63.31, "variance": -9.31, "accuracy": 85.3}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 73.91, "variance": -33.91, "accuracy": 54.12}], "actualTotal": 174.0, "htcTotal": 545.84, "varianceTotal": -371.84, "accuracy": 31.88, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 371.84}, {"resource": "Avalos, Aubrey", "weeks": [{"label": "March 16-22, 2026", "actual": 39.0, "htc": 115.28, "variance": -76.28, "accuracy": 33.83}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 130.79, "variance": -90.79, "accuracy": 30.58}, {"label": "March 30-April 5, 2026", "actual": 26.0, "htc": 125.32, "variance": -99.32, "accuracy": 20.75}, {"label": "April 6-12, 2026", "actual": 19.0, "htc": 123.12, "variance": -104.12, "accuracy": 15.43}], "actualTotal": 124.0, "htcTotal": 494.52, "varianceTotal": -370.52, "accuracy": 25.07, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 370.52}, {"resource": "Roh, Patrick", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 107.81, "variance": -67.81, "accuracy": 37.1}, {"label": "March 23-29, 2026", "actual": 41.0, "htc": 177.7, "variance": -136.7, "accuracy": 23.07}, {"label": "March 30-April 5, 2026", "actual": 40.5, "htc": 102.78, "variance": -62.28, "accuracy": 39.4}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 142.19, "variance": -102.19, "accuracy": 28.13}], "actualTotal": 161.5, "htcTotal": 530.48, "varianceTotal": -368.98, "accuracy": 30.44, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 368.98}, {"resource": "Goering, Joel", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 115.19, "variance": -75.19, "accuracy": 34.72}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 113.6, "variance": -73.6, "accuracy": 35.21}, {"label": "March 30-April 5, 2026", "actual": 43.0, "htc": 154.4, "variance": -111.4, "accuracy": 27.85}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 108.0, "variance": -108.0, "accuracy": 0.0}], "actualTotal": 123.0, "htcTotal": 491.19, "varianceTotal": -368.19, "accuracy": 25.04, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 368.19}, {"resource": "Folsom, Michael", "weeks": [{"label": "March 16-22, 2026", "actual": 41.0, "htc": 113.54, "variance": -72.54, "accuracy": 36.11}, {"label": "March 23-29, 2026", "actual": 43.0, "htc": 125.6, "variance": -82.6, "accuracy": 34.24}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 139.03, "variance": -99.03, "accuracy": 28.77}, {"label": "April 6-12, 2026", "actual": 41.0, "htc": 147.24, "variance": -106.24, "accuracy": 27.85}], "actualTotal": 165.0, "htcTotal": 525.41, "varianceTotal": -360.41, "accuracy": 31.4, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 360.41}, {"resource": "Mattson, Jeannette", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 73.92, "variance": -33.92, "accuracy": 54.12}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 169.56, "variance": -129.56, "accuracy": 23.59}, {"label": "March 30-April 5, 2026", "actual": 41.5, "htc": 131.31, "variance": -89.81, "accuracy": 31.6}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 145.91, "variance": -105.91, "accuracy": 27.41}], "actualTotal": 161.5, "htcTotal": 520.71, "varianceTotal": -359.21, "accuracy": 31.02, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 359.21}, {"resource": "Robare, Lee", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 110.79, "variance": -70.79, "accuracy": 36.11}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 128.0, "variance": -88.0, "accuracy": 31.25}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 106.13, "variance": -66.13, "accuracy": 37.69}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 126.09, "variance": -126.09, "accuracy": 0.0}], "actualTotal": 120.0, "htcTotal": 471.0, "varianceTotal": -351.0, "accuracy": 25.48, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 351.0}, {"resource": "O'Connor, Amber", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 114.82, "variance": -74.82, "accuracy": 34.84}, {"label": "March 23-29, 2026", "actual": 42.0, "htc": 102.69, "variance": -60.69, "accuracy": 40.9}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 146.65, "variance": -106.65, "accuracy": 27.28}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 97.64, "variance": -97.64, "accuracy": 0.0}], "actualTotal": 122.0, "htcTotal": 461.8, "varianceTotal": -339.8, "accuracy": 26.42, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 339.8}, {"resource": "Maher, Lenny", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 65.55, "variance": -25.55, "accuracy": 61.02}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 129.42, "variance": -89.42, "accuracy": 30.91}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 153.55, "variance": -113.55, "accuracy": 26.05}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 133.98, "variance": -93.98, "accuracy": 29.86}], "actualTotal": 160.0, "htcTotal": 482.49, "varianceTotal": -322.49, "accuracy": 33.16, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 322.49}, {"resource": "Eckley, Kristy", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 88.52, "variance": -48.52, "accuracy": 45.19}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 204.44, "variance": -164.44, "accuracy": 19.57}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 71.67, "variance": -31.67, "accuracy": 55.81}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 117.34, "variance": -77.34, "accuracy": 34.09}], "actualTotal": 160.0, "htcTotal": 481.98, "varianceTotal": -321.98, "accuracy": 33.2, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 321.98}, {"resource": "Legero, Regina", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 79.64, "variance": -39.64, "accuracy": 50.22}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 111.13, "variance": -71.13, "accuracy": 35.99}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 134.07, "variance": -94.07, "accuracy": 29.83}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 149.25, "variance": -109.25, "accuracy": 26.8}], "actualTotal": 160.0, "htcTotal": 474.1, "varianceTotal": -314.1, "accuracy": 33.75, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 314.1}, {"resource": "Gutierrez, Barb", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 87.22, "variance": -47.22, "accuracy": 45.86}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 107.27, "variance": -67.27, "accuracy": 37.29}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 121.47, "variance": -81.47, "accuracy": 32.93}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 147.56, "variance": -107.56, "accuracy": 27.11}], "actualTotal": 160.0, "htcTotal": 463.52, "varianceTotal": -303.52, "accuracy": 34.52, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 303.52}, {"resource": "Gause, Wendy", "weeks": [{"label": "March 16-22, 2026", "actual": 38.5, "htc": 110.44, "variance": -71.94, "accuracy": 34.86}, {"label": "March 23-29, 2026", "actual": 25.5, "htc": 143.01, "variance": -117.51, "accuracy": 17.83}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 84.5, "variance": -44.5, "accuracy": 47.34}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 68.75, "variance": -68.75, "accuracy": 0.0}], "actualTotal": 104.0, "htcTotal": 406.69, "varianceTotal": -302.69, "accuracy": 25.57, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 302.69}, {"resource": "George, Teresa", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 125.51, "variance": -85.51, "accuracy": 31.87}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 173.13, "variance": -133.13, "accuracy": 23.1}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 79.8, "variance": -39.8, "accuracy": 50.13}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 79.8, "variance": -39.8, "accuracy": 50.13}], "actualTotal": 160.0, "htcTotal": 458.25, "varianceTotal": -298.25, "accuracy": 34.92, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 298.25}, {"resource": "Aluru, Rokesh", "weeks": [{"label": "March 16-22, 2026", "actual": 24.0, "htc": 108.54, "variance": -84.54, "accuracy": 22.11}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 103.69, "variance": -63.69, "accuracy": 38.58}, {"label": "March 30-April 5, 2026", "actual": 39.0, "htc": 99.56, "variance": -60.56, "accuracy": 39.17}, {"label": "April 6-12, 2026", "actual": 25.0, "htc": 105.92, "variance": -80.92, "accuracy": 23.6}], "actualTotal": 128.0, "htcTotal": 417.71, "varianceTotal": -289.71, "accuracy": 30.64, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 289.71}, {"resource": "Scoles, Stace", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 99.39, "variance": -59.39, "accuracy": 40.25}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 115.77, "variance": -75.77, "accuracy": 34.55}, {"label": "March 30-April 5, 2026", "actual": 38.0, "htc": 120.2, "variance": -82.2, "accuracy": 31.61}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 91.27, "variance": -51.27, "accuracy": 43.83}], "actualTotal": 158.0, "htcTotal": 426.63, "varianceTotal": -268.63, "accuracy": 37.03, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 268.63}, {"resource": "Bright, John", "weeks": [{"label": "March 16-22, 2026", "actual": 44.5, "htc": 112.51, "variance": -68.01, "accuracy": 39.55}, {"label": "March 23-29, 2026", "actual": 44.0, "htc": 108.67, "variance": -64.67, "accuracy": 40.49}, {"label": "March 30-April 5, 2026", "actual": 44.0, "htc": 106.19, "variance": -62.19, "accuracy": 41.44}, {"label": "April 6-12, 2026", "actual": 44.0, "htc": 109.19, "variance": -65.19, "accuracy": 40.3}], "actualTotal": 176.5, "htcTotal": 436.55, "varianceTotal": -260.05, "accuracy": 40.43, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 260.05}, {"resource": "Valenti, Joseph", "weeks": [{"label": "March 16-22, 2026", "actual": 56.0, "htc": 127.43, "variance": -71.43, "accuracy": 43.95}, {"label": "March 23-29, 2026", "actual": 55.0, "htc": 110.6, "variance": -55.6, "accuracy": 49.73}, {"label": "March 30-April 5, 2026", "actual": 44.0, "htc": 102.96, "variance": -58.96, "accuracy": 42.73}, {"label": "April 6-12, 2026", "actual": 43.5, "htc": 108.79, "variance": -65.29, "accuracy": 39.99}], "actualTotal": 198.5, "htcTotal": 449.78, "varianceTotal": -251.28, "accuracy": 44.13, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 251.28}, {"resource": "Zink, Jacob", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 85.41, "variance": -45.41, "accuracy": 46.83}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 90.15, "variance": -50.15, "accuracy": 44.37}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 88.89, "variance": -48.89, "accuracy": 45.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 88.16, "variance": -88.16, "accuracy": 0.0}], "actualTotal": 120.0, "htcTotal": 352.61, "varianceTotal": -232.61, "accuracy": 34.03, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 232.61}, {"resource": "Davis, Mark", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 76.0, "variance": -36.0, "accuracy": 52.63}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 95.35, "variance": -55.35, "accuracy": 41.95}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 101.63, "variance": -61.63, "accuracy": 39.36}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 106.9, "variance": -66.9, "accuracy": 37.42}], "actualTotal": 160.0, "htcTotal": 379.88, "varianceTotal": -219.88, "accuracy": 42.12, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 219.88}, {"resource": "Chavez, Joey", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 59.54, "variance": -19.54, "accuracy": 67.19}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 99.79, "variance": -59.79, "accuracy": 40.08}, {"label": "March 30-April 5, 2026", "actual": 0.0, "htc": 73.6, "variance": -73.6, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 54.73, "variance": -54.73, "accuracy": 0.0}], "actualTotal": 80.0, "htcTotal": 287.67, "varianceTotal": -207.67, "accuracy": 27.81, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 207.67}, {"resource": "Moody, Mike", "weeks": [{"label": "March 16-22, 2026", "actual": 43.0, "htc": 85.53, "variance": -42.53, "accuracy": 50.27}, {"label": "March 23-29, 2026", "actual": 45.0, "htc": 91.55, "variance": -46.55, "accuracy": 49.15}, {"label": "March 30-April 5, 2026", "actual": 44.0, "htc": 92.25, "variance": -48.25, "accuracy": 47.7}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 98.74, "variance": -58.74, "accuracy": 40.51}], "actualTotal": 172.0, "htcTotal": 368.07, "varianceTotal": -196.07, "accuracy": 46.73, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 196.07}, {"resource": "Wade, Joy", "weeks": [{"label": "March 16-22, 2026", "actual": 43.5, "htc": 100.4, "variance": -56.9, "accuracy": 43.33}, {"label": "March 23-29, 2026", "actual": 40.5, "htc": 84.06, "variance": -43.56, "accuracy": 48.18}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 85.6, "variance": -45.6, "accuracy": 46.73}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 89.69, "variance": -49.69, "accuracy": 44.6}], "actualTotal": 164.0, "htcTotal": 359.75, "varianceTotal": -195.75, "accuracy": 45.59, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 195.75}, {"resource": "LeCluyse, MaryBeth", "weeks": [{"label": "March 16-22, 2026", "actual": 16.75, "htc": 68.09, "variance": -51.34, "accuracy": 24.6}, {"label": "March 23-29, 2026", "actual": 24.5, "htc": 92.76, "variance": -68.26, "accuracy": 26.41}, {"label": "March 30-April 5, 2026", "actual": 24.0, "htc": 59.16, "variance": -35.16, "accuracy": 40.57}, {"label": "April 6-12, 2026", "actual": 24.5, "htc": 63.64, "variance": -39.14, "accuracy": 38.5}], "actualTotal": 89.75, "htcTotal": 283.64, "varianceTotal": -193.89, "accuracy": 31.64, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 193.89}, {"resource": "Peterson, Bruce", "weeks": [{"label": "March 16-22, 2026", "actual": 42.0, "htc": 89.18, "variance": -47.18, "accuracy": 47.1}, {"label": "March 23-29, 2026", "actual": 42.0, "htc": 99.86, "variance": -57.86, "accuracy": 42.06}, {"label": "March 30-April 5, 2026", "actual": 43.0, "htc": 85.24, "variance": -42.24, "accuracy": 50.45}, {"label": "April 6-12, 2026", "actual": 42.0, "htc": 87.1, "variance": -45.1, "accuracy": 48.22}], "actualTotal": 169.0, "htcTotal": 361.37, "varianceTotal": -192.37, "accuracy": 46.77, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 192.37}, {"resource": "Genovese, Chris", "weeks": [{"label": "March 16-22, 2026", "actual": 16.5, "htc": 56.62, "variance": -40.12, "accuracy": 29.14}, {"label": "March 23-29, 2026", "actual": 40.5, "htc": 87.86, "variance": -47.36, "accuracy": 46.09}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 89.12, "variance": -49.12, "accuracy": 44.88}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 91.76, "variance": -51.76, "accuracy": 43.59}], "actualTotal": 137.0, "htcTotal": 325.37, "varianceTotal": -188.37, "accuracy": 42.11, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 188.37}, {"resource": "Brown, Kevin", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 151.06, "variance": -111.06, "accuracy": 26.48}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 146.75, "variance": -106.75, "accuracy": 27.26}, {"label": "March 30-April 5, 2026", "actual": 40.5, "htc": 25.5, "variance": 15.0, "accuracy": 62.96}, {"label": "April 6-12, 2026", "actual": 40.5, "htc": 17.5, "variance": 23.0, "accuracy": 43.21}], "actualTotal": 161.0, "htcTotal": 340.81, "varianceTotal": -179.81, "accuracy": 47.24, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 179.81}, {"resource": "Agrawal, Anurag", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 40.62, "variance": -0.62, "accuracy": 98.46}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 63.96, "variance": -23.96, "accuracy": 62.54}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 103.29, "variance": -63.29, "accuracy": 38.73}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 128.35, "variance": -88.35, "accuracy": 31.16}], "actualTotal": 160.0, "htcTotal": 336.23, "varianceTotal": -176.23, "accuracy": 47.59, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 176.23}, {"resource": "Wolken, Linda", "weeks": [{"label": "March 16-22, 2026", "actual": 40.25, "htc": 0.0, "variance": 40.25, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 42.25, "htc": 0.0, "variance": 42.25, "accuracy": 0.0}, {"label": "March 30-April 5, 2026", "actual": 40.75, "htc": 0.0, "variance": 40.75, "accuracy": 0.0}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 0.0, "variance": 40.0, "accuracy": 0.0}], "actualTotal": 163.25, "htcTotal": 0.0, "varianceTotal": 163.25, "accuracy": 0.0, "hasActualOnly": true, "hasHtcOnly": false, "absVariance": 163.25}, {"resource": "Hester, Matt", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 79.69, "variance": -39.69, "accuracy": 50.2}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 79.69, "variance": -39.69, "accuracy": 50.2}, {"label": "March 30-April 5, 2026", "actual": 42.0, "htc": 79.69, "variance": -37.69, "accuracy": 52.71}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 79.69, "variance": -39.69, "accuracy": 50.2}], "actualTotal": 162.0, "htcTotal": 318.75, "varianceTotal": -156.75, "accuracy": 50.82, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 156.75}, {"resource": "Dugan, Katy", "weeks": [{"label": "March 16-22, 2026", "actual": 41.0, "htc": 79.69, "variance": -38.69, "accuracy": 51.45}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 79.69, "variance": -39.69, "accuracy": 50.2}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 79.69, "variance": -39.69, "accuracy": 50.2}, {"label": "April 6-12, 2026", "actual": 44.0, "htc": 79.69, "variance": -35.69, "accuracy": 55.22}], "actualTotal": 165.0, "htcTotal": 318.75, "varianceTotal": -153.75, "accuracy": 51.76, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 153.75}, {"resource": "Sweany, Jake", "weeks": [{"label": "March 16-22, 2026", "actual": 51.0, "htc": 80.44, "variance": -29.44, "accuracy": 63.4}, {"label": "March 23-29, 2026", "actual": 45.0, "htc": 79.88, "variance": -34.88, "accuracy": 56.33}, {"label": "March 30-April 5, 2026", "actual": 44.0, "htc": 102.45, "variance": -58.45, "accuracy": 42.95}, {"label": "April 6-12, 2026", "actual": 36.0, "htc": 65.55, "variance": -29.55, "accuracy": 54.92}], "actualTotal": 176.0, "htcTotal": 328.32, "varianceTotal": -152.32, "accuracy": 53.61, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 152.32}, {"resource": "Schreiner, Devon", "weeks": [{"label": "March 16-22, 2026", "actual": 42.0, "htc": 75.0, "variance": -33.0, "accuracy": 56.0}, {"label": "March 23-29, 2026", "actual": 38.5, "htc": 79.46, "variance": -40.96, "accuracy": 48.45}, {"label": "March 30-April 5, 2026", "actual": 41.5, "htc": 80.17, "variance": -38.67, "accuracy": 51.76}, {"label": "April 6-12, 2026", "actual": 43.5, "htc": 78.69, "variance": -35.19, "accuracy": 55.28}], "actualTotal": 165.5, "htcTotal": 313.32, "varianceTotal": -147.82, "accuracy": 52.82, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 147.82}, {"resource": "Classen, Chris", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 75.3, "variance": -35.3, "accuracy": 53.12}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 75.3, "variance": -35.3, "accuracy": 53.12}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 75.3, "variance": -35.3, "accuracy": 53.12}, {"label": "April 6-12, 2026", "actual": 42.0, "htc": 75.3, "variance": -33.3, "accuracy": 55.78}], "actualTotal": 162.0, "htcTotal": 301.2, "varianceTotal": -139.2, "accuracy": 53.78, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 139.2}, {"resource": "Massey, Chris", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 74.81, "variance": -34.81, "accuracy": 53.47}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 60.32, "variance": -20.32, "accuracy": 66.31}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 63.55, "variance": -23.55, "accuracy": 62.94}, {"label": "April 6-12, 2026", "actual": 42.0, "htc": 101.13, "variance": -59.13, "accuracy": 41.53}], "actualTotal": 162.0, "htcTotal": 299.82, "varianceTotal": -137.82, "accuracy": 54.03, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 137.82}, {"resource": "Stout, Micha", "weeks": [{"label": "March 16-22, 2026", "actual": 38.0, "htc": 73.12, "variance": -35.12, "accuracy": 51.97}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 63.97, "variance": -23.97, "accuracy": 62.53}, {"label": "March 30-April 5, 2026", "actual": 32.0, "htc": 69.85, "variance": -37.85, "accuracy": 45.82}, {"label": "April 6-12, 2026", "actual": 39.0, "htc": 75.54, "variance": -36.54, "accuracy": 51.63}], "actualTotal": 149.0, "htcTotal": 282.47, "varianceTotal": -133.47, "accuracy": 52.75, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 133.47}, {"resource": "Raju, Caroline", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 69.18, "variance": -29.18, "accuracy": 57.82}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 77.06, "variance": -37.06, "accuracy": 51.91}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 71.78, "variance": -31.78, "accuracy": 55.72}, {"label": "April 6-12, 2026", "actual": 38.0, "htc": 63.58, "variance": -25.58, "accuracy": 59.77}], "actualTotal": 158.0, "htcTotal": 281.59, "varianceTotal": -123.59, "accuracy": 56.11, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 123.59}, {"resource": "Adcox, David", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 12.81, "variance": 27.19, "accuracy": 32.03}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 15.54, "variance": 24.46, "accuracy": 38.85}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 12.81, "variance": 27.19, "accuracy": 32.03}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 12.81, "variance": 27.19, "accuracy": 32.03}], "actualTotal": 160.0, "htcTotal": 53.98, "varianceTotal": 106.02, "accuracy": 33.74, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 106.02}, {"resource": "Blood, David", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 15.0, "variance": 25.0, "accuracy": 37.5}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 13.75, "variance": 26.25, "accuracy": 34.38}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 13.75, "variance": 26.25, "accuracy": 34.38}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 13.75, "variance": 26.25, "accuracy": 34.38}], "actualTotal": 160.0, "htcTotal": 56.25, "varianceTotal": 103.75, "accuracy": 35.16, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 103.75}, {"resource": "Smith, Christy", "weeks": [{"label": "March 16-22, 2026", "actual": 42.0, "htc": 67.18, "variance": -25.18, "accuracy": 62.51}, {"label": "March 23-29, 2026", "actual": 41.0, "htc": 90.72, "variance": -49.72, "accuracy": 45.19}, {"label": "March 30-April 5, 2026", "actual": 41.0, "htc": 57.42, "variance": -16.42, "accuracy": 71.41}, {"label": "April 6-12, 2026", "actual": 42.5, "htc": 53.5, "variance": -11.0, "accuracy": 79.43}], "actualTotal": 166.5, "htcTotal": 268.83, "varianceTotal": -102.33, "accuracy": 61.94, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 102.33}, {"resource": "Dow, Nate", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 64.07, "variance": -24.07, "accuracy": 62.43}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 92.3, "variance": -52.3, "accuracy": 43.33}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 59.31, "variance": -19.31, "accuracy": 67.45}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 44.15, "variance": -4.15, "accuracy": 90.61}], "actualTotal": 160.0, "htcTotal": 259.83, "varianceTotal": -99.83, "accuracy": 61.58, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 99.83}, {"resource": "Bista, bahadur", "weeks": [{"label": "March 16-22, 2026", "actual": 32.0, "htc": 71.4, "variance": -39.4, "accuracy": 44.82}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 52.89, "variance": -12.89, "accuracy": 75.63}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 63.61, "variance": -23.61, "accuracy": 62.89}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 55.73, "variance": -15.73, "accuracy": 71.78}], "actualTotal": 152.0, "htcTotal": 243.62, "varianceTotal": -91.62, "accuracy": 62.39, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 91.62}, {"resource": "Hunter, Ryan", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 21.27, "variance": 18.73, "accuracy": 53.18}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 16.19, "variance": 23.81, "accuracy": 40.47}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 18.59, "variance": 21.41, "accuracy": 46.47}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 17.52, "variance": 22.48, "accuracy": 43.8}], "actualTotal": 160.0, "htcTotal": 73.57, "varianceTotal": 86.43, "accuracy": 45.98, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 86.43}, {"resource": "Ervin, Dennis", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 50.86, "variance": -10.86, "accuracy": 78.65}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 51.34, "variance": -11.34, "accuracy": 77.92}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 51.66, "variance": -11.66, "accuracy": 77.43}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 52.0, "variance": -52.0, "accuracy": 0.0}], "actualTotal": 120.0, "htcTotal": 205.85, "varianceTotal": -85.85, "accuracy": 58.3, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 85.85}, {"resource": "Null, Garrett", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 47.58, "variance": -7.58, "accuracy": 84.07}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 84.42, "variance": -44.42, "accuracy": 47.38}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 60.52, "variance": -20.52, "accuracy": 66.09}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 42.16, "variance": -2.16, "accuracy": 94.87}], "actualTotal": 160.0, "htcTotal": 234.68, "varianceTotal": -74.68, "accuracy": 68.18, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 74.68}, {"resource": "Maheshwari, Uma", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 44.0, "variance": -4.0, "accuracy": 90.91}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 83.5, "variance": -43.5, "accuracy": 47.9}, {"label": "March 30-April 5, 2026", "actual": 8.0, "htc": 31.79, "variance": -23.79, "accuracy": 25.17}, {"label": "April 6-12, 2026", "actual": 0.0, "htc": 0.0, "variance": 0.0, "accuracy": 100.0}], "actualTotal": 88.0, "htcTotal": 159.29, "varianceTotal": -71.29, "accuracy": 55.25, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 71.29}, {"resource": "Dhole, Supriya", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 16.56, "variance": 23.44, "accuracy": 41.41}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 37.2, "variance": 2.8, "accuracy": 92.99}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 28.06, "variance": 11.94, "accuracy": 70.16}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 14.06, "variance": 25.94, "accuracy": 35.16}], "actualTotal": 160.0, "htcTotal": 95.88, "varianceTotal": 64.12, "accuracy": 59.93, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 64.12}, {"resource": "Gotsche, Adam", "weeks": [{"label": "March 16-22, 2026", "actual": 23.0, "htc": 15.74, "variance": 7.26, "accuracy": 68.44}, {"label": "March 23-29, 2026", "actual": 35.0, "htc": 15.74, "variance": 19.26, "accuracy": 44.98}, {"label": "March 30-April 5, 2026", "actual": 35.5, "htc": 23.74, "variance": 11.76, "accuracy": 66.88}, {"label": "April 6-12, 2026", "actual": 34.0, "htc": 15.74, "variance": 18.26, "accuracy": 46.3}], "actualTotal": 127.5, "htcTotal": 70.97, "varianceTotal": 56.53, "accuracy": 55.66, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 56.53}, {"resource": "Kelly, Dominique", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 47.5, "variance": -7.5, "accuracy": 84.22}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 53.65, "variance": -13.65, "accuracy": 74.56}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 47.7, "variance": -7.7, "accuracy": 83.86}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 53.01, "variance": -13.01, "accuracy": 75.46}], "actualTotal": 160.0, "htcTotal": 201.85, "varianceTotal": -41.85, "accuracy": 79.27, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 41.85}, {"resource": "Jacobs, Earl", "weeks": [{"label": "March 16-22, 2026", "actual": 42.0, "htc": 0.0, "variance": 42.0, "accuracy": 0.0}, {"label": "March 23-29, 2026", "actual": 44.0, "htc": 70.0, "variance": -26.0, "accuracy": 62.86}, {"label": "March 30-April 5, 2026", "actual": 41.25, "htc": 70.0, "variance": -28.75, "accuracy": 58.93}, {"label": "April 6-12, 2026", "actual": 41.0, "htc": 70.0, "variance": -29.0, "accuracy": 58.57}], "actualTotal": 168.25, "htcTotal": 210.0, "varianceTotal": -41.75, "accuracy": 80.12, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 41.75}, {"resource": "Pearl, Michael", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 52.37, "variance": -12.37, "accuracy": 76.37}, {"label": "March 23-29, 2026", "actual": 46.0, "htc": 58.62, "variance": -12.62, "accuracy": 78.47}, {"label": "March 30-April 5, 2026", "actual": 53.0, "htc": 52.8, "variance": 0.2, "accuracy": 99.62}, {"label": "April 6-12, 2026", "actual": 43.5, "htc": 58.25, "variance": -14.75, "accuracy": 74.68}], "actualTotal": 182.5, "htcTotal": 222.04, "varianceTotal": -39.54, "accuracy": 82.19, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 39.54}, {"resource": "Hood, Alex", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 36.85, "variance": 3.15, "accuracy": 92.12}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 40.82, "variance": -0.82, "accuracy": 98.0}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 54.9, "variance": -14.9, "accuracy": 72.86}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 63.59, "variance": -23.59, "accuracy": 62.9}], "actualTotal": 160.0, "htcTotal": 196.15, "varianceTotal": -36.15, "accuracy": 81.57, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 36.15}, {"resource": "Pulagam, Lavanya", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 45.84, "variance": -5.84, "accuracy": 87.27}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 54.0, "variance": -14.0, "accuracy": 74.07}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 34.54, "variance": 5.46, "accuracy": 86.36}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 57.28, "variance": -17.28, "accuracy": 69.83}], "actualTotal": 160.0, "htcTotal": 191.67, "varianceTotal": -31.67, "accuracy": 83.48, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 31.67}, {"resource": "Storts, Steve", "weeks": [{"label": "March 16-22, 2026", "actual": 48.25, "htc": 40.31, "variance": 7.94, "accuracy": 83.55}, {"label": "March 23-29, 2026", "actual": 48.0, "htc": 40.31, "variance": 7.69, "accuracy": 83.98}, {"label": "March 30-April 5, 2026", "actual": 43.75, "htc": 40.31, "variance": 3.44, "accuracy": 92.14}, {"label": "April 6-12, 2026", "actual": 41.5, "htc": 40.31, "variance": 1.19, "accuracy": 97.14}], "actualTotal": 181.5, "htcTotal": 161.25, "varianceTotal": 20.25, "accuracy": 88.84, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 20.25}, {"resource": "West, Donovan", "weeks": [{"label": "March 16-22, 2026", "actual": 40.0, "htc": 44.06, "variance": -4.06, "accuracy": 90.78}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 44.06, "variance": -4.06, "accuracy": 90.78}, {"label": "March 30-April 5, 2026", "actual": 40.0, "htc": 44.06, "variance": -4.06, "accuracy": 90.78}, {"label": "April 6-12, 2026", "actual": 40.0, "htc": 44.06, "variance": -4.06, "accuracy": 90.78}], "actualTotal": 160.0, "htcTotal": 176.25, "varianceTotal": -16.25, "accuracy": 90.78, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 16.25}, {"resource": "Wikle, Tim", "weeks": [{"label": "March 16-22, 2026", "actual": 32.0, "htc": 43.96, "variance": -11.96, "accuracy": 72.79}, {"label": "March 23-29, 2026", "actual": 32.0, "htc": 31.26, "variance": 0.74, "accuracy": 97.69}, {"label": "March 30-April 5, 2026", "actual": 32.0, "htc": 33.14, "variance": -1.14, "accuracy": 96.57}, {"label": "April 6-12, 2026", "actual": 32.0, "htc": 35.55, "variance": -3.55, "accuracy": 90.02}], "actualTotal": 128.0, "htcTotal": 143.91, "varianceTotal": -15.91, "accuracy": 88.95, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 15.91}, {"resource": "Thomas, Kevin", "weeks": [{"label": "March 16-22, 2026", "actual": 41.0, "htc": 43.44, "variance": -2.44, "accuracy": 94.39}, {"label": "March 23-29, 2026", "actual": 41.5, "htc": 43.44, "variance": -1.94, "accuracy": 95.54}, {"label": "March 30-April 5, 2026", "actual": 41.0, "htc": 43.44, "variance": -2.44, "accuracy": 94.39}, {"label": "April 6-12, 2026", "actual": 42.5, "htc": 43.44, "variance": -0.94, "accuracy": 97.84}], "actualTotal": 166.0, "htcTotal": 173.75, "varianceTotal": -7.75, "accuracy": 95.54, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 7.75}, {"resource": "Sullivan, Rebecca", "weeks": [{"label": "March 16-22, 2026", "actual": 41.5, "htc": 36.25, "variance": 5.25, "accuracy": 87.35}, {"label": "March 23-29, 2026", "actual": 45.0, "htc": 36.25, "variance": 8.75, "accuracy": 80.56}, {"label": "March 30-April 5, 2026", "actual": 41.0, "htc": 36.25, "variance": 4.75, "accuracy": 88.41}, {"label": "April 6-12, 2026", "actual": 24.0, "htc": 36.25, "variance": -12.25, "accuracy": 66.21}], "actualTotal": 151.5, "htcTotal": 145.0, "varianceTotal": 6.5, "accuracy": 95.71, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 6.5}, {"resource": "Crapps, Patrick", "weeks": [{"label": "March 16-22, 2026", "actual": 44.0, "htc": 35.67, "variance": 8.33, "accuracy": 81.06}, {"label": "March 23-29, 2026", "actual": 40.0, "htc": 44.07, "variance": -4.07, "accuracy": 90.76}, {"label": "March 30-April 5, 2026", "actual": 43.0, "htc": 62.64, "variance": -19.64, "accuracy": 68.65}, {"label": "April 6-12, 2026", "actual": 49.0, "htc": 33.09, "variance": 15.91, "accuracy": 67.53}], "actualTotal": 176.0, "htcTotal": 175.46, "varianceTotal": 0.54, "accuracy": 99.69, "hasActualOnly": false, "hasHtcOnly": false, "absVariance": 0.54}];
+    const state = { search: '', selected: "Kilkenny, Leah" };
+
+    const resourceSelect = document.getElementById('resource-select');
+    const resourceSearch = document.getElementById('resource-search');
+    const summaryCards = document.getElementById('summary-cards');
+    const statusNote = document.getElementById('status-note');
+    const barsChart = document.getElementById('bars-chart');
+    const varianceChart = document.getElementById('variance-chart');
+    const detailTable = document.getElementById('detail-table');
+
+    function formatHours(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function formatPercent(value) {
+      return `${Number(value).toFixed(1)}%`;
+    }
+
+    function filteredResources() {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return resources;
+      return resources.filter(item => item.resource.toLowerCase().includes(q));
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function selectedResource() {
+      return resources.find(item => item.resource === state.selected) || null;
+    }
+
+    function renderOptions() {
+      const items = filteredResources();
+      if (!items.some(item => item.resource === state.selected)) {
+        state.selected = items.length ? items[0].resource : '';
+      }
+      resourceSelect.innerHTML = items.map(item => `<option value="${escapeHtml(item.resource)}">${escapeHtml(item.resource)}</option>`).join('');
+      resourceSelect.value = state.selected;
+      statusNote.textContent = items.length
+        ? `${items.length} resource${items.length === 1 ? '' : 's'} in the current filter. Sorted by largest total variance.`
+        : 'No resources match the current filter.';
+    }
+
+    function renderCards(resource) {
+      if (!resource) {
+        summaryCards.innerHTML = '';
+        return;
+      }
+      const flags = [];
+      if (resource.hasActualOnly) flags.push('Actuals only — no matching historical estimate');
+      if (resource.hasHtcOnly) flags.push('Historical estimate only — no matching actual hours');
+      summaryCards.innerHTML = `
+        <div class="card">
+          <div class="card-label">Resource</div>
+          <div class="card-value" style="font-size:1.2rem">${escapeHtml(resource.resource)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Actual Total</div>
+          <div class="card-value">${formatHours(resource.actualTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Historical HTC Total</div>
+          <div class="card-value">${formatHours(resource.htcTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Variance</div>
+          <div class="card-value">${formatHours(resource.varianceTotal)}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Accuracy Score</div>
+          <div class="card-value">${formatPercent(resource.accuracy)}</div>
+          <div class="card-note">Closeness of actual vs historical estimate</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Data Match Status</div>
+          <div class="card-value" style="font-size:1rem">${flags.length ? escapeHtml(flags.join(' | ')) : 'Matched'}</div>
+        </div>`;
+    }
+
+    function renderBars(resource) {
+      if (!resource) { barsChart.innerHTML = ''; return; }
+      const width = 920;
+      const height = 340;
+      const left = 80;
+      const bottom = 50;
+      const top = 30;
+      const plotHeight = height - top - bottom;
+      const maxValue = Math.max(...resource.weeks.map(w => Math.max(w.actual, w.htc)), 1);
+      const groupWidth = 180;
+      const barWidth = 48;
+      const gap = 18;
+      let svg = `<svg viewBox="0 0 ${width} ${height}">`;
+      svg += `<line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${height - bottom}" x2="${width - 20}" y2="${height - bottom}" class="axis"/>`;
+      resource.weeks.forEach((week, index) => {
+        const x = left + 35 + index * groupWidth;
+        const actualH = week.actual / maxValue * plotHeight;
+        const htcH = week.htc / maxValue * plotHeight;
+        svg += `<rect x="${x}" y="${height - bottom - actualH}" width="${barWidth}" height="${actualH}" class="actual"/>`;
+        svg += `<rect x="${x + barWidth + gap}" y="${height - bottom - htcH}" width="${barWidth}" height="${htcH}" class="htc"/>`;
+        svg += `<text x="${x + 18}" y="${height - bottom - actualH - 8}" class="value">${week.actual.toFixed(1)}</text>`;
+        svg += `<text x="${x + barWidth + gap + 10}" y="${height - bottom - htcH - 8}" class="value">${week.htc.toFixed(1)}</text>`;
+        svg += `<text x="${x + barWidth / 2}" y="${height - bottom + 18}" class="tick">A</text>`;
+        svg += `<text x="${x + barWidth + gap + barWidth / 2}" y="${height - bottom + 18}" class="tick">H</text>`;
+        svg += `<text x="${x + 54}" y="${height - 8}" class="label">${escapeHtml(week.label)}</text>`;
+      });
+      svg += `</svg>`;
+      barsChart.innerHTML = svg;
+    }
+
+    function renderVariance(resource) {
+      if (!resource) { varianceChart.innerHTML = ''; return; }
+      const width = 920;
+      const height = 320;
+      const left = 90;
+      const right = 40;
+      const top = 28;
+      const bottom = 40;
+      const centerY = (height - bottom + top) / 2;
+      const maxAbs = Math.max(...resource.weeks.map(w => Math.abs(w.variance)), 1);
+      const plotHeight = (height - top - bottom) / 2 - 20;
+      const step = (width - left - right) / resource.weeks.length;
+      let svg = `<svg viewBox="0 0 ${width} ${height}">`;
+      svg += `<line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${centerY}" x2="${width - right}" y2="${centerY}" class="axis"/>`;
+      svg += `<line x1="${left}" y1="${top}" x2="${width - right}" y2="${top}" class="grid"/>`;
+      svg += `<line x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}" class="grid"/>`;
+      svg += `<text x="${left - 10}" y="${top + 4}" class="tick">+${maxAbs.toFixed(0)}</text>`;
+      svg += `<text x="${left - 10}" y="${centerY + 4}" class="tick">0</text>`;
+      svg += `<text x="${left - 10}" y="${height - bottom + 4}" class="tick">-${maxAbs.toFixed(0)}</text>`;
+      resource.weeks.forEach((week, index) => {
+        const x = left + index * step + 28;
+        const barHeight = Math.abs(week.variance) / maxAbs * plotHeight;
+        const y = week.variance >= 0 ? centerY - barHeight : centerY;
+        const klass = week.variance >= 0 ? 'variance-positive' : 'variance-negative';
+        svg += `<rect x="${x}" y="${y}" width="${step - 56}" height="${barHeight}" class="${klass}"/>`;
+        svg += `<text x="${x + (step - 56)/2}" y="${week.variance >= 0 ? y - 8 : y + barHeight + 16}" class="value">${week.variance.toFixed(1)}</text>`;
+        svg += `<text x="${x + (step - 56)/2}" y="${height - 8}" class="label">${escapeHtml(week.label)}</text>`;
+      });
+      svg += `</svg>`;
+      varianceChart.innerHTML = svg;
+    }
+
+    function renderTable(resource) {
+      if (!resource) { detailTable.innerHTML = ''; return; }
+      const rows = resource.weeks.map(week => `
+        <tr>
+          <td>${escapeHtml(week.label)}</td>
+          <td>${formatHours(week.actual)}</td>
+          <td>${formatHours(week.htc)}</td>
+          <td>${formatHours(week.variance)}</td>
+          <td>${formatPercent(week.accuracy)}</td>
+        </tr>`).join('');
+      detailTable.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th>Actual Hours</th>
+              <th>Historical HTC Estimate</th>
+              <th>Variance</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function render() {
+      renderOptions();
+      const resource = selectedResource();
+      renderCards(resource);
+      renderBars(resource);
+      renderVariance(resource);
+      renderTable(resource);
+    }
+
+    resourceSearch.addEventListener('input', event => {
+      state.search = event.target.value;
+      render();
+    });
+
+    resourceSelect.addEventListener('change', event => {
+      state.selected = event.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

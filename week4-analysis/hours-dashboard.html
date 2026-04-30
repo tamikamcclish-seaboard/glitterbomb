@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hours vs Historical HTC Dashboard</title>
+  <style>
+    :root {
+      --bg: #f7f4ed;
+      --panel: #fffdf8;
+      --ink: #182126;
+      --muted: #58646d;
+      --actual: #1c7c54;
+      --htc: #d98f2b;
+      --neg: #c4493d;
+      --pos: #2f7d32;
+      --grid: #d8d0c2;
+      --line: #145da0;
+      --border: #d7cfc1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, 'Times New Roman', serif; background: radial-gradient(circle at top left, #fff9ef 0, var(--bg) 40%, #efe8da 100%); color: var(--ink); }
+    main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 56px; }
+    h1, h2 { margin: 0 0 12px; line-height: 1.1; }
+    p { color: var(--muted); max-width: 900px; }
+    .hero { background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(244,236,219,0.94)); border: 1px solid var(--border); border-radius: 24px; padding: 28px; box-shadow: 0 18px 40px rgba(71, 53, 27, 0.08); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 24px 0 28px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 10px 24px rgba(71, 53, 27, 0.05); }
+    .card-label { font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    .card-value { font-size: 1.8rem; font-weight: 700; }
+    .card-note { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+    .panel { margin-top: 22px; background: rgba(255,253,248,0.92); border: 1px solid var(--border); border-radius: 24px; padding: 22px; box-shadow: 0 12px 30px rgba(71, 53, 27, 0.06); overflow-x: auto; }
+    .chart { width: 100%; height: auto; display: block; }
+    .axis { stroke: #867868; stroke-width: 1.5; }
+    .grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 4 5; }
+    .bar.actual { fill: var(--actual); }
+    .bar.htc { fill: var(--htc); }
+    .line { stroke: var(--line); stroke-width: 3; }
+    .point { fill: var(--line); }
+    .variance-positive { fill: var(--pos); }
+    .variance-negative { fill: var(--neg); }
+    .xlabel, .tick, .week-label, .value-label, .row-label, .chart-title { font-family: Arial, sans-serif; fill: var(--ink); }
+    .xlabel, .tick, .value-label { font-size: 12px; }
+    .week-label { font-size: 11px; text-anchor: middle; }
+    .row-label { font-size: 12px; }
+    .chart-title { font-size: 15px; font-weight: 700; }
+    .actual-line { stroke: var(--actual); }
+    .htc-line { stroke: var(--htc); stroke-dasharray: 8 6; }
+    .actual-point { fill: var(--actual); }
+    .htc-point { fill: var(--htc); }
+    .legend { display: flex; gap: 18px; margin-top: 10px; font-family: Arial, sans-serif; color: var(--muted); font-size: 0.92rem; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; }
+    .footer-note { margin-top: 16px; font-size: 0.92rem; color: var(--muted); }
+    .nav { display: flex; gap: 12px; margin-bottom: 18px; font-family: Arial, sans-serif; font-size: 0.9rem; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--panel); }
+    .nav a:hover { color: var(--ink); border-color: #b0a090; }
+    .nav a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+    .story-card { background: rgba(255,253,248,0.94); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .story-label { font-family: Arial, sans-serif; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .story-value { font-size: 1.18rem; font-weight: 700; line-height: 1.25; }
+    .story-detail { font-family: Arial, sans-serif; font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+    .story-text { margin-top: 16px; font-size: 1rem; max-width: 1040px; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="nav">
+      <a href="hours-dashboard.html" class="active">Weekly Summary</a>
+      <a href="project-variance-dashboard.html">By Project</a>
+      <a href="resource-variance-dashboard.html">By Resource</a>
+    </nav>
+    <section class="hero">
+      <h1>Actual Hours vs Historical HTC Estimates</h1>
+      <p>This dashboard compares actual logged hours against the historical HTC report that existed before each work week began. The accuracy score is a closeness measure: 100% means actual and estimated hours are equal, 50% means one is double the other, and 0% means one side is zero while the other is not.</p>
+      
+    <section class="cards">
+      <div class="card">
+        <div class="card-label">Total Actual Hours</div>
+        <div class="card-value">10,056.75</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Historical HTC Hours</div>
+        <div class="card-value">22,381.78</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Overall Variance</div>
+        <div class="card-value">-12,325.03</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Overall Accuracy Score</div>
+        <div class="card-value">44.9%</div>
+        <div class="card-note">Closeness of total actual vs historical estimate</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Matched Resources</div>
+        <div class="card-value">66</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Matched Projects</div>
+        <div class="card-value">52</div>
+      </div>
+    </section>
+    
+    </section>
+
+    <section class="panel">
+      <h2>Leadership Readout</h2>
+      <p>These callouts summarize the headline narrative for the current four-week window so leaders can see where the largest gaps occurred and what drove them.</p>
+      
+    <section class="story-grid">
+      <article class="story-card">
+        <div class="story-label">Largest Weekly Gap</div>
+        <div class="story-value">March 23-29, 2026</div>
+        <div class="story-detail">-3,965 hours vs estimate</div>
+      </article>
+      <article class="story-card">
+        <div class="story-label">Best Estimate Week</div>
+        <div class="story-value">March 16-22, 2026</div>
+        <div class="story-detail">50.3% accuracy</div>
+      </article>
+      <article class="story-card">
+        <div class="story-label">Largest Resource Driver</div>
+        <div class="story-value">Kilkenny, Leah</div>
+        <div class="story-detail">-816 hours variance</div>
+      </article>
+      <article class="story-card">
+        <div class="story-label">Largest Project Driver</div>
+        <div class="story-value">Foods IT Non-Project Time</div>
+        <div class="story-detail">-5,715 hours variance</div>
+      </article>
+    </section>
+    
+      <p class="story-text">Leadership readout: across the four completed weeks, actual labor landed 12,325 hours below the historical HTC baseline, which indicates the portfolio is running under plan against the last published estimate for each week. The biggest single-week miss occurred in March 23-29, 2026, while March 16-22, 2026 was the closest estimate-to-actual match. The largest variance drivers in the current view are Foods IT Non-Project Time at the project level and Kilkenny, Leah at the resource level.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Actual vs Historical HTC</h2>
+      <p>The bars use the exact weekly totals from the historical alignment logic, so they match the Markdown summary and CSV exports.</p>
+      <svg viewBox="0 0 900 320" class="chart"><line x1="80" y1="30" x2="80" y2="280" class="axis"/><line x1="80" y1="280" x2="880" y2="280" class="axis"/><rect x="115" y="182.19686893462688" width="42" height="97.80313106537311" class="bar actual"/><rect x="177" y="85.53082867041937" width="42" height="194.46917132958063" class="bar htc"/><text x="136.0" y="298" class="xlabel">A</text><text x="198.0" y="298" class="xlabel">H</text><text x="160" y="314" class="week-label">March 16-22, 2026</text><text x="125" y="174.19686893462688" class="value-label">2592</text><text x="187" y="77.53082867041937" class="value-label">5153</text><rect x="285" y="179.61193038809344" width="42" height="100.38806961190656" class="bar actual"/><rect x="347" y="30.0" width="42" height="250.0" class="bar htc"/><text x="306.0" y="298" class="xlabel">A</text><text x="368.0" y="298" class="xlabel">H</text><text x="330" y="314" class="week-label">March 23-29, 2026</text><text x="295" y="171.61193038809344" class="value-label">2660</text><text x="357" y="22.0" class="value-label">6625</text><rect x="455" y="183.12140899871548" width="42" height="96.87859100128452" class="bar actual"/><rect x="517" y="78.41805198804641" width="42" height="201.58194801195359" class="bar htc"/><text x="476.0" y="298" class="xlabel">A</text><text x="538.0" y="298" class="xlabel">H</text><text x="500" y="314" class="week-label">March 30-April 5, 2026</text><text x="465" y="175.12140899871548" class="value-label">2567</text><text x="527" y="70.41805198804641" class="value-label">5342</text><rect x="625" y="195.56496353476518" width="42" height="84.43503646523482" class="bar actual"/><rect x="687" y="81.4447836002688" width="42" height="198.5552163997312" class="bar htc"/><text x="646.0" y="298" class="xlabel">A</text><text x="708.0" y="298" class="xlabel">H</text><text x="670" y="314" class="week-label">April 6-12, 2026</text><text x="635" y="187.56496353476518" class="value-label">2238</text><text x="697" y="73.4447836002688" class="value-label">5262</text></svg>
+      <div class="legend">
+        <span><span class="swatch" style="background: var(--actual);"></span>Actual</span>
+        <span><span class="swatch" style="background: var(--htc);"></span>Historical HTC</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Cumulative Trajectory</h2>
+      <p>This view shows whether the portfolio drifted away from plan over time or whether the variance was concentrated into a single week. Solid green is cumulative actuals; dashed orange is cumulative historical estimate.</p>
+      <svg viewBox="0 0 900 300" class="chart"><line x1="80" y1="24" x2="80" y2="260" class="axis"/><line x1="80" y1="260" x2="880" y2="260" class="axis"/><line x1="80" y1="260.0" x2="880" y2="260.0" class="grid"/><text x="66" y="264.0" class="tick">0</text><line x1="80" y1="201.0" x2="880" y2="201.0" class="grid"/><text x="66" y="205.0" class="tick">5,595</text><line x1="80" y1="142.0" x2="880" y2="142.0" class="grid"/><text x="66" y="146.0" class="tick">11,191</text><line x1="80" y1="83.0" x2="880" y2="83.0" class="grid"/><text x="66" y="87.0" class="tick">16,786</text><line x1="80" y1="24.0" x2="880" y2="24.0" class="grid"/><text x="66" y="28.0" class="tick">22,382</text><polyline fill="none" points="80.0,232.67183780811845 343.3333333333333,204.62139178865175 606.6666666666666,177.55156468838825 870.0,153.95871703551475" class="line actual-line"/><polyline fill="none" points="80.0,205.66140165938762 343.3333333333333,135.8063727503055 606.6666666666666,79.48032152660909 870.0,24.0" class="line htc-line"/><circle cx="80.0" cy="232.67183780811845" r="4.5" class="point actual-point"/><circle cx="80.0" cy="205.66140165938762" r="4.5" class="point htc-point"/><text x="80.0" y="292" class="week-label">March 16-22, 2026</text><circle cx="343.3333333333333" cy="204.62139178865175" r="4.5" class="point actual-point"/><circle cx="343.3333333333333" cy="135.8063727503055" r="4.5" class="point htc-point"/><text x="343.3333333333333" y="292" class="week-label">March 23-29, 2026</text><circle cx="606.6666666666666" cy="177.55156468838825" r="4.5" class="point actual-point"/><circle cx="606.6666666666666" cy="79.48032152660909" r="4.5" class="point htc-point"/><text x="606.6666666666666" y="292" class="week-label">March 30-April 5, 2026</text><circle cx="870.0" cy="153.95871703551475" r="4.5" class="point actual-point"/><circle cx="870.0" cy="24.0" r="4.5" class="point htc-point"/><text x="870.0" y="292" class="week-label">April 6-12, 2026</text></svg>
+      <div class="legend">
+        <span><span class="swatch" style="background: var(--actual);"></span>Cumulative Actual</span>
+        <span><span class="swatch" style="background: var(--htc);"></span>Cumulative Historical HTC</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Variance Bridge</h2>
+      <p>This bridge makes it easier to see which weeks pulled the portfolio above or below the historical estimate baseline. Green bars indicate overrun to plan; red bars indicate underrun to plan.</p>
+      <svg viewBox="0 0 900 300" class="chart"><line x1="90" y1="26" x2="90" y2="256" class="axis"/><line x1="90" y1="141.0" x2="860" y2="141.0" class="axis"/><text x="76" y="30" class="tick">+3,965</text><text x="80" y="145.0" class="tick">0</text><text x="76" y="260" class="tick">-3,965</text><rect x="118.0" y="141.0" width="136.5" height="63.965072580322435" class="variance-negative"/><text x="186.25" y="220.96507258032244" class="value-label">-2,562</text><text x="186.25" y="292" class="week-label">March 16-22, 2026</text><rect x="310.5" y="141.0" width="136.5" height="99.0" class="variance-negative"/><text x="378.75" y="256.0" class="value-label">-3,965</text><text x="378.75" y="292" class="week-label">March 23-29, 2026</text><rect x="503.0" y="141.0" width="136.5" height="69.28346099918491" class="variance-negative"/><text x="571.25" y="226.2834609991849" class="value-label">-2,775</text><text x="571.25" y="292" class="week-label">March 30-April 5, 2026</text><rect x="695.5" y="141.0" width="136.5" height="75.51468512042045" class="variance-negative"/><text x="763.75" y="232.51468512042044" class="value-label">-3,024</text><text x="763.75" y="292" class="week-label">April 6-12, 2026</text></svg>
+    </section>
+
+    <section class="panel">
+      <h2>Weekly Accuracy Score</h2>
+      <p>This line graph shows estimate accuracy by week using the same bounded closeness score, so higher is better and 100% is a perfect estimate.</p>
+      <svg viewBox="0 0 900 280" class="chart"><line x1="80" y1="20" x2="80" y2="240" class="axis"/><line x1="80" y1="240" x2="880" y2="240" class="axis"/><line x1="80" y1="240.0" x2="880" y2="240.0" class="grid"/><text x="66" y="244.0" class="tick">0%</text><line x1="80" y1="196.0" x2="880" y2="196.0" class="grid"/><text x="66" y="200.0" class="tick">20%</text><line x1="80" y1="152.0" x2="880" y2="152.0" class="grid"/><text x="66" y="156.0" class="tick">40%</text><line x1="80" y1="108.0" x2="880" y2="108.0" class="grid"/><text x="66" y="112.0" class="tick">60%</text><line x1="80" y1="64.0" x2="880" y2="64.0" class="grid"/><text x="66" y="68.0" class="tick">80%</text><line x1="80" y1="20.0" x2="880" y2="20.0" class="grid"/><text x="66" y="24.0" class="tick">100%</text><polyline fill="none" points="80.0,129.35681328164745 343.3333333333333,151.65849874152224 606.6666666666666,134.2698479180351 870.0,146.44563079644774" class="line"/><circle cx="80.0" cy="129.35681328164745" r="5" class="point"/><text x="80.0" y="272" class="week-label">March 16-22, 2026</text><text x="88.0" y="121.35681328164745" class="value-label">50.3%</text><circle cx="343.3333333333333" cy="151.65849874152224" r="5" class="point"/><text x="343.3333333333333" y="272" class="week-label">March 23-29, 2026</text><text x="351.3333333333333" y="143.65849874152224" class="value-label">40.2%</text><circle cx="606.6666666666666" cy="134.2698479180351" r="5" class="point"/><text x="606.6666666666666" y="272" class="week-label">March 30-April 5, 2026</text><text x="614.6666666666666" y="126.26984791803511" class="value-label">48.1%</text><circle cx="870.0" cy="146.44563079644774" r="5" class="point"/><text x="870.0" y="272" class="week-label">April 6-12, 2026</text><text x="878.0" y="138.44563079644774" class="value-label">42.5%</text></svg>
+    </section>
+
+    <section class="panel">
+      <h2>Largest Resource Variances</h2>
+      <p>The bars rank the resources with the largest gaps between actual and historical estimated hours. Green means actuals were above estimate; red means actuals were below estimate.</p>
+      <svg viewBox="0 0 960 392" class="chart"><text x="24" y="20" class="chart-title">Top 10 Resource Variances</text><line x1="570" y1="28" x2="570" y2="372" class="axis"/><text x="20" y="48" class="row-label">Kilkenny, Leah</text><rect x="320.0" y="34" width="250.0" height="14" class="variance-negative"/><text x="835" y="48" class="value-label">-816.1h | 13.6% accurate</text><text x="20" y="82" class="row-label">Carter, Caleb</text><rect x="345.48125819456186" y="68" width="224.5187418054381" height="14" class="variance-negative"/><text x="835" y="82" class="value-label">-732.9h | 17.9% accurate</text><text x="20" y="116" class="row-label">McClish, Tamika</text><rect x="367.94814297442684" y="102" width="202.05185702557316" height="14" class="variance-negative"/><text x="835" y="116" class="value-label">-659.6h | 19.2% accurate</text><text x="20" y="150" class="row-label">Wootton, Paul</text><rect x="373.31519807864333" y="136" width="196.68480192135667" height="14" class="variance-negative"/><text x="835" y="150" class="value-label">-642.0h | 21.1% accurate</text><text x="20" y="184" class="row-label">Nguyen, Danny</text><rect x="373.4591772966217" y="170" width="196.5408227033783" height="14" class="variance-negative"/><text x="835" y="184" class="value-label">-641.6h | 20.0% accurate</text><text x="20" y="218" class="row-label">Mattson, Jeannette</text><rect x="377.08010145939784" y="204" width="192.91989854060213" height="14" class="variance-negative"/><text x="835" y="218" class="value-label">-629.8h | 20.4% accurate</text><text x="20" y="252" class="row-label">Legero, Regina</text><rect x="379.6778541582423" y="238" width="190.32214584175765" height="14" class="variance-negative"/><text x="835" y="252" class="value-label">-621.3h | 20.5% accurate</text><text x="20" y="286" class="row-label">Roh, Patrick</text><rect x="384.7385705008026" y="272" width="185.2614294991974" height="14" class="variance-negative"/><text x="835" y="286" class="value-label">-604.8h | 21.1% accurate</text><text x="20" y="320" class="row-label">Eckley, Kristy</text><rect x="387.40371772721153" y="306" width="182.5962822727885" height="14" class="variance-negative"/><text x="835" y="320" class="value-label">-596.1h | 21.2% accurate</text><text x="20" y="354" class="row-label">Madison, Gerald</text><rect x="390.77957088066273" y="340" width="179.2204291193373" height="14" class="variance-negative"/><text x="835" y="354" class="value-label">-585.0h | 22.9% accurate</text></svg>
+    </section>
+
+    <section class="panel">
+      <h2>Largest Project Variances</h2>
+      <p>This chart highlights the projects where historical HTC estimates were furthest from actual logged time.</p>
+      <svg viewBox="0 0 960 392" class="chart"><text x="24" y="20" class="chart-title">Top 10 Project Variances</text><line x1="570" y1="28" x2="570" y2="372" class="axis"/><text x="20" y="48" class="row-label">Foods IT Non-Project Time</text><rect x="320.0" y="34" width="250.0" height="14" class="variance-negative"/><text x="835" y="48" class="value-label">-5715.2h | 50.0% accurate</text><text x="20" y="82" class="row-label">1379 - Price List Upload</text><rect x="527.4375574121867" y="68" width="42.5624425878133" height="14" class="variance-negative"/><text x="835" y="82" class="value-label">-973.0h | 22.6% accurate</text><text x="20" y="116" class="row-label">1445 - IREC Cash Receivable Implementation</text><rect x="531.8336905647172" y="102" width="38.1663094352828" height="14" class="variance-negative"/><text x="835" y="116" class="value-label">-872.5h | 10.7% accurate</text><text x="20" y="150" class="row-label">633 - Sales Center Replacement &amp; Enhancements</text><rect x="533.8322908009274" y="136" width="36.167709199072654" height="14" class="variance-negative"/><text x="835" y="150" class="value-label">-826.8h | 28.1% accurate</text><text x="20" y="184" class="row-label">TSN 910 - Network Improvements for Guymon Plant</text><rect x="538.4257031625913" y="170" width="31.574296837408692" height="14" class="variance-negative"/><text x="835" y="184" class="value-label">-721.8h | 0.8% accurate</text><text x="20" y="218" class="row-label">SDN 1429 - JDE Upgrade</text><rect x="541.3280258956302" y="204" width="28.671974104369887" height="14" class="variance-negative"/><text x="835" y="218" class="value-label">-655.5h | 15.5% accurate</text><text x="20" y="252" class="row-label">1315 - PHIS PH 2</text><rect x="541.6202265867635" y="238" width="28.379773413236514" height="14" class="variance-negative"/><text x="835" y="252" class="value-label">-648.8h | 29.3% accurate</text><text x="20" y="286" class="row-label">SDD 1272 - Enterprise Data Platform Enablement and Governance</text><rect x="545.5421897554787" y="272" width="24.457810244521237" height="14" class="variance-negative"/><text x="835" y="286" class="value-label">-559.1h | 17.2% accurate</text><text x="20" y="320" class="row-label">Architecture &amp; Security Initiatives</text><rect x="545.9743668255982" y="306" width="24.025633174401822" height="14" class="variance-negative"/><text x="835" y="320" class="value-label">-549.2h | 50.0% accurate</text><text x="20" y="354" class="row-label">SDN 1456 - Orderful B2B EDI Managed Service Implementation</text><rect x="548.9033725558812" y="340" width="21.096627444118806" height="14" class="variance-negative"/><text x="835" y="354" class="value-label">-482.3h | 30.8% accurate</text></svg>
+      <div class="footer-note">Note: some resources and projects exist only in actuals or only in historical HTC. Those mismatches reduce interpretability and should be normalized if you want a stricter accuracy readout.</div>
+    </section>
+    <section class="panel">
+      <h2>Drill Down</h2>
+      <p>Use the links below or the navigation at the top of the page to explore variance by individual project or resource.</p>
+      <nav class="nav" style="margin-top:12px">
+        <a href="project-variance-dashboard.html">&#8594; Compare by Project</a>
+        <a href="resource-variance-dashboard.html">&#8594; Compare by Resource</a>
+      </nav>
+    </section>  </main>
+</body>
+</html>
